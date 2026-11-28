@@ -113,8 +113,13 @@ export const searchMachine = defineReducerMachine<SearchState, SearchEvent, Sear
         void input()
           .search(state.query, controller.signal)
           .then((hits) => {
+            if (controller.signal.aborted) return;
+
             send({ type: 'RESOLVE', hits });
             input().onHits(hits);
+          })
+          .catch((error: unknown) => {
+            if (!controller.signal.aborted) throw error;
           });
 
         return () => controller.abort();
@@ -136,7 +141,7 @@ A machine follows five rules. TypeScript checks rules 1 and 3, and each fixture 
 3. **Transitions are per state and per event.** A handler gets the state object of its state and the event of its type, and returns the next state. A state ignores the events that it does not list, and a handler that returns `state` ignores its event. A handler gets no input, because it must be pure, as a reducer is. `machine.reducer` is the plain reducer, for unit tests.
 4. **Effects are per state.** An `effect` gets `(state, send, input)`, and can return a cleanup.
    - The effect starts after the commit that enters its state.
-   - The cleanup runs after the commit that leaves the state, and when the component unmounts. After the cleanup, `send` does nothing.
+   - The cleanup runs after the commit that leaves the state, and when the component unmounts. After the cleanup, `send` does nothing, but other callbacks still run. So check `controller.signal.aborted` before you call them, as the `loading` effect in [Convert a switch reducer](#convert-a-switch-reducer) does.
    - A transition that keeps the name of the state keeps the effect running. A batch of events that leaves the state and enters it again runs the cleanup and starts the effect again.
    - React's rules for effects apply. When the component mounts, StrictMode starts the effect, runs its cleanup, and starts it again.
    - `input()` returns the newest input that the component gave the hook. So an effect can call the router, a client from React context, or a callback prop.

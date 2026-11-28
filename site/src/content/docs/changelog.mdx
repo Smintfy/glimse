@@ -1,0 +1,20 @@
+export const metadata = {
+  title: 'Changelog',
+  description: 'The changes in each release of kotick.',
+};
+
+## 0.1.5
+
+- You can drag the bubble to a different corner while the panel is closed. When you release the bubble, it goes to the nearest corner. After a fast drag, it continues to the corner in the direction of the drag. See [Settings](/docs/panel#settings).
+- The **Settings** page no longer has the **Corner** section. To move the bubble and the panel, drag the bubble.
+
+## 0.1.0
+
+The first release.
+
+- `<Kotick />`, the development overlay. It lists each machine that runs on the page and every state in its definition. Select a state to preview it in the running app.
+- `kotick/reducer`, the adapter for `useReducer` machines. It exports [`defineReducerMachine()`](/docs/api#definereducermachine) and [`useMachineReducer()`](/docs/api#usemachinereducer).
+- `kotick/xstate`, the adapter for XState v5 machines. Its hooks have the same names and signatures as in `@xstate/react`. [`connect()`](/docs/api#connect) connects the actors that you create outside React.
+- `defineFixtures()` in both adapters. A fixture gives context to a state that you have not visited. See [Fixtures](/docs/fixtures).
+- Support for React 18 and 19.
+- In a production build, `<Kotick />` renders nothing, and the bundler removes the registry and the panel.

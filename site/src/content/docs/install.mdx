@@ -19,6 +19,14 @@ kotick has an adapter for each kind of machine. `kotick/reducer` is for `useRedu
 
 Add kotick to `dependencies`, not to `devDependencies`. Your app code imports `kotick/reducer` or `kotick/xstate`, so the production build needs the package.
 
+## Set up with an agent
+
+A coding agent can do the steps on this page for you. Paste this prompt into Claude Code, Cursor, Codex, or another coding agent. The prompt names the adapter that you selected at the top of the page:
+
+<AgentPrompt />
+
+The agent saves the [agent skill](/docs/agent-skill) in your project, installs the package, mounts `<Kotick />`, connects your machines, writes fixtures for their states, and checks that the panel lists them. The agent connects each machine of your app with the adapter of its kind, and the adapter in the prompt is for the machines that the agent writes. If your app has no machine, the agent installs kotick, lists the components whose state can become a machine, and asks you which ones to change. Later, the saved skill helps the agent write fixtures and convert more reducers.
+
 ## Requirements
 
 kotick uses the versions of these packages that your app has:

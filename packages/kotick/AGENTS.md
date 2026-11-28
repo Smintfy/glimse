@@ -44,3 +44,32 @@ After a change to `styles.css` or to a class in a component, run `pnpm --filter 
 `pnpm dev` does this on each change. Commit the generated file with the change.
 After a change to `src/`, also run `pnpm test:matrix` and `pnpm check:bundles`.
 They need network access and take a few minutes.
+
+## Releasing
+
+The changelog is `site/src/content/docs/changelog.mdx`. It has an H2 for each version, newest first.
+When its first version is higher than the version in `package.json`, that version is the next release.
+The docs site marks the next release as not released.
+
+To prepare a release:
+
+1. Run `pnpm release:prepare` from the repository root.
+   It lists the commits since the last release that change this package.
+2. If the changelog has no section for the next release, add one at the top.
+   Use the version that the user asked for, or else the next patch version.
+3. Read each commit, and decide if a user of kotick sees the change.
+   A new or changed prop, a changed behavior, a removed setting, and a fix get a line.
+   A test, a refactor, and a change to the README or to comments get no line.
+4. Write each line for a user of kotick: what changed, and what to do now.
+   Link the docs page that describes the change.
+5. Commit the changelog.
+
+To release:
+
+1. Merge the changelog into `main`, and check out `main`.
+2. Run `pnpm release`.
+   It sets the version in `package.json` to the next release, commits, and tags the commit.
+3. When the user asks, run the commands that `pnpm release` prints.
+   They build, push, and publish the package.
+
+Do not change the version in `package.json` yourself.

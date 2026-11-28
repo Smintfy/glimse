@@ -1,8 +1,33 @@
+import kotick from 'kotick/package.json';
+import type { MDXComponents } from 'mdx/types';
+import type { ComponentProps } from 'react';
 import { PageAdapterTabsProvider } from '@/components/docs/adapter-tabs';
 import { PageActions } from '@/components/page-actions';
 import { Pager } from '@/components/pager';
+import { Badge } from '@/components/ui/badge';
 import { pageMarkdown, skillMarkdown } from '@/content/markdown';
-import { type DocsPage, repoHref } from '@/site';
+import { AnchorHeading } from '@/mdx-components';
+import type { DocsPage } from '@/site';
+
+/** In the changelog, a first version that is not the version of the kotick package is the next release. */
+function changelogComponents(page: DocsPage): MDXComponents | undefined {
+  const next = page.headings[0]?.text;
+
+  if (page.slug !== 'changelog' || next === undefined || next === kotick.version) return undefined;
+
+  return {
+    h2: ({ children, ...props }: ComponentProps<'h2'>) => (
+      <AnchorHeading as="h2" {...props}>
+        {children}
+        {children === next && (
+          <Badge variant="secondary" className="ml-2.5 align-middle">
+            Not released yet
+          </Badge>
+        )}
+      </AnchorHeading>
+    ),
+  };
+}
 
 export async function DocsArticle({ page }: { page: DocsPage }) {
   return (
@@ -13,11 +38,10 @@ export async function DocsArticle({ page }: { page: DocsPage }) {
           <PageActions
             copy={page.slug === 'agent-skill' ? { label: 'Copy skill', text: await skillMarkdown() } : { label: 'Copy page', text: await pageMarkdown(page) }}
             markdownHref={page.markdownHref}
-            repoHref={repoHref}
           />
         </header>
         <PageAdapterTabsProvider enabled={page.adapterTabs}>
-          <page.Content />
+          <page.Content components={changelogComponents(page)} />
         </PageAdapterTabsProvider>
       </article>
       <Pager href={page.href} />

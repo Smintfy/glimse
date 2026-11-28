@@ -9,10 +9,11 @@ import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { adapters } from '@/content/adapters';
+import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-prompt';
 import { costs } from '@/content/costs';
 import { packageManagers } from '@/content/package-managers';
 import { skill } from '@/content/skill';
-import { demoHref } from '@/site';
+import { demoHref, findPage } from '@/site';
 
 type JsxElement = MdxJsxFlowElement | MdxJsxTextElement;
 
@@ -121,6 +122,17 @@ function adapterTabs(element: JsxElement, source: string): string {
     .join('\n\n');
 }
 
+/** install.md names sections of the skill, and the agent finds them by their titles. */
+const skillSections: ReadonlySet<string> = new Set(findPage('agent-skill')?.headings.map(({ text }) => text));
+
+function skillSection(element: JsxElement): string {
+  const name = stringAttribute(element, 'name');
+
+  if (!skillSections.has(name)) throw new Error(`<SkillSection> names "${name}", but the skill has no H2 or H3 with that title.`);
+
+  return `**${name}**`;
+}
+
 function installMarkdown(packages: string): string {
   const [first, ...others] = packageManagers.map(({ add }) => `${add} ${packages}`);
   const alternatives = others.map((command) => `\`${command}\``).join(', ');
@@ -130,6 +142,11 @@ function installMarkdown(packages: string): string {
 
 const jsx = {
   AdapterTabs: adapterTabs,
+  AgentPrompt: () =>
+    adapters.map(({ id, entry }) => `With \`${entry}\`:\n\n\`\`\`text\n${agentPrompt(id, siteOrigin)}\n\`\`\``).join('\n\n'),
+  SiteLink: (element) => `${siteOrigin}${stringAttribute(element, 'path')}`,
+  SkillInstallCommand: () => `\`\`\`bash\n${skillInstallCommand(siteOrigin)}\n\`\`\``,
+  SkillSection: skillSection,
   InstallTabs: (element, source) => {
     const packages = optionalStringAttribute(element, 'packages');
 
@@ -244,4 +261,11 @@ export async function skillMarkdown(): Promise<string> {
   if (body === undefined || others.length > 0) throw new Error('src/content/docs/agent-skill.mdx must have one {/* SKILL.md */} comment.');
 
   return `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n# ${skill.name}\n\n${mdxToMarkdown(body)}\n`;
+}
+
+/** The install.md that the prompt of the Installation page points to. The agent reads it once and does not save it. */
+export async function agentInstallMarkdown(): Promise<string> {
+  const source = await readFile(path.join(process.cwd(), 'src/content/agent-install.mdx'), 'utf8');
+
+  return `${mdxToMarkdown(source)}\n`;
 }

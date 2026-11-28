@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { AdapterTab, AdapterTabs, PageAdapterTabs } from '@/components/docs/adapter-tabs';
+import { AgentPromptBlock } from '@/components/docs/agent-prompt';
 import { CodeBlock, HighlightedCode } from '@/components/docs/code-block';
 import { AdapterInstallTabs, type InstallCommand, InstallTabs } from '@/components/docs/install-tabs';
 import { Prop, PropsTable } from '@/components/docs/props-table';
@@ -9,7 +10,9 @@ import { Shortcut } from '@/components/docs/shortcut';
 import { Kbd } from '@/components/ui/kbd';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Adapter } from '@/content/adapters';
+import { skillInstallCommand } from '@/content/agent-prompt';
 import { packageManagers } from '@/content/package-managers';
+import { currentOrigin } from '@/content/current-origin';
 import { CheckoutExample } from '@/demo/checkout/example';
 import { demoSources } from '@/components/demo/source';
 import { checkedHref, demoHref } from '@/site';
@@ -18,7 +21,7 @@ function DocLink({ href = '', children }: ComponentProps<'a'>) {
   return href.startsWith('/') ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>;
 }
 
-function AnchorHeading({ as: Tag, id, children }: ComponentProps<'h2'> & { as: 'h2' | 'h3' }) {
+export function AnchorHeading({ as: Tag, id, children }: ComponentProps<'h2'> & { as: 'h2' | 'h3' }) {
   return (
     <Tag id={id}>
       <a href={`#${id}`} className="text-inherit no-underline hover:underline">
@@ -51,6 +54,24 @@ function Install(props: { packages: string } | (Record<Adapter, string> & { chil
   return <AdapterInstallTabs commands={commands}>{props.children}</AdapterInstallTabs>;
 }
 
+function AgentPrompt() {
+  return <AgentPromptBlock origin={currentOrigin()} />;
+}
+
+function SiteLink({ path }: { path: `/${string}` }) {
+  const href = `${currentOrigin()}${path}`;
+
+  return <a href={href}>{href.replace(/^https?:\/\//, '')}</a>;
+}
+
+function SkillInstallCommand() {
+  return (
+    <CodeBlock>
+      <code className="language-bash">{skillInstallCommand(currentOrigin())}</code>
+    </CodeBlock>
+  );
+}
+
 function CheckoutDemo() {
   return (
     <CheckoutExample fixturesHref={checkedHref('/docs/fixtures')} pageHref={demoHref('checkout')} sources={demoSources('checkout')} />
@@ -74,6 +95,9 @@ const components = {
   AdapterTabs,
   AdapterTab,
   PageAdapterTabs,
+  AgentPrompt,
+  SiteLink,
+  SkillInstallCommand,
   CheckoutDemo,
   PropsTable,
   Prop,

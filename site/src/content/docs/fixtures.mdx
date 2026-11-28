@@ -20,13 +20,15 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
     import { defineFixtures, type CompleteFixtures } from 'kotick/reducer';
     import { searchMachine } from '@/machines/search';
 
-    export default [
+    const fixtures = [
       defineFixtures(searchMachine, {
         idle: { status: 'idle' },
         loading: { status: 'loading', query: 'linen' },
         ready: { status: 'ready', query: 'linen', hits: ['Linen tote'] },
       } satisfies CompleteFixtures<typeof searchMachine>),
     ];
+
+    export default fixtures;
     ```
 
     `searchMachine` is the machine in [Convert a switch reducer](/docs/reducer#convert-a-switch-reducer).
@@ -43,12 +45,14 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
     const items = [{ id: 'sku_1', name: 'Linen tote', price: 2400, qty: 2 }];
     const card = { number: '4242 4242 4242 4242', expiry: '12/30', cvc: '123' };
 
-    export default [
+    const fixtures = [
       defineFixtures(checkoutMachine, {
         'payment.error': { context: { items, card: { ...card, number: '4000 0000 0000 0002' }, error: 'Card declined' } },
         'payment.success': { context: { items, card, receiptId: 'rcpt_123' } },
       }),
     ];
+
+    export default fixtures;
     ```
 
     `checkoutMachine` is the machine of the checkout demo. To see it, open `machine.ts` in the Code tab of the [checkout example](/docs/examples#checkout).

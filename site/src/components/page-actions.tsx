@@ -2,7 +2,6 @@
 
 import { Check, Copy } from 'lucide-react';
 import { useCopy } from '@/components/copy-button';
-import { GitHubLogo } from '@/components/logo/github';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -20,11 +19,9 @@ const action = 'font-normal text-muted-foreground';
 export function PageActions({
   copy,
   markdownHref,
-  repoHref,
 }: {
   copy: { label: string; text: string };
   markdownHref: string;
-  repoHref: string;
 }) {
   const { copied, copy: copyText } = useCopy();
 
@@ -47,17 +44,6 @@ export function PageActions({
       >
         <MarkdownIcon />
         View as Markdown
-      </Button>
-      <Separator orientation="vertical" className="bg-input data-vertical:h-4 data-vertical:self-center" />
-      <Button
-        variant="ghost"
-        size="sm"
-        className={action}
-        nativeButton={false}
-        render={<a href={repoHref} target="_blank" rel="noopener" />}
-      >
-        <GitHubLogo aria-hidden className="size-3.5 text-current" />
-        Star on GitHub
       </Button>
     </div>
   );

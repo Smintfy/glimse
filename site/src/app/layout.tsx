@@ -9,6 +9,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://kotick.smintfy.com'),
   title: { default: 'kotick', template: '%s — kotick' },
   description: pitch,
 };

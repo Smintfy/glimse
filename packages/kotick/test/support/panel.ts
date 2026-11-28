@@ -1,5 +1,6 @@
 // Drives <Kotick /> the way a developer does, and reads what its overlay shows.
 // Render it next to the components under test first, with defaultOpen for the functions that use the panel.
+// The agent skill in site/src/content/docs/agent-skill.mdx gives agents the same selectors, so change it with them.
 
 import { act, fireEvent } from "@testing-library/react";
 
