@@ -1,7 +1,6 @@
 packages:
   - packages/*
   - examples/*
-  - '!examples/ui-snippet'
   - site
 
 catalog:
