@@ -21,6 +21,7 @@ The README says what the overlay does for a developer.
 | `src/styles.generated.ts` | Generated from `styles.css`. Do not edit it |
 | `styles.css` | The overlay's CSS: the Tailwind theme with only our tokens, in px, and the rules that utilities can't express |
 | `scripts/build-styles.mjs` | Compiles `styles.css` with Tailwind into `src/styles.generated.ts` |
+| `scripts/dev-function.ts` | A step of the build. It moves the development code of each entry into one function, so that a production build of an app has one unused function to remove |
 | `src/xstate/` | The XState adapter. The hooks and `connect()` give the app a proxy of each actor, and give the registry a handle |
 | `src/reducer/` | The reducer adapter. Its runtime is production code: `machine.ts` holds the types, `defineReducerMachine()` and the compiled reducer, and imports nothing. `runtime.ts` holds the production hook. `hook.ts` is the only `'use client'` module, and the build packs each of the two as its own file |
 | `test/<feature>.test.tsx` | Black-box tests, one feature per file |
@@ -44,6 +45,10 @@ After a change to `styles.css` or to a class in a component, run `pnpm --filter 
 `pnpm dev` does this on each change. Commit the generated file with the change.
 After a change to `src/`, also run `pnpm test:matrix` and `pnpm check:bundles`.
 They need network access and take a few minutes.
+After a change to `tsdown.config.ts` or to `scripts/dev-function.ts`, run `pnpm check:bundles` and `pnpm --filter kotick test:dist`.
+`test:dist` builds the package, and runs the tests on the built files.
+An entry selects its development code at the top level, with `const name = process.env.NODE_ENV !== 'production' ? development : production`.
+The build stops when `development` is not one name, and when production code also uses that name.
 
 ## Releasing
 

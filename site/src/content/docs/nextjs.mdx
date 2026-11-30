@@ -5,8 +5,6 @@ export const metadata = {
 
 `kotick` and `kotick/xstate` start with `'use client'`, so you can import them in the App Router.
 
-`kotick/reducer` has no directive, so any module can import a machine file, including a server component or a route handler. Only client components can call `useMachineReducer`.
-
 ## Server components
 
 - A server component can render `<Kotick />`.
@@ -25,7 +23,7 @@ export const metadata = {
   }
   ```
 
-- Call `useMachineReducer` only in client components. A server component can import a machine file of `kotick/reducer` and call `machine.reducer`, for example to make the initial state from the URL. Give that state to the client component as a prop:
+- Call `useMachineReducer` only in client components. `kotick/reducer` has no directive, so a server component or a route handler can import a machine file and call `machine.reducer`. For example, a server component can make the initial state from the URL, and give it to the client component as a prop:
 
   ```tsx
   // src/app/feedback/page.tsx
@@ -87,4 +85,4 @@ export default function App({ Component, pageProps }: AppProps) {
 }
 ```
 
-The Pages Router has no server components. So `_app.tsx` can give the `fixtures` loader, and each page and component can call the hooks of both adapters. During server rendering, kotick does nothing, as in the App Router.
+The Pages Router has no server components. So `_app.tsx` can give the `fixtures` loader.

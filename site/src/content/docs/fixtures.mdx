@@ -59,9 +59,7 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
   </AdapterTab>
 </AdapterTabs>
 
-The loader has a development check, which removes the fixtures and their import from production builds. Use the check of your bundler.
-
-In Vite:
+The loader has a development check, which removes the fixtures and their import from production builds. This check is for Vite:
 
 ```tsx
 import { Kotick } from 'kotick';
@@ -73,21 +71,9 @@ export function DevTools() {
 }
 ```
 
-In Next.js and other bundlers:
+In Next.js and other bundlers, use `process.env.NODE_ENV !== 'production'` as the check. Do not use `process.env.NODE_ENV` in Vite. A default Vite app does not have the Node.js types, so TypeScript does not know `process`. In Next.js, put `'use client'` at the top of the file, as [Next.js](/docs/nextjs) shows.
 
-```tsx
-import { Kotick } from 'kotick';
-
-const fixtures = process.env.NODE_ENV !== 'production' ? () => import('@/debug/fixtures') : undefined;
-
-export function DevTools() {
-  return <Kotick fixtures={fixtures} />;
-}
-```
-
-Do not use `process.env.NODE_ENV` in Vite. A default Vite app does not have the Node.js types, so TypeScript does not know `process`. In Next.js, put `'use client'` at the top of the file. See [Next.js](/docs/nextjs).
-
-The examples import from `src` through the `@/` alias. Next.js sets this alias, but Vite does not. In Vite, add the alias to `paths` in your TypeScript config and to `resolve.alias` in `vite.config.ts`, or use relative imports.
+The examples import from `src` through the `@/` alias. Next.js sets this alias, but Vite does not, so use the import style of your project.
 
 ## How fixtures apply
 

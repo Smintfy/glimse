@@ -5,8 +5,9 @@ export const metadata = {
 
 ## 0.1.5
 
-- You can drag the bubble to a different corner while the panel is closed. When you release the bubble, it goes to the nearest corner. After a fast drag, it continues to the corner in the direction of the drag. See [Settings](/docs/panel#settings).
+- You can drag the bubble to a different corner while the panel is closed. When you release the bubble, it goes to the nearest corner. After a fast drag, it continues to the corner in the direction of the drag. See [Bubble](/docs/panel#bubble).
 - The **Settings** page no longer has the **Corner** section. To move the bubble and the panel, drag the bubble.
+- A production build with Next.js 15 now removes the overlay, the registry, and the development code of the adapters. Before, a build with Next.js 15.2 kept this code in the JavaScript of the client, where it did nothing. See [Before you deploy](/docs/install#before-you-deploy).
 
 ## 0.1.0
 

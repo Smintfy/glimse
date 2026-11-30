@@ -37,6 +37,9 @@
 
 /* next-themes puts the dark class on <html>. Thus, the dark: classes follow the theme switcher, not only the system setting. */
 @custom-variant dark (&:is(.dark *));
+@custom-variant apple (&:is([data-platform="apple"] *));
+@custom-variant choice-light (&:is([data-theme-choice="light"] *));
+@custom-variant choice-dark (&:is([data-theme-choice="dark"] *));
 
 @theme {
   --shadow-hairline: 0 0 0 1px var(--input);
@@ -47,7 +50,14 @@
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --spacing-bar: 52px;
+  --spacing-bar: 56px;
+  /* The site uses two weights: 450 for text and 550 for emphasis. Heavier weights are 550. */
+  --font-weight-normal: 450;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 550;
+  --font-weight-extrabold: 550;
+  --font-weight-black: 550;
 }
 
 :root {
@@ -173,7 +183,7 @@
   }
 
   :root {
-    font: 16px/1.6 var(--font-sans);
+    font: var(--font-weight-normal) 16px/1.6 var(--font-sans);
     @apply bg-background text-secondary-foreground;
   }
 

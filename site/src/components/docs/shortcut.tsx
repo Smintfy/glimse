@@ -1,25 +1,26 @@
-'use client';
-
-import { Fragment, useSyncExternalStore } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Kbd } from '@/components/ui/kbd';
 
-const noChange = () => () => {};
-
-function detectApple(): boolean {
-  return /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
-}
-
-export function useIsApple(): boolean {
-  return useSyncExternalStore(noChange, detectApple, () => false);
+/** Shows `apple` on Apple devices and `other` elsewhere. The `data-platform` attribute is set before the first paint. */
+export function ForPlatform({ apple, other }: { apple: ReactNode; other: ReactNode }) {
+  return (
+    <>
+      <span className="apple:hidden">{other}</span>
+      <span className="hidden apple:inline">{apple}</span>
+    </>
+  );
 }
 
 export function Shortcut({ mac, other }: { mac: string; other: string[] }) {
-  if (useIsApple()) return <Kbd>{mac}</Kbd>;
-
-  return other.map((key, index) => (
-    <Fragment key={key}>
-      {index > 0 && '+'}
-      <Kbd>{key}</Kbd>
-    </Fragment>
-  ));
+  return (
+    <ForPlatform
+      apple={<Kbd>{mac}</Kbd>}
+      other={other.map((key, index) => (
+        <Fragment key={key}>
+          {index > 0 && '+'}
+          <Kbd>{key}</Kbd>
+        </Fragment>
+      ))}
+    />
+  );
 }

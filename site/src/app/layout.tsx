@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { Geist_Mono, Inter } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
+import { DocumentAttributes } from '@/components/document-attributes';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { documentAttributesScript } from '@/document-attributes';
 import { pitch } from '@/site';
 import '@/app/site.css';
 
@@ -17,8 +19,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en" suppressHydrationWarning className={`antialiased ${inter.variable} ${geistMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: documentAttributesScript }} />
+      </head>
       <body>
         <ThemeProvider attribute="class" disableTransitionOnChange>
+          <DocumentAttributes />
           <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
       </body>

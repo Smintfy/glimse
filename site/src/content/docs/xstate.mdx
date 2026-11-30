@@ -15,17 +15,7 @@ The adapter uses the `xstate` and `@xstate/react` of your app. kotick does not i
 
 ## Quick start
 
-1. Install `kotick`, `xstate`, and `@xstate/react`, and mount `<Kotick />` once, as the [quick start](/docs/install#quick-start) shows.
-2. Import the XState hooks from `kotick/xstate` instead of `@xstate/react`:
-
-   ```diff
-   - import { useMachine, useSelector, createActorContext } from '@xstate/react';
-   + import { useMachine, useSelector, createActorContext } from 'kotick/xstate';
-   ```
-
-3. If the app creates actors outside React, wrap them with `connect()`, as [Actors outside React](/docs/xstate#actors-outside-react) shows.
-4. Use the app until the machine is in a second state. The panel lists every state, and an **R** mark shows each state that you visited.
-5. Select a state in the panel. The components show that state in place. Select it again to release it.
+Do the steps in the [quick start](/docs/install#quick-start). Then use the app until the machine is in a second state. An **R** mark in the panel shows each state that you visited, and a preview of it uses the context of your visit.
 
 ## Actors outside React
 
@@ -100,15 +90,11 @@ The panel lists the machines that a machine invokes or spawns under their parent
 
 The hooks and `createActorContext` take one more option, `debug`. `connect()` takes the same object as its second argument. Use it to change how the panel shows an actor:
 
-- To give an instance a name in the panel, set `label`. A label helps when a machine has more than one instance.
+- To give an instance a name in the panel, set `label`, as in `debug: { label: 'Checkout (modal)' }`. A label helps when a machine has more than one instance.
 - To give a machine an id that its definition does not have, set `id`. The panel, the recordings, and the fixtures then find the machine by this id.
 - To keep an actor out of kotick, set `disabled: true`.
 
-```ts
-const [snapshot, send] = useMachine(checkoutMachine, { input, debug: { label: 'Checkout (modal)' } });
-```
-
-Give each machine an `id` in its definition when you can. Without one, kotick makes an id from the states and the context keys of the machine. That id changes when you add or remove states or context keys. See [The debug option](/docs/api#the-debug-option) for the type, and for what XState does with `debug` in production builds.
+Give each machine an `id` in its definition when you can. Without one, kotick makes an id that changes when you add or remove states or context keys. See [The debug option](/docs/api#the-debug-option) for the type, and for what XState does with `debug` in production builds.
 
 ## Production builds
 

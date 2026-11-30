@@ -307,7 +307,8 @@ Call `useMachineReducer`, the hooks of `kotick/xstate`, and `createActorContext(
    ```
 
    If `shadow` is `undefined`, `<Kotick />` is not mounted, or the page is from a production build. The panel keeps its open state in `localStorage` under `kotick:ui`, so the click can close it. To start with a closed panel, remove that key and reload the page.
-3. Read the browser console. kotick writes nothing when it works. Each message that starts with `[kotick]` tells you about a problem. If you cannot read the console, tell the user that you did not check it.
+3. If you changed a component into a machine, do the steps in [Check a changed component](#check-a-changed-component).
+4. Read the browser console. kotick writes nothing when it works. Each message that starts with `[kotick]` tells you about a problem. If you cannot read the console, tell the user that you did not check it.
 
 | Message starts with | Fix |
 |---|---|
@@ -332,6 +333,14 @@ If a machine is not in the panel, check these causes:
 - An actor from `createActor()` does not go through `connect()`.
 - A component gives `machine.reducer` to `useReducer`.
 - The instance has `debug: { disabled: true }`.
+
+### Check a changed component
+
+A machine ignores an event in each state that does not handle it, so a changed component can do less than the old code. Do these steps for each component after [Convert a switch reducer](#convert-a-switch-reducer), [Convert useState values](#convert-usestate-values), or [Write an XState machine](#write-an-xstate-machine):
+
+1. Compare each state of the machine with the old code. Find the events that the old code handled while the UI showed the state, but that the state ignores. For example, the old code accepted text in an input during a submit, and `submitting` has no handler for it.
+2. If you can control a browser, use the component in the app with no preview, and go to each state. Make sure that the UI, the async results, and the side effects are the same as before. If you cannot control a browser, tell the user that you did not use the component.
+3. Correct each difference that you found. If a difference must stay, tell the user what the component did before and what it does now.
 
 ### Drive the panel from a script
 

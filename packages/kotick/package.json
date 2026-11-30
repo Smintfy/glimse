@@ -23,6 +23,7 @@
     "styles:watch": "node scripts/build-styles.mjs --watch",
     "test": "node scripts/build-styles.mjs --check && vitest run",
     "test:watch": "vitest",
+    "test:dist": "pnpm build && vitest run --config vitest.dist.config.ts",
     "typecheck": "tsc --noEmit",
     "bench": "vitest bench --run --reporter=verbose"
   },

@@ -113,9 +113,13 @@ export type ExternalLink = { href: string; title: string };
 /** A row of the Resources group in the sidebar: a docs page or a link to another site. */
 export type Resource = NavItem | ExternalLink;
 
+export const repoUrl = 'https://github.com/Smintfy/kotick';
+
+export const xUrl = 'https://x.com/smintfy';
+
 export const resources: readonly Resource[] = [
   docsItem('changelog'),
-  { href: 'https://github.com/Smintfy/kotick', title: 'GitHub' },
+  { href: repoUrl, title: 'GitHub' },
   { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
 ];
 
@@ -154,6 +158,15 @@ export const navEntries: readonly NavEntry[] = [
 export const nav: readonly NavItem[] = [
   ...navEntries.flatMap((entry) => ('items' in entry ? entry.items : [entry])),
   ...resources.filter((resource) => 'headings' in resource),
+];
+
+/** A group of pages in the search dialog. The group of the top-level sidebar rows has no title. */
+export type SearchGroup = { title?: string; items: readonly NavItem[] };
+
+export const searchGroups: readonly SearchGroup[] = [
+  { items: navEntries.flatMap((entry) => ('items' in entry ? [] : [entry])) },
+  ...navEntries.flatMap((entry) => ('items' in entry ? [entry] : [])),
+  { title: 'Resources', items: resources.filter((resource) => 'headings' in resource) },
 ];
 
 const ids = new Map(nav.map(({ href, headings }) => [href, new Set(headings.map(({ id }) => id))]));

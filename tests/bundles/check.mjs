@@ -3,7 +3,8 @@
 // The fixture app in this directory uses every public export. The script packs kotick as npm publishes it,
 // installs the tarball into a copy of the fixture in a temporary directory, and builds the copy for production with
 // esbuild, Vite, Next.js (Turbopack and webpack) and React Router. It does the same with tests/no-xstate, an app that
-// installs kotick without XState, and runs the builds of tests/no-xstate/check.mjs on it. Then it builds the examples,
+// installs kotick without XState, and runs the builds of tests/no-xstate/check.mjs on it. It builds a third copy with
+// Next.js 15, whose minifier removes less unused code than the minifier of Next.js 16. Then it builds the examples,
 // which use the workspace source.
 // In each output, it looks for strings that only the registry, the overlay and the adapters contain.
 // For esbuild and Vite it also compares the JavaScript loaded at startup of each app in PAIRS with the same app written
@@ -15,6 +16,7 @@
 //   node tests/bundles/check.mjs                    every bundler, then the examples
 //   node tests/bundles/check.mjs --only next        the builds whose name contains "next"
 //   node tests/bundles/check.mjs --only no-xstate   the builds of tests/no-xstate
+//   node tests/bundles/check.mjs --only "next 15"   the build with Next.js 15
 //   node tests/bundles/check.mjs --skip-examples    the fixtures only
 //   --keep                                          keep the temporary directories for inspection
 
@@ -225,14 +227,12 @@ async function serve(name, script, args, cwd, extraEnv, requests) {
   }
 }
 
-/** A Next.js build with Turbopack or webpack, and a run of `next start` on it. */
-function nextBuild(bundler) {
-  const name = `next (${bundler})`;
-
+/** A Next.js build with Turbopack or webpack, and a run of `next start` on it. `flags` is for `buildNext`. */
+function nextBuild(bundler, { name = `next (${bundler})`, flags } = {}) {
   return {
     name,
     async build(dir) {
-      const distDir = buildNext(name, dir, bundler);
+      const distDir = buildNext(name, dir, bundler, flags);
       const next = join(dir, 'node_modules/next/dist/bin/next');
       await serve(name, next, ['start'], dir, { NEXT_DIST_DIR: distDir }, NEXT_REQUESTS);
     },
@@ -292,8 +292,21 @@ const examples = [
   },
 ];
 
-/** Each fixture is a directory with a package.json that installs kotick from kotick.tgz, and the builds to run in it. */
-const fixtures = [{ dir: import.meta.dirname, builds }, noXstate];
+/**
+ * The fixture of this directory with Next.js 15. Version 15.2.6 kept the overlay of kotick 0.1.0 in the client build,
+ * and the builds with Next.js 16 did not show this.
+ */
+const next15 = {
+  dir: import.meta.dirname,
+  dependencies: { next: '15.2.6' },
+  builds: [nextBuild('webpack', { name: 'next 15 (webpack)', flags: [] })],
+};
+
+/**
+ * Each fixture is a directory with a package.json that installs kotick from kotick.tgz, and the builds to run in it.
+ * `dependencies` replaces versions in the package.json of the copy.
+ */
+const fixtures = [{ dir: import.meta.dirname, builds }, noXstate, next15];
 
 /** Builds kotick, packs it into `dir` as npm publishes it, and returns the path of the tarball. */
 function packKotick(dir) {
@@ -305,13 +318,22 @@ function packKotick(dir) {
 
 /** Copies a fixture into `dir`, and installs it with the tarball as kotick. */
 function installFixture(fixture, dir, tarball) {
-  cpSync(fixture, dir, {
+  cpSync(fixture.dir, dir, {
     recursive: true,
     filter: (source) => !/(node_modules|\.next[^/]*|\/out|\/build|check\.mjs|harness\.mjs)$/.test(source),
   });
   cpSync(tarball, join(dir, 'kotick.tgz'));
-  // pnpm runs no install scripts it wasn't allowed to. esbuild's script puts its binary in place.
-  writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n');
+
+  if (fixture.dependencies) {
+    const path = join(dir, 'package.json');
+    const manifest = JSON.parse(readFileSync(path, 'utf8'));
+    Object.assign(manifest.dependencies, fixture.dependencies);
+    writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+
+  // pnpm runs no install scripts it wasn't allowed to, and stops at a script without a decision.
+  // esbuild's script puts its binary in place. sharp comes with Next.js 15, and these builds optimize no image.
+  writeFileSync(join(dir, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n  sharp: false\n');
   run('pnpm', ['install', '--no-frozen-lockfile', '--reporter=silent'], dir);
 }
 
@@ -320,7 +342,7 @@ const selected = [];
 for (const fixture of fixtures) {
   const picked = fixture.builds.filter((build) => !values.only || build.name.includes(values.only));
 
-  if (picked.length > 0) selected.push({ dir: fixture.dir, builds: picked });
+  if (picked.length > 0) selected.push({ ...fixture, builds: picked });
 }
 
 const temporary = [];
@@ -334,7 +356,7 @@ try {
     for (const fixture of selected) {
       const dir = mkdtempSync(join(tmpdir(), `kotick-${basename(fixture.dir)}-`));
       temporary.push(dir);
-      installFixture(fixture.dir, dir, tarball);
+      installFixture(fixture, dir, tarball);
       console.log(`\nFixture: ${dir}`);
 
       for (const build of fixture.builds) {

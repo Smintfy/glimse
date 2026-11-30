@@ -37,7 +37,7 @@ The next step depends on the adapter:
 
 <AdapterTabs>
   <AdapterTab adapter="reducer">
-    Do not mock `kotick/reducer`. Its hook runs your transitions and effects, so a mock must keep them. Without a preview, the hook gives the state and the effects of its production version, because it calls that version. It also registers each instance and writes `kotick:recorded:` keys, as the XState hooks do.
+    Do not mock `kotick/reducer`. Its hook runs your transitions and effects. It continues to register each instance and to write the `kotick:recorded:` keys.
   </AdapterTab>
 
   <AdapterTab adapter="xstate">

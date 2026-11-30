@@ -36,7 +36,7 @@ kotick writes its messages to the browser console, and each message starts with 
 
 The panel lists only the machines that an adapter registers. Check these causes:
 
-- If `<Kotick />` is not mounted, mount it. [Check the install](/docs/install#check-the-install) tests this from code.
+- If `<Kotick />` is not mounted, mount it, as the [quick start](/docs/install#quick-start) shows.
 - If a component gives `machine.reducer` to `useReducer`, call `useMachineReducer` instead.
 - If a component imports a hook from `@xstate/react`, import it from `kotick/xstate`. The lint rule in [Prevent imports from @xstate/react](/docs/xstate#prevent-imports-from-xstatereact) finds these imports.
 - If the app creates an actor with `createActor()`, wrap the actor with `connect()`, as [Actors outside React](/docs/xstate#actors-outside-react) shows.

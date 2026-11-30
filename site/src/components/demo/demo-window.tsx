@@ -6,7 +6,7 @@ import { type FixturesInput, Kotick } from 'kotick';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';
-import { useIsApple } from '@/components/docs/shortcut';
+import { ForPlatform } from '@/components/docs/shortcut';
 import { OverlayDock } from '@/components/overlay-dock';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -26,7 +26,6 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
   const [view, setView] = useState<'preview' | 'code'>('preview');
   const [fileName, setFileName] = useState(source.files[0].name);
   const file = source.files.find(({ name }) => name === fileName) ?? source.files[0];
-  const toggleKeys = useIsApple() ? '⌥S' : 'Alt+S';
 
   return (
     <Tabs value={view} onValueChange={setView} render={<figure />} className="not-prose my-6 gap-2">
@@ -80,7 +79,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
             {apps[adapter]}
           </div>
           <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />}>
-            <p className="absolute right-16 bottom-8 m-0 translate-y-1/2 text-[0.8rem] text-muted-foreground">Click the bubble, or press {toggleKeys}.</p>
+            <p className="absolute right-16 bottom-8 m-0 translate-y-1/2 text-[0.8rem] text-muted-foreground">Click the bubble, or press <ForPlatform apple="⌥S" other="Alt+S" />.</p>
           </OverlayDock>
         </TabsContent>
         <TabsContent value="code" tabIndex={-1} className="absolute inset-0">
@@ -103,7 +102,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
               // The viewport, not the panel, is the stop for the Tab key. It scrolls with the arrow keys.
               <TabsContent key={name} value={name} tabIndex={-1} className="min-h-0">
                 <ScrollArea
-                  scrollbars="both"
+                  scrollbars="none"
                   className="size-full overflow-clip rounded-b-2xl"
                   viewportClassName="scroll-fade-xy overscroll-none focus-visible:ring-inset"
                 >

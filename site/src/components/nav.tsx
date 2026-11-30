@@ -5,13 +5,11 @@ import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/logo';
-import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -26,7 +24,7 @@ import {
 import type { NavEntry, NavItem, NavSection, Resource } from '@/site';
 
 const itemClassName =
-  'h-7.5 px-3 text-[0.8rem] font-medium text-secondary-foreground transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
+  'h-7.5 px-3 text-[0.8rem] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
 
 function NavGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -98,13 +96,13 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
   const { setOpenMobile } = useSidebar();
 
   return (
-    <Sidebar className="group-data-[side=left]:border-r-0">
-      <SidebarHeader className="mt-8 ml-5 flex-row items-center gap-2">
-        <Link href="/" aria-label="kotick home" className="w-fit rounded-sm" onClick={() => setOpenMobile(false)}>
+    <Sidebar className="top-bar h-[calc(100svh-var(--spacing-bar))] group-data-[side=left]:border-r-0">
+      <SidebarHeader className="h-bar shrink-0 flex-row items-center gap-2 border-b px-4 py-0 md:hidden">
+        <Link href="/" aria-label="kotick home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
           <Logo className="size-5" />
         </Link>
         <Separator orientation="vertical" className="mx-0.5 bg-input data-vertical:h-4 data-vertical:self-center" />
-        <span className="text-sm font-medium text-muted-foreground">Docs</span>
+        <span className="text-sm text-muted-foreground">Docs</span>
       </SidebarHeader>
       <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-6 px-2 pt-4 pb-10">
         <SidebarGroup className="py-0">
@@ -141,9 +139,6 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
           ))}
         </NavGroup>
       </SidebarContent>
-      <SidebarFooter className="px-7 pt-2 pb-4">
-        <ThemeSwitcher />
-      </SidebarFooter>
     </Sidebar>
   );
 }

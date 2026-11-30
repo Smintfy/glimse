@@ -1,7 +1,9 @@
 'use client';
 
+import { InfoIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useAdapter } from '@/components/docs/adapter-tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkout as ReducerCheckout } from '@/demo/checkout/reducer/checkout';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
@@ -99,10 +101,13 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
           This demo has a <Link href={fixturesHref}>fixture</Link> for each state, so each state has data for a
           preview.
         </p>
-        <p className="border-l-2 border-muted-foreground/30 px-4 py-3 text-sm text-muted-foreground">
-          This site builds kotick in development mode for the demo. In your production build,{' '}
-          <code>&lt;Kotick /&gt;</code> renders nothing.
-        </p>
+        <Alert className="my-6">
+          <InfoIcon />
+          <AlertDescription>
+            This site builds kotick in development mode for the demo. In your production build,{' '}
+            <code>&lt;Kotick /&gt;</code> renders nothing.
+          </AlertDescription>
+        </Alert>
       </div>
     </>
   );
