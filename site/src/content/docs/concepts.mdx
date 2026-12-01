@@ -131,7 +131,7 @@ A component with one flag, such as a menu that is open or closed, does not need 
 
 An instance is one copy of a machine that runs in the app. With `kotick/reducer`, each component that calls `useMachineReducer` is an instance, and the real state stays in React's `useReducer`. With `kotick/xstate`, each actor is an instance. XState makes an actor when the app starts a machine. The actor runs the machine and keeps its current state.
 
-The panel groups the instances by machine id, such as `checkout`. Each instance of a machine has a number: `checkout · 1`, `checkout · 2`. A list that renders one machine per row has one instance per row.
+The panel groups the instances by machine id, such as `checkout`. When a machine has more than one instance, each instance has a number: `checkout 1`, `checkout 2`. One instance of a machine has no number. A list that renders one machine per row has one instance per row.
 
 One registry holds the instances of both adapters, so the machine ids of `kotick/reducer` and `kotick/xstate` share one namespace. Give each machine an id that no other machine on the page has. Two machines with the same id show as one machine in the panel, and they share recordings and fixtures.
 
@@ -154,7 +154,7 @@ Each adapter adds its own rules. See [previews of reducer machines](/docs/reduce
 
 ## Blocked events
 
-Events that the UI sends to a previewed instance do not reach the machine. The panel logs each one with the state that the UI showed. Use the log to see what a button does in a state that is hard to visit in the app.
+Events that the UI sends to a previewed instance do not reach the machine. The **Events** tab of the panel lists each one with the state that the UI showed. Use the log to see what a button does in a state that is hard to visit in the app.
 
 ## Context for a preview
 
@@ -164,7 +164,7 @@ A machine keeps data with its state, such as the items in a cart. XState calls t
 2. **Fixture.** Context that you wrote with `defineFixtures()`. See [Fixtures](/docs/fixtures).
 3. **Live.** The current context of the real instance. It fits the state that the instance is in, and often does not fit the other states. A reducer machine uses it only for its current state. An XState machine uses it for each state, and kotick logs a warning.
 
-The state tree marks each state with the context that it has. In the panel, you can change the context source of each preview.
+The state tree marks each state that has a recording with **R**, and each state that has a fixture with **F**. On the **Context** tab of the panel, you can change the context source of a preview.
 
 ## Choose an adapter
 

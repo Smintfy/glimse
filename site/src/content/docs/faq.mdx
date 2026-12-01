@@ -13,7 +13,7 @@ Only through your components. During a preview, kotick blocks the events that th
 
 ## Why does a preview show the wrong data?
 
-For an XState machine, the state had no recording and no fixture, so the preview uses the live context. The console shows a warning, and the state tree marks the state. Visit the state once in the real app, or write a [fixture](/docs/fixtures) for it.
+For an XState machine, the state had no recording and no fixture, so the preview uses the live context. The console shows a warning, and the **Context** tab of the panel shows a note. Visit the state once in the real app, or write a [fixture](/docs/fixtures) for it.
 
 A reducer machine does not use the live context for another state. The panel greys out such a state until it has a recording or a fixture.
 
