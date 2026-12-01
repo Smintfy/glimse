@@ -34,6 +34,12 @@ export function StatesTab(props: StatesTabProps) {
   const override = props.snapshot.overrides[instance.key];
   const scrollerRef = useRef<HTMLDivElement>(null);
   useReveal(scrollerRef, instance.key);
+  const releasable = Object.keys(props.snapshot.overrides).length > 0;
+
+  // Release all takes its height from the scroll area when the first preview starts. The row that the user clicked stays in view.
+  useIsomorphicLayoutEffect(() => {
+    if (releasable) scrollerRef.current?.querySelector('[role="treeitem"][tabindex="0"]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [releasable]);
 
   if (props.nodes.length === 0) {
     return (
