@@ -9,10 +9,11 @@
   color-scheme: dark !important;
   font-size: 24px !important;
   /* Shadow roots inherit custom properties. */
-  --kotick-bg: hotpink;
-  --kotick-fg: lime;
-  --kotick-accent: orange;
-  --kotick-border: red;
+  --surface: hotpink;
+  --text: lime;
+  --blue: orange;
+  --fill: red;
+  --row: 60px;
 }
 
 html,
