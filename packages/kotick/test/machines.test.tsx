@@ -136,7 +136,7 @@ function madeIdWarning(id: string) {
   );
 }
 
-test('lists each machine once, in registration order, and its instances as "machine · n"', async () => {
+test('lists each machine once, in registration order, and its instances as "machine n"', async () => {
   // connect() registers an actor that runs outside React at once, before any component mounts.
   const app = createToggleMachine('app');
   connect(start(app));
@@ -163,19 +163,19 @@ test('lists each machine once, in registration order, and its instances as "mach
   }).toEqual({
     first: {
       machine: app.id,
-      instances: [`${app.id} · 1`],
-      instance: `${app.id} · 1`,
+      instances: [app.id],
+      instance: app.id,
       machines: [...rows, `${toggle.id} · 2 instances`],
     },
     toggles: {
       machine: toggle.id,
-      instances: [`${toggle.id} · 1`, 'Second toggle · 2'],
-      instance: `${toggle.id} · 1`,
+      instances: [`${toggle.id} 1`, 'Second toggle 2'],
+      instance: `${toggle.id} 1`,
     },
     previewed: {
       machine: toggle.id,
-      instances: [`${toggle.id} · 1`, 'Second toggle · 2 ●'],
-      instance: 'Second toggle · 2',
+      instances: [`${toggle.id} 1`, 'Second toggle 2 ●'],
+      instance: 'Second toggle 2',
       shown: ['off', 'on'],
       machines: [...rows, `${toggle.id} · 2 instances · previewing`],
     },
@@ -206,10 +206,10 @@ test('rows come and go as their components mount and unmount, and keep the order
   await flush();
   steps.push(seen());
   expect(steps).toEqual([
-    { previewing: '', instances: ['B · 1', 'C · 2'] },
-    { previewing: '', instances: ['B · 1', 'C · 2', 'A · 3'] },
-    { previewing: '1', instances: ['B · 1 ●', 'C · 2', 'A · 3'] },
-    { previewing: '', instances: ['C · 1', 'A · 2'] },
+    { previewing: '', instances: ['B 1', 'C 2'] },
+    { previewing: '', instances: ['B 1', 'C 2', 'A 3'] },
+    { previewing: '1', instances: ['B 1 ●', 'C 2', 'A 3'] },
+    { previewing: '', instances: ['C 1', 'A 2'] },
     { previewing: '', instances: [] },
   ]);
 });
@@ -254,7 +254,7 @@ test('islands that hydrate as roots of their own get keys of their own, so each 
   }).toEqual({
     previewed: { keys: ['key 1', 'key 2'], shown: ['on', 'off'] },
     hydrated: { keys: ['key 1', 'key 2', 'key 3'], shown: ['on', 'off', 'off'] },
-    unmounted: { instances: ['A · 1 ●', 'C · 2'], keys: ['key 1', 'key 3'] },
+    unmounted: { instances: ['A 1 ●', 'C 2'], keys: ['key 1', 'key 3'] },
     recoverable: [],
   });
 });
@@ -277,7 +277,7 @@ test('a child machine opens from its parent read-only, and an instance of it tha
 
   await show(parent.id);
   const atParent = family();
-  await clickButton('load · 1');
+  await clickButton('load 1');
   const atChild = { ...machinePage(), family: family() };
   await clickLeaf('failed');
   const clicked = panel().previewed;
@@ -292,19 +292,19 @@ test('a child machine opens from its parent read-only, and an instance of it tha
     shown: shown(fetcher.id),
     machines: await machines(),
   }).toEqual({
-    atParent: { hints: [], children: ['load · 1'], readOnly: [] },
+    atParent: { hints: [], children: ['load 1'], readOnly: [] },
     atChild: {
       machine: fetcher.id,
-      instances: ['load · 1', `${fetcher.id} · 2`],
-      instance: 'load · 1',
+      instances: ['load 1', `${fetcher.id} 2`],
+      instance: 'load 1',
       family: {
-        hints: [`Child of ${parent.id} · 1. Child machines are listed read-only.`],
+        hints: [`Child of ${parent.id}. Child machines are listed read-only.`],
         children: [],
         readOnly: ['loading', 'failed'],
       },
     },
     clicked: [],
-    instances: ['load · 1', `${fetcher.id} · 2 ●`],
+    instances: ['load 1', `${fetcher.id} 2 ●`],
     shown: 'failed',
     machines: [parent.id, `${fetcher.id} · 2 instances · previewing`],
   });
@@ -337,7 +337,7 @@ describe('editing a machine, as Fast Refresh does', () => {
       machines: await machines(),
     }).toEqual({
       previewing: '1',
-      instances: ['First · 1 ●', 'Second · 2'],
+      instances: ['First 1 ●', 'Second 2'],
       previewed: ['paying.card.error'],
       shown: [
         { paying: { card: 'error', shipping: 'standard' } },
@@ -469,7 +469,7 @@ describe('machine ids', () => {
     await release(machine.id);
     expect({ relabeled, released: shown('lamp') }).toEqual({
       relabeled: {
-        instances: ['After · 1 ●', 'Other · 2'],
+        instances: ['After 1 ●', 'Other 2'],
         key,
         previewed: ['on'],
         shown: 'on',
@@ -548,10 +548,10 @@ test('content that Suspense hides stays listed in its place, previewed and recor
     before: { off: ['recorded'], on: ['none'] },
     hidden: {
       fallback: 'Loading the dialog',
-      instances: ['Hidden · 1 ●', 'Observed · 2', 'Outside · 3'],
+      instances: ['Hidden 1 ●', 'Observed 2', 'Outside 3'],
       marks: { off: ['recorded'], on: ['recorded'] },
     },
-    revealed: { instances: ['Hidden · 1 ●', 'Observed · 2', 'Outside · 3'], shown: ['on', 'off'], observed: 'on' },
+    revealed: { instances: ['Hidden 1 ●', 'Observed 2', 'Outside 3'], shown: ['on', 'off'], observed: 'on' },
   });
 });
 
@@ -576,7 +576,7 @@ test('a second copy of the package registers its machines with the page, so the 
 
   await preview(machine.id, ['on'], { nth: 2 });
   expect({ instances: instances(), shown: [shown('First copy'), shown('Second copy')] }).toEqual({
-    instances: ['First copy · 1', 'Second copy · 2 ●'],
+    instances: ['First copy 1', 'Second copy 2 ●'],
     shown: ['off', 'on'],
   });
 });

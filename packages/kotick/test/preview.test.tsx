@@ -326,7 +326,7 @@ describe('instances', () => {
       note: 'typed before the preview',
       previewed: ['paying.card.error'],
       previewing: '1',
-      instances: [`${machine.id} · 1`, `${machine.id} · 2 ●`],
+      instances: [`${machine.id} 1`, `${machine.id} 2 ●`],
     });
   });
 });
@@ -491,7 +491,7 @@ describe('parallel regions', () => {
       inside: {
         shown: { value: { paying: { card: 'error', shipping: 'express' } }, context: { step: 2, note: 'none' } },
         panel: {
-          instance: `${machine.id} · 1`,
+          instance: machine.id,
           previewed: ['paying.card.error'],
           filled: ['paying.shipping.express'],
           source: 'live',
@@ -572,7 +572,7 @@ describe('an actor that moves on during a preview', () => {
     expect({ shown: shown(), panel: panel() }).toEqual({
       shown: { value: { paying: { card: 'error', shipping: 'standard' } }, context: { step: 1, note: 'none' } },
       panel: {
-        instance: `${machine.id} · 1`,
+        instance: machine.id,
         previewed: ['paying.card.error'],
         filled: ['paying.shipping.standard'],
         source: 'live',
@@ -696,7 +696,7 @@ describe('an actor read outside React', () => {
       live: { status: 'active', matches: ['shopping'], tags: ['editable'], can: ['ADD'] },
       paid: { status: 'done', value: 'paid', output: { total: 6 } },
       real: { status: 'active', value: 'shopping', canPay: false },
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
     });
   });
 
@@ -942,7 +942,7 @@ describe('a machine that Fast Refresh replaces', () => {
         source: 'fixture',
         context: { note: 'gift fixture' },
       },
-      rows: [`CONFIRM · ${id} · 1 · in paying.card.error, paying.shipping.standard, paying.gift.none`],
+      rows: [`CONFIRM · ${id} · in paying.card.error, paying.shipping.standard, paying.gift.none`],
     });
   });
 });

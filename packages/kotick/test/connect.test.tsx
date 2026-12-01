@@ -109,7 +109,7 @@ test('an actor started outside React and connected is listed, and its preview sh
   expect({ listed, previewing, released: shown() }).toEqual({
     listed: {
       machines: [machine.id],
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
       shown: { value: 'cart', items: 1 },
     },
     previewing: { value: { payment: 'error' }, items: 1 },
@@ -128,7 +128,7 @@ describe('options', () => {
     const named = instances();
     expect({ machines: await machines(), instances: named, shown: shown() }).toEqual({
       machines: [`${id} · previewing`],
-      instances: ['Header cart · 1'],
+      instances: ['Header cart'],
       shown: { value: { payment: 'error' }, items: 0 },
     });
   });
@@ -143,7 +143,7 @@ describe('several actors of one machine', () => {
 
     await preview(machine.id, ['payment.error'], { nth: 2 });
     expect({ instances: instances(), keys: new Set(instanceKeys()).size }).toEqual({
-      instances: [`${machine.id} · 1`, `${machine.id} · 2 ●`],
+      instances: [`${machine.id} 1`, `${machine.id} 2 ●`],
       keys: 2,
     });
   });
@@ -168,7 +168,7 @@ describe('the same actor connected again', () => {
       isActor: true,
       again: true,
       returned: true,
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
       warnings: [],
     });
   });
@@ -249,7 +249,7 @@ describe('an actor connected before it starts', () => {
       checkout.send({ type: 'ADD' });
     });
     expect({ instances: listed, returned: started === checkout, shown: shown(), keys: instanceKeys() }).toEqual({
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
       returned: true,
       shown: { value: 'cart', items: 1 },
       keys,
@@ -314,7 +314,7 @@ describe('an actor that a hook runs', () => {
     expect({ returned, machines: rows, instances: instances(), warnings: output.warn }).toEqual({
       returned: [true, true, true, true],
       machines: [machine.id],
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
       warnings: [HOOK_ACTOR_WARNING],
     });
   });

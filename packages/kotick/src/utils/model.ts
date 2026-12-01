@@ -5,6 +5,11 @@ import type { DataAvailability, MachineHandle, StateNodeInfo } from '../types';
 export interface InstanceEntry {
   key: string;
   handle: MachineHandle;
+  /** The label that the app gave, or else the id of the machine. */
+  name: string;
+  /** The place among the instances of the machine. Undefined when the machine has one instance, which needs no number. */
+  ordinal: number | undefined;
+  /** The name and the number as plain text, such as `toast 2`, for a place that takes only text. */
   label: string;
 }
 
@@ -16,27 +21,32 @@ export interface MachineGroup {
 
 /** In the order that each machine id first registered. */
 export function groupMachines(handles: readonly MachineHandle[]): MachineGroup[] {
-  const groups = new Map<string, MachineGroup>();
+  const members = new Map<string, MachineHandle[]>();
 
   for (const handle of handles) {
-    let group = groups.get(handle.machineId);
+    const group = members.get(handle.machineId);
 
-    if (!group) {
-      group = { machineId: handle.machineId, instances: [], childrenOnly: true };
-      groups.set(handle.machineId, group);
-    }
-
-    const ordinal = group.instances.length + 1;
-    group.instances.push({
-      key: toInstanceKey(handle.machineId, handle.instanceId),
-      handle,
-      label: `${handle.label ?? handle.machineId} · ${ordinal}`,
-    });
-
-    if (handle.parentKey === undefined) group.childrenOnly = false;
+    if (group) group.push(handle);
+    else members.set(handle.machineId, [handle]);
   }
 
-  return [...groups.values()];
+  return [...members].map(([machineId, group]) => ({
+    machineId,
+    instances: group.map((handle, index) => entryOf(handle, group.length > 1 ? index + 1 : undefined)),
+    childrenOnly: group.every((handle) => handle.parentKey !== undefined),
+  }));
+}
+
+function entryOf(handle: MachineHandle, ordinal: number | undefined): InstanceEntry {
+  const name = handle.label ?? handle.machineId;
+
+  return {
+    key: toInstanceKey(handle.machineId, handle.instanceId),
+    handle,
+    name,
+    ordinal,
+    label: ordinal === undefined ? name : `${name} ${ordinal}`,
+  };
 }
 
 export type PanelPage =

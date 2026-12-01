@@ -145,7 +145,7 @@ test('events sent during a preview are blocked and listed, newest first, and rea
   await release(machine.id);
   const released = shown();
   await press('Pay');
-  const rows = [`FAIL · ${machine.id} · 1 · in error · {"note":"card declined"}`, `PAY · ${machine.id} · 1 · in error`];
+  const rows = [`FAIL · ${machine.id} · in error · {"note":"card declined"}`, `PAY · ${machine.id} · in error`];
   expect({ empty, blocked, released, after: { shown: shown(), rows: eventLog().rows }, warnings: output.warn }).toEqual({
     empty: { count: '', rows: [], clear: 'hidden' },
     blocked: {
@@ -172,7 +172,7 @@ test('Clear empties the list, and events blocked later start a new one', async (
     cleared: { count: '', rows: [], clear: 'hidden' },
     later: {
       count: '1',
-      rows: [`FAIL · ${machine.id} · 1 · in error · {"note":"card declined"}`],
+      rows: [`FAIL · ${machine.id} · in error · {"note":"card declined"}`],
       clear: 'shown',
     },
   });
@@ -189,13 +189,13 @@ test('an event sent again right after the same one shows once, with a count', as
   await press('Fail');
   await press('Pay');
   expect({ repeated, apart: eventLog() }).toEqual({
-    repeated: { count: '2', rows: [`PAY ×2 · ${machine.id} · 1 · in error`], clear: 'shown' },
+    repeated: { count: '2', rows: [`PAY ×2 · ${machine.id} · in error`], clear: 'shown' },
     apart: {
       count: '4',
       rows: [
-        `PAY · ${machine.id} · 1 · in error`,
-        `FAIL · ${machine.id} · 1 · in error · {"note":"card declined"}`,
-        `PAY ×2 · ${machine.id} · 1 · in error`,
+        `PAY · ${machine.id} · in error`,
+        `FAIL · ${machine.id} · in error · {"note":"card declined"}`,
+        `PAY ×2 · ${machine.id} · in error`,
       ],
       clear: 'shown',
     },
@@ -217,7 +217,7 @@ describe('the limit', () => {
       await flush();
     };
 
-    const row = (n: number) => `FAIL · ${machine.id} · 1 · in error · {"note":"#${n}"}`;
+    const row = (n: number) => `FAIL · ${machine.id} · in error · {"note":"#${n}"}`;
 
     const newest = (from: number, to: number) =>
       Array.from({ length: to - from + 1 }, (_, offset) => row(to - offset));
@@ -288,7 +288,7 @@ describe('events from another actor', () => {
     await release(machine.id);
     await ping();
     expect({ blocked, delivered: real.getSnapshot().value }).toEqual({
-      blocked: { rows: [`PAY · ${machine.id} · 1 · in error`], real: 'editing' },
+      blocked: { rows: [`PAY · ${machine.id} · in error`], real: 'editing' },
       delivered: 'processing',
     });
   });

@@ -155,13 +155,13 @@ test('an invoked child is listed under its parent while the invoking state is ac
   const paused = panel().context;
   await send(actor, { type: 'CLOSE' });
   expect({ idle, busy, child, paused, closed: { shown: shownMachine(), machines: await machines() } }).toEqual({
-    idle: { instance: `${parent.id} · 1`, children: [], machines: [parent.id] },
+    idle: { instance: parent.id, children: [], machines: [parent.id] },
     busy: {
-      instance: `${parent.id} · 1`,
-      children: ['job · 1'],
+      instance: parent.id,
+      children: ['job'],
       machines: [parent.id, `${worker.id} · child`],
     },
-    child: { instance: 'job · 1', children: [], hint: `Child of ${parent.id} · 1. ${READ_ONLY}` },
+    child: { instance: 'job', children: [], hint: `Child of ${parent.id}. ${READ_ONLY}` },
     paused: ['progress: 50'],
     closed: { shown: 'none', machines: [parent.id] },
   });
@@ -223,9 +223,9 @@ describe('grandchildren', () => {
     await send(systemActor(actor, 'task'), { type: 'FINISH', result: 'shipped' });
     hidePage();
     expect({ atWizard, atStep, atTask, listed, finished: await machines(), stored: storedEntries(task.id) }).toEqual({
-      atWizard: { hint: '', children: ['step · 1'] },
-      atStep: { hint: `Child of ${wizard.id} · 1. ${READ_ONLY}`, children: ['task · 1'] },
-      atTask: { hint: `Child of step · 1. ${READ_ONLY}`, children: [] },
+      atWizard: { hint: '', children: ['step'] },
+      atStep: { hint: `Child of ${wizard.id}. ${READ_ONLY}`, children: ['task'] },
+      atTask: { hint: `Child of step. ${READ_ONLY}`, children: [] },
       listed: [wizard.id, `${step.id} · child`, `${task.id} · child`],
       finished: [wizard.id],
       stored: [
@@ -357,7 +357,7 @@ describe('a child that fails', () => {
     expect({ running, failed, retried, failedOnStart, ticked }).toEqual({
       running: listed,
       failed: { value: 'failed', machines: [supervisor.id] },
-      retried: [listed, ['job · 1'], ['inner · 1']],
+      retried: [listed, ['job'], ['inner']],
       failedOnStart: { value: 'failed', machines: [supervisor.id] },
       ticked: { values: ['tock', 'tock'], machines: [supervisor.id] },
     });

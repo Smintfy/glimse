@@ -419,7 +419,7 @@ describe('the state tree', () => {
       rows: treeRows(),
       leaves: leaves(),
     }).toEqual({
-      label: `States of ${machine.id} · 1`,
+      label: `States of ${machine.id}`,
       rows: [
         'cart',
         'payment',
@@ -609,7 +609,7 @@ describe('Copy JSON', () => {
         copied: [
           json({
             machine: machine.id,
-            instance: `${machine.id} · 1`,
+            instance: machine.id,
             leaves: ['shipping.standard', 'payment.editing'],
             preview: null,
             context: { note: 'live' },
@@ -621,7 +621,7 @@ describe('Copy JSON', () => {
         copied: [
           json({
             machine: machine.id,
-            instance: `${machine.id} · 1`,
+            instance: machine.id,
             leaves: ['payment.error', 'shipping.standard'],
             preview: { requested: ['payment.error'], source: 'live' },
             context: { note: 'live' },

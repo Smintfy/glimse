@@ -96,14 +96,14 @@ test('an event that the UI sends during a preview is blocked and logged with the
   await press('order: retry');
 
   expect({ blocked, released, sentAgain: { shown: shownOrder(), rows: blockedEvents() } }).toEqual({
-    blocked: { shown: { status: 'idle' }, rows: [`RETRY · ${machine.id} · 1 · in idle`] },
+    blocked: { shown: { status: 'idle' }, rows: [`RETRY · ${machine.id} · in idle`] },
     // The real state handles RETRY, so a blocked RETRY that reached the real machine shows here as `loading`.
     released: {
       shown: { status: 'error', orderId: 'o1', message: 'declined' },
-      rows: [`RETRY · ${machine.id} · 1 · in idle`],
+      rows: [`RETRY · ${machine.id} · in idle`],
       effects: ['start o1', 'cleanup o1'],
     },
-    sentAgain: { shown: { status: 'loading', orderId: 'o1' }, rows: [`RETRY · ${machine.id} · 1 · in idle`] },
+    sentAgain: { shown: { status: 'loading', orderId: 'o1' }, rows: [`RETRY · ${machine.id} · in idle`] },
   });
 });
 

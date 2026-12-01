@@ -129,7 +129,7 @@ test('after the app stopped a hook actor during a preview, nothing previews the 
   expect({ later, released: both() }).toEqual({
     later: {
       shown: { upload: 'stopped:uploading', reader: 'stopped:uploading' },
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
       previewed: ['paused'],
     },
     released: { upload: 'stopped:uploading', reader: 'stopped:uploading' },
