@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type RefObject } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { useFullText } from '../hooks/use-full-text';
 import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
@@ -9,7 +9,7 @@ import { Hinted } from './tip';
 
 interface PanelProps {
   id: string;
-  panelRef: RefObject<HTMLElement | null>;
+  panelRef: Ref<HTMLElement>;
   page: PanelPage['kind'];
   /** The panel is in its exit transition. */
   closing: boolean;
@@ -19,7 +19,7 @@ interface PanelProps {
 }
 
 export function Panel(props: PanelProps) {
-  const { full, handlers } = useFullText(props.panelRef);
+  const { full, handlers } = useFullText();
 
   return (
     // Focus lands on the panel only as a fallback, and the controls inside show where it is.

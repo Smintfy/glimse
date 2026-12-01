@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { moveIndex, moveOf } from '../utils/shortcut';
 
 interface CountProps {
@@ -89,8 +89,14 @@ export function Empty({ icon, title, children }: EmptyProps) {
 const THUMB_LEAST = 24;
 const THUMB_INSET = 4;
 
+/** A ref for the `scrollerRef` of a Scroller, so that its owner can read the scroll area. */
+export function useScrollerRef() {
+  return useRef<HTMLDivElement>(null);
+}
+
 interface ScrollerProps {
-  scrollerRef?: RefObject<HTMLDivElement | null>;
+  // The type of a ref object differs between React 18 and React 19, so it comes from the hook.
+  scrollerRef?: ReturnType<typeof useScrollerRef>;
   children: ReactNode;
 }
 
@@ -99,7 +105,7 @@ interface ScrollerProps {
  * The scrollbar of the system takes width from the rows in a browser that draws it, so the area hides that scrollbar.
  */
 export function Scroller({ scrollerRef, children }: ScrollerProps) {
-  const own = useRef<HTMLDivElement>(null);
+  const own = useScrollerRef();
   const ref = scrollerRef ?? own;
   const thumbRef = useRef<HTMLSpanElement>(null);
 

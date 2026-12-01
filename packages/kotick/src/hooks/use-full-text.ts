@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import { hasKeyboardFocus } from '../utils/focus';
 import { isElement } from '../utils/shortcut';
 
@@ -38,7 +38,7 @@ function markOf(target: EventTarget | null): HTMLElement | undefined {
  * The tip is in the panel and not in the scroll area of the row, so the area does not cut it.
  * Put the handlers on the panel, and mark each element that can be cut with `data-full`.
  */
-export function useFullText(panelRef: RefObject<HTMLElement | null>) {
+export function useFullText() {
   const [full, setFull] = useState<FullText>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hovered = useRef<HTMLElement>(undefined);
@@ -51,11 +51,10 @@ export function useFullText(panelRef: RefObject<HTMLElement | null>) {
     setFull(undefined);
   }
 
-  function show(mark: HTMLElement | undefined, wait: number): void {
+  function show(panel: HTMLElement, mark: HTMLElement | undefined, wait: number): void {
     clearTimeout(timer.current);
-    const panel = panelRef.current;
 
-    if (!panel || !mark || mark.scrollWidth <= mark.clientWidth) {
+    if (!mark || mark.scrollWidth <= mark.clientWidth) {
       setFull(undefined);
 
       return;
@@ -86,14 +85,14 @@ export function useFullText(panelRef: RefObject<HTMLElement | null>) {
       if (mark === hovered.current || event.pointerType === 'touch') return;
       hovered.current = mark;
       setFull(undefined);
-      show(mark, REST_MS);
+      show(event.currentTarget, mark, REST_MS);
     },
     onPointerLeave: hide,
     onPointerDown: hide,
     // The row moves under the tip when its area scrolls.
     onScrollCapture: hide,
     onFocus(event: FocusEvent<HTMLElement>): void {
-      if (hasKeyboardFocus(event.target)) show(markOf(event.target), 0);
+      if (hasKeyboardFocus(event.target)) show(event.currentTarget, markOf(event.target), 0);
     },
     onBlur: hide,
   };

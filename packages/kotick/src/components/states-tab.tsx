@@ -1,9 +1,9 @@
-import { Fragment, useRef, type CSSProperties, type RefObject } from 'react';
+import { Fragment, type CSSProperties, type RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { DataAvailability, Override, RegistrySnapshot, StateNodeInfo } from '../types';
 import type { InstanceEntry, StateWarnings } from '../utils/model';
 import { ChevronIcon, ChildIcon, LockIcon, WarnIcon } from './icons';
-import { Dot, InstanceLabel, Note, Scroller, type DotState } from './kit';
+import { Dot, InstanceLabel, Note, Scroller, useScrollerRef, type DotState } from './kit';
 import { ReleaseFooter } from './release';
 import { Tip } from './tip';
 
@@ -32,7 +32,7 @@ interface StatesTabProps {
 export function StatesTab(props: StatesTabProps) {
   const { instance, canPreview, parent, childInstances, warnings } = props;
   const override = props.snapshot.overrides[instance.key];
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useScrollerRef();
   useReveal(scrollerRef, instance.key);
   const releasable = Object.keys(props.snapshot.overrides).length > 0;
 
