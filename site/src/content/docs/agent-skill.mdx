@@ -255,7 +255,7 @@ export function DevTools() {
 
 That check is for Vite. In Next.js and other bundlers, use `process.env.NODE_ENV !== 'production'`. Do not use `process.env` in Vite, because a default Vite app does not have the Node.js types.
 
-A file with sets for both adapters imports one `defineFixtures` under another name, for example `import { defineFixtures as defineReducerFixtures } from 'kotick/reducer'`. In the panel, **Copy context** copies the shown state as JSON. For a reducer machine, the JSON is a fixture. For an XState machine, it is the value of `context`.
+A file with sets for both adapters imports one `defineFixtures` under another name, for example `import { defineFixtures as defineReducerFixtures } from 'kotick/reducer'`. On the **Context** tab of a machine page, **Copy context** copies the shown state as JSON. For a reducer machine, the JSON is a fixture. For an XState machine, it is the value of `context`.
 
 ## Next.js
 
@@ -301,12 +301,18 @@ Call `useMachineReducer`, the hooks of `kotick/xstate`, and `createActorContext(
 2. If you can control a browser, open the app in development, and run this in the page. The result is the list of machine ids, such as `['search']`. Each machine must be in it.
 
    ```js
-   const shadow = document.querySelector('[data-kotick-root]')?.shadowRoot;
-   shadow.querySelector('button[aria-label^="Kotick"]').click();
-   [...shadow.querySelectorAll('[data-machine]')].map((row) => row.getAttribute('data-machine'));
+   (async () => {
+     const shadow = document.querySelector('[data-kotick-root]')?.shadowRoot;
+     shadow.querySelector('button[aria-label^="Kotick"]').click();
+     await new Promise((resolve) => setTimeout(resolve, 300));
+
+     return [...shadow.querySelectorAll('[data-machine]')].map((row) => row.getAttribute('data-machine'));
+   })();
    ```
 
-   If `shadow` is `undefined`, `<Kotick />` is not mounted, or the page is from a production build. The panel keeps its open state in `localStorage` under `kotick:ui`, so the click can close it. To start with a closed panel, remove that key and reload the page.
+   The script waits after the click, because the panel renders after the script gives control back to the page. If the script fails because `shadow` is `undefined`, `<Kotick />` is not mounted, or the page is from a production build.
+
+   The closed overlay is a tile, and the click opens its toolbar and the panel on the machine list. The overlay keeps its state in `localStorage` under `kotick:ui`: the open toolbar, a hidden panel, and the machine whose page the panel shows. So the click can close the toolbar, and the panel can open on a machine page, which has no list. To start with the closed tile, remove that key and reload the page.
 3. If you changed a component into a machine, do the steps in [Check a changed component](#check-a-changed-component).
 4. Read the browser console. kotick writes nothing when it works. Each message that starts with `[kotick]` tells you about a problem. If you cannot read the console, tell the user that you did not check it.
 
@@ -348,15 +354,18 @@ To check a preview, drive the panel from a script in the page. These selectors a
 
 | Selector | What it is |
 |---|---|
-| `button[aria-label^="Kotick"]` | The bubble. Click it to open or close the panel. `aria-expanded` is `"true"` when the panel is open. |
-| `button[data-machine]` | A row of the machine list. `data-machine` holds the machine id. Click it to show the states of the machine. |
-| `button[aria-label="Back"]` | Goes back to the machine list. |
-| `[data-leaf]` | A state of the shown machine. `data-leaf` holds the leaf id, such as `payment.error`. Click it to preview the state, and click it again to release the preview. A previewed state has `aria-selected="true"`. |
-| `[data-leaf] [data-kind]` | The data of a state. `data-kind` is `recorded`, `fixture`, or `none`. |
-| `[data-testid="kotick-json"]` | The context of the shown state. |
-| `[data-part="log-entry"]` | A row of the blocked events, the events that the UI sent during a preview. |
+| `button[aria-label^="Kotick"]` | The tile, and the **Close** button of the open toolbar. Click it to open the toolbar and the panel, or to close them. `aria-expanded` is `"true"` while the toolbar is open, also when the panel is hidden. |
+| `section[aria-label="Kotick"]` | The panel. It is in the shadow root only while it shows. `data-page` is `machines` for the machine list, `machine` for a machine page, or `settings`. |
+| `button[aria-label="Machines"]` | The **Machines** tool of the open toolbar. Click it to hide the panel, or to show it again. On the settings page, it shows the machines again. `aria-pressed` is `"true"` while the panel shows the machine list or a machine page. |
+| `button[data-machine]` | A row of the machine list. `data-machine` holds the machine id. Click it to open the page of the machine. |
+| `button[aria-label="Back"]` | Goes back from a machine page to the machine list. |
+| `[role="tab"]` | A tab of a machine page. `data-tab` is `states`, `context`, or `events`. Click a tab to show it. The shown tab has `aria-selected="true"`. The parts of the other tabs stay in the shadow root, so the selectors below work on each tab. |
+| `[data-leaf]` | A state of the shown machine, on the **States** tab. `data-leaf` holds the leaf id, such as `payment.error`. Click it to preview the state, and click it again to release the preview. A previewed state has `aria-selected="true"`. A state that has no data for a preview has `aria-disabled="true"`, and a click on it does nothing. |
+| `[data-leaf] [data-kind]` | The data of a state. `data-kind` is `recorded`, `fixture`, or `none`. A state with a recording and a fixture has one element for each. |
+| `[data-testid="kotick-json"]` | The context of the shown state, on the **Context** tab. |
+| `[data-part="log-entry"]` | A row of the blocked events, on the **Events** tab. These are the events that the UI sent during a preview. |
 
-During a preview, read the page to check that it shows the state. Then release the preview, so that the app shows the real state again.
+During a preview, read the page to check that it shows the state. Then release the preview, so that the app shows the real state again. The panel can be over the part of the page that you read or click. To move it out of the way, click `button[aria-label="Machines"]`, which hides the panel and keeps the preview.
 
 ## Tests
 
@@ -383,16 +392,16 @@ All props of `<Kotick />` are optional.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `position` | `'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'bottom-right'` | The corner of the bubble and the panel. |
-| `defaultOpen` | `boolean` | `false` | Opens the panel on the first visit. |
-| `shortcut` | `string \| false` | `'alt+s'` | The keys that open and close the panel, such as `ctrl+shift+d`. `false` turns it off. |
+| `position` | `'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'bottom-right'` | The corner of the tile, the toolbar, and the panel. |
+| `defaultOpen` | `boolean` | `false` | Opens the toolbar and the panel on the first visit. |
+| `shortcut` | `string \| false` | `'alt+s'` | The keys that open and close the toolbar and the panel, such as `ctrl+shift+d`. `false` turns it off. |
 | `fixtures` | `FixtureSet[]` or a loader | None | The fixture sets, or a function that imports them. |
 | `portalTarget` | `Element \| ShadowRoot` | `document.body` | The element that gets the overlay. Use `document.documentElement` when `body` has a `transform`, a `filter` or `contain`. |
 
 ## Limits of a preview
 
 - The real machine continues to run. When the user releases a preview, the app shows the real state at that time.
-- Events that the UI sends during a preview go to the event log of the panel, not to the machine.
+- Events that the UI sends during a preview go to the **Events** tab of the panel, not to the machine.
 - The machine effects of the previewed state do not run. For XState, these are invoked actors, delayed transitions, and entry actions. For a reducer machine, this is the `effect` of the state. Component effects that react to the state do run.
 - Child actors of an XState machine are listed under their parent, but they cannot be previewed. History states cannot be selected.
 - kotick checks only the name of a reducer state. A recording from before you added a field to a state does not have that field.

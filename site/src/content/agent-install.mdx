@@ -61,7 +61,7 @@ Tell the user only what you did and checked. If a step failed, tell the user whi
 
 - The adapter that you selected, and the files that you changed. If the machines of the app are not of the kind that the user named, tell the user that you connected them with their own adapter.
 - The machines that the panel lists.
-- How to open the panel. Click the bubble in the bottom-right corner, or press `Alt+S` (`⌥S` on macOS). Then select a machine, and select a state to preview it.
+- How to open the panel. Click the tile in the bottom-right corner, or press `Alt+S` (`⌥S` on macOS). Then select a machine, and select a state to preview it. Select the state again to release the preview.
 - Each step of <SkillSection name="Verify" /> that you could not do, such as reading the console.
 - Each side effect, such as a toast, that stays in an event handler. It runs during a preview, because kotick blocks only the event.
 - Each difference that stays after <SkillSection name="Check a changed component" /> in the skill. An example is an input that now ignores text during a submit.
@@ -70,10 +70,10 @@ If the prompt also asks for a task, such as a fixture for a state, do the task w
 
 ## If the app has no machine
 
-kotick shows only machines, so the panel is empty in an app without one. Set up kotick, and then offer to change the UI state of the app into machines:
+kotick shows only machines, so the panel lists no machine in an app without one. Set up kotick, and then offer to change the UI state of the app into machines:
 
 1. Do the steps in <SkillSection name="Verify" /> in the skill. The list of machine ids is empty.
 2. Find the components that keep a flow in their state. A flow is a set of `useState` values that together tell which step or status the UI shows, such as `step`, `isLoading`, `error`, and `isSubmitted`. Often a `useEffect` changes them after async work. Good candidates are a form that submits, a wizard, a dialog with steps, and a request with loading, error, and success states. A single toggle, the text of an input, and server data are not flows. Do not replace a global store, such as Redux or Zustand, unless the user asks.
-3. Stop, and answer the user. Tell the user that kotick is installed and mounted, and that the panel is empty because the app has no machine. Then list the candidates. For each candidate, give the file, the states of its machine, and the `useState` values and effects that the machine replaces. Ask which components to change into machines. If no component has a flow, tell the user that kotick has nothing to show yet.
+3. Stop, and answer the user. Tell the user that kotick is installed and mounted, and that the panel lists no machine because the app has none. Then list the candidates. For each candidate, give the file, the states of its machine, and the `useState` values and effects that the machine replaces. Ask which components to change into machines. If no component has a flow, tell the user that kotick has nothing to show yet.
 4. When the user answers, change each component that the user selected into a machine of the adapter from step 2. For `kotick/reducer`, do the steps in <SkillSection name="Convert useState values" /> in the skill. For `kotick/xstate`, install `xstate` and `@xstate/react` if the app does not have them, and do the steps in <SkillSection name="Write an XState machine" /> in the skill.
 5. Do steps 6 to 8.
