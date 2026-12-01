@@ -42,7 +42,7 @@ async function renderFigure(props: Omit<KotickFigureProps, 'position' | 'portalT
   return root;
 }
 
-/** What the open panel shows, read from the header, the machine rows, the leaves, the source, the context and Release all. */
+/** What the open panel shows, read from the header, the machine rows, the selected tab, the leaves, the source, the context and Release all. */
 function shown(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('section[aria-label="Kotick"]');
 
@@ -54,6 +54,7 @@ function shown(root: ShadowRoot) {
     title: text(panel.querySelector('h2')),
     header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(text),
     rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(text),
+    tab: panel.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.dataset.tab ?? 'none',
     leaves: Object.fromEntries(
       [...panel.querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
         leaf.dataset.leaf,
@@ -72,12 +73,14 @@ function shown(root: ShadowRoot) {
 // Each figure has its own registry, so the machines of the table can keep their ids.
 test.each([
   {
+    name: 'machine list',
     page: { kind: 'machines' },
     expected: {
       page: 'machines',
       title: 'Machines',
       header: ['2 machines', '/'],
       rows: ['checkout-figure', 'toggle-figure'],
+      tab: 'none',
       leaves: {},
       source: 'none',
       context: [],
@@ -85,12 +88,14 @@ test.each([
     },
   },
   {
+    name: 'page of a machine, with a preview',
     page: { kind: 'machine', machineId: 'checkout-figure', preview: { leaves: ['card.error'], source: 'fixture' } },
     expected: {
       page: 'machine',
       title: 'checkout-figure',
       header: [],
       rows: [],
+      tab: 'states',
       leaves: {
         'card.idle': ['recorded'],
         'card.error': ['fixture', 'previewed'],
@@ -103,19 +108,36 @@ test.each([
     },
   },
   {
+    name: 'Context tab of a machine',
+    page: { kind: 'machine', machineId: 'toggle-figure', tab: 'context' },
+    expected: {
+      page: 'machine',
+      title: 'toggle-figure',
+      header: [],
+      rows: [],
+      tab: 'context',
+      leaves: { off: ['recorded'], on: ['none'] },
+      source: 'none',
+      context: ['{}'],
+      release: '',
+    },
+  },
+  {
+    name: 'settings page',
     page: { kind: 'settings' },
     expected: {
       page: 'settings',
       title: 'Settings',
       header: [],
       rows: [],
+      tab: 'none',
       leaves: {},
       source: 'none',
       context: [],
       release: '',
     },
   },
-] satisfies { page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $page.kind page', async ({ page, expected }) => {
+] satisfies { name: string; page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $name', async ({ page, expected }) => {
   const checkout = createCheckoutMachine('checkout-figure');
   const fixtures = defineFixtures(checkout, { 'card.error': { context: { error: 'Card declined' } } });
   const root = await renderFigure({ page, machines: [checkout, createToggleMachine('toggle-figure')], fixtures: [fixtures] });
@@ -139,6 +161,7 @@ describe('with a reducer machine', () => {
       title: 'light-figure',
       header: [],
       rows: [],
+      tab: 'states',
       leaves: { red: ['recorded'], green: ['none'], broken: ['fixture', 'previewed'] },
       source: 'fixture',
       context: ['color: "broken"', 'reason: "Bulb out"'],

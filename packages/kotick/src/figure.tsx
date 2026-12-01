@@ -10,6 +10,7 @@ import { createRegistry, toInstanceKey } from './core/registry';
 import { createInstance } from './reducer/dev-hook';
 import type { MachineEvent, ReducerMachine } from './reducer/machine';
 import type { DataSource, FixtureSet, Position, Registry } from './types';
+import type { Tab } from './utils/model';
 import type { Settings, SettingsStore } from './utils/settings';
 import { isMachineActor } from './xstate/actor';
 import { createHandle, inspect } from './xstate/handle';
@@ -19,7 +20,7 @@ import { resolveMachineId } from './xstate/identity';
 export type FigurePage =
   | { kind: 'machines' }
   | { kind: 'settings' }
-  | { kind: 'machine'; machineId: string; preview?: { leaves: string[]; source?: DataSource } };
+  | { kind: 'machine'; machineId: string; tab?: Tab; preview?: { leaves: string[]; source?: DataSource } };
 
 export interface KotickFigureProps {
   /** Each XState machine gets one running actor, in its initial state. */
@@ -63,6 +64,7 @@ export function KotickFigure(props: KotickFigureProps): ReactNode {
         host={host}
         settings={scene.settings}
         defaultSubpage={props.page.kind === 'settings' ? 'settings' : undefined}
+        defaultTab={props.page.kind === 'machine' ? props.page.tab : undefined}
         defaultOpen
         shortcut={false}
         position={props.position}

@@ -35,6 +35,8 @@ interface OverlayProps extends KotickProps {
   settings: SettingsStore;
   /** Opens the panel on this page instead of the machine list or the stored machine. */
   defaultSubpage?: 'settings';
+  /** The tab that a machine page shows first, instead of the states. */
+  defaultTab?: Tab;
 }
 
 export function Overlay(props: OverlayProps) {
@@ -56,7 +58,7 @@ export function Overlay(props: OverlayProps) {
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
   const [instanceKey, setInstanceKey] = useState<string>();
-  const [tab, setTab] = useState<Tab>('states');
+  const [tab, setTab] = useState<Tab>(props.defaultTab ?? 'states');
   const page = pageToShow(panelShell, groups, { machineId: settings.machine, instanceKey, tab });
 
   const rootRef = useRef<HTMLDivElement>(null);
