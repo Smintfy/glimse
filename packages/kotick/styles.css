@@ -4,7 +4,7 @@
  */
 
 /* The properties layer is first, so a utility that sets a --tw-* property wins over its fallback. */
-@layer properties, theme, base, utilities;
+@layer properties, theme, base, dock, utilities;
 
 /* No preflight: it changes svg, button and img, and the reset in the base layer is all the overlay needs. */
 @import "tailwindcss/theme.css" layer(theme);
@@ -250,4 +250,1528 @@
 
 @utility glide {
   animation: kotick-glide 400ms;
+}
+
+/* The Dock design. It is in a layer under the utilities until each page of the panel has its classes. */
+@layer dock {
+  .root {
+    color-scheme: dark;
+
+    /* The fonts of the system. The overlay ships no font, so it adds no request and no weight to the page of the app. */
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+    /* Ten colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
+    --surface: #1e1e1e;
+    --text: #eaeaea;
+    --muted: #a8a8a8;
+
+    /*
+     * Three steps of the text color. They have no color of their own, so a step on a step is lighter than a step on the surface.
+     * A count on a row under the pointer shows for that reason.
+     * A line has the step of the fill, and an outline has the step of the strong fill.
+     */
+    --well: color-mix(in srgb, var(--text) 5%, transparent);
+    --fill: color-mix(in srgb, var(--text) 10%, transparent);
+    --fill-strong: color-mix(in srgb, var(--text) 20%, transparent);
+
+    --blue: #0c8ce9;
+    --warn: #f0b429;
+    --danger: #ff8177;
+    --tip: #000000;
+
+    --json-key: #c084fc;
+    --json-string: #4ade80;
+    --json-number: #60a5fa;
+
+    /*
+     * Three heights. Parts of one kind have one height: a row of a list, of the tree, of the events and of the settings, a tab
+     * and Release all. A control in a well: the source, a chip, an icon button. A line of the context.
+     */
+    --row: 28px;
+    --control: 24px;
+    --line: 20px;
+
+    /*
+     * One soft shadow under each surface, and a 1px line inside its edge.
+     * On a dark page the surface is close to the page in color, and the line shows where the surface ends.
+     * The overlay cannot read the theme of the page, so the line is there on each page.
+     */
+    --shadow: inset 0 0 0 1px var(--fill), 0 6px 20px -4px rgb(0 0 0 / 0.22);
+
+    /* A strong ease-out: the change starts at once, so the control answers the press. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    position: absolute;
+    inset: 0;
+    color: var(--text);
+    font: 400 13px/18px var(--sans);
+    letter-spacing: 0;
+    text-align: left;
+    /* "all" on the host leaves the direction alone, so the root sets it. */
+    direction: ltr;
+    pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+
+    & *,
+    & *::before,
+    & *::after {
+      box-sizing: border-box;
+    }
+
+    & :is(.bar-host, .panel) {
+      pointer-events: auto;
+    }
+
+    & > .stack {
+      position: absolute;
+      max-width: calc(100% - 32px);
+      max-height: calc(100% - 32px);
+      margin: 16px;
+    }
+
+    &[data-position^='top'] > .stack {
+      top: 0;
+    }
+
+    &[data-position^='bottom'] > .stack {
+      bottom: 0;
+    }
+
+    &[data-position$='left'] > .stack {
+      left: 0;
+    }
+
+    &[data-position$='right'] > .stack {
+      right: 0;
+    }
+
+    & :where(button, select) {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    & :where(h2, h3, p, ul, ol, dl, dt, dd) {
+      margin: 0;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      list-style: none;
+    }
+
+    & :where(code, kbd) {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      color: inherit;
+      font-family: var(--mono);
+      font-size: inherit;
+    }
+
+    & :where(:focus) {
+      outline: none;
+    }
+
+    & :where(:focus-visible) {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
+    & :where([hidden]) {
+      display: none;
+    }
+
+    & :where(summary) {
+      cursor: pointer;
+      list-style: none;
+    }
+
+    & summary::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .spacer {
+    flex: 1 1 0;
+  }
+
+  /* Layout. The bar is at the corner, and the panel opens on the side of the bar that is away from the edge of the window. */
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 100%;
+
+    [data-position^='bottom'] > & {
+      flex-direction: column-reverse;
+    }
+
+    [data-position$='right'] > & {
+      align-items: flex-end;
+    }
+
+    [data-position$='left'] > & {
+      align-items: flex-start;
+    }
+  }
+
+  /* The bar. Closed, it is a tile that shows only its corner button. */
+
+  .bar-host {
+    position: relative;
+    flex: none;
+  }
+
+  .bar {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 4px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    touch-action: none;
+    user-select: none;
+    /* The exit is faster than the entrance. */
+    transition: width 160ms var(--ease-out);
+
+    [data-position$='right'] & {
+      justify-content: flex-end;
+    }
+
+    .bar-host[data-open] > & {
+      width: 145px;
+      transition-duration: 220ms;
+    }
+
+    &[data-dragging],
+    &[data-dragging] * {
+      cursor: grabbing;
+    }
+  }
+
+  .tools {
+    display: flex;
+    flex: none;
+    gap: 2px;
+  }
+
+  .divider {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    background: var(--fill-strong);
+    opacity: 0;
+    transition: opacity 80ms ease;
+
+    .bar-host[data-open] & {
+      opacity: 1;
+      transition: opacity 160ms ease 60ms;
+    }
+  }
+
+  .tool {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 5px;
+    color: var(--text);
+    text-decoration: none;
+    /* The fill shows at once under the pointer, and fades when the pointer goes. */
+    transition:
+      background-color 150ms ease,
+      transform 160ms var(--ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill);
+        transition-duration: 0ms, 160ms;
+      }
+    }
+
+    &:active {
+      background: var(--fill);
+      transform: scale(0.95);
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--fill);
+    }
+  }
+
+  /*
+   * The tools come into focus together while the bar gets wider, and go out together. They keep their size.
+   * The blur is the blur of the mark and the cross of the corner button.
+   */
+  .tools > .tool {
+    opacity: 0;
+    filter: blur(2px);
+    transition:
+      background-color 150ms ease,
+      transform 160ms var(--ease-out),
+      opacity 80ms ease,
+      filter 80ms ease;
+
+    .bar-host[data-open] & {
+      opacity: 1;
+      filter: none;
+      transition:
+        background-color 150ms ease,
+        transform 160ms var(--ease-out),
+        opacity 160ms ease 40ms,
+        filter 160ms ease 40ms;
+    }
+  }
+
+  .bar-host[data-open] .corner {
+    color: var(--muted);
+  }
+
+  /* The mark and the cross change places. A small blur hides the moment when both show. */
+  .swap {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    scale: 0.8;
+    filter: blur(2px);
+    transition:
+      opacity 160ms ease,
+      scale 160ms var(--ease-out),
+      filter 160ms ease;
+
+    &[data-on] {
+      opacity: 1;
+      scale: 1;
+      filter: none;
+    }
+  }
+
+  /* A preview is on, and the panel that shows it is closed. */
+  .tool-dot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  /* Tooltips. The first one waits and fades in. The next ones show at once. */
+
+  .host {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .footer-host {
+    display: flex;
+    width: 100%;
+  }
+
+  .tip {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    gap: 6px;
+    width: max-content;
+    max-width: 216px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--tip);
+    box-shadow: inset 0 0 0 1px var(--fill-strong);
+    color: var(--text);
+    font: 400 11px/16px var(--sans);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.97;
+    transition:
+      opacity 125ms var(--ease-out),
+      scale 125ms var(--ease-out);
+
+    &[data-open] {
+      opacity: 1;
+      scale: 1;
+    }
+
+    [data-tips='instant'] & {
+      transition-duration: 0ms;
+    }
+
+    & kbd {
+      flex: none;
+      color: var(--muted);
+      font: inherit;
+    }
+
+    &[data-tone='danger'] {
+      color: var(--danger);
+    }
+
+    &[data-side='above'] {
+      bottom: calc(100% + 6px);
+      transform-origin: bottom;
+    }
+
+    &[data-side='below'] {
+      top: calc(100% + 6px);
+      transform-origin: top;
+    }
+
+    &[data-side='left'] {
+      top: 50%;
+      right: calc(100% + 8px);
+      translate: 0 -50%;
+      transform-origin: right;
+    }
+
+    &[data-side='right'] {
+      top: 50%;
+      left: calc(100% + 8px);
+      translate: 0 -50%;
+      transform-origin: left;
+    }
+
+    [data-position^='bottom'] &[data-side='away'] {
+      bottom: calc(100% + 8px);
+      transform-origin: bottom;
+    }
+
+    [data-position^='top'] &[data-side='away'] {
+      top: calc(100% + 8px);
+      transform-origin: top;
+    }
+
+    .host > &:is([data-side='above'], [data-side='below']) {
+      &[data-align='center'] {
+        left: 50%;
+        translate: -50% 0;
+      }
+
+      &[data-align='start'] {
+        left: 0;
+      }
+
+      &[data-align='end'] {
+        right: 0;
+      }
+    }
+
+    /* A tooltip of the bar has its place in an inline style: the distance from the corner end of the bar to its tool. */
+    .bar-host > &[data-align='center'][data-side='away'] {
+      [data-position$='right'] & {
+        translate: 50% 0;
+      }
+
+      [data-position$='left'] & {
+        translate: -50% 0;
+      }
+    }
+
+    .bar-host > &[data-align='start'] {
+      left: 0;
+    }
+
+    .bar-host > &[data-align='end'] {
+      right: 0;
+    }
+  }
+
+  /* The full text of a name that an ellipsis cuts. It is in the panel, over the row of the name. */
+  .full-text {
+    position: absolute;
+    z-index: 10;
+    width: max-content;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--tip);
+    box-shadow: inset 0 0 0 1px var(--fill-strong);
+    color: var(--text);
+    font: 400 11px/16px var(--mono);
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    translate: 0 calc(-100% - 4px);
+    transition: opacity 125ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    &[data-under] {
+      translate: 0 4px;
+    }
+  }
+
+  /* The panel. */
+
+  .panel {
+    /* The tip with the full text of a cut name has its place from the panel. */
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    width: 320px;
+    max-width: 100%;
+    min-height: 0;
+    max-height: 380px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+
+    /* A machine page has one height, so no tab and no row moves when the content changes. */
+    &[data-page='machine'] {
+      height: 380px;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  /* The panel grows from the corner button of the bar. Its exit is faster than its entrance. */
+  .panel {
+    transition:
+      opacity 180ms var(--ease-out),
+      scale 180ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.97;
+    }
+
+    &[data-closing] {
+      opacity: 0;
+      scale: 0.97;
+      pointer-events: none;
+      transition-duration: 120ms;
+    }
+  }
+
+  [data-position='bottom-right'] .panel {
+    transform-origin: calc(100% - 20px) 100%;
+  }
+
+  [data-position='bottom-left'] .panel {
+    transform-origin: 20px 100%;
+  }
+
+  [data-position='top-right'] .panel {
+    transform-origin: calc(100% - 20px) 0;
+  }
+
+  [data-position='top-left'] .panel {
+    transform-origin: 20px 0;
+  }
+
+  .header {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    height: 40px;
+    margin: 0 8px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--fill);
+
+    & > .host:first-child {
+      margin-right: -4px;
+      margin-left: -5px;
+    }
+  }
+
+  /*
+   * The title and the parts after it. Text of a different size is on the baseline of the title: the path, a label that is not a control.
+   * A part with a box is at the center: a count, the select of the instance.
+   */
+  .heading {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+    /* The line of the title. A box that is higher goes out of it by the same amount on each side, so the title stays at the center of the header. */
+    height: 20px;
+
+    & > :is(.count, .instance:not([data-static])) {
+      align-self: center;
+    }
+  }
+
+  .title {
+    min-width: 0;
+    overflow: hidden;
+    font: 400 13px/20px var(--sans);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[data-code] {
+      font: 400 13px/20px var(--mono);
+    }
+  }
+
+  /* A long path loses its start, because its end says where the user is. */
+  .path {
+    min-width: 0;
+    max-width: 62%;
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--muted);
+    direction: rtl;
+    font: 400 11px/16px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .count {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--fill-strong);
+    color: var(--text);
+    font: 400 11px/16px var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .instance {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    max-width: 45%;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--fill);
+    color: var(--text);
+    font: 400 11px/16px var(--mono);
+    transition: background-color 150ms ease;
+
+    & select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+      appearance: none;
+    }
+
+    & svg {
+      flex: none;
+      color: var(--muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-static]) {
+        background: var(--fill-strong);
+        transition-duration: 0ms;
+      }
+    }
+
+    &:is(:has(:focus-visible)) {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
+    /* A label that is not a control has no box. Its baseline is the baseline of its text, also when a dot is before the text. */
+    &[data-static] {
+      gap: 6px;
+      align-items: baseline;
+      height: auto;
+      padding: 0;
+      background: none;
+      color: var(--muted);
+
+      & > .dot {
+        align-self: center;
+      }
+    }
+  }
+
+  /* The label of an instance: its name, and its number after it when its machine has more than one instance. */
+  .instance-label {
+    display: inline-flex;
+    gap: 0.45em;
+    align-items: baseline;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* In a sentence the label is text, so that a long name can go to the next line. */
+  .note .instance-label {
+    display: inline;
+  }
+
+  /* The number of an instance. It is muted after a name, and it has the color of the text when it is the whole label. */
+  .ordinal {
+    flex: none;
+    color: var(--muted);
+    font-family: var(--mono);
+
+    &[data-alone] {
+      color: inherit;
+    }
+
+    /* In a sentence the number is a part of the name, so it has the color of the name. */
+    .note & {
+      color: var(--text);
+    }
+
+    .event-row & {
+      font-size: 11px;
+    }
+  }
+
+  .instance-label-name {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    /* In a sentence the name goes to the next line with the text. */
+    .note & {
+      color: var(--text);
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .event-row & {
+      color: var(--muted);
+      font-size: 11px;
+    }
+  }
+
+  .event-row > .instance-label {
+    flex: none;
+    max-width: 110px;
+  }
+
+  .instance > .dot {
+    margin: 0 2px 0 1px;
+  }
+
+  .instance-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .page {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Scroll areas. */
+
+  .scroll-area {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .scroller {
+    /* The offset parent of the rows, so that the tree can measure where a row is. */
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .thumb {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    width: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--text) 26%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      .scroll-area:hover > & {
+        opacity: 1;
+      }
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* Rows of the machine list. */
+
+  .list {
+    display: grid;
+    /* The column has no least width, so a long name is cut and does not make the row wider than the panel. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    padding: 8px;
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    height: var(--row);
+    padding: 0 8px;
+    border-radius: 6px;
+    text-align: left;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill);
+      }
+    }
+
+    &:active {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[data-preview] {
+      background: color-mix(in srgb, var(--blue) 14%, var(--surface));
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: color-mix(in srgb, var(--blue) 20%, var(--surface));
+        }
+      }
+    }
+
+    & > svg {
+      flex: none;
+      color: var(--muted);
+    }
+  }
+
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    font: 400 13px/18px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    [data-quiet] > & {
+      color: var(--muted);
+    }
+  }
+
+  .times {
+    flex: none;
+    margin-left: -2px;
+    color: var(--muted);
+    font: 400 13px/18px var(--mono);
+  }
+
+  .tag {
+    flex: none;
+    max-width: 96px;
+    height: 16px;
+    padding: 0 4px;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--fill-strong);
+    color: var(--muted);
+    font: 400 11px/16px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row > .row-end {
+    margin-left: auto;
+  }
+
+  .footer {
+    flex: none;
+    margin: 0 8px;
+    padding: 6px 0;
+    border-top: 1px solid var(--fill);
+  }
+
+  .footer-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    height: var(--row);
+    padding: 0 8px;
+    border-radius: 6px;
+    text-align: left;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill);
+      }
+    }
+
+    &:active {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  /* Tabs. */
+
+  .tabs {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 4px;
+    margin: 0 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--fill);
+
+    &:not([data-ready]) > .tab[aria-selected='true'] {
+      background: var(--fill);
+      color: var(--text);
+    }
+  }
+
+  .tab {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: var(--row);
+    padding: 0 8px;
+    border-radius: 6px;
+    color: var(--muted);
+    font: 400 13px/18px var(--sans);
+    white-space: nowrap;
+    /* A tab keeps its size under a press. Its fill is a different element, which would not get smaller with it. */
+    transition: color 150ms ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--text);
+      }
+    }
+  }
+
+  .tabs-on {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 4px;
+    padding: 6px 0;
+    /* The gray of the fill, with no alpha. This list is over the idle labels, and a fill with alpha lets them show through its own labels. */
+    background: color-mix(in srgb, var(--text) 10%, var(--surface));
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+    transition: clip-path 200ms var(--ease-out);
+
+    & > .tab {
+      color: var(--text);
+    }
+  }
+
+  .tab-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+
+    /* The three tabs stay in the page, so a tab keeps its scroll position and its open rows. */
+    &[hidden] {
+      display: none;
+    }
+
+    /* The well and a note are 8px from the edge of the panel. A footer row under them has the margins of its own. */
+    & > .well {
+      margin: 8px;
+    }
+
+    & > .note {
+      margin: 8px 8px 0;
+    }
+  }
+
+  /* The state tree. */
+
+  .tree {
+    padding: 8px;
+
+    /* A gap between rows, so that the fill of a previewed row and the fill under the pointer do not touch. */
+    & li + li,
+    & ul {
+      margin-top: 2px;
+    }
+  }
+
+  .node {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    width: 100%;
+    height: var(--row);
+    /* A level is 20px. After the third level it is 8px, so that a deep tree keeps room for its names. */
+    padding: 0 8px 0 calc(8px + min(var(--depth), 3) * 20px + max(var(--depth) - 3, 0) * 8px);
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([aria-disabled='true']) {
+        background: var(--fill);
+      }
+    }
+
+    &:active:not([aria-disabled='true']) {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-disabled='true'] {
+      cursor: default;
+    }
+  }
+
+  .slot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+
+    & svg {
+      transition: rotate 150ms var(--ease-out);
+    }
+
+    [aria-expanded='false'] > .node > & svg,
+    details:not([open]) > summary > & svg {
+      rotate: -90deg;
+    }
+  }
+
+  .key {
+    min-width: 0;
+    overflow: hidden;
+    font: 400 13px/18px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    .group > & {
+      color: var(--muted);
+    }
+
+    [data-unavailable] > & {
+      color: var(--muted);
+    }
+  }
+
+  .leaf[aria-selected='true'] {
+    background: color-mix(in srgb, var(--blue) 14%, var(--surface));
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: color-mix(in srgb, var(--blue) 20%, var(--surface));
+      }
+    }
+  }
+
+  .dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+
+    &[data-kind='live'] {
+      background: var(--text);
+    }
+
+    &[data-kind='hidden'] {
+      box-shadow: inset 0 0 0 1.5px var(--muted);
+    }
+
+    &[data-kind='preview'] {
+      background: var(--blue);
+      box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--blue) 32%, transparent);
+    }
+  }
+
+  .row > .dot {
+    margin: 0 1px 0 3px;
+  }
+
+  /* The marks are at the end of the row. A mark that is alone is at the end too, so no row has an empty place after its mark. */
+  .marks {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--fill-strong);
+    color: var(--muted);
+    font: 400 11px/16px var(--mono);
+
+    &[data-used] {
+      background: var(--fill-strong);
+      box-shadow: none;
+      color: var(--text);
+    }
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 8px 0;
+  }
+
+  .note {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    min-width: 0;
+
+    /* A long name in the text has no place to break, so it breaks at any letter. */
+    & > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--well);
+    color: var(--muted);
+    font: 400 13px/18px var(--sans);
+
+    & > svg {
+      flex: none;
+      margin-top: 2px;
+    }
+
+    & code {
+      color: var(--text);
+    }
+
+    &[data-tone='warn'] {
+      background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+      color: var(--warn);
+
+      & code {
+        color: inherit;
+      }
+    }
+  }
+
+  .children {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin: 0 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--fill);
+  }
+
+  .children-title {
+    padding: 4px 8px;
+    color: var(--muted);
+    font: 400 11px/16px var(--sans);
+  }
+
+  .quiet {
+    padding: 16px;
+    color: var(--muted);
+  }
+
+  /* The context and the blocked events are in a well. */
+
+  .well {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    border-radius: 8px;
+    background: var(--well);
+  }
+
+  .well-bar {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    padding: 8px 8px 4px;
+  }
+
+  /* The name of the source is the title of the context. A native select is over it when the preview has a choice, as in the instance of the header. */
+  .source {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+    align-items: center;
+    height: var(--control);
+    padding: 0 6px;
+    border-radius: 6px;
+    color: var(--text);
+    font: 400 13px/18px var(--sans);
+    transition: background-color 150ms ease;
+
+    & select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+      appearance: none;
+    }
+
+    & svg {
+      flex: none;
+      color: var(--muted);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([data-static]) {
+        background: var(--fill);
+        transition-duration: 0ms;
+      }
+    }
+
+    &:is(:has(:focus-visible)) {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+  }
+
+  .icon-button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--control);
+    height: var(--control);
+    border-radius: 5px;
+    color: var(--muted);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 160ms var(--ease-out);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill);
+        color: var(--text);
+        transition-duration: 0ms, 0ms, 160ms;
+      }
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &[data-status='ok'] {
+      color: var(--text);
+    }
+
+    &[data-status='failed'] {
+      color: var(--danger);
+    }
+  }
+
+  .json {
+    padding: 4px 12px 12px 8px;
+    font: 400 13px / var(--line) var(--mono);
+  }
+
+  /*
+   * A long key or value goes to the next line, under the start of its key. So the context never scrolls to the side.
+   * A level is 16px. After the fourth level it is 6px, so that a deep value keeps room for its text.
+   */
+  .json-row {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding-left: calc(16px + min(var(--depth), 4) * 16px + max(var(--depth) - 4, 0) * 6px);
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: normal;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .json-slot {
+    position: absolute;
+    top: 0;
+    left: calc(min(var(--depth), 4) * 16px + max(var(--depth) - 4, 0) * 6px);
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: var(--line);
+    color: var(--muted);
+
+    & svg {
+      transition: rotate 150ms var(--ease-out);
+    }
+
+    details:not([open]) > summary > & svg {
+      rotate: -90deg;
+    }
+  }
+
+  .json-key {
+    color: var(--json-key);
+  }
+
+  /* A real space is after the colon, so that copied text has it. */
+  .json-colon {
+    color: var(--muted);
+  }
+
+  .json-value {
+    color: var(--text);
+
+    &[data-type='string'] {
+      color: var(--json-string);
+    }
+
+    &[data-type='number'] {
+      color: var(--json-number);
+    }
+
+    &:is([data-type='boolean'], [data-type='null']) {
+      color: var(--json-number);
+    }
+
+    &:is([data-type='undefined'], [data-type='special'], [data-type='summary']) {
+      color: var(--muted);
+    }
+
+    &[data-type='special'] {
+      font-style: italic;
+    }
+  }
+
+  .events {
+    padding: 5px 8px 8px;
+  }
+
+  .event {
+    /* The fill of a row under the pointer stays clear of the line. */
+    padding: 3px 0;
+    border-bottom: 1px solid var(--fill);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .event-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: 100%;
+    height: var(--row);
+    padding: 0 4px;
+    border-radius: 6px;
+    text-align: left;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill);
+      }
+    }
+
+    &:active {
+      background: var(--fill);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  .event-type {
+    /* A long type takes the space of the payload, and then it is cut. */
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font: 400 13px/18px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .payload {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font: 400 13px/18px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 2px 8px 10px 26px;
+    font: 400 11px/16px var(--sans);
+
+    & dt {
+      color: var(--muted);
+    }
+
+    & dd {
+      display: grid;
+      color: var(--muted);
+      font-family: var(--mono);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .empty {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    margin: auto 0;
+    padding: 26px 24px 30px;
+    color: var(--muted);
+    text-align: center;
+
+    & > svg {
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    & p {
+      max-width: 24ch;
+      line-height: 18px;
+    }
+
+    & a {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .empty-title {
+    color: var(--text);
+    font: 400 13px/18px var(--sans);
+  }
+
+  /* Settings. */
+
+  .settings {
+    padding: 0 16px 12px;
+  }
+
+  .settings-group {
+    padding: 12px 0 4px;
+    color: var(--muted);
+    font: 400 11px/16px var(--sans);
+  }
+
+  .setting {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--row);
+  }
+
+  .keys {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+
+  .keycap {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--fill-strong);
+    color: var(--muted);
+    font: 400 11px/20px var(--sans);
+  }
+
+  /* A change that a key starts has no transition. A shortcut that the user repeats must not wait for one. */
+  .root[data-input='key'] :is(.bar, .divider, .tool, .swap, .panel, .tabs-on, .tip, .full-text) {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Reduced motion keeps the fades and the color changes, and stops each movement and each change of size. */
+  @media (prefers-reduced-motion: reduce) {
+    .root :is(.bar, .tabs-on) {
+      transition: none !important;
+    }
+
+    .root :is(.panel, .tip, .swap, .tool, .tab, .icon-button) {
+      scale: 1 !important;
+      transform: none !important;
+    }
+
+    .root :is(.slot, .json-slot) svg {
+      transition: none;
+    }
+  }
 }

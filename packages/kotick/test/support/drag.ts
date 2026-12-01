@@ -17,7 +17,8 @@ export interface PointerStep extends Point {
 
 const ROOT: Box = { x: 0, y: 0, width: 800, height: 600 };
 
-const SIZE = 32;
+const TILE = 40;
+const OPEN_WIDTH = 145;
 const INSET = 16;
 
 const POINTER_ID = 1;
@@ -30,25 +31,34 @@ function element(selector: string): HTMLElement {
   return found;
 }
 
-function bubble(): HTMLElement {
+/** The toolbar, which is a tile while it is closed. The drag handlers are on it. */
+function bar(): HTMLElement {
+  return element('[data-part="toolbar"]');
+}
+
+function cornerButton(): HTMLElement {
   return element('button[aria-expanded]');
+}
+
+function width(): number {
+  return cornerButton().getAttribute('aria-expanded') === 'true' ? OPEN_WIDTH : TILE;
 }
 
 const laidOut = new WeakSet<Element>();
 
 export function layout(box: Box = ROOT): void {
   const root = element('[data-position]');
-  const target = bubble();
+  const target = bar();
   laidOut.add(root);
   root.getBoundingClientRect = () => new DOMRect(box.x, box.y, box.width, box.height);
 
   target.getBoundingClientRect = () => {
     const corner = root.dataset.position ?? '';
     const [x = 0, y = 0] = target.style.translate.split(' ').map((part) => Number.parseFloat(part) || 0);
-    const left = corner.endsWith('left') ? box.x + INSET : box.x + box.width - INSET - SIZE;
-    const top = corner.startsWith('top') ? box.y + INSET : box.y + box.height - INSET - SIZE;
+    const left = corner.endsWith('left') ? box.x + INSET : box.x + box.width - INSET - width();
+    const top = corner.startsWith('top') ? box.y + INSET : box.y + box.height - INSET - TILE;
 
-    return new DOMRect(left + x, top + y, SIZE, SIZE);
+    return new DOMRect(left + x, top + y, width(), TILE);
   };
 }
 
@@ -56,33 +66,34 @@ function ensureLayout(): void {
   if (!laidOut.has(element('[data-position]'))) layout();
 }
 
-export function bubbleAt(): Point {
+export function barAt(): Point {
   ensureLayout();
-  const { x, y } = bubble().getBoundingClientRect();
+  const { x, y } = bar().getBoundingClientRect();
 
   return { x, y };
 }
 
-export function bubbleCenter(box: Box = ROOT): Point {
-  return { x: box.x + box.width - INSET - SIZE / 2, y: box.y + box.height - INSET - SIZE / 2 };
+/** The center of the corner button in the bottom right corner, where each test starts. */
+export function cornerCenter(box: Box = ROOT): Point {
+  return { x: box.x + box.width - INSET - TILE / 2, y: box.y + box.height - INSET - TILE / 2 };
 }
 
 export function corner(): string | undefined {
   return element('[data-position]').dataset.position;
 }
 
+/** The capture is on the toolbar. Without it, a pointer over the corner end of the toolbar is on the corner button. */
 function targetAt(point: Point): Element {
-  const target = bubble();
+  if (bar().hasPointerCapture(POINTER_ID)) return bar();
+  const { x, y } = barAt();
+  const left = x + width() - TILE;
+  const over = point.x >= left && point.x < left + TILE && point.y >= y && point.y < y + TILE;
 
-  if (target.hasPointerCapture(POINTER_ID)) return target;
-  const { x, y } = bubbleAt();
-  const over = point.x >= x && point.x < x + SIZE && point.y >= y && point.y < y + SIZE;
-
-  return over ? target : document.body;
+  return over ? cornerButton() : document.body;
 }
 
 function dispatch(type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointercancel', step: PointerStep): Element {
-  const target = type === 'pointerdown' ? bubble() : targetAt(step);
+  const target = type === 'pointerdown' ? cornerButton() : targetAt(step);
 
   const event = new PointerEvent(type, {
     bubbles: true,
@@ -114,8 +125,7 @@ export function move(step: PointerStep): void {
 }
 
 export async function release(step: PointerStep): Promise<void> {
-  const target = dispatch('pointerup', step);
-  fireEvent.click(target === bubble() ? target : document.body);
+  fireEvent.click(dispatch('pointerup', step));
   await flush();
 }
 
@@ -132,7 +142,7 @@ export async function drag(steps: readonly PointerStep[]): Promise<{ box: Point;
   press(first);
 
   for (const step of rest.slice(0, -1)) move(step);
-  const before = { box: bubbleAt(), captured: bubble().hasPointerCapture(POINTER_ID) };
+  const before = { box: barAt(), captured: bar().hasPointerCapture(POINTER_ID) };
   await release(last);
 
   return before;

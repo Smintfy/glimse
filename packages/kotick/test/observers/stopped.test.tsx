@@ -4,7 +4,7 @@ import { connect, useActorRef, useMachine, useSelector } from 'kotick/xstate';
 import { describe, expect, test } from 'vitest';
 import { createActor, createMachine, type AnyActorRef, type Observer, type SnapshotFrom } from 'xstate';
 import { page, press } from '../support/app';
-import { badge, flush, freshId, instances, panel, preview, release } from '../support/panel';
+import { previewCount, flush, freshId, instances, panel, preview, release } from '../support/panel';
 
 function createUploadMachine(id = freshId('upload')) {
   return createMachine({
@@ -105,11 +105,11 @@ test('a connected actor read with useSelector, stopped during a preview, shows t
   await flush();
 
   await preview(machine.id, ['failed']);
-  const previewed = { reader: shown('reader'), previewing: badge() };
+  const previewed = { reader: shown('reader'), previewing: previewCount() };
   await act(async () => {
     upload.stop();
   });
-  expect({ previewed, stopped: { reader: shown('reader'), previewing: badge() } }).toEqual({
+  expect({ previewed, stopped: { reader: shown('reader'), previewing: previewCount() } }).toEqual({
     previewed: { reader: 'active:failed', previewing: '1' },
     stopped: { reader: 'stopped:uploading', previewing: '' },
   });

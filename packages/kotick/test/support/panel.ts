@@ -1,5 +1,6 @@
 // Drives <Kotick /> the way a developer does, and reads what its overlay shows.
 // Render it next to the components under test first, with defaultOpen for the functions that use the panel.
+// A closed overlay is a tile. Open, it is a toolbar, and the Machines tool shows and hides the panel.
 // The agent skill in site/src/content/docs/agent-skill.mdx gives agents the same selectors, so change it with them.
 
 import { act, fireEvent } from "@testing-library/react";
@@ -76,27 +77,72 @@ export function focused<T extends Element>(kind: new () => T): T | null {
 	return element;
 }
 
-export function isOpen(): boolean {
-	return one("button[aria-expanded]").getAttribute("aria-expanded") === "true";
+/** The corner button of the toolbar. It is the whole overlay while the toolbar is closed. */
+export function cornerButton(): HTMLButtonElement {
+	return one<HTMLButtonElement>("button[aria-expanded]");
 }
 
-/** The Back button of a machine page or the settings page. The machine list has none. */
+/** True while the toolbar is open. */
+export function isOpen(): boolean {
+	return cornerButton().getAttribute("aria-expanded") === "true";
+}
+
+type Tool = "Machines" | "Settings";
+
+/** Clicks a tool of the open toolbar. */
+export async function pressTool(name: Tool): Promise<void> {
+	await click(one(`button[aria-label="${name}"]`));
+}
+
+/**
+ * What the toolbar shows: the tools that are on, the controls with a dot, and the page of the panel.
+ * `page` is `none` while the panel is hidden.
+ */
+export function toolbar() {
+	const names = (selector: string) =>
+		all(selector).map((control) => control.getAttribute("aria-label") ?? "");
+
+	return {
+		on: names('[data-part="toolbar"] [aria-pressed="true"]'),
+		dots: names('[data-part="toolbar"] :is(button, a):has([data-part="dot"])'),
+		page: shownPage(),
+	};
+}
+
+/** The page that the panel shows: `machines`, `machine` or `settings`, or `none` while the panel is hidden. */
+function shownPage(): string {
+	return (
+		overlay()
+			.querySelector('section[aria-label="Kotick"]')
+			?.getAttribute("data-page") ?? "none"
+	);
+}
+
+/** The text of the tooltip of a control of the toolbar, such as `Close Alt+S`. */
+export function tooltip(control: "corner" | "machines" | "settings" | "docs"): string {
+	return one(`[role="tooltip"][data-for="${control}"]`).textContent ?? "";
+}
+
+/** The Back button of a machine page. The machine list and the settings page have none. */
 function backButton(): HTMLButtonElement | null {
 	return overlay().querySelector<HTMLButtonElement>(
 		'button[aria-label="Back"]',
 	);
 }
 
-/** Clicks Back until the panel shows the machine list. */
+/**
+ * Goes to the machine list, as a developer does.
+ * The Machines tool shows a hidden panel and leaves the settings page. Back leaves a machine page.
+ */
 async function toList(): Promise<void> {
-	for (let clicks = 0; clicks < 2; clicks += 1) {
-		const back = backButton();
+	if (shownPage() === "none" || shownPage() === "settings")
+		await pressTool("Machines");
+	const back = backButton();
 
-		if (!back) return;
-		await click(back);
-	}
+	if (back) await click(back);
 
-	throw new Error("Back does not lead to the machine list.");
+	if (shownPage() !== "machines")
+		throw new Error("The Machines tool and Back do not lead to the machine list.");
 }
 
 /**
@@ -195,7 +241,7 @@ export async function release(machineId: string, nth = 1): Promise<void> {
  * On the list already, it clicks before it waits, so the click comes before the registry's next flush.
  */
 export async function releaseAll(): Promise<void> {
-	if (backButton()) await toList();
+	if (shownPage() !== "machines") await toList();
 
 	const found = all<HTMLButtonElement>("button").find(
 		(candidate) =>
@@ -373,9 +419,11 @@ export function instances(): string[] {
 	return name === undefined ? [] : [name];
 }
 
-/** The count on the bubble's badge: the number of active previews, or '' while none is on. */
-export function badge(): string {
-	return overlay().querySelector('[data-part="badge"]')?.textContent ?? "";
+/** The number of active previews, as the name of the corner button says it, or '' while none is on. */
+export function previewCount(): string {
+	const name = cornerButton().getAttribute("aria-label") ?? "";
+
+	return /^Kotick, (\d+) previews? active$/.exec(name)?.[1] ?? "";
 }
 
 /** What the machine page shows about the shown instance, as one value for one toEqual. */

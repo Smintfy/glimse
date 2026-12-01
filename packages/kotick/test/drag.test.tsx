@@ -1,11 +1,11 @@
 import { fireEvent, render, type RenderResult } from '@testing-library/react';
 import { Kotick } from 'kotick';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { bubbleAt, bubbleCenter, cancelPress, corner, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
+import { barAt, cancelPress, corner, cornerCenter, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
 import type { Json } from './support/json';
-import { flush, isOpen, overlay } from './support/panel';
+import { cornerButton, flush, isOpen, toolbar } from './support/panel';
 
-const START = bubbleCenter();
+const START = cornerCenter();
 const FRAME = { x: 100, y: 50, width: 400, height: 300 };
 
 function stored(): Json {
@@ -15,18 +15,20 @@ function stored(): Json {
 }
 
 function seen() {
-  return { corner: corner(), box: bubbleAt(), open: isOpen(), stored: stored() };
+  return { corner: corner(), box: barAt(), open: isOpen(), stored: stored() };
 }
 
-async function clickBubble(): Promise<void> {
-  const bubble = overlay().querySelector('button[aria-expanded]');
+/** Past an edge, the place of the toolbar is no whole number. */
+function rounded({ x, y }: { x: number; y: number }) {
+  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+}
 
-  if (!bubble) throw new Error('The overlay has no bubble.');
-  fireEvent.click(bubble);
+async function clickTile(): Promise<void> {
+  fireEvent.click(cornerButton());
   await flush();
 }
 
-test('a drag moves the bubble to the corner near its release, and the panel opens there after a reload', async () => {
+test('a drag moves the tile to the corner near its release, and the toolbar opens there after a reload', async () => {
   const { unmount } = render(<Kotick />);
   await flush();
 
@@ -35,10 +37,10 @@ test('a drag moves the bubble to the corner near its release, and the panel open
   unmount();
   render(<Kotick />);
   await flush();
-  await clickBubble();
+  await clickTile();
 
   expect({ during, after, reloaded: seen() }).toEqual({
-    during: { box: { x: 44, y: 44 }, captured: true },
+    during: { box: { x: 40, y: 40 }, captured: true },
     after: {
       corner: 'top-left',
       box: { x: 16, y: 16 },
@@ -58,15 +60,15 @@ describe('a press that moves a little', () => {
   test.each([
     {
       moved: '3px right and 3px down, 4.2px',
-      to: { x: 771, y: 571 },
-      expected: { corner: 'bottom-right', box: { x: 752, y: 552 }, open: true, stored: { v: 1, open: true } },
+      to: { x: 767, y: 567 },
+      expected: { corner: 'bottom-right', box: { x: 639, y: 544 }, open: true, stored: { v: 1, open: true } },
     },
     {
       moved: '3px right and 4px down, 5px',
-      to: { x: 771, y: 572 },
-      expected: { corner: 'bottom-right', box: { x: 752, y: 552 }, open: false, stored: null },
+      to: { x: 767, y: 568 },
+      expected: { corner: 'bottom-right', box: { x: 744, y: 544 }, open: false, stored: null },
     },
-  ])('opens the panel below 5px and drags from 5px: $moved', async ({ to, expected }) => {
+  ])('opens the toolbar below 5px and drags from 5px: $moved', async ({ to, expected }) => {
     render(<Kotick />);
     await flush();
     await drag(stroke(START, to, { moves: 1, every: 100, hold: 100 }));
@@ -82,7 +84,7 @@ describe('the speed at the release', () => {
       timing: { moves: 4, every: 16, hold: 4 },
       expected: {
         corner: 'top-right',
-        box: { x: 752, y: 16 },
+        box: { x: 744, y: 16 },
         open: false,
         stored: { v: 1, position: 'top-right', positionDefault: 'bottom-right' },
       },
@@ -92,7 +94,7 @@ describe('the speed at the release', () => {
       timing: { moves: 8, every: 8, hold: 4 },
       expected: {
         corner: 'top-right',
-        box: { x: 752, y: 16 },
+        box: { x: 744, y: 16 },
         open: false,
         stored: { v: 1, position: 'top-right', positionDefault: 'bottom-right' },
       },
@@ -100,19 +102,19 @@ describe('the speed at the release', () => {
     {
       speed: 'a slow drag goes back to its corner, and stores nothing',
       timing: SLOW,
-      expected: { corner: 'bottom-right', box: { x: 752, y: 552 }, open: false, stored: null },
+      expected: { corner: 'bottom-right', box: { x: 744, y: 544 }, open: false, stored: null },
     },
     {
       speed: 'a fast drag that stops 200ms before the release goes back to its corner',
       timing: { moves: 4, every: 16, hold: 200 },
-      expected: { corner: 'bottom-right', box: { x: 752, y: 552 }, open: false, stored: null },
+      expected: { corner: 'bottom-right', box: { x: 744, y: 544 }, open: false, stored: null },
     },
   ])('$speed', async ({ timing, expected }) => {
     render(<Kotick />);
     await flush();
-    const during = await drag(stroke(START, { x: 768, y: 388 }, timing));
+    const during = await drag(stroke(START, { x: 764, y: 384 }, timing));
 
-    expect({ during: during.box, ...seen() }).toEqual({ during: { x: 752, y: 372 }, ...expected });
+    expect({ during: during.box, ...seen() }).toEqual({ during: { x: 744, y: 364 }, ...expected });
   });
 });
 
@@ -121,34 +123,41 @@ describe('in a frame smaller than the window, such as a portal target', () => {
     {
       toward: 'the top left',
       to: { x: 0, y: 0 },
-      expected: { during: { x: 100, y: 50 }, corner: 'top-left', box: { x: 116, y: 66 } },
+      expected: { during: { x: 73.6, y: 29.5 }, corner: 'top-left', box: { x: 116, y: 66 } },
     },
     {
       toward: 'the bottom right',
       to: { x: 1000, y: 1000 },
-      expected: { during: { x: 468, y: 318 }, corner: 'bottom-right', box: { x: 452, y: 302 } },
+      expected: { during: { x: 498.1, y: 349.3 }, corner: 'bottom-right', box: { x: 444, y: 294 } },
     },
-  ])('a drag past the edge toward $toward keeps the bubble in the frame, and ends in a corner of it', async ({ to, expected }) => {
+  ])('a drag past the edge toward $toward takes the tile at most 44px out of the frame, and ends in a corner of it', async ({ to, expected }) => {
     render(<Kotick />);
     await flush();
     layout(FRAME);
-    const during = await drag(stroke(bubbleCenter(FRAME), to, SLOW));
+    const during = await drag(stroke(cornerCenter(FRAME), to, SLOW));
 
-    expect({ during: during.box, corner: corner(), box: bubbleAt() }).toEqual(expected);
+    expect({ during: rounded(during.box), corner: corner(), box: barAt() }).toEqual(expected);
   });
 });
 
-test('while the panel is open, a drag leaves the bubble in its corner, and the panel stays open', async () => {
+test('a drag moves the open toolbar too: the panel goes away during the drag, and shows again at the new corner', async () => {
   render(<Kotick defaultOpen />);
   await flush();
-  const during = await drag(stroke(START, { x: 60, y: 60 }, SLOW));
+  const [first, ...rest] = stroke(START, { x: 60, y: 60 }, SLOW);
+  press(first);
 
-  expect({ during, ...seen() }).toEqual({
-    during: { box: { x: 752, y: 552 }, captured: false },
-    corner: 'bottom-right',
-    box: { x: 752, y: 552 },
+  for (const step of rest.slice(0, -1)) move(step);
+  await flush();
+  const during = { box: rounded(barAt()), page: toolbar().page };
+  await release(rest[rest.length - 1]);
+
+  expect({ during, ...seen(), page: toolbar().page }).toEqual({
+    during: { box: { x: -19.7, y: 40 }, page: 'none' },
+    corner: 'top-left',
+    box: { x: 16, y: 16 },
     open: true,
-    stored: null,
+    stored: { v: 1, position: 'top-left', positionDefault: 'bottom-right' },
+    page: 'machines',
   });
 });
 
@@ -167,25 +176,17 @@ describe('a cancelled drag', () => {
       end: () => cancelPress({ x: 200, y: 150, time: 1000 }),
       expected: { open: false, stored: null },
     },
-    {
-      cancel: 'the shortcut, which opens the panel',
-      end: async () => {
-        fireEvent.keyDown(window, { key: 's', code: 'KeyS', altKey: true });
-        await release({ ...START, time: 1000 });
-      },
-      expected: { open: true, stored: { v: 1, open: true } },
-    },
-  ])('$cancel sends the bubble back to its corner, and stores no corner', async ({ end, expected }) => {
+  ])('$cancel sends the tile back to its corner, and stores no corner', async ({ end, expected }) => {
     render(<Kotick />);
     await flush();
     press({ ...START, time: 0 });
     move({ x: 200, y: 150, time: 500 });
     await end();
 
-    expect(seen()).toEqual({ corner: 'bottom-right', box: { x: 752, y: 552 }, ...expected });
+    expect(seen()).toEqual({ corner: 'bottom-right', box: { x: 744, y: 544 }, ...expected });
   });
 
-  test('after Escape and a release away from the bubble, the next click on the bubble opens the panel', async () => {
+  test('after Escape and a release away from the tile, the next click on the tile opens the toolbar', async () => {
     render(<Kotick />);
     await flush();
     press({ ...START, time: 0 });
@@ -199,7 +200,7 @@ describe('a cancelled drag', () => {
 
     expect(seen()).toEqual({
       corner: 'bottom-right',
-      box: { x: 752, y: 552 },
+      box: { x: 639, y: 544 },
       open: true,
       stored: { v: 1, open: true },
     });

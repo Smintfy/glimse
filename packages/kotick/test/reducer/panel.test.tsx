@@ -6,7 +6,7 @@ import { mount, page, press } from '../support/app';
 import { watchConsole } from '../support/console';
 import { answer, createBank, createOrderMachine, Order, shownOrder } from '../support/order';
 import {
-  badge,
+  previewCount,
   clickLeaf,
   copy,
   flush,
@@ -52,7 +52,7 @@ function sources(): Record<string, string> {
 function previewed() {
   const { previewed, source } = panel();
 
-  return { previewed, source, badge: badge() };
+  return { previewed, source, previews: previewCount() };
 }
 
 async function pressEnter(leaf: string): Promise<void> {
@@ -118,14 +118,14 @@ test('a click or Enter on a disabled row does nothing, and a click on an enabled
   await clickLeaf('idle');
 
   expect({ clicked, entered, submitted, idle, kept, released: previewed(), output }).toEqual({
-    clicked: { previewed: [], source: 'none', badge: '' },
-    entered: { previewed: [], source: 'none', badge: '' },
+    clicked: { previewed: [], source: 'none', previews: '' },
+    entered: { previewed: [], source: 'none', previews: '' },
     // No preview is on, so the event reaches the real machine.
     submitted: { status: 'loading', orderId: 'o1' },
-    idle: { panel: { previewed: ['idle'], source: 'recorded', badge: '1' }, shown: { status: 'idle' } },
+    idle: { panel: { previewed: ['idle'], source: 'recorded', previews: '1' }, shown: { status: 'idle' } },
     // The preview of idle stays, and the app renders nothing.
-    kept: { panel: { previewed: ['idle'], source: 'recorded', badge: '1' }, commits: 0 },
-    released: { previewed: [], source: 'none', badge: '' },
+    kept: { panel: { previewed: ['idle'], source: 'recorded', previews: '1' }, commits: 0 },
+    released: { previewed: [], source: 'none', previews: '' },
     output: { warn: [], error: [] },
   });
 });
@@ -151,7 +151,7 @@ test('Live is disabled for another state, also when it has a recording, and enab
     },
     live: { recorded: 'enabled', fixture: 'disabled: No fixture for this state', live: 'enabled' },
     picked: {
-      panel: { previewed: ['success'], source: 'live', badge: '1' },
+      panel: { previewed: ['success'], source: 'live', previews: '1' },
       shown: { status: 'success', receipt: 'receipt of o1' },
     },
     output: { warn: [], error: [] },

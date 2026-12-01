@@ -49,6 +49,27 @@ function entryOf(handle: MachineHandle, ordinal: number | undefined): InstanceEn
   };
 }
 
+/**
+ * What the overlay shows. `tile` is the closed overlay. `toolbar` is the toolbar with no panel.
+ * `panel` is the toolbar with the panel on the machine list or on a machine page. `settings` is the panel on the settings page.
+ */
+export type Shell = 'tile' | 'toolbar' | 'panel' | 'settings';
+
+/** A control of the toolbar that changes what the overlay shows. The shortcut does what the corner button does. */
+export type Control = 'corner' | 'machines' | 'settings';
+
+/** What a click on each control leads to. The tile shows only the corner button. */
+export const NEXT_SHELL: Record<Shell, Record<Control, Shell>> = {
+  tile: { corner: 'panel', machines: 'panel', settings: 'settings' },
+  toolbar: { corner: 'tile', machines: 'panel', settings: 'settings' },
+  panel: { corner: 'tile', machines: 'toolbar', settings: 'settings' },
+  settings: { corner: 'tile', machines: 'panel', settings: 'toolbar' },
+};
+
+export function showsPanel(shell: Shell): boolean {
+  return shell === 'panel' || shell === 'settings';
+}
+
 export type PanelPage =
   | { kind: 'machines' }
   | { kind: 'settings' }

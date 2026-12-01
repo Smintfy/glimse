@@ -9,6 +9,7 @@ import { watchConsole } from './support/console';
 import type { Json } from './support/json';
 import {
   copy,
+  cornerButton,
   flush,
   freshId,
   isOpen,
@@ -16,11 +17,13 @@ import {
   marks,
   overlay,
   panel,
+  pressTool,
   preview,
   releaseAll,
   show,
   shownMachine,
   toggleState,
+  toolbar,
 } from './support/panel';
 
 const SETTINGS_KEY = 'kotick:ui';
@@ -92,14 +95,6 @@ async function click(element: Element): Promise<void> {
   await flush();
 }
 
-function bubble(): HTMLButtonElement {
-  const found = overlay().querySelector<HTMLButtonElement>('button[aria-expanded]');
-
-  if (!found) throw new Error('The overlay has no bubble.');
-
-  return found;
-}
-
 function button(label: string): HTMLButtonElement {
   const found = [...overlay().querySelectorAll<HTMLButtonElement>('button')].find(
     (candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent === label,
@@ -158,7 +153,7 @@ function json(value: Json): string {
   return JSON.stringify(value, null, 2);
 }
 
-test('the bubble opens a panel that lists the page’s machines, a row shows its machine, and Close closes it', async () => {
+test('the tile opens a toolbar and a panel that lists the page’s machines, a row shows its machine, and the corner button closes them', async () => {
   const machine = createCheckoutMachine();
   render(
     <>
@@ -168,19 +163,19 @@ test('the bubble opens a panel that lists the page’s machines, a row shows its
   );
   await flush();
 
-  // The bubble names the panel it opens, for assistive technology.
+  // The corner button names the panel it opens, for assistive technology.
   const controlled = () => {
-    const id = bubble().getAttribute('aria-controls');
+    const id = cornerButton().getAttribute('aria-controls');
 
     return id === null ? null : overlay().getElementById(id)?.getAttribute('aria-label');
   };
 
   const closed = { open: isOpen(), controls: controlled() };
-  await click(bubble());
+  await click(cornerButton());
   const opened = { open: isOpen(), controls: controlled(), machines: await machines() };
   await show(machine.id);
   const shown = shownMachine();
-  await click(button('Close'));
+  await click(cornerButton());
   expect({ closed, opened, shown, reclosed: { open: isOpen(), controls: controlled() } }).toEqual({
     closed: { open: false, controls: null },
     opened: { open: true, controls: 'Kotick', machines: [machine.id] },
@@ -328,8 +323,59 @@ describe('the host element', () => {
   });
 });
 
-describe('the bubble', () => {
-  test('counts the active previews in a badge and in its name', async () => {
+describe('the toolbar', () => {
+  test('the Machines tool hides and shows the panel, the Settings tool opens and hides the settings, and a reload keeps a hidden panel', async () => {
+    const machine = createToggleMachine();
+
+    const page = () => (
+      <>
+        <Run machine={machine} />
+        <Kotick />
+      </>
+    );
+
+    const { unmount } = render(page());
+    await flush();
+    const seen = [{ open: isOpen(), ...toolbar() }];
+
+    const press = async (act: () => Promise<void>) => {
+      await act();
+      seen.push({ open: isOpen(), ...toolbar() });
+    };
+
+    await press(() => click(cornerButton()));
+    await press(() => pressTool('Machines'));
+    await press(() => pressTool('Machines'));
+    await press(() => pressTool('Settings'));
+    await press(() => pressTool('Machines'));
+    await press(() => pressTool('Settings'));
+    await press(() => pressTool('Settings'));
+    const saved = stored();
+    unmount();
+    render(page());
+    await flush();
+    const reloaded = { open: isOpen(), ...toolbar() };
+    await click(cornerButton());
+    await click(cornerButton());
+    expect({ seen, saved, reloaded, reopened: { open: isOpen(), ...toolbar() }, stored: stored() }).toEqual({
+      seen: [
+        { open: false, on: [], dots: [], page: 'none' },
+        { open: true, on: ['Machines'], dots: [], page: 'machines' },
+        { open: true, on: [], dots: [], page: 'none' },
+        { open: true, on: ['Machines'], dots: [], page: 'machines' },
+        { open: true, on: ['Settings'], dots: [], page: 'settings' },
+        { open: true, on: ['Machines'], dots: [], page: 'machines' },
+        { open: true, on: ['Settings'], dots: [], page: 'settings' },
+        { open: true, on: [], dots: [], page: 'none' },
+      ],
+      saved: { v: 1, open: true, panel: false },
+      reloaded: { open: true, on: [], dots: [], page: 'none' },
+      reopened: { open: true, on: ['Machines'], dots: [], page: 'machines' },
+      stored: { v: 1, open: true },
+    });
+  });
+
+  test('names the number of active previews, and has a dot on the tile, or on the Machines tool while the panel is hidden', async () => {
     const machine = createToggleMachine();
     await mount(
       <>
@@ -338,24 +384,45 @@ describe('the bubble', () => {
       </>,
     );
 
-    const badge = () => ({
-      badge: overlay().querySelector('[data-part="badge"]')?.textContent ?? null,
-      name: bubble().getAttribute('aria-label'),
-    });
-
-    const seen = [badge()];
+    const look = () => ({ name: cornerButton().getAttribute('aria-label'), dots: toolbar().dots });
+    const seen = [look()];
     await preview(machine.id, ['on'], { nth: 1 });
-    seen.push(badge());
+    seen.push(look());
     await preview(machine.id, ['on'], { nth: 2 });
-    seen.push(badge());
+    seen.push(look());
+    await pressTool('Machines');
+    seen.push(look());
+    await pressTool('Settings');
+    seen.push(look());
+    await click(cornerButton());
+    seen.push(look());
+    await click(cornerButton());
     await releaseAll();
-    seen.push(badge());
+    seen.push(look());
     expect(seen).toEqual([
-      { badge: null, name: 'Kotick' },
-      { badge: '1', name: 'Kotick, 1 preview active' },
-      { badge: '2', name: 'Kotick, 2 previews active' },
-      { badge: null, name: 'Kotick' },
+      { name: 'Kotick', dots: [] },
+      { name: 'Kotick, 1 preview active', dots: [] },
+      { name: 'Kotick, 2 previews active', dots: [] },
+      { name: 'Kotick, 2 previews active', dots: ['Machines'] },
+      { name: 'Kotick, 2 previews active', dots: ['Machines'] },
+      { name: 'Kotick, 2 previews active', dots: ['Kotick, 2 previews active'] },
+      { name: 'Kotick', dots: [] },
     ]);
+  });
+
+  test('the tools take no focus and no click while the toolbar is closed, and Documentation opens the docs in a new tab', async () => {
+    render(<Kotick />);
+    await flush();
+
+    const tools = () => [...overlay().querySelectorAll('[data-part="toolbar"] [inert] :is(button, a)')].map((tool) => tool.getAttribute('aria-label'));
+    const closed = tools();
+    await click(cornerButton());
+    const docs = overlay().querySelector<HTMLAnchorElement>('a[aria-label="Documentation"]');
+    expect({ closed, open: tools(), docs: [docs?.href, docs?.target, docs?.rel] }).toEqual({
+      closed: ['Machines', 'Settings', 'Documentation'],
+      open: [],
+      docs: ['https://kotick.smintfy.com/docs', '_blank', 'noreferrer'],
+    });
   });
 });
 
@@ -701,7 +768,7 @@ describe('Copy JSON', () => {
 });
 
 describe('settings', () => {
-  test('the panel remembers whether it is open and the shown machine, until Back shows the list', async () => {
+  test('the overlay remembers whether it is open and the shown machine, until Back shows the list', async () => {
     const checkout = createCheckoutMachine();
     const toggle = createToggleMachine();
 
@@ -716,7 +783,7 @@ describe('settings', () => {
     const { unmount } = render(page());
     await flush();
     const first = isOpen();
-    await click(bubble());
+    await click(cornerButton());
     await show(toggle.id);
     const saved = stored();
     unmount();
@@ -755,11 +822,11 @@ describe('settings', () => {
     expect(look().corner).toBe('top-right');
   });
 
-  test('defaultOpen applies until the user opens or closes the panel', async () => {
+  test('defaultOpen applies until the user opens or closes the toolbar', async () => {
     const { unmount } = render(<Kotick defaultOpen />);
     await flush();
     const first = { open: isOpen(), saved: stored() };
-    await click(button('Close'));
+    await click(cornerButton());
     unmount();
 
     render(<Kotick defaultOpen />);
@@ -793,7 +860,7 @@ describe('settings', () => {
       await flush();
 
       const before = { open: isOpen(), corner: look().corner };
-      await click(bubble());
+      await click(cornerButton());
       expect({ before, saved: stored() }).toEqual({ before: shown, saved });
     });
   });

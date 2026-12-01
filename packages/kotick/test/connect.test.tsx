@@ -14,7 +14,7 @@ import {
 import { mount, start, systemActor } from './support/app';
 import { errorMessage, uncaught, watchConsole } from './support/console';
 import {
-  badge,
+  previewCount,
   flush,
   freshId,
   instanceKeys,
@@ -211,14 +211,14 @@ describe('an actor that ends', () => {
     const checkout = connect(actor);
     await mount(null);
     await preview(machine.id, ['payment.error']);
-    const before = badge();
+    const before = previewCount();
 
     const errors = await uncaught(() => end(actor, checkout));
     expect({
       before,
       status: actor.getSnapshot().status,
       uncaught: errors.map(errorMessage),
-      previewing: badge(),
+      previewing: previewCount(),
       machines: await machines(),
     }).toEqual({
       before: '1',

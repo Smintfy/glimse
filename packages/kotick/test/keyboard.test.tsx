@@ -12,10 +12,12 @@ import {
   isOpen,
   overlay,
   panel,
+  pressTool,
   preview,
   show,
   shownMachine,
   toggleState,
+  tooltip,
 } from './support/panel';
 
 const ALT_S = { key: 's', code: 'KeyS', altKey: true };
@@ -148,27 +150,23 @@ describe('the shortcut prop', () => {
     });
   });
 
-  test('the tooltips of the bubble and the Close button name the shortcut, as Windows and Linux write it', async () => {
-    const tooltips = () => ({
-      bubble: control('button[aria-expanded]').title,
-      close: control('button[aria-label="Close"]').title,
-    });
-
-    const { rerender } = render(<Kotick defaultOpen />);
+  test('the tooltip of the corner button names the shortcut on the tile and on the open toolbar, as Windows and Linux write it', async () => {
+    const { rerender } = render(<Kotick />);
     await flush();
 
-    const seen = [tooltips()];
-    rerender(<Kotick defaultOpen shortcut="ctrl+shift+d" />);
-    seen.push(tooltips());
-    rerender(<Kotick defaultOpen shortcut="shift+mod+cmd+esc" />);
-    seen.push(tooltips());
-    rerender(<Kotick defaultOpen shortcut={false} />);
-    seen.push(tooltips());
-    expect(seen).toEqual([
-      { bubble: 'Kotick (Alt+S)', close: 'Close (Alt+S)' },
-      { bubble: 'Kotick (Ctrl+Shift+D)', close: 'Close (Ctrl+Shift+D)' },
-      { bubble: 'Kotick (Ctrl+Shift+Super+Esc)', close: 'Close (Ctrl+Shift+Super+Esc)' },
-      { bubble: 'Kotick', close: 'Close' },
+    const tooltips = (shortcut: string | false | undefined) => {
+      rerender(<Kotick shortcut={shortcut} />);
+      const tile = tooltip('corner');
+      rerender(<Kotick defaultOpen shortcut={shortcut} />);
+
+      return { tile, open: tooltip('corner') };
+    };
+
+    expect([undefined, 'ctrl+shift+d', 'shift+mod+cmd+esc', false as const].map(tooltips)).toEqual([
+      { tile: 'Kotick Alt+S', open: 'Close Alt+S' },
+      { tile: 'Kotick Ctrl+Shift+D', open: 'Close Ctrl+Shift+D' },
+      { tile: 'Kotick Ctrl+Shift+Super+Esc', open: 'Close Ctrl+Shift+Super+Esc' },
+      { tile: 'Kotick', open: 'Close' },
     ]);
   });
 });
@@ -216,16 +214,32 @@ describe('focus', () => {
     const opened = { machine: shownMachine(), focus: focusedLeaf() };
     await click(control('button[aria-label="Back"]'));
     const back = focusedRow();
-    await click(control('[data-row="settings"]'));
+    await pressTool('Settings');
     const settings = focused(HTMLElement)?.dataset.page;
-    await click(control('button[aria-label="Back"]'));
+    await pressTool('Machines');
     expect({ first, opened, back, settings, backFromSettings: focusedRow() }).toEqual({
       first: checkout.id,
       opened: { machine: toggle.id, focus: 'off' },
       back: toggle.id,
       settings: 'settings',
-      backFromSettings: 'Settings',
+      backFromSettings: checkout.id,
     });
+  });
+
+  test('a tool that hides the panel takes the focus from it, and a tool that shows the panel puts focus in it', async () => {
+    const toggle = createToggleMachine();
+    await mount(<Run machine={toggle} />);
+    control('[data-row]').focus();
+
+    const focus = () => focusedInOverlay().getAttribute('aria-label') ?? focusedRow();
+    const seen = [focus()];
+
+    for (const tool of ['Machines', 'Machines', 'Settings', 'Settings'] as const) {
+      await pressTool(tool);
+      seen.push(`${tool}: ${focusedInOverlay().dataset.page ?? focus()}`);
+    }
+
+    expect(seen).toEqual([toggle.id, 'Machines: Machines', `Machines: ${toggle.id}`, 'Settings: settings', 'Settings: Settings']);
   });
 
   test('a click on another page leaves focus outside the panel where it is', async () => {
@@ -276,7 +290,7 @@ describe('in the panel', () => {
       ['ArrowDown'],
       ['ArrowUp'],
       ['ArrowDown', control('select[aria-label="Instance"]')],
-      ['Enter', control('button[aria-label="Close"]')],
+      ['Enter', control('button[aria-label="Back"]')],
       ['End'],
       ['Enter'],
       ['Enter'],
@@ -344,7 +358,7 @@ describe('in the panel', () => {
 
     const seen = [focusedRow()];
 
-    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'Home', 'End']) {
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'Home', 'End']) {
       await press({ key }, focusedInOverlay());
       seen.push(`${key}: ${focusedRow()}`);
     }
@@ -353,11 +367,10 @@ describe('in the panel', () => {
       checkout.id,
       `ArrowDown: ${toggle.id}`,
       'ArrowDown: Release all',
-      'ArrowDown: Settings',
-      'ArrowDown: Settings',
-      'ArrowUp: Release all',
+      'ArrowDown: Release all',
+      `ArrowUp: ${toggle.id}`,
       `Home: ${checkout.id}`,
-      'End: Settings',
+      'End: Release all',
     ]);
   });
 

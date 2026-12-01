@@ -6,7 +6,7 @@ import { createMachine, setup, type AnyActorRef, type AnyStateMachine } from 'xs
 import { mount, page, start } from './support/app';
 import { watchConsole } from './support/console';
 import {
-  badge,
+  previewCount,
   clickLeaf,
   flush,
   freshId,
@@ -191,7 +191,7 @@ test('rows come and go as their components mount and unmount, and keep the order
   const view = render(rows(['B', 'C']));
   await flush();
   await show(machine.id);
-  const seen = () => ({ previewing: badge(), instances: instances() });
+  const seen = () => ({ previewing: previewCount(), instances: instances() });
 
   const steps = [seen()];
   view.rerender(rows(['A', 'B', 'C']));
@@ -330,7 +330,7 @@ describe('editing a machine, as Fast Refresh does', () => {
     view.rerender(page(app(createCheckoutMachine(id))));
     await flush();
     expect({
-      previewing: badge(),
+      previewing: previewCount(),
       instances: instances(),
       previewed: panel().previewed,
       shown: [shown('First'), shown('Second')],

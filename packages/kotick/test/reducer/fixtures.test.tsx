@@ -4,7 +4,7 @@ import { lazyFixtures, mount, press } from '../support/app';
 import { watchConsole } from '../support/console';
 import { createBank, createOrderMachine, Order, shownOrder } from '../support/order';
 import {
-  badge,
+  previewCount,
   clickLeaf,
   copy,
   disabledLeaves,
@@ -23,7 +23,7 @@ function states() {
 function previewed() {
   const { previewed, source } = panel();
 
-  return { previewed, source, badge: badge() };
+  return { previewed, source, previews: previewCount() };
 }
 
 test('when the loader resolves, every state gets an F mark, the rows enable and the warning goes', async () => {
@@ -70,7 +70,7 @@ test('a set with one state gives that state an F mark, and a preview of that sta
       warnings: ['No data to preview loading, success. Visit them in the app, or add them to defineFixtures().'],
     },
     shown: { status: 'error', orderId: 'o7', message: 'declined' },
-    panel: { previewed: ['error'], source: 'fixture', badge: '1' },
+    panel: { previewed: ['error'], source: 'fixture', previews: '1' },
   });
 });
 
@@ -87,7 +87,7 @@ test('the JSON that Copy context copies is the fixture of its state as it is', a
 
   expect({ marks: marks().loading, panel: previewed(), shown: shownOrder(), output }).toEqual({
     marks: ['recorded', 'fixture'],
-    panel: { previewed: ['loading'], source: 'fixture', badge: '1' },
+    panel: { previewed: ['loading'], source: 'fixture', previews: '1' },
     shown: { status: 'loading', orderId: 'o1' },
     output: { warn: [], error: [] },
   });
@@ -116,7 +116,7 @@ describe('a set from JavaScript, which no type checks', () => {
         disabled: ['loading', 'success', 'error'],
         warnings: ['No data to preview loading, success, error. Visit them in the app, or add them to defineFixtures().'],
       },
-      clicked: { previewed: [], source: 'none', badge: '' },
+      clicked: { previewed: [], source: 'none', previews: '' },
       // No preview is on, so the event reaches the real machine.
       submitted: { status: 'loading', orderId: 'o1' },
       output: {

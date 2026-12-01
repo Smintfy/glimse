@@ -5,17 +5,15 @@ import type { RegistrySnapshot } from '../types';
 import { attempt, type MachineGroup } from '../utils/model';
 import { moveIndex, moveOf } from '../utils/shortcut';
 import { ACTION, CHIP, FOOTER, ROW, TAG } from './classes';
-import { GearIcon } from './icons';
 
 interface MachineListProps {
   groups: readonly MachineGroup[];
   snapshot: RegistrySnapshot;
   onOpen(machineId: string): void;
   onReleaseAll(): void;
-  onSettings(): void;
 }
 
-export function MachineList({ groups, snapshot, onOpen, onReleaseAll, onSettings }: MachineListProps) {
+export function MachineList({ groups, snapshot, onOpen, onReleaseAll }: MachineListProps) {
   const previewCount = Object.keys(snapshot.overrides).length;
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
@@ -48,8 +46,8 @@ export function MachineList({ groups, snapshot, onOpen, onReleaseAll, onSettings
           ))}
         </div>
       )}
-      <div className={FOOTER}>
-        {previewCount > 0 && (
+      {previewCount > 0 && (
+        <div className={FOOTER}>
           <button
             type="button"
             className={ACTION}
@@ -62,12 +60,8 @@ export function MachineList({ groups, snapshot, onOpen, onReleaseAll, onSettings
               {previewCount}
             </span>
           </button>
-        )}
-        <button type="button" className={ACTION} data-row="settings" onClick={onSettings}>
-          <span data-part="row-label">Settings</span>
-          <GearIcon />
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

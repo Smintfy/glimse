@@ -1,20 +1,33 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { warnOnce } from '../core/warn-once';
-import { useBubbleDrag } from '../hooks/use-bubble-drag';
+import { useCornerDrag } from '../hooks/use-corner-drag';
+import { useInputKind } from '../hooks/use-input-kind';
 import { useLatest } from '../hooks/use-latest';
+import { usePresence } from '../hooks/use-presence';
 import { useRegistrySnapshot } from '../hooks/use-registry-snapshot';
+import { useTooltips } from '../hooks/use-tooltips';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { KotickProps, Registry } from '../types';
 import type { OverlayHost } from '../utils/host';
-import { findInstance, groupMachines, type MachineGroup, type PanelPage } from '../utils/model';
+import {
+  findInstance,
+  groupMachines,
+  NEXT_SHELL,
+  showsPanel,
+  type Control,
+  type MachineGroup,
+  type PanelPage,
+  type Shell,
+} from '../utils/model';
 import { isPosition, resolvePosition, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { CHIP } from './classes';
-import { HexagonIcon } from './icons';
 import { MachineList, PathChip } from './machine-list';
 import { MachinePage } from './machine-page';
 import { Panel } from './panel';
 import { SettingsPage } from './settings-page';
+import { TipProvider } from './tip';
+import { Toolbar } from './toolbar';
 
 interface OverlayProps extends KotickProps {
   registry: Registry;
@@ -32,23 +45,32 @@ export function Overlay(props: OverlayProps) {
   const panelId = useId();
 
   const [settings, update] = useStoredSettings(props.settings);
-  const open = settings.open ?? props.defaultOpen === true;
+  const [subpage, setSubpage] = useState(props.defaultSubpage);
+  const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, subpage);
   const position = resolvePosition(settings, defaultPosition);
 
+  // The panel keeps its page while it fades out, so its page comes from the last time that it showed.
+  const [panelShell, setPanelShell] = useState(shell);
+
+  if (showsPanel(shell) && panelShell !== shell) setPanelShell(shell);
+
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
-  const [subpage, setSubpage] = useState(props.defaultSubpage);
   const [instanceKey, setInstanceKey] = useState<string>();
-  const page = pageToShow(subpage, groups, settings.machine, instanceKey);
+  const page = pageToShow(panelShell, groups, settings.machine, instanceKey);
 
-  const { panelRef, bubbleRef, onToggle, focusWithPage } = usePanelFocus(open, host, page);
   const rootRef = useRef<HTMLDivElement>(null);
+  const tips = useTooltips();
+  useInputKind(rootRef);
 
-  const drag = useBubbleDrag({
+  const drag = useCornerDrag({
     rootRef,
     position,
-    enabled: !open,
     onMove: (next) => update({ position: next, positionDefault: defaultPosition }),
   });
+
+  // The panel goes away while the toolbar moves, and comes back from the new corner.
+  const { mounted, closing } = usePresence(showsPanel(shell) && !drag.moving);
+  const { panelRef, onPanel, focusWithPage } = usePanelFocus(showsPanel(shell), host, page);
 
   function openMachine(machineId: string): void {
     focusWithPage();
@@ -58,13 +80,7 @@ export function Overlay(props: OverlayProps) {
 
   function back(): void {
     focusWithPage();
-    setSubpage(undefined);
     update({ machine: undefined });
-  }
-
-  function openSettings(): void {
-    focusWithPage();
-    setSubpage('settings');
   }
 
   function pickInstance(key: string): void {
@@ -88,15 +104,16 @@ export function Overlay(props: OverlayProps) {
     openMachine(groups[(index + step + groups.length) % groups.length].machineId);
   }
 
-  function setOpen(next: boolean, from: ToggleOrigin): void {
-    if (next === open) return;
-    onToggle(next, from);
+  function press(control: Control, from: Origin = control): void {
+    const next = NEXT_SHELL[shell][control];
 
-    if (!next) setSubpage(undefined);
-    update({ open: next });
+    if (showsPanel(next) !== showsPanel(shell)) onPanel(showsPanel(next), from);
+    else focusWithPage();
+    setSubpage(next === 'settings' ? 'settings' : undefined);
+    update({ open: next !== 'tile', panel: next === 'toolbar' ? false : undefined });
   }
 
-  const toggle = useLatest(() => setOpen(!open, 'shortcut'));
+  const toggle = useLatest(() => press('corner', 'shortcut'));
   useEffect(() => {
     if (!shortcut) return;
 
@@ -113,12 +130,13 @@ export function Overlay(props: OverlayProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [shortcut, toggle]);
 
-  const previewCount = Object.keys(snapshot.overrides).length;
+  function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
 
-  const bubbleLabel =
-    previewCount === 0
-      ? 'Kotick'
-      : `Kotick, ${previewCount} preview${previewCount === 1 ? '' : 's'} active`;
+    if (isTyping(event.target)) return;
+    event.preventDefault();
+    registry.release();
+  }
 
   function pageView(): PageView {
     switch (page.kind) {
@@ -141,14 +159,12 @@ export function Overlay(props: OverlayProps) {
               snapshot={snapshot}
               onOpen={openMachine}
               onReleaseAll={() => registry.release()}
-              onSettings={openSettings}
             />
           ),
         };
       case 'settings':
         return {
           title: 'Settings',
-          onBack: back,
           body: <SettingsPage shortcutLabel={shortcut?.label} />,
         };
       case 'machine': {
@@ -179,55 +195,36 @@ export function Overlay(props: OverlayProps) {
     }
   }
 
-  const view = open ? pageView() : undefined;
+  const view = mounted ? pageView() : undefined;
 
   return (
-    // "all" on the host leaves direction alone, so the root sets it, or the page's would be inherited.
     <div
       ref={rootRef}
-      className="pointer-events-none absolute inset-0 text-left font-sans text-base leading-normal font-normal text-fg [direction:ltr] [-webkit-font-smoothing:antialiased]"
+      className="root"
       data-position={position}
+      data-tips={tips.instant ? 'instant' : undefined}
+      onKeyDown={onKeyDown}
+      {...tips.handlers}
     >
-      <button
-        ref={bubbleRef}
-        type="button"
-        className="pointer-events-auto absolute grid size-8 cursor-pointer place-items-center rounded-lg border border-bubble-edge bg-bubble p-0 text-white [transition:background-color_120ms_ease] hover:bg-bubble-hover in-data-[position$=left]:left-4 in-data-[position$=right]:right-4 in-data-[position^=bottom]:bottom-4 in-data-[position^=top]:top-4 touch-none select-none data-dragging:cursor-grabbing motion-reduce:[transition:none] motion-safe:data-glide:glide"
-        aria-label={bubbleLabel}
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        title={shortcut ? `Kotick (${shortcut.label})` : 'Kotick'}
-        onPointerDown={drag.onPointerDown}
-        onAnimationEnd={drag.onAnimationEnd}
-        onClick={() => {
-          if (!drag.clickEndsDrag()) setOpen(!open, 'bubble');
-        }}
-      >
-        <HexagonIcon />
-        {previewCount > 0 && (
-          <span
-            className="absolute -top-1.5 -right-1.5 h-4.5 min-w-4.5 rounded-[9px] border-2 border-bg bg-badge px-1.25 text-center text-xs leading-3.5 font-bold text-white tabular-nums"
-            data-part="badge"
-            aria-hidden="true"
-          >
-            {previewCount}
-          </span>
-        )}
-      </button>
-      {view && (
-        <Panel
-          id={panelId}
-          panelRef={panelRef}
-          page={page.kind}
-          title={view.title}
-          chips={view.chips}
-          onBack={view.onBack}
-          shortcutLabel={shortcut?.label}
-          onClose={() => setOpen(false, 'close')}
-          onReleaseAll={() => registry.release()}
-        >
-          {view.body}
-        </Panel>
-      )}
+      <TipProvider value={tips.shown}>
+        <div className="stack">
+          <Toolbar
+            shell={shell}
+            right={position.endsWith('right')}
+            previews={Object.keys(snapshot.overrides).length}
+            shortcutLabel={shortcut?.label}
+            panelId={showsPanel(shell) ? panelId : undefined}
+            dragging={drag.dragging}
+            handlers={drag.handlers}
+            onPress={press}
+          />
+          {view && (
+            <Panel id={panelId} panelRef={panelRef} page={page.kind} title={view.title} chips={view.chips} onBack={view.onBack} closing={closing}>
+              {view.body}
+            </Panel>
+          )}
+        </div>
+      </TipProvider>
     </div>
   );
 }
@@ -239,13 +236,21 @@ interface PageView {
   body: ReactNode;
 }
 
+function shellOf(open: boolean, settings: Settings, subpage: 'settings' | undefined): Shell {
+  if (!open) return 'tile';
+
+  if (settings.panel === false) return 'toolbar';
+
+  return subpage === 'settings' ? 'settings' : 'panel';
+}
+
 function pageToShow(
-  subpage: 'settings' | undefined,
+  shell: Shell,
   groups: readonly MachineGroup[],
   storedMachine: string | undefined,
   instanceKey: string | undefined,
 ): PanelPage {
-  if (subpage === 'settings') return { kind: 'settings' };
+  if (shell === 'settings') return { kind: 'settings' };
   const group = groups.find((candidate) => candidate.machineId === storedMachine);
 
   if (!group) return { kind: 'machines' };
@@ -266,19 +271,20 @@ function useStoredSettings(store: SettingsStore) {
   return [settings, update] as const;
 }
 
-type ToggleOrigin = 'bubble' | 'shortcut' | 'close';
+/** What showed or hid the panel: a control of the toolbar, or the shortcut. */
+type Origin = Control | 'shortcut';
 
 /**
- * Moves focus into the panel when it opens, so the panel's keys work at once.
- * When the panel closes, it gives focus back to where the shortcut was pressed, or to the bubble.
+ * Moves focus into the panel when it shows, so the panel's keys work at once.
+ * When the corner button or the shortcut hides the panel, it gives focus back to where the shortcut was pressed, or to the corner button.
+ * When a tool hides the panel, it gives focus to that tool.
  * When a click or a key in the panel goes to another page, focus goes into the new page.
- * Call onToggle() before the panel opens or closes, and focusWithPage() before the page changes.
+ * Call onPanel() before the panel shows or hides, and focusWithPage() before the page changes.
  */
-function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
+function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
   const panelRef = useRef<HTMLElement>(null);
-  const bubbleRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  // Set until the next commit, which shows the new page. `from` is the page before it, or undefined on open.
+  // Set until the next commit, which shows the new page. `from` is the page before it, or undefined when the panel shows.
   const moveFocus = useRef<{ from: PanelPage | undefined } | null>(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -286,10 +292,10 @@ function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
     moveFocus.current = null;
     const panel = panelRef.current;
 
-    if (request && open && panel) focusTarget(panel, page, request.from).focus();
+    if (request && shown && panel) focusTarget(panel, page, request.from).focus();
   });
 
-  function onToggle(next: boolean, from: ToggleOrigin): void {
+  function onPanel(next: boolean, from: Origin): void {
     if (next) {
       const active = document.activeElement;
       const outside = active instanceof HTMLElement && active !== host.host;
@@ -300,10 +306,11 @@ function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
     }
 
     if (panelRef.current?.contains(host.shadow.activeElement)) {
-      const back = returnFocus.current;
+      const closes = from === 'corner' || from === 'shortcut';
+      const back = closes ? returnFocus.current : null;
 
       if (back?.isConnected) back.focus();
-      else bubbleRef.current?.focus();
+      else host.shadow.querySelector<HTMLElement>(`[data-tool="${closes ? 'corner' : from}"]`)?.focus();
     }
 
     returnFocus.current = null;
@@ -314,7 +321,7 @@ function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
     if (panelRef.current?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
   }
 
-  return { panelRef, bubbleRef, onToggle, focusWithPage };
+  return { panelRef, onPanel, focusWithPage };
 }
 
 function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | undefined): HTMLElement {
@@ -331,11 +338,7 @@ function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | unde
       const rows = [...panel.querySelectorAll<HTMLElement>('[data-row]')];
 
       const cameFrom =
-        from?.kind === 'machine'
-          ? rows.find((row) => row.dataset.machine === from.group.machineId)
-          : from?.kind === 'settings'
-            ? rows.find((row) => row.dataset.row === 'settings')
-            : undefined;
+        from?.kind === 'machine' ? rows.find((row) => row.dataset.machine === from.group.machineId) : undefined;
 
       return cameFrom ?? rows[0] ?? panel;
     }

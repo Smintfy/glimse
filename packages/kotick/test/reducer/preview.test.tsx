@@ -13,7 +13,7 @@ import {
   type OrderState,
 } from '../support/order';
 import {
-  badge,
+  previewCount,
   blockedEvents,
   clickLeaf,
   flush,
@@ -41,7 +41,7 @@ function note(): string {
 function previewed() {
   const { previewed, source } = panel();
 
-  return { previewed, source, badge: badge() };
+  return { previewed, source, previews: previewCount() };
 }
 
 test('the panel lists the states in order with an R mark on each visited state, and a visited state previews without a remount', async () => {
@@ -73,7 +73,7 @@ test('the panel lists the states in order with an R mark on each visited state, 
     live: ['status: "success"', 'receipt: "receipt of o1"'],
     preview: {
       shown: { status: 'loading', orderId: 'o1' },
-      panel: { previewed: ['loading'], source: 'recorded', badge: '1' },
+      panel: { previewed: ['loading'], source: 'recorded', previews: '1' },
       note: 'typed before the preview',
       // The previewed state runs no effect.
       effects: ['start o1', 'cleanup o1'],
@@ -127,7 +127,7 @@ test('an event that an effect sends during a preview reaches the real machine, a
     },
     released: {
       shown: { status: 'success', receipt: 'receipt of o1' },
-      panel: { previewed: [], source: 'none', badge: '' },
+      panel: { previewed: [], source: 'none', previews: '' },
     },
   });
 });
@@ -160,7 +160,7 @@ describe('an override that the app can’t show', () => {
 
     expect({ before, clicked, submitted: { shown: shownOrder(), rows: blockedEvents() }, output }).toEqual({
       before: { idle: ['recorded'], loading: ['none'], success: ['fixture'], error: ['none'] },
-      clicked: { shown: { status: 'idle' }, panel: { previewed: [], source: 'none', badge: '' } },
+      clicked: { shown: { status: 'idle' }, panel: { previewed: [], source: 'none', previews: '' } },
       submitted: { shown: { status: 'loading', orderId: 'o1' }, rows: [] },
       output: { warn: [ended('fixture')], error: [] },
     });
@@ -187,7 +187,7 @@ describe('an override that the app can’t show', () => {
       sent: true,
       shown: { status: 'loading', orderId: 'o2' },
       rows: [],
-      panel: { previewed: [], source: 'none', badge: '' },
+      panel: { previewed: [], source: 'none', previews: '' },
     });
   });
 });

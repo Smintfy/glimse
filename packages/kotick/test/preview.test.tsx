@@ -18,7 +18,7 @@ import {
 import { watchConsole } from './support/console';
 import { describeWithActivity, REACT_MAJOR } from './support/react';
 import {
-  badge,
+  previewCount,
   blockedEvents,
   clickLeaf,
   flush,
@@ -318,7 +318,7 @@ describe('instances', () => {
       second: shown('second').value,
       note: screen.getByLabelText<HTMLInputElement>('second note').value,
       previewed: panel().previewed,
-      previewing: badge(),
+      previewing: previewCount(),
       instances: instances(),
     }).toEqual({
       first: 'idle',
@@ -349,7 +349,7 @@ describe('releasing', () => {
     const seen = async () => ({
       first: shown('first').value,
       second: shown('second').value,
-      previewing: badge(),
+      previewing: previewCount(),
       machines: await machines(),
       actions: listActions(),
     });
@@ -363,9 +363,9 @@ describe('releasing', () => {
         second: 'done',
         previewing: '1',
         machines: [first.id, `${second.id} · previewing`],
-        actions: ['Release all', 'Settings'],
+        actions: ['Release all'],
       },
-      all: { first: 'idle', second: 'idle', previewing: '', machines: [first.id, second.id], actions: ['Settings'] },
+      all: { first: 'idle', second: 'idle', previewing: '', machines: [first.id, second.id], actions: [] },
     });
   });
 });
@@ -515,7 +515,7 @@ describe('parallel regions', () => {
     await clickLeaf('paying.shipping.express');
     const takenOut = seen();
     await clickLeaf('paying.card.idle');
-    const last = { value: shown().value, previewed: panel().previewed, badge: badge() };
+    const last = { value: shown().value, previewed: panel().previewed, previews: previewCount() };
     expect({ both, dropped, takenOut, last }).toEqual({
       both: {
         value: '{"paying":{"card":"error","shipping":"express"}}',
@@ -532,7 +532,7 @@ describe('parallel regions', () => {
         previewed: ['paying.card.idle'],
         filled: ['paying.shipping.standard'],
       },
-      last: { value: 'idle', previewed: [], badge: '' },
+      last: { value: 'idle', previewed: [], previews: '' },
     });
   });
 
@@ -902,7 +902,7 @@ describe('a machine that Fast Refresh replaces', () => {
       rendered.length = 0;
       view.rerender(<App machine={createEditedMachine(id, edit)} rendered={rendered} />);
       await flush();
-      const edited = { rendered: [...new Set(rendered)], previewing: badge(), note: note() };
+      const edited = { rendered: [...new Set(rendered)], previewing: previewCount(), note: note() };
       await press('PAY');
       expect({
         edited,
