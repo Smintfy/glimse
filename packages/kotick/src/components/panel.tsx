@@ -1,4 +1,5 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, type ReactNode, type RefObject } from 'react';
+import { useFullText } from '../hooks/use-full-text';
 import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
 import type { InstanceEntry, MachineGroup, PanelPage } from '../utils/model';
@@ -8,7 +9,7 @@ import { Hinted } from './tip';
 
 interface PanelProps {
   id: string;
-  panelRef: Ref<HTMLElement>;
+  panelRef: RefObject<HTMLElement | null>;
   page: PanelPage['kind'];
   /** The panel is in its exit transition. */
   closing: boolean;
@@ -18,6 +19,8 @@ interface PanelProps {
 }
 
 export function Panel(props: PanelProps) {
+  const { full, handlers } = useFullText(props.panelRef);
+
   return (
     // Focus lands on the panel only as a fallback, and the controls inside show where it is.
     <section
@@ -28,9 +31,23 @@ export function Panel(props: PanelProps) {
       data-closing={props.closing || undefined}
       aria-label="Kotick"
       tabIndex={-1}
+      {...handlers}
     >
       <header className="header">{props.header}</header>
       {props.children}
+      {full && (
+        // The row has the whole name already, so a screen reader does not get the tip.
+        <span
+          className="full-text"
+          role="tooltip"
+          aria-hidden="true"
+          data-part="full-text"
+          data-under={full.under || undefined}
+          style={{ left: full.left, top: full.top, maxWidth: full.maxWidth }}
+        >
+          {full.text}
+        </span>
+      )}
     </section>
   );
 }

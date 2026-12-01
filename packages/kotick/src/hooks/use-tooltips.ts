@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+import { hasKeyboardFocus } from '../utils/focus';
 import { isElement } from '../utils/shortcut';
 
 /** The time that the pointer rests on a control before its tooltip shows. */
@@ -9,15 +10,6 @@ const WARM_MS = 400;
 
 function targetOf(node: EventTarget | null): string | undefined {
   return isElement(node) ? node.closest<HTMLElement>('[data-tip]')?.dataset.tip : undefined;
-}
-
-/** A DOM without :focus-visible throws on the selector. There, each focus counts as keyboard focus. */
-function hasKeyboardFocus(element: Element): boolean {
-  try {
-    return element.matches(':focus-visible');
-  } catch {
-    return true;
-  }
 }
 
 /**
