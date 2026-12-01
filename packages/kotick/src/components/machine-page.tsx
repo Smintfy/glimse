@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { liveContextFits } from '../core/live-context';
 import { useHandleUpdates } from '../hooks/use-handle-updates';
 import type { DataAvailability, DataSource, Registry, RegistrySnapshot, StateNodeInfo } from '../types';
@@ -8,31 +8,20 @@ import {
   attempt,
   canPreviewLeaf,
   findInstance,
-  panelWarnings,
   shownLeaves,
+  stateWarnings,
   toggleLeaf,
   type InstanceEntry,
   type MachineGroup,
+  type Tab,
 } from '../utils/model';
 import { isElement, isTyping, moveIndex, moveOf, type Move } from '../utils/shortcut';
-import { ACTION, BODY, FOOTER } from './classes';
-import { ContextView } from './context-view';
-import { EventLog } from './event-log';
-import { CopyIcon } from './icons';
-import { StatesSection } from './states-section';
+import { ContextTab, type CopyAction, type CopyStatus } from './context-tab';
+import { EventsTab } from './events-tab';
+import { StatesTab } from './states-tab';
+import { Tabs } from './tabs';
 
 const EMPTY_DATA: DataAvailability = { recorded: new Set(), fixture: new Set() };
-
-/**
- * Copy JSON copies the shown instance, which is no fixture.
- * Copy context copies the shown context alone, so a fixture file can take it as it is.
- */
-const COPY_ACTIONS = {
-  context: { name: 'Copy context', copied: 'Context copied' },
-  json: { name: 'Copy JSON', copied: 'JSON copied' },
-} as const;
-
-type CopyAction = keyof typeof COPY_ACTIONS;
 
 const NO_NODES: StateNodeInfo[] = [];
 const NONE_COLLAPSED: ReadonlySet<string> = new Set();
@@ -41,17 +30,16 @@ interface MachinePageProps {
   registry: Registry;
   snapshot: RegistrySnapshot;
   groups: readonly MachineGroup[];
-  group: MachineGroup;
   instance: InstanceEntry;
-  /** Shows another instance from the Instance picker. */
-  onPickInstance(instanceKey: string): void;
+  tab: Tab;
+  onTab(tab: Tab): void;
   /** Shows another instance from a Children button. */
   onOpenInstance(instanceKey: string): void;
   onCycleMachine(step: 1 | -1): void;
 }
 
 export function MachinePage(props: MachinePageProps) {
-  const { registry, snapshot, groups, group, instance } = props;
+  const { registry, snapshot, groups, instance, tab } = props;
   const { handle, key } = instance;
   useHandleUpdates(handle);
 
@@ -81,9 +69,9 @@ export function MachinePage(props: MachinePageProps) {
         leaves.find((leaf) => active.has(leaf)) ??
         leaves[0]);
 
-  const previewingId = useId();
+  const baseId = useId();
   const pageRef = useRef<HTMLDivElement>(null);
-  const [copyStatus, setCopyStatus] = useState<{ action: CopyAction; text: string }>();
+  const [copyStatus, setCopyStatus] = useState<CopyStatus>();
   useEffect(() => {
     if (copyStatus === undefined) return;
     const timer = setTimeout(() => setCopyStatus(undefined), 2000);
@@ -140,7 +128,8 @@ export function MachinePage(props: MachinePageProps) {
     const move = moveOf(event);
 
     if (move) {
-      if (control) return;
+      // The tree takes the arrows only while it shows.
+      if (control || tab !== 'states') return;
       event.preventDefault();
       moveCursor(move);
 
@@ -151,7 +140,7 @@ export function MachinePage(props: MachinePageProps) {
 
     switch (event.key) {
       case 'Enter':
-        if (control || target.closest('button, a, summary')) return;
+        if (control || tab !== 'states' || target.closest('button, a, summary')) return;
 
         if (cursor === undefined) return;
         event.preventDefault();
@@ -168,7 +157,7 @@ export function MachinePage(props: MachinePageProps) {
     }
   }
 
-  const labelOf = (instanceKey: string) => findInstance(groups, instanceKey)?.label ?? instanceKey;
+  const labelOf = (instanceKey: string) => findInstance(groups, instanceKey) ?? { name: instanceKey, ordinal: undefined };
 
   async function copy(action: CopyAction): Promise<void> {
     const json =
@@ -182,8 +171,7 @@ export function MachinePage(props: MachinePageProps) {
             context,
           });
 
-    const copied = await copyText(json, pageRef.current ?? document.body);
-    setCopyStatus({ action, text: copied ? COPY_ACTIONS[action].copied : 'Copy failed' });
+    setCopyStatus({ action, ok: await copyText(json, pageRef.current ?? document.body) });
   }
 
   const available: Record<DataSource, boolean> = {
@@ -195,94 +183,55 @@ export function MachinePage(props: MachinePageProps) {
   const parent = handle.parentKey === undefined ? undefined : findInstance(groups, handle.parentKey);
   const children = childrenOf(groups, key);
 
+  const panel = (of: Tab, content: ReactNode) => (
+    // The three tabs stay in the page, so a tab keeps its scroll position and its open rows.
+    <div className="tab-body" role="tabpanel" id={`${baseId}-${of}`} aria-labelledby={`${baseId}-${of}-tab`} data-tab={of} hidden={of !== tab}>
+      {content}
+    </div>
+  );
+
   return (
     // Focusable, so a click on a blank part of the page keeps its keys working.
-    <div
-      className="flex min-h-0 flex-auto flex-col focus-visible:[outline:none]"
-      ref={pageRef} data-instance={key} tabIndex={-1} onKeyDown={onKeyDown}>
-      {group.instances.length > 1 ? (
-        <div className="flex-none px-1.5 pt-1.5">
-          <span className="relative block min-w-0 after:pointer-events-none after:absolute after:top-1/2 after:right-2.5 after:-mt-1 after:size-1.25 after:transform-[rotate(45deg)] after:border-r-[1.5px] after:border-b-[1.5px] after:border-r-muted after:border-b-muted">
-            <select
-              className={`block h-8 w-full cursor-pointer appearance-none rounded-md bg-surface py-0 pl-1.5 text-base text-ellipsis text-fg ${override ? 'pr-9' : 'pr-6'}`}
-              aria-label="Instance"
-              aria-describedby={override ? previewingId : undefined}
-              value={key}
-              onChange={(event) => props.onPickInstance(event.target.value)}
-            >
-              {group.instances.map((entry) => (
-                <option key={entry.key} value={entry.key}>
-                  {entry.label}
-                </option>
-              ))}
-            </select>
-            {/* An option holds only text, so the dot of the machine list shows on the closed picker, for the shown instance. */}
-            {override && (
-              <span
-                className="pointer-events-none absolute top-1/2 right-6 -mt-0.75 size-1.5 rounded-[50%] bg-accent"
-                data-part="dot"
-              >
-                <span className="visually-hidden" id={previewingId}>
-                  Previewing
-                </span>
-              </span>
-            )}
-          </span>
-        </div>
-      ) : (
-        // A label from the app names the instance even when the machine has no other instance to pick.
-        handle.label !== undefined && <p className="flex-none truncate px-3 pt-1.5 text-base text-muted">{instance.label}</p>
-      )}
-
-      <div className={BODY}>
-        <StatesSection
+    <div className="page" ref={pageRef} data-instance={key} tabIndex={-1} onKeyDown={onKeyDown}>
+      <Tabs tab={tab} baseId={baseId} events={snapshot.log.length} onSelect={props.onTab} />
+      {panel(
+        'states',
+        <StatesTab
           instance={instance}
           nodes={nodes}
           collapsed={collapsed}
+          active={active}
           cursor={cursor}
           canPreview={canPreview}
-          parentLabel={parent?.label}
+          parent={parent}
           childInstances={children}
-          onRelease={override ? () => registry.release(key) : undefined}
+          onReleaseAll={() => registry.release()}
           onSelectLeaf={selectLeaf}
           onToggleGroup={toggleGroup}
           onSelectInstance={props.onOpenInstance}
           snapshot={snapshot}
           data={data}
           noData={noData}
-          warnings={panelWarnings(handle, nodes, data)}
-        />
-        <ContextView
+          warnings={stateWarnings(handle, nodes, data)}
+        />,
+      )}
+      {panel(
+        'context',
+        <ContextTab
           context={context}
           override={override}
           available={available}
+          copyStatus={copyStatus}
           onSource={(source) => {
             if (override) registry.preview(key, { leaves: [...override.requested], source });
           }}
-        />
-        <EventLog entries={snapshot.log} instanceKey={key} labelOf={labelOf} onClear={() => registry.clearLog()} />
-      </div>
-
-      <footer className={FOOTER}>
-        {(['context', 'json'] as const).map((action) => (
-          // The name stays the same while the label shows the status, so voice control and tests still find it.
-          <button
-            key={action}
-            type="button"
-            className={ACTION}
-            onClick={() => copy(action)}
-            aria-label={COPY_ACTIONS[action].name}
-          >
-            <span className="overflow-hidden text-ellipsis">
-              {copyStatus?.action === action ? copyStatus.text : COPY_ACTIONS[action].name}
-            </span>
-            <CopyIcon />
-          </button>
-        ))}
-        <span className="visually-hidden" role="status">
-          {copyStatus?.text}
-        </span>
-      </footer>
+          onCopy={copy}
+        />,
+      )}
+      {panel(
+        'events',
+        <EventsTab entries={snapshot.log} instanceKey={key} labelOf={labelOf} onClear={() => registry.clearLog()} />,
+      )}
     </div>
   );
 }

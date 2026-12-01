@@ -44,12 +44,6 @@ function one<T extends Element = HTMLElement>(selector: string): T {
 	return found;
 }
 
-function button(text: string): HTMLButtonElement | undefined {
-	return all<HTMLButtonElement>("button").find(
-		(candidate) => candidate.textContent === text,
-	);
-}
-
 async function click(element: Element): Promise<void> {
 	fireEvent.click(element);
 	await flush();
@@ -192,6 +186,43 @@ export async function toggleState(key: string): Promise<void> {
 	await click(row);
 }
 
+type TabName = "States" | "Context" | "Events";
+
+/** The tabs of the shown machine page: the selected tab, and the tab whose content shows. */
+export function tabs() {
+	return {
+		selected: all('[role="tab"][aria-selected="true"]').map((tab) => tab.textContent),
+		shown: all('[role="tabpanel"]:not([hidden])').map((body) => body.dataset.tab),
+	};
+}
+
+/** Clicks a tab of the shown machine page. */
+export async function selectTab(name: TabName): Promise<void> {
+	const tab = all('[role="tab"]').find((found) => found.textContent?.startsWith(name));
+
+	if (!tab) throw new Error(`The panel has no ${name} tab.`);
+	await click(tab);
+}
+
+/** Does `act` on a tab, as a developer does, and goes back to the tab that showed before. */
+async function onTab<Result>(name: TabName, act: () => Promise<Result>): Promise<Result> {
+	const before = one('[role="tab"][aria-selected="true"]');
+	await selectTab(name);
+	const result = await act();
+	await click(before);
+
+	return result;
+}
+
+/** Releases the preview of the shown instance: a click on each previewed leaf takes it out of the preview. */
+async function releaseShown(): Promise<boolean> {
+	const previewed = all('[data-leaf][aria-selected="true"]').map((leaf) => leaf.dataset.leaf);
+
+	for (const leaf of previewed) await click(one(`[data-leaf="${leaf}"]`));
+
+	return previewed.length > 0;
+}
+
 type Source = "recorded" | "fixture" | "live";
 
 /**
@@ -205,9 +236,7 @@ export async function preview(
 	{ nth = 1, source }: { nth?: number; source?: Source } = {},
 ): Promise<void> {
 	await show(machineId, nth);
-	const release = button("Release");
-
-	if (release) await click(release);
+	await releaseShown();
 	// A click puts its leaf first, so the last leaf is clicked first.
 	const clickOrder = [...leaves].reverse();
 
@@ -221,19 +250,49 @@ export async function clickLeaf(leaf: string): Promise<void> {
 	await click(one(`[data-leaf="${leaf}"]`));
 }
 
+/** Picks the source of the previewed context, in the select of the Context tab. */
 export async function pickSource(source: Source): Promise<void> {
-	await click(one(`[aria-label="Context source"] input[value="${source}"]`));
+	await onTab("Context", () =>
+		choose(one<HTMLSelectElement>('select[aria-label="Context source"]'), source),
+	);
+}
+
+/**
+ * What the Context tab offers for each source of the previewed context: `selected`, `enabled` or `disabled`.
+ * The tab has a select only while the preview can use more than one source. Without it, the other sources are `disabled`.
+ */
+export function sources(): Record<Source, string> {
+	const select = overlay().querySelector<HTMLSelectElement>(
+		'select[aria-label="Context source"]',
+	);
+
+	const selected = one('[data-part="source"]').dataset.source;
+
+	const state = (source: Source) => {
+		if (source === selected) return "selected";
+		const option = [...(select?.options ?? [])].find((found) => found.value === source);
+
+		return option && !option.disabled ? "enabled" : "disabled";
+	};
+
+	return { recorded: state("recorded"), fixture: state("fixture"), live: state("live") };
+}
+
+/** Each copy button of the Context tab, by its name, with the text of its tooltip, which shows the status of a copy for 2 s. */
+export function copyButtons(): string[] {
+	return all('[data-tip^="copy:"]').map(
+		(host) =>
+			`${host.querySelector("button")?.getAttribute("aria-label")}: ${host.querySelector('[role="tooltip"]')?.textContent}`,
+	);
 }
 
 export async function release(machineId: string, nth = 1): Promise<void> {
 	await show(machineId, nth);
-	const found = button("Release");
 
-	if (!found)
+	if (!(await releaseShown()))
 		throw new Error(
 			`Instance ${nth} of ${machineId} has no preview to release.`,
 		);
-	await click(found);
 }
 
 /**
@@ -279,7 +338,9 @@ export function blockedEvents(): string[] {
 		].map((leaf) => leaf.textContent);
 
 		return [
-			repeats === undefined ? text('[data-part="event"]') : `${text('[data-part="event"]')} ${repeats}`,
+			repeats === undefined
+				? text('[data-part="event"]')
+				: `${text('[data-part="event"]')} ×${repeats.replace(/ times$/, "")}`,
 			text('[data-part="log-instance"]'),
 			`in ${leaves.join(", ")}`,
 			text('[data-part="log-payload"]'),
@@ -290,7 +351,7 @@ export function blockedEvents(): string[] {
 }
 
 /**
- * Clicks Copy JSON or Copy context, and returns the text it copied and the status it showed.
+ * Clicks Copy JSON or Copy context on the Context tab, and returns the text it copied and the status it showed.
  * jsdom has no clipboard and no execCommand, so the overlay copies through a textarea in its shadow root and
  * shows "Copy failed". A MutationObserver reads the textarea before the overlay removes it.
  */
@@ -313,7 +374,7 @@ export async function copy(
 
 	const observer = new MutationObserver(read);
 	observer.observe(overlay(), { childList: true, subtree: true });
-	await click(found);
+	await onTab("Context", () => click(found));
 	read(observer.takeRecords());
 	observer.disconnect();
 
@@ -381,12 +442,12 @@ export async function machines(): Promise<string[]> {
 		const tag = row.querySelector('[data-part="tag"]')?.textContent;
 
 		if (tag) parts.push(tag);
-		const count = row.querySelector('[data-part="chip"]')?.textContent;
+		const count = row.querySelector('[data-part="times"]')?.textContent;
 
-		if (count) parts.push(`${count} instances`);
+		if (count) parts.push(count.replace(/^x/, ""));
 
 		const previewing = row
-			.querySelector('[data-part="dot"]')
+			.querySelector('[data-part="previewing"]')
 			?.textContent?.replace(/^, /, "");
 
 		if (previewing) parts.push(previewing);
@@ -397,8 +458,7 @@ export async function machines(): Promise<string[]> {
 
 /**
  * The instances that the shown machine page names, or [] on another page.
- * With more than one, they are the Instance options. The picker shows a dot while the selected one is previewed, so
- * ` ●` follows that option.
+ * With more than one, they are the Instance options. `(preview)` follows an option whose instance is previewed.
  * With one, the page has no picker, and it is the name of the instance.
  */
 export function instances(): string[] {
@@ -406,13 +466,7 @@ export function instances(): string[] {
 		'select[aria-label="Instance"]',
 	);
 
-	if (picker) {
-		const dot = picker.parentElement?.querySelector('[data-part="dot"]') ?? null;
-
-		return [...picker.options].map((option) =>
-			option.selected && dot ? `${option.textContent} ●` : (option.textContent ?? ""),
-		);
-	}
+	if (picker) return [...picker.options].map((option) => option.textContent ?? "");
 
 	const name = shownName();
 
@@ -438,15 +492,11 @@ export function panel() {
 		instance: shownName(),
 		previewed: pick((leaf) => leaf.getAttribute("aria-selected") === "true"),
 		filled: pick((leaf) => leaf.hasAttribute("data-filled")),
-		source:
-			overlay().querySelector<HTMLInputElement>(
-				'[aria-label="Context source"] input:checked',
-			)?.value ?? "none",
+		// The source of the preview. No preview has none, and its context is the live one.
+		source: one('[data-part="source"]').dataset.source ?? "none",
 		context: all(
 			'[data-part="json-row"], [data-testid="kotick-json"] summary',
 		).map((row) => row.textContent),
-		warning:
-			overlay().querySelector('section[aria-labelledby] [data-part="warning"]')
-				?.textContent ?? "",
+		warning: overlay().querySelector('[data-part="warning"]')?.textContent ?? "",
 	};
 }

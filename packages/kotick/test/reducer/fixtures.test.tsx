@@ -45,7 +45,7 @@ test('when the loader resolves, every state gets an F mark, the rows enable and 
     loading: {
       marks: { idle: ['recorded'], loading: ['none'], success: ['none'], error: ['none'] },
       disabled: ['loading', 'success', 'error'],
-      warnings: ['No data to preview loading, success, error. Visit them in the app, or add them to defineFixtures().'],
+      warnings: ['loading, success, error have no data to preview. Visit them in the app, or add them to defineFixtures().'],
     },
     loaded: {
       marks: { idle: ['recorded', 'fixture'], loading: ['fixture'], success: ['fixture'], error: ['fixture'] },
@@ -67,7 +67,7 @@ test('a set with one state gives that state an F mark, and a preview of that sta
     listed: {
       marks: { idle: ['recorded'], loading: ['none'], success: ['none'], error: ['fixture'] },
       disabled: ['loading', 'success'],
-      warnings: ['No data to preview loading, success. Visit them in the app, or add them to defineFixtures().'],
+      warnings: ['loading, success have no data to preview. Visit them in the app, or add them to defineFixtures().'],
     },
     shown: { status: 'error', orderId: 'o7', message: 'declined' },
     panel: { previewed: ['error'], source: 'fixture', previews: '1' },
@@ -114,7 +114,7 @@ describe('a set from JavaScript, which no type checks', () => {
       listed: {
         marks: { idle: ['recorded'], loading: ['none'], success: ['none'], error: ['none'] },
         disabled: ['loading', 'success', 'error'],
-        warnings: ['No data to preview loading, success, error. Visit them in the app, or add them to defineFixtures().'],
+        warnings: ['loading, success, error have no data to preview. Visit them in the app, or add them to defineFixtures().'],
       },
       clicked: { previewed: [], source: 'none', previews: '' },
       // No preview is on, so the event reaches the real machine.

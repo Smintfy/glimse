@@ -143,7 +143,7 @@ describe('several actors of one machine', () => {
 
     await preview(machine.id, ['payment.error'], { nth: 2 });
     expect({ instances: instances(), keys: new Set(instanceKeys()).size }).toEqual({
-      instances: [`${machine.id} 1`, `${machine.id} 2 ●`],
+      instances: [`${machine.id} 1`, `${machine.id} 2 (preview)`],
       keys: 2,
     });
   });

@@ -18,13 +18,13 @@ import {
   type MachineGroup,
   type PanelPage,
   type Shell,
+  type Tab,
 } from '../utils/model';
 import { isPosition, resolvePosition, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
-import { CHIP } from './classes';
-import { MachineList, PathChip } from './machine-list';
+import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
-import { Panel } from './panel';
+import { ListHeader, MachineHeader, Panel, SettingsHeader } from './panel';
 import { SettingsPage } from './settings-page';
 import { TipProvider } from './tip';
 import { Toolbar } from './toolbar';
@@ -56,7 +56,8 @@ export function Overlay(props: OverlayProps) {
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
   const [instanceKey, setInstanceKey] = useState<string>();
-  const page = pageToShow(panelShell, groups, settings.machine, instanceKey);
+  const [tab, setTab] = useState<Tab>('states');
+  const page = pageToShow(panelShell, groups, { machineId: settings.machine, instanceKey, tab });
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tips = useTooltips();
@@ -142,56 +143,46 @@ export function Overlay(props: OverlayProps) {
     switch (page.kind) {
       case 'machines':
         return {
-          title: 'Machines',
-          chips: (
-            <>
-              <PathChip />
-              {groups.length > 0 && (
-                <span className={CHIP} data-part="chip">
-                  {groups.length}
-                </span>
-              )}
-            </>
-          ),
+          header: <ListHeader machines={groups.length} />,
           body: (
             <MachineList
               groups={groups}
               snapshot={snapshot}
-              onOpen={openMachine}
+              onOpen={(machineId) => {
+                // A machine page opens on its states. A tab of the last machine does not stay.
+                setTab('states');
+                openMachine(machineId);
+              }}
               onReleaseAll={() => registry.release()}
             />
           ),
         };
       case 'settings':
+        return { header: <SettingsHeader />, body: <SettingsPage shortcutLabel={shortcut?.label} /> };
+      case 'machine':
         return {
-          title: 'Settings',
-          body: <SettingsPage shortcutLabel={shortcut?.label} />,
-        };
-      case 'machine': {
-        const requested = snapshot.overrides[page.instance.key]?.requested.length ?? 0;
-
-        return {
-          title: page.group.machineId,
-          chips: requested > 0 && (
-            <span className={CHIP} data-part="chip" title={`${requested} previewed state${requested === 1 ? '' : 's'}`}>
-              {requested}
-            </span>
+          header: (
+            <MachineHeader
+              group={page.group}
+              instance={page.instance}
+              overrides={snapshot.overrides}
+              onBack={back}
+              onPickInstance={pickInstance}
+            />
           ),
-          onBack: back,
           body: (
             <MachinePage
               registry={registry}
               snapshot={snapshot}
               groups={groups}
-              group={page.group}
               instance={page.instance}
-              onPickInstance={pickInstance}
+              tab={page.tab}
+              onTab={setTab}
               onOpenInstance={openInstance}
               onCycleMachine={cycleMachine}
             />
           ),
         };
-      }
     }
   }
 
@@ -219,7 +210,7 @@ export function Overlay(props: OverlayProps) {
             onPress={press}
           />
           {view && (
-            <Panel id={panelId} panelRef={panelRef} page={page.kind} title={view.title} chips={view.chips} onBack={view.onBack} closing={closing}>
+            <Panel id={panelId} panelRef={panelRef} page={page.kind} closing={closing} header={view.header}>
               {view.body}
             </Panel>
           )}
@@ -230,9 +221,7 @@ export function Overlay(props: OverlayProps) {
 }
 
 interface PageView {
-  title: string;
-  chips?: ReactNode;
-  onBack?: () => void;
+  header: ReactNode;
   body: ReactNode;
 }
 
@@ -244,19 +233,21 @@ function shellOf(open: boolean, settings: Settings, subpage: 'settings' | undefi
   return subpage === 'settings' ? 'settings' : 'panel';
 }
 
-function pageToShow(
-  shell: Shell,
-  groups: readonly MachineGroup[],
-  storedMachine: string | undefined,
-  instanceKey: string | undefined,
-): PanelPage {
+/** The machine page that the panel is on: the stored machine, and what the user picked on it since the page loaded. */
+interface MachineChoice {
+  machineId: string | undefined;
+  instanceKey: string | undefined;
+  tab: Tab;
+}
+
+function pageToShow(shell: Shell, groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
   if (shell === 'settings') return { kind: 'settings' };
-  const group = groups.find((candidate) => candidate.machineId === storedMachine);
+  const group = groups.find((candidate) => candidate.machineId === choice.machineId);
 
   if (!group) return { kind: 'machines' };
-  const instance = group.instances.find((entry) => entry.key === instanceKey) ?? group.instances[0];
+  const instance = group.instances.find((entry) => entry.key === choice.instanceKey) ?? group.instances[0];
 
-  return { kind: 'machine', group, instance };
+  return { kind: 'machine', group, instance, tab: choice.tab };
 }
 
 /** The panel settings. They are read once, and written only when the user changes something. */
@@ -327,8 +318,9 @@ function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
 function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | undefined): HTMLElement {
   switch (page.kind) {
     case 'machine':
+      // A hidden tree takes no focus, so the selected tab takes it.
       return (
-        panel.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ??
+        panel.querySelector<HTMLElement>(page.tab === 'states' ? '[role="treeitem"][tabindex="0"]' : '[role="tab"][aria-selected="true"]') ??
         panel.querySelector<HTMLElement>('[data-instance]') ??
         panel
       );

@@ -14,7 +14,7 @@ The README says what the overlay does for a developer.
 | `src/figure.tsx` | The `kotick/figure` entry of the workspace: `<KotickFigure />`, the real panel open on one page, for the docs site. It is no build entry, so no package has it |
 | `src/types.ts` | The types that the core, the overlay and the adapters share, and the props of `<Kotick />` |
 | `src/core/` | The registry, one per page, and the stores it composes |
-| `src/components/` | The overlay: the React components in the shadow root. `kotick.tsx` mounts it. They use Tailwind utilities. `classes.ts` holds the class lists that more than one component uses |
+| `src/components/` | The overlay: the React components in the shadow root. `kotick.tsx` mounts it. They use the classes of `styles.css`. `kit.tsx` holds the small parts that more than one component uses |
 | `src/hooks/` | The overlay's React hooks, one hook per file |
 | `src/shared-hooks/` | The React hooks that the overlay and the adapters share, one hook per file. They import only React and the core |
 | `src/utils/` | The overlay's modules that are not React: settings, shortcuts, formatting, the shadow host |

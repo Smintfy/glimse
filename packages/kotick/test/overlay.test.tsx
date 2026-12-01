@@ -9,6 +9,7 @@ import { watchConsole } from './support/console';
 import type { Json } from './support/json';
 import {
   copy,
+  copyButtons,
   cornerButton,
   flush,
   freshId,
@@ -20,8 +21,10 @@ import {
   pressTool,
   preview,
   releaseAll,
+  selectTab,
   show,
   shownMachine,
+  tabs,
   toggleState,
   toolbar,
 } from './support/panel';
@@ -133,13 +136,15 @@ function announced(): Record<string, string> {
   );
 }
 
+/** The title, the count and the path of the header, and the rows of the machine list. */
 async function machineList() {
   const rows = await machines();
-  const states = [...overlay().querySelectorAll('button[data-machine] [data-part="row-end"]')].map((end) => end.textContent);
 
   return {
-    header: [...overlay().querySelectorAll('header h2, header [data-part="chip"]')].map((part) => part.textContent),
-    rows: rows.map((row, index) => `${row} · ${states[index]}`),
+    header: [...overlay().querySelectorAll('header h2, header [data-part="count"], header [data-part="path"]')].map(
+      (part) => part.textContent,
+    ),
+    rows,
   };
 }
 
@@ -185,7 +190,7 @@ test('the tile opens a toolbar and a panel that lists the page’s machines, a r
 });
 
 describe('the machine list', () => {
-  test('lists each machine with its states, its instances and a child tag, under the page’s path', async () => {
+  test('lists each machine with its instances and a child tag, and its header counts the machines and has the page’s path', async () => {
     window.history.replaceState(null, '', '/checkout');
     const checkout = createCheckoutMachine();
     const toggle = createToggleMachine();
@@ -212,15 +217,10 @@ describe('the machine list', () => {
     await flush();
     expect({ listed, navigated: (await machineList()).header }).toEqual({
       listed: {
-        header: ['Machines', '/checkout', '4'],
-        rows: [
-          `${checkout.id} · 5 states`,
-          `${toggle.id} · 2 instances · 2 states`,
-          `${parent.id} · 1 state`,
-          `${fetcher.id} · child · 2 states`,
-        ],
+        header: ['Machines', '4 machines', '/checkout'],
+        rows: [checkout.id, `${toggle.id} · 2 instances`, parent.id, `${fetcher.id} · child`],
       },
-      navigated: ['Machines', '/cart', '4'],
+      navigated: ['Machines', '4 machines', '/cart'],
     });
   });
 
@@ -242,7 +242,7 @@ describe('the machine list', () => {
     rerender(page('/cart'));
     await flush();
     expect({ header: (await machineList()).header, errors: output.error }).toEqual({
-      header: ['Machines', '/cart', '1'],
+      header: ['Machines', '1 machine', '/cart'],
       errors: [],
     });
   });
@@ -426,6 +426,48 @@ describe('the toolbar', () => {
   });
 });
 
+describe('the tabs of a machine page', () => {
+  test('a machine page opens on States, a tab shows its content alone, and the Events tab counts the blocked events', async () => {
+    const checkout = createCheckoutMachine();
+    const toggle = createToggleMachine();
+    await mount(
+      <>
+        <Checkout machine={checkout} />
+        <Run machine={toggle} />
+      </>,
+    );
+    await show(checkout.id);
+    const seen = [tabs()];
+
+    for (const name of ['Context', 'Events', 'States'] as const) {
+      await selectTab(name);
+      seen.push(tabs());
+    }
+
+    await preview(checkout.id, ['payment.error']);
+    await selectTab('Events');
+    // The page has one log for all its machines, and an earlier test can leave events in it.
+    const clear = [...overlay().querySelectorAll('button')].find((found) => found.textContent === 'Clear all');
+
+    if (clear) await click(clear);
+    fireEvent.click(screen.getByRole('button', { name: 'Express' }));
+    await flush();
+    const blocked = tabs();
+    await show(toggle.id);
+    expect({ seen, blocked, fromTheList: tabs() }).toEqual({
+      seen: [
+        { selected: ['States'], shown: ['states'] },
+        { selected: ['Context'], shown: ['context'] },
+        { selected: ['Events'], shown: ['events'] },
+        { selected: ['States'], shown: ['states'] },
+      ],
+      blocked: { selected: ['Events1 blocked'], shown: ['events'] },
+      // A machine page that opens from the list is on its states.
+      fromTheList: { selected: ['States'], shown: ['states'] },
+    });
+  });
+});
+
 describe('the state tree', () => {
   function createEditorMachine() {
     return createMachine({
@@ -528,9 +570,9 @@ describe('the state tree', () => {
           'payment.success': ['none'],
         },
         announced: {
-          'shipping.standard': 'recorded context',
+          'shipping.standard': 'live, recorded context',
           'shipping.express': 'no recorded or fixture context',
-          'payment.editing': 'recorded context',
+          'payment.editing': 'live, recorded context',
           'payment.error': 'fixture',
           'payment.success': 'no recorded or fixture context',
         },
@@ -541,6 +583,52 @@ describe('the state tree', () => {
         'payment.editing': ['recorded'],
         'payment.error': ['fixture'],
         'payment.success': ['none'],
+      },
+    });
+  });
+
+  test('a dot marks the state that the app is in, the state that a preview shows, and the live state that a preview covers', async () => {
+    const machine = createCheckoutMachine();
+    const fixtures = [defineFixtures(machine, { 'payment.error': { context: { note: 'fixture' } } })];
+    await mount(<Checkout machine={machine} />, { fixtures });
+    await show(machine.id);
+
+    const dots = () =>
+      Object.fromEntries(
+        [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
+          leaf.dataset.leaf,
+          [
+            leaf.querySelector<HTMLElement>('[data-state]')?.dataset.state ?? 'none',
+            ...[...leaf.querySelectorAll('[data-kind][data-used]')].map((mark) => `uses ${mark.getAttribute('data-kind')}`),
+          ].join(', '),
+        ]),
+      );
+
+    const live = dots();
+    await preview(machine.id, ['payment.error']);
+    expect({ live, previewing: { dots: dots(), announced: announced() } }).toEqual({
+      live: {
+        'shipping.standard': 'live',
+        'shipping.express': 'none',
+        'payment.editing': 'live',
+        'payment.error': 'none',
+        'payment.success': 'none',
+      },
+      previewing: {
+        dots: {
+          'shipping.standard': 'live',
+          'shipping.express': 'none',
+          'payment.editing': 'hidden',
+          'payment.error': 'preview, uses fixture',
+          'payment.success': 'none',
+        },
+        announced: {
+          'shipping.standard': 'shown in the preview, live, recorded context',
+          'shipping.express': 'no recorded or fixture context',
+          'payment.editing': 'live under the preview, recorded context',
+          'payment.error': 'previewed, fixture',
+          'payment.success': 'no recorded or fixture context',
+        },
       },
     });
   });
@@ -588,7 +676,7 @@ describe('the state tree', () => {
     await mount(<Run machine={machine} />);
     await show(machine.id);
 
-    const hint = overlay().querySelector('section[aria-labelledby]')?.querySelector('[data-part="hint"]')?.textContent;
+    const hint = overlay().querySelector('[role="tabpanel"][data-tab="states"] [data-part="hint"]')?.textContent;
     expect({ machine: shownMachine(), leaves: leaves(), hint }).toEqual({
       machine: machine.id,
       leaves: [],
@@ -596,14 +684,20 @@ describe('the state tree', () => {
     });
   });
 
-  test('without a machine on the page, the panel says how machines get there', async () => {
+  test('without a machine on the page, the panel says so, and links the documentation', async () => {
     await mount(null);
+    const empty = overlay().querySelector('[data-part="empty"]');
 
-    expect({ machines: await machines(), body: overlay().querySelector('[data-part="empty"]')?.textContent }).toEqual({
+    expect({
+      machines: await machines(),
+      title: empty?.querySelector('h3')?.textContent,
+      text: empty?.querySelector('p')?.textContent,
+      link: empty?.querySelector('a')?.href,
+    }).toEqual({
       machines: [],
-      body:
-        'No machines yet. Hooks from kotick/xstate and kotick/reducer register their machines as they mount, and ' +
-        'connect() registers XState actors created outside React.',
+      title: 'No machines yet',
+      text: 'Read the documentation to get started.',
+      link: 'https://kotick.smintfy.com/docs',
     });
   });
 });
@@ -659,19 +753,14 @@ describe('Copy JSON', () => {
     await mount(<Checkout machine={machine} />);
     await show(machine.id);
 
-    const footer = () =>
-      [...overlay().querySelectorAll('footer button')].map(
-        (found) => `${found.getAttribute('aria-label')}: ${found.textContent}`,
-      );
-
     const live = await copy();
     await preview(machine.id, ['payment.error']);
     const previewing = await copy();
-    const labels = footer();
+    const labels = copyButtons();
     await new Promise((resolve) => setTimeout(resolve, 2100));
     await flush();
     // jsdom has no clipboard, so the status always says the copy failed.
-    expect({ live, previewing, labels, later: footer() }).toEqual({
+    expect({ live, previewing, labels, later: copyButtons() }).toEqual({
       live: {
         copied: [
           json({
@@ -696,9 +785,9 @@ describe('Copy JSON', () => {
         ],
         status: 'Copy failed',
       },
-      // The button shows the status in place of its label for 2 s, and keeps its name.
-      labels: ['Copy context: Copy context', 'Copy JSON: Copy failed'],
-      later: ['Copy context: Copy context', 'Copy JSON: Copy JSON'],
+      // The tooltip of the button shows the status for 2 s, and the button keeps its name.
+      labels: ['Copy JSON: Copy failed', 'Copy context: Copy context'],
+      later: ['Copy JSON: Copy JSON', 'Copy context: Copy context'],
     });
   });
 

@@ -28,7 +28,7 @@ import {
 
 /** Each machine page lists the blocked events of the whole page, so a test first clears those of earlier tests. */
 async function clearBlockedEvents(): Promise<void> {
-  const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear');
+  const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 
   if (clear) fireEvent.click(clear);
   await flush();

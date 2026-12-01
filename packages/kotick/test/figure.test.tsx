@@ -42,7 +42,7 @@ async function renderFigure(props: Omit<KotickFigureProps, 'position' | 'portalT
   return root;
 }
 
-/** What the open panel shows, read from the header, the machine rows, the leaves, the radio groups and the context. */
+/** What the open panel shows, read from the header, the machine rows, the leaves, the source, the context and Release all. */
 function shown(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('section[aria-label="Kotick"]');
 
@@ -52,10 +52,8 @@ function shown(root: ShadowRoot) {
   return {
     page: panel.dataset.page,
     title: text(panel.querySelector('h2')),
-    chips: [...panel.querySelectorAll('header [data-part="chip"]')].map((chip) => chip.getAttribute('title') ?? text(chip)),
-    rows: [...panel.querySelectorAll('[data-row="machine"]')].map(
-      (row) => `${text(row.querySelector('[data-part="row-name"]'))} · ${text(row.querySelector('[data-part="row-end"]'))}`,
-    ),
+    header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(text),
+    rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(text),
     leaves: Object.fromEntries(
       [...panel.querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
         leaf.dataset.leaf,
@@ -65,13 +63,9 @@ function shown(root: ShadowRoot) {
         ],
       ]),
     ),
-    radios: Object.fromEntries(
-      [...panel.querySelectorAll('[role="radiogroup"]')].map((group) => [
-        group.getAttribute('aria-label') ?? text(root.getElementById(group.getAttribute('aria-labelledby') ?? '')),
-        group.querySelector<HTMLInputElement>('input:checked')?.value,
-      ]),
-    ),
+    source: panel.querySelector<HTMLElement>('[data-part="source"]')?.dataset.source ?? 'none',
     context: [...panel.querySelectorAll('[data-part="json-row"]')].map(text),
+    release: text(panel.querySelector('[data-row="release"] [data-part="count"]')),
   };
 }
 
@@ -82,11 +76,12 @@ test.each([
     expected: {
       page: 'machines',
       title: 'Machines',
-      chips: ['/', '2'],
-      rows: ['checkout-figure · 4 states', 'toggle-figure · 2 states'],
+      header: ['2 machines', '/'],
+      rows: ['checkout-figure', 'toggle-figure'],
       leaves: {},
-      radios: {},
+      source: 'none',
       context: [],
+      release: '',
     },
   },
   {
@@ -94,7 +89,7 @@ test.each([
     expected: {
       page: 'machine',
       title: 'checkout-figure',
-      chips: ['1 previewed state'],
+      header: [],
       rows: [],
       leaves: {
         'card.idle': ['recorded'],
@@ -102,8 +97,9 @@ test.each([
         'shipping.standard': ['recorded'],
         'shipping.express': ['none'],
       },
-      radios: { 'Context source': 'fixture' },
+      source: 'fixture',
       context: ['error: "Card declined"'],
+      release: '1 previewed state',
     },
   },
   {
@@ -111,11 +107,12 @@ test.each([
     expected: {
       page: 'settings',
       title: 'Settings',
-      chips: [],
+      header: [],
       rows: [],
       leaves: {},
-      radios: {},
+      source: 'none',
       context: [],
+      release: '',
     },
   },
 ] satisfies { page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $page.kind page', async ({ page, expected }) => {
@@ -140,11 +137,12 @@ describe('with a reducer machine', () => {
     expect(shown(root)).toEqual({
       page: 'machine',
       title: 'light-figure',
-      chips: ['1 previewed state'],
+      header: [],
       rows: [],
       leaves: { red: ['recorded'], green: ['none'], broken: ['fixture', 'previewed'] },
-      radios: { 'Context source': 'fixture' },
+      source: 'fixture',
       context: ['color: "broken"', 'reason: "Bulb out"'],
+      release: '1 previewed state',
     });
   });
 });
@@ -178,7 +176,7 @@ describe('next to the machines of the page', () => {
       settings: localStorage.getItem('kotick:ui'),
       recordings: Object.keys(sessionStorage).filter((key) => key.startsWith('kotick:recorded:')),
     }).toEqual({
-      rows: [`${figureMachine.id} · 2 states`],
+      rows: [figureMachine.id],
       title: figureMachine.id,
       settings: stored,
       recordings: [`kotick:recorded:${pageMachine.id}`],

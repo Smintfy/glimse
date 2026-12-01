@@ -27,13 +27,14 @@ function Run({ machine }: { machine: AnyStateMachine }) {
   return null;
 }
 
-/** Each row of the Shortcuts section of Settings, as its action and its keys. */
+/** Each row of the settings page: the place where a group of shortcuts works, or a shortcut as its action and its keys. */
 async function settingsShortcuts(): Promise<string[]> {
   await pressTool('Settings');
 
-  return [...overlay().querySelectorAll('li')].map(
-    (row) =>
-      `${row.querySelector('span')?.textContent}: ${[...row.querySelectorAll('kbd')].map((key) => key.textContent).join(' ')}`,
+  return [...overlay().querySelectorAll<HTMLElement>('ul[aria-label="Shortcuts"] > li')].map((row) =>
+    row.dataset.part === 'group'
+      ? `In: ${row.textContent}`
+      : `${row.querySelector('span')?.textContent}: ${[...row.querySelectorAll('kbd')].map((key) => key.textContent).join(' ')}`,
   );
 }
 
@@ -44,12 +45,18 @@ test('the tooltips and Settings write the shortcuts as macOS does', async () => 
   expect({ corner: tooltip('corner'), settings: await settingsShortcuts() }).toEqual({
     corner: 'Close ⌥S',
     settings: [
-      'Open or close the panel: ⌥S',
+      'In: Anywhere',
+      'Open or close the toolbar: ⌥S',
+      'In: Machine list',
       'Previous or next row: ↑ ↓',
       'First or last row: ⌘↑ ⌘↓',
+      'In: Machine page',
+      'Previous or next state: ↑ ↓',
+      'First or last state: ⌘↑ ⌘↓',
       'Preview or release the state: Enter',
-      'Release all previews: Esc',
       'Previous or next machine: [ ]',
+      'In: Toolbar and panel',
+      'Release all previews: Esc',
     ],
   });
 });

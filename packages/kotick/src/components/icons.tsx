@@ -94,9 +94,9 @@ export function BackIcon() {
 }
 
 /** It points down. CSS turns it to the right for a closed row. */
-export function ChevronIcon({ size = 12, className }: IconProps) {
+export function ChevronIcon() {
   return (
-    <Svg size={size} box="0 0 12 12" className={className}>
+    <Svg size={12}>
       <path d="m2.75 4.5 3.25 3.25L9.25 4.5" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

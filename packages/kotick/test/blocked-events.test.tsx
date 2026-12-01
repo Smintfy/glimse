@@ -46,20 +46,20 @@ function Payment({ machine }: { machine: PaymentMachine }) {
 }
 
 function clearButton(): HTMLButtonElement | undefined {
-  return [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear');
+  return [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 }
 
-/** The count, the rows and the Clear button that the log shows. The panel shows the count and Clear only with events. */
+/** The count on the Events tab, the rows and the Clear all button. The panel shows the count and Clear all only with events. */
 function eventLog() {
   return {
-    count: overlay().querySelector('[data-part="count"]')?.textContent ?? '',
+    count: overlay().querySelector('[role="tab"] [data-part="count"]')?.textContent?.replace(/ blocked$/, '') ?? '',
     rows: blockedEvents(),
     clear: clearButton() ? 'shown' : 'hidden',
   };
 }
 
 function times(): string[] {
-  return [...overlay().querySelectorAll('[data-part="log-entry"] [data-part="time"]')].map((time) => time.textContent ?? '');
+  return [...overlay().querySelectorAll('[data-part="log-entry"] [data-part="log-time"]')].map((time) => time.textContent ?? '');
 }
 
 async function clear(): Promise<void> {
@@ -95,7 +95,7 @@ async function press(name: string): Promise<void> {
 
 /**
  * Presses a button, and returns each local time from a Date.now() read before the click to one after it.
- * The times are HH:MM:SS, as a row of the log shows them.
+ * The times are HH:MM:SS.mmm, as the details of a row of the log show them.
  */
 async function pressTimed(name: string): Promise<string[]> {
   const before = Date.now();
@@ -107,7 +107,7 @@ async function pressTimed(name: string): Promise<string[]> {
   return Array.from({ length: after - before + 1 }, (_, offset) => {
     const date = new Date(before + offset);
 
-    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
   });
 }
 
@@ -159,7 +159,7 @@ test('events sent during a preview are blocked and listed, newest first, and rea
   });
 });
 
-test('Clear empties the list, and events blocked later start a new one', async () => {
+test('Clear all empties the list, and events blocked later start a new one', async () => {
   const machine = createPaymentMachine();
   await mount(<Payment machine={machine} />);
   await preview(machine.id, ['error']);
@@ -203,7 +203,7 @@ test('an event sent again right after the same one shows once, with a count', as
 });
 
 describe('the limit', () => {
-  test('the list keeps the newest 200 events, so the oldest goes first, also after Clear', async () => {
+  test('the list keeps the newest 200 events, so the oldest goes first, also after Clear all', async () => {
     const machine = createPaymentMachine();
     const { proxy } = startPayment(machine);
     await mount(null);

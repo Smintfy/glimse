@@ -70,10 +70,13 @@ export function showsPanel(shell: Shell): boolean {
   return shell === 'panel' || shell === 'settings';
 }
 
+/** A machine page shows one of these at a time. */
+export type Tab = 'states' | 'context' | 'events';
+
 export type PanelPage =
   | { kind: 'machines' }
   | { kind: 'settings' }
-  | { kind: 'machine'; group: MachineGroup; instance: InstanceEntry };
+  | { kind: 'machine'; group: MachineGroup; instance: InstanceEntry; tab: Tab };
 
 export function findInstance(groups: readonly MachineGroup[], key: string | undefined): InstanceEntry | undefined {
   if (key === undefined) return undefined;
@@ -132,29 +135,28 @@ export function canPreviewLeaf(
 
 const NONE_COLLAPSED: ReadonlySet<string> = new Set();
 
+export interface StateWarnings {
+  /** The machine is in a state that its definition does not declare. */
+  undeclared: boolean;
+  /** The leaves that a preview can get no data for. */
+  noData: string[];
+}
+
 /**
- * The warnings under States, from data that the panel has already, so the protocol gets no method for them.
+ * The warnings of the States tab, from data that the panel has already, so the protocol gets no method for them.
  * Only a machine whose states share no context gets them, so an XState machine never shows one.
  */
-export function panelWarnings(
+export function stateWarnings(
   handle: Pick<MachineHandle, 'capabilities' | 'getActiveLeaves'>,
   nodes: readonly StateNodeInfo[],
   data: DataAvailability,
-): string[] {
-  if (handle.capabilities?.sharedContext !== false || nodes.length === 0) return [];
-  const warnings: string[] = [];
+): StateWarnings {
+  if (handle.capabilities?.sharedContext !== false || nodes.length === 0) return { undeclared: false, noData: [] };
 
-  if (attempt(() => handle.getActiveLeaves(), []).length === 0) {
-    warnings.push("The machine is in a state that its definition doesn't declare. The console names the state.");
-  }
-
-  const noData = shownLeaves(nodes, NONE_COLLAPSED).filter((leaf) => !canPreviewLeaf(handle, data, leaf));
-
-  if (noData.length > 0) {
-    warnings.push(`No data to preview ${noData.join(', ')}. Visit them in the app, or add them to defineFixtures().`);
-  }
-
-  return warnings;
+  return {
+    undeclared: attempt(() => handle.getActiveLeaves(), []).length === 0,
+    noData: shownLeaves(nodes, NONE_COLLAPSED).filter((leaf) => !canPreviewLeaf(handle, data, leaf)),
+  };
 }
 
 /** The adapter can throw, and the panel must keep rendering. */

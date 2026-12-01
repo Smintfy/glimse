@@ -1,10 +1,9 @@
 import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
+import { DOCS_URL } from '../utils/docs';
 import type { Control, Shell } from '../utils/model';
 import { CloseIcon, GearIcon, GlobeIcon, SealIcon, SwitchIcon } from './icons';
 import { Tip } from './tip';
-
-const DOCS_URL = 'https://kotick.smintfy.com/docs';
 
 type ToolId = Control | 'docs';
 

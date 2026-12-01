@@ -78,7 +78,7 @@ function checkoutMarks(changes: Record<string, string[]> = {}) {
   };
 }
 
-const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses live context.';
+const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses the live context.';
 
 function liveWarning(leaves: string, key: string) {
   return `[kotick] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context.`;

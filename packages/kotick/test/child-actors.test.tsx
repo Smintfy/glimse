@@ -111,12 +111,11 @@ function childOf(actor: AnyActorRef, id: string): AnyActorRef {
   return child;
 }
 
+/** The note and the Children rows of the States tab. */
 function family() {
-  const states = [...overlay().querySelectorAll('section[aria-labelledby]')].find(
-    (section) => section.querySelector('h3')?.textContent === 'States',
-  );
+  const states = overlay().querySelector('[role="tabpanel"][data-tab="states"]');
 
-  if (!states) throw new Error('The panel shows no States section.');
+  if (!states) throw new Error('The panel shows no States tab.');
 
   return {
     hint: states.querySelector('p[data-part="hint"]')?.textContent ?? '',
@@ -124,7 +123,7 @@ function family() {
   };
 }
 
-const READ_ONLY = 'Child machines are listed read-only.';
+const readOnlyChildOf = (parent: string) => `This child of ${parent} is read-only.`;
 
 function hidePage() {
   window.dispatchEvent(new Event('pagehide'));
@@ -161,7 +160,7 @@ test('an invoked child is listed under its parent while the invoking state is ac
       children: ['job'],
       machines: [parent.id, `${worker.id} · child`],
     },
-    child: { instance: 'job', children: [], hint: `Child of ${parent.id}. ${READ_ONLY}` },
+    child: { instance: 'job', children: [], hint: readOnlyChildOf(parent.id) },
     paused: ['progress: 50'],
     closed: { shown: 'none', machines: [parent.id] },
   });
@@ -224,8 +223,8 @@ describe('grandchildren', () => {
     hidePage();
     expect({ atWizard, atStep, atTask, listed, finished: await machines(), stored: storedEntries(task.id) }).toEqual({
       atWizard: { hint: '', children: ['step'] },
-      atStep: { hint: `Child of ${wizard.id}. ${READ_ONLY}`, children: ['task'] },
-      atTask: { hint: `Child of step. ${READ_ONLY}`, children: [] },
+      atStep: { hint: readOnlyChildOf(wizard.id), children: ['task'] },
+      atTask: { hint: readOnlyChildOf('step'), children: [] },
       listed: [wizard.id, `${step.id} · child`, `${task.id} · child`],
       finished: [wizard.id],
       stored: [

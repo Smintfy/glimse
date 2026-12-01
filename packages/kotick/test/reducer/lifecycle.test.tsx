@@ -49,7 +49,7 @@ test('two instances of one machine have their own labels and previews, and an un
 
   expect({ both, moved, unmounted: { instances: instances(), previewed: panel().previewed } }).toEqual({
     both: {
-      instances: ['First 1 ●', 'Second 2'],
+      instances: ['First 1 (preview)', 'Second 2'],
       first: { status: 'loading', orderId: 'o1' },
       second: { status: 'loading', orderId: 'o1' },
     },

@@ -16,6 +16,7 @@ import {
   preview,
   show,
   shownMachine,
+  tabs,
   toggleState,
   tooltip,
 } from './support/panel';
@@ -371,6 +372,54 @@ describe('in the panel', () => {
       `ArrowUp: ${toggle.id}`,
       `Home: ${checkout.id}`,
       'End: Release all',
+    ]);
+  });
+
+  test('← and → move through the tabs and wrap around, and on another tab the tree takes no arrow and no Enter', async () => {
+    const checkout = createCheckoutMachine();
+    const toggle = createToggleMachine();
+    await mount(
+      <>
+        <Run machine={checkout} />
+        <Run machine={toggle} />
+      </>,
+    );
+    await show(checkout.id);
+    control('[role="tab"][aria-selected="true"]').focus();
+
+    const step = (key: string) =>
+      `${key}: ${tabs().selected} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed}]`;
+
+    const steps = [];
+
+    // Enter on a tab is a click on it, so the page gets this Enter.
+    // ] goes to the next machine and keeps the tab.
+    const keys: [string, (() => HTMLElement)?][] = [
+      ['ArrowRight'],
+      ['ArrowDown'],
+      ['Enter', () => control('[data-instance]')],
+      [']'],
+      ['ArrowLeft'],
+      ['ArrowLeft'],
+    ];
+
+    for (const [key, target] of keys) {
+      await press({ key }, target?.() ?? focusedInOverlay());
+      steps.push(step(key));
+    }
+
+    // The tree is hidden, so the selected tab takes the focus when the panel opens.
+    await press(ALT_S);
+    await press(ALT_S);
+    steps.push(step('reopened'));
+    expect(steps).toEqual([
+      `ArrowRight: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
+      `ArrowDown: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
+      `Enter: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
+      `]: Context on ${toggle.id}, focus Context, stops off, previewed []`,
+      `ArrowLeft: States on ${toggle.id}, focus States, stops off, previewed []`,
+      `ArrowLeft: Events on ${toggle.id}, focus Events, stops off, previewed []`,
+      `reopened: Events on ${toggle.id}, focus Events, stops off, previewed []`,
     ]);
   });
 
