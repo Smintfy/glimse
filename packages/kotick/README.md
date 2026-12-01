@@ -80,7 +80,7 @@ kotick uses the versions of these packages that your app has:
 
    The hooks have the same names and signatures as in `@xstate/react`. Actors that you create outside React also need `connect()`, as [Actors outside React](https://kotick.smintfy.com/docs/xstate#actors-outside-react) shows. To find the old imports, add the lint rule in [Prevent imports from @xstate/react](https://kotick.smintfy.com/docs/xstate#prevent-imports-from-xstatereact).
 
-3. Start the dev server, and click the bubble in the bottom-right corner, or press <kbd>Alt</kbd>+<kbd>S</kbd> (<kbd>⌥S</kbd> on macOS). The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
+3. Start the dev server, and click the tile in the bottom-right corner, or press <kbd>Alt</kbd>+<kbd>S</kbd> (<kbd>⌥S</kbd> on macOS). The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
 
 ## Before you deploy
 

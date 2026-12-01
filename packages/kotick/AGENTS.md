@@ -19,8 +19,8 @@ The README says what the overlay does for a developer.
 | `src/shared-hooks/` | The React hooks that the overlay and the adapters share, one hook per file. They import only React and the core |
 | `src/utils/` | The overlay's modules that are not React: settings, shortcuts, formatting, the shadow host |
 | `src/styles.generated.ts` | Generated from `styles.css`. Do not edit it |
-| `styles.css` | The overlay's CSS: the Tailwind theme with only our tokens, in px, and the rules that utilities can't express |
-| `scripts/build-styles.mjs` | Compiles `styles.css` with Tailwind into `src/styles.generated.ts` |
+| `styles.css` | The overlay's CSS, as plain classes with nested rules. Its sizes are in px. The overlay is in a shadow root, so its class names are short |
+| `scripts/build-styles.mjs` | Compiles `styles.css` with Lightning CSS into `src/styles.generated.ts`. It stops when the CSS has a size in rem |
 | `scripts/dev-function.ts` | A step of the build. It moves the development code of each entry into one function, so that a production build of an app has one unused function to remove |
 | `src/xstate/` | The XState adapter. The hooks and `connect()` give the app a proxy of each actor, and give the registry a handle |
 | `src/reducer/` | The reducer adapter. Its runtime is production code: `machine.ts` holds the types, `defineReducerMachine()` and the compiled reducer, and imports nothing. `runtime.ts` holds the production hook. `hook.ts` is the only `'use client'` module, and the build packs each of the two as its own file |
@@ -41,7 +41,7 @@ Read the writing-tests skill in `.claude/skills/` before you write, change or re
 The repository has no CI. Before a commit, run `pnpm typecheck` and `pnpm test` from its root.
 `pnpm test` runs `pnpm lint` first.
 It also fails when `src/styles.generated.ts` is stale.
-After a change to `styles.css` or to a class in a component, run `pnpm --filter kotick styles`.
+After a change to `styles.css`, run `pnpm --filter kotick styles`.
 `pnpm dev` does this on each change. Commit the generated file with the change.
 After a change to `src/`, also run `pnpm test:matrix` and `pnpm check:bundles`.
 They need network access and take a few minutes.

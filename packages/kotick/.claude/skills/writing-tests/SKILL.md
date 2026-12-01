@@ -22,9 +22,10 @@ test file.
    - To change the environment, configure it as a page or a server would, such as `// @vitest-environment node`.
 3. **Drive it like a developer.** Render components that call the hooks next to the overlay with `page()` or `mount()`
    from `test/support/app.tsx`, and click their buttons with `press()`. Drive the overlay with `test/support/panel.ts`:
-   `show()`, `preview()`, `pickSource()` and `release()`. Read the result from the DOM: what the components render,
-   `panel()` and `isOpen()`. Find an overlay element by its role, its `aria-*` or `data-*` attributes, or its
-   `data-part`, never by a class. The classes are Tailwind utilities, and they change with the styles.
+   `show()`, `preview()`, `pickSource()` and `release()`, and `pressTool()` and `selectTab()` for the toolbar and the
+   tabs of a machine page. Read the result from the DOM: what the components render, `panel()`, `toolbar()` and
+   `isOpen()`. Find an overlay element by its role, its `aria-*` or `data-*` attributes, or its
+   `data-part`, never by a class. The classes belong to `styles.css`, and they change with the design.
 4. **Assert exact values.** Collect what one step shows into one object, and compare it with `toEqual` against a
    literal. Never use `toBeDefined`, `toBeTruthy`, `toBeFalsy` or `expect.anything()`. Prefer a whole value to
    `toMatchObject`, `toContain` or `stringContaining`.
@@ -93,7 +94,13 @@ These techniques replace a mock. Each one was tried in this package.
   machine page that shows already, so call it before such a step.
 - **Stored panel settings.** Fill localStorage `kotick:ui` before the render, such as
   `{"v":1,"open":true,"position":"top-left","positionDefault":"bottom-right","machine":"checkout"}`. The overlay reads
-  it when it mounts.
+  it when it mounts. `"open":true` opens the toolbar, and `"panel":false` next to it hides the panel.
+- **The tabs of a machine page.** The content of the three tabs stays in the DOM, and the tabs that do not show have
+  the `hidden` attribute. So `panel()`, `marks()` and `blockedEvents()` read a tab that does not show. `pickSource()`
+  and `copy()` select the Context tab first, as a developer does, and then go back.
+- **Layout and motion.** jsdom has no layout and no `matchMedia`. So the overlay moves the toolbar to its corner with
+  no spring and removes the panel with no exit transition, and a test sees the end state at once. The tip with the
+  full text of a cut name needs the widths of the layout, so only a browser shows it.
 - **An edit to a machine, as Fast Refresh makes it.** jsdom has no React Refresh. Make the machine in a function, and
   `rerender()` the app with a machine that the function makes again, with the same id. @xstate/react starts the new
   actor from the old one's snapshot, so the live state carries over, as it does in the browser.

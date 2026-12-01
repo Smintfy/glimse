@@ -40,7 +40,7 @@ pnpm install
 | `pnpm --filter kotick styles` | Writes the overlay's CSS from `styles.css` to `src/styles.generated.ts` |
 | `pnpm --filter kotick bench` | Measures the cost of the adapter in development, against `@xstate/react` |
 
-The overlay's components use Tailwind v4 utilities. Tailwind is a devDependency. It compiles `packages/kotick/styles.css` into `src/styles.generated.ts`, and the package ships that CSS as a string. The style watcher writes the file again when a component or `styles.css` changes. Commit the file with the change.
+The overlay's components use the classes of `packages/kotick/styles.css`. Lightning CSS is a devDependency. It compiles that file into `src/styles.generated.ts`, and the package ships that CSS as a string. The style watcher writes the file again when `styles.css` changes. Commit the file with the change.
 
 `test:matrix` and `check:bundles` install packages in temporary directories, so they need network access and take a few minutes. Both accept `--only <name>` to run part of the work, and `--keep` to keep the temporary directories.
 
