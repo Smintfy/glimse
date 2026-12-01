@@ -20,10 +20,11 @@ const demos = {
   onboarding: { reducer: onboardingReducerMachine.id, xstate: onboardingMachine.id },
 } satisfies Record<string, Record<Adapter, string>>;
 
-type PanelFigureProps = { height?: number } & (
-  | { page: 'machines' | 'settings'; caption: string }
-  | ({ page: 'machine'; demo: keyof typeof demos } & Record<`${Adapter}Preview` | `${Adapter}Caption`, string>)
-);
+type MachineTab = Extract<FigurePage, { kind: 'machine' }>['tab'];
+
+type PanelFigureProps =
+  | { page: 'machines' | 'settings'; panelHeight: number; caption: string }
+  | ({ page: 'machine'; demo: keyof typeof demos; tab?: MachineTab } & Record<`${Adapter}Preview` | `${Adapter}Caption`, string>);
 
 type Scene = Pick<KotickFigureProps, 'machines' | 'reducers' | 'fixtures'>;
 
@@ -64,6 +65,7 @@ function toFigure(props: PanelFigureProps, adapter: Adapter): Figure {
         page: {
           kind: 'machine',
           machineId: demos[props.demo][adapter],
+          tab: props.tab,
           preview: { leaves: [props[`${adapter}Preview` as const]] },
         },
         caption: props[`${adapter}Caption` as const],
@@ -72,19 +74,14 @@ function toFigure(props: PanelFigureProps, adapter: Adapter): Figure {
   }
 }
 
-const dockTop = 8;
-
-const panelWidth = 280;
-
-const panelInset = 16;
-
-const dockWidth = panelWidth + 2 * panelInset;
+/** The sizes of the overlay in px, from `packages/kotick/styles.css`. A machine page has one height. */
+const overlay = { margin: 16, toolbar: 40, gap: 8, panelWidth: 320, machinePage: 380 };
 
 export function PanelFigure(props: PanelFigureProps) {
   const [adapter] = useAdapter();
   const inline = useInlineSwitch();
   const { page, caption, scene } = toFigure(props, adapter);
-  const height = props.height ?? 400;
+  const panelHeight = props.page === 'machine' ? overlay.machinePage : props.panelHeight;
 
   return (
     <figure className="my-6">
@@ -93,11 +90,15 @@ export function PanelFigure(props: PanelFigureProps) {
           <AdapterSwitch />
         </div>
       )}
-      <div className="relative overflow-hidden rounded-2xl bg-card shadow-edge" style={{ height }}>
+      <div
+        className="relative overflow-hidden rounded-2xl bg-card shadow-edge"
+        style={{ height: 2 * overlay.margin + overlay.toolbar + overlay.gap + panelHeight }}
+      >
+        {/* The dock has the size of the frame. So the overlay, which stays in its dock, gets smaller in a frame that is too small, and the frame cuts nothing. */}
         <OverlayDock
           inert
-          className="absolute left-1/2 h-[800px] -translate-x-1/2"
-          style={{ top: dockTop, width: dockWidth }}
+          className="absolute inset-y-0 left-1/2 max-w-full -translate-x-1/2"
+          style={{ width: overlay.panelWidth + 2 * overlay.margin }}
           overlay={(dock) => (
             <KotickFigure
               key={`${scene ? adapter : ''} ${JSON.stringify(page)}`}
