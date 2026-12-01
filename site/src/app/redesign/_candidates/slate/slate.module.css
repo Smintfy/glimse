@@ -1,0 +1,2174 @@
+/*
+ * Slate. A machine page with three tabs and a status line, in a light and a dark theme.
+ * All sizes are px, because the overlay is on pages that set their own root font size.
+ *
+ * The grid: content starts 16px from the left edge and ends 16px from the right edge.
+ * A row with a leading glyph puts the glyph in a 16px slot at 16px, and its text at 40px.
+ */
+
+.root {
+  /* Inter is the interface font of Figma. The site loads it. A build of the overlay must ship it, or the system font takes its place. */
+  --sans: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  /* A name that is a label has the interface font, as a layer has in Figma. A name in a sentence is mono, and data is mono. */
+  --name: var(--sans);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --in: cubic-bezier(0.4, 0, 1, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --side: 16px;
+  --r-s: 3px;
+  --r-m: 5px;
+  --r-l: 9px;
+  --r-xl: 13px;
+
+  --panel: #ffffff;
+  --strip: #ffffff;
+  --well: #f5f5f5;
+  --raised: #ffffff;
+  --line: rgb(0 0 0 / 0.1);
+  --edge: rgb(0 0 0 / 0.14);
+  --rim: rgb(0 0 0 / 0.04);
+  --row-hover: rgb(0 0 0 / 0.04);
+  --row-press: rgb(0 0 0 / 0.1);
+  --tag: rgb(0 0 0 / 0.06);
+  --scroll: rgb(0 0 0 / 0.25);
+  --t1: rgb(0 0 0 / 0.9);
+  --t2: rgb(0 0 0 / 0.68);
+  --t3: rgb(0 0 0 / 0.55);
+  --pv: #007be5;
+  --pv-ink: #0768cf;
+  --pv-soft: #e5f4ff;
+  --pv-strong: #d9eeff;
+  --pv-line: #bde3ff;
+  --pv-solid: #0d99ff;
+  --pv-solid-hover: #007be5;
+  --pv-solid-press: #0768cf;
+  --live: #009951;
+  --live-halo: rgb(0 153 81 / 0.18);
+  --ok: #009951;
+  --warn: #b86200;
+  --warn-ink: #8f4c00;
+  --warn-soft: rgb(255 205 41 / 0.2);
+  --danger: #dc3412;
+  --danger-solid: #dc3412;
+  --json-string: #008043;
+  --json-number: #8638e5;
+  --json-literal: #0768cf;
+  --focus: #007be5;
+  --tip: #1e1e1e;
+  --tip-ink: #ffffff;
+  --tip-key: rgb(255 255 255 / 0.6);
+  --tip-rim: rgb(255 255 255 / 0);
+  --launcher-hover: #f5f5f5;
+  --launcher-press: #e6e6e6;
+  --shadow-panel:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 10px 16px rgb(0 0 0 / 0.12),
+    0 2px 5px rgb(0 0 0 / 0.15);
+  --shadow-launcher:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 5px 12px rgb(0 0 0 / 0.13),
+    0 1px 3px rgb(0 0 0 / 0.1);
+  --shadow-pill:
+    0 5px 12px rgb(0 0 0 / 0.13),
+    0 1px 3px rgb(0 0 0 / 0.1);
+  --shadow-tip:
+    0 5px 12px rgb(0 0 0 / 0.13),
+    0 1px 3px rgb(0 0 0 / 0.1);
+  --shadow-thumb: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  --shadow-key: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--t1);
+  color-scheme: light;
+  font: 450 11px/20px var(--sans);
+  letter-spacing: 0.005em;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  /* :where() keeps the resets at the specificity of one class, so each class below wins over them. */
+  & :where(h2, h3, p, dl, dt, dd, ul, ol, li) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    list-style: none;
+  }
+
+  & :where(button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  /* The docs site gives inline code a chip. The overlay has no such rule, so the chip is taken off here. */
+  & :where(code, kbd) {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+
+  & :where(strong) {
+    color: inherit;
+    font-weight: inherit;
+  }
+
+  & :focus {
+    outline: none;
+  }
+
+  /* The ring is blue, as the ring of a selection is in Figma. A previewed row has a fill, so a ring and a preview do not look the same. */
+  & :is(:focus-visible, [data-force='focus']) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+/* The site has the dark class on <html>. A parts sheet sets data-theme to show one theme on any page. */
+:global(.dark) .root:not([data-theme='light']),
+.root[data-theme='dark'] {
+  --panel: #2c2c2c;
+  --strip: #2c2c2c;
+  --well: #383838;
+  --raised: #2c2c2c;
+  --line: rgb(255 255 255 / 0.1);
+  --edge: rgb(255 255 255 / 0.16);
+  --rim: rgb(255 255 255 / 0.08);
+  --row-hover: rgb(255 255 255 / 0.06);
+  --row-press: rgb(255 255 255 / 0.11);
+  --tag: rgb(255 255 255 / 0.08);
+  --scroll: rgb(255 255 255 / 0.3);
+  --t1: #ffffff;
+  --t2: rgb(255 255 255 / 0.7);
+  --t3: rgb(255 255 255 / 0.55);
+  --pv: #7cc4f8;
+  --pv-ink: #7cc4f8;
+  --pv-soft: #394360;
+  --pv-strong: #404b70;
+  --pv-line: #4a5878;
+  --pv-solid: #0c8ce9;
+  --pv-solid-hover: #0a7bd0;
+  --pv-solid-press: #096ab5;
+  --live: #1bc47d;
+  --live-halo: rgb(27 196 125 / 0.2);
+  --ok: #1bc47d;
+  --warn: #ffcd29;
+  --warn-ink: #f7d15f;
+  --warn-soft: rgb(255 205 41 / 0.12);
+  --danger: #fca397;
+  --danger-solid: #dc3412;
+  --json-string: #79d297;
+  --json-number: #c4baff;
+  --json-literal: #7cc4f8;
+  --focus: #0d99ff;
+  --tip: #171717;
+  --tip-ink: #ffffff;
+  --tip-key: rgb(255 255 255 / 0.6);
+  --tip-rim: rgb(255 255 255 / 0.1);
+  --launcher-hover: #383838;
+  --launcher-press: #444444;
+  --shadow-panel:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 10px 24px rgb(0 0 0 / 0.45),
+    0 2px 5px rgb(0 0 0 / 0.35);
+  --shadow-launcher:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 5px 12px rgb(0 0 0 / 0.4),
+    0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-pill:
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 5px 12px rgb(0 0 0 / 0.4),
+    0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-tip:
+    0 5px 12px rgb(0 0 0 / 0.4),
+    0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-thumb: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --shadow-key: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+  color-scheme: dark;
+}
+
+/* A specimen: the panel and the launcher are in the flow, in the order of the corner. */
+.root[data-layout='flow'] {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+
+  & *,
+  & *::before,
+  & *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.root[data-layout='flow']:is([data-corner$='left']) {
+  align-items: flex-start;
+}
+
+.root[data-layout='flow']:is([data-corner^='top']) {
+  flex-direction: column;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-width: 8px;
+}
+
+/* ---------- Launcher ---------- */
+
+.dock {
+  position: absolute;
+  right: var(--side);
+  bottom: var(--side);
+  display: flex;
+  pointer-events: auto;
+}
+
+.root:is([data-corner$='left']) .dock {
+  right: auto;
+  left: var(--side);
+}
+
+.root:is([data-corner^='top']) .dock {
+  top: var(--side);
+  bottom: auto;
+}
+
+.root[data-layout='flow'] .dock {
+  position: relative;
+  inset: auto;
+  flex: none;
+}
+
+/* The second column holds the label. It opens from 0fr to 1fr, so the width follows the label and has a transition. */
+.launcher {
+  display: inline-grid;
+  grid-template-columns: 36px 0fr;
+  align-items: center;
+  height: 36px;
+  border-radius: var(--r-l);
+  background: var(--panel);
+  color: var(--t1);
+  box-shadow: var(--shadow-launcher);
+  touch-action: none;
+  user-select: none;
+  transition:
+    grid-template-columns 240ms var(--out),
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 160ms ease,
+    transform 120ms var(--out);
+
+  &:is(:hover, [data-force='hover'], [aria-expanded='true']) {
+    background: var(--launcher-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--launcher-press);
+    transform: scale(0.95);
+  }
+
+  &[data-previewing] {
+    grid-template-columns: 36px 1fr;
+    background: var(--pv-solid);
+    color: #fff;
+    box-shadow: var(--shadow-pill);
+
+    &:is(:hover, [data-force='hover'], [aria-expanded='true']) {
+      background: var(--pv-solid-hover);
+    }
+
+    &:is(:active, [data-force='active']) {
+      background: var(--pv-solid-press);
+    }
+  }
+}
+
+.launcherIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+
+  & svg {
+    grid-area: 1 / 1;
+    transition:
+      opacity 120ms ease,
+      transform 200ms var(--out);
+  }
+}
+
+.launcherEye,
+.launcher[data-previewing] .launcherSeal {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* The eye is 2px nearer to the label, so the pill has 12px at each end. */
+.launcher[data-previewing] .launcherEye {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+.launcherLabel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.launcherText {
+  display: block;
+  padding-right: 12px;
+  font: 550 12px/36px var(--name);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 80ms ease;
+}
+
+/* The label shows after the pill has most of its width. */
+.launcher[data-previewing] .launcherText {
+  opacity: 1;
+  transition: opacity 160ms ease 110ms;
+}
+
+/* ---------- Tooltip ---------- */
+
+.tipHost {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 232px;
+  padding: 4px 8px;
+  border-radius: var(--r-m);
+  background: var(--tip);
+  color: var(--tip-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--tip-rim),
+    var(--shadow-tip);
+  font: 450 11px/16px var(--sans);
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 2px);
+  transition:
+    opacity 100ms ease,
+    transform 100ms ease;
+
+  /* A shortcut is dimmer text after the label, with no chip. */
+  & kbd {
+    flex: none;
+    color: var(--tip-key);
+    font: 450 11px/16px var(--sans);
+  }
+
+  & code {
+    font: 450 11px/16px var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  &[data-tone='danger'] {
+    background: var(--danger-solid);
+    color: #fff;
+  }
+
+  &[data-align='end'] {
+    right: 0;
+    left: auto;
+    transform: translate(0, 2px);
+  }
+
+  &[data-align='start'] {
+    left: 0;
+    transform: translate(0, 2px);
+  }
+
+  &[data-side='below'] {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+
+  /* Beside the launcher, so that the tooltip is never over the panel. */
+  &:is([data-side='left'], [data-side='right']) {
+    top: 50%;
+    bottom: auto;
+    transform: translate(2px, -50%);
+  }
+
+  &[data-side='left'] {
+    right: calc(100% + 8px);
+    left: auto;
+  }
+
+  &[data-side='right'] {
+    left: calc(100% + 8px);
+    transform: translate(-2px, -50%);
+  }
+}
+
+/* A press hides the tooltip of a button, because the pointer has done what the tooltip names. */
+:is(.tipHost, .dock):is(:hover, :has(:focus-visible)):not(:active) > .tip,
+.tip[data-open] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 450ms;
+
+  &:is([data-align='end'], [data-align='start']) {
+    transform: none;
+  }
+
+  &:is([data-side='left'], [data-side='right']) {
+    transform: translate(0, -50%);
+  }
+}
+
+.tip[data-open] {
+  transition-delay: 0ms;
+}
+
+/* ---------- Panel ---------- */
+
+.panel {
+  position: absolute;
+  right: var(--side);
+  bottom: calc(var(--side) + 36px + 8px);
+  display: flex;
+  flex-direction: column;
+  width: 344px;
+  max-width: calc(100% - 2 * var(--side));
+  max-height: calc(100% - 2 * var(--side) - 44px);
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+  transform-origin: bottom right;
+  animation: panel-in 180ms var(--out);
+
+  /* The rim is over the content, so that the strip and the header do not cover it. */
+  &::after {
+    position: absolute;
+    z-index: 7;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--rim);
+    content: '';
+    pointer-events: none;
+  }
+
+  /* The fixed height of the machine page. A preview, a tab or a new context does not move the panel. */
+  &[data-page='machine'] {
+    height: min(520px, calc(100% - 2 * var(--side) - 44px));
+  }
+
+  &[data-closing] {
+    animation: panel-out 120ms var(--in) forwards;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/* The height has a transition from the list to the machine page where the browser can interpolate to auto. */
+@supports (interpolate-size: allow-keywords) {
+  .panel {
+    interpolate-size: allow-keywords;
+    transition: height 220ms var(--out);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+.root:is([data-corner$='left']) .panel {
+  right: auto;
+  left: var(--side);
+  transform-origin: bottom left;
+}
+
+.root:is([data-corner^='top']) .panel {
+  top: calc(var(--side) + 36px + 8px);
+  bottom: auto;
+  transform-origin: top right;
+  animation-name: panel-in-down;
+
+  &[data-closing] {
+    animation-name: panel-out-up;
+  }
+}
+
+.root[data-corner='top-left'] .panel {
+  transform-origin: top left;
+}
+
+@keyframes panel-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes panel-out-up {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+/* A specimen keeps the height of the machine page as its least height, and it grows so that it hides nothing. */
+.root[data-layout='flow'] .panel {
+  position: relative;
+  inset: auto;
+  max-width: 100%;
+  max-height: none;
+
+  &[data-page='machine'] {
+    height: auto;
+    min-height: 520px;
+  }
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px 0 16px;
+
+  &[data-back] {
+    padding-left: 10px;
+  }
+
+  /* The tab bar of the machine page has the line. */
+  &[data-line] {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+}
+
+/* The title starts at 40px, where the text of a row starts. */
+.backHost {
+  margin-right: -6px;
+}
+
+/* The cross is 7px wide in a box of 16px. The button is 4px nearer to the edge, so the cross ends where the rows end. */
+.closeHost {
+  margin-right: -4px;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  font: 550 13px/20px var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-code] {
+    font-family: var(--name);
+  }
+}
+
+.iconButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-m);
+  color: var(--t3);
+  transition:
+    background-color 80ms ease,
+    color 80ms ease;
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--row-hover);
+    color: var(--t1);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--row-press);
+    color: var(--t1);
+  }
+
+  &[data-status='ok'] {
+    color: var(--ok);
+
+    & svg {
+      animation: pop 220ms var(--spring);
+    }
+  }
+
+  &[data-status='failed'] {
+    color: var(--danger);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.count {
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-m);
+  background: var(--tag);
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+
+  &[data-size='small'] {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 11px;
+    line-height: 18px;
+  }
+
+  &[data-tone='accent'] {
+    background: var(--pv-strong);
+    color: var(--pv-ink);
+  }
+
+  /* A count that changes has a new key, so the chip pops in again. */
+  &[data-bump] {
+    animation: pop 220ms var(--spring);
+  }
+}
+
+/* The picker of the instance. A native select is over the chip, so the menu is the menu of the system. */
+.instance {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 180px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--r-m);
+  background: var(--tag);
+  color: var(--t1);
+  font: 450 11px/20px var(--name);
+  transition: background-color 80ms ease;
+
+  /* The select takes the clicks. It is 28px high for a chip of 24px. */
+  & select {
+    position: absolute;
+    inset: -2px 0;
+    width: 100%;
+    height: calc(100% + 4px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font: 450 11px/20px var(--sans);
+    opacity: 0;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  & svg {
+    flex: none;
+    color: var(--t3);
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--row-press);
+  }
+
+  &:is(:has(select:focus-visible), [data-force='focus']) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* A label that the app gave to a single instance. It is not a control, so it has no chip. */
+  &[data-static] {
+    padding: 0;
+    background: none;
+    color: var(--t2);
+    font-weight: 450;
+  }
+}
+
+.instanceText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The dot between the machine and the instance. It turns into the dot of a preview. */
+.instanceDot {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  margin: 0 2px 0 1px;
+  border-radius: 50%;
+  background: var(--t3);
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms var(--out);
+
+  &[data-previewing] {
+    background: var(--pv);
+    box-shadow: 0 0 0 1px var(--pv-strong);
+    transform: scale(2);
+  }
+}
+
+/* ---------- Pages ---------- */
+
+.page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  animation: page-in 180ms var(--out);
+
+  &[data-page='machines'] {
+    animation-name: page-back;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@keyframes page-back {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* A scroll area without the scrollbar of the system, which takes 11px to 15px of the row. */
+.scrollArea {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  timeline-scope: --slate-y, --slate-x;
+}
+
+.scroller {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-timeline:
+    --slate-y block,
+    --slate-x inline;
+}
+
+.scrollThumb,
+.scrollThumbX,
+.scrollEdge {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroller {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  /* A timeline is inactive when the area has nothing to scroll. Then the thumb keeps its opacity of 0. */
+  .scrollThumb,
+  .scrollThumbX {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    border-radius: 2px;
+    background: var(--scroll);
+    opacity: 0;
+    pointer-events: none;
+    animation: thumb-y linear both;
+    animation-timeline: --slate-y;
+  }
+
+  .scrollThumb {
+    top: 3px;
+    right: 2px;
+    width: 3px;
+    height: 44px;
+  }
+
+  .scrollThumbX {
+    bottom: 2px;
+    left: 3px;
+    width: 44px;
+    height: 3px;
+    animation-name: thumb-x;
+    animation-timeline: --slate-x;
+  }
+
+  /* A line under a toolbar while the content is under it. The header and the tab bar have a line of their own. */
+  .toolbar ~ .scrollArea > .scrollEdge {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: block;
+    height: 1px;
+    background: var(--line);
+    opacity: 0;
+    pointer-events: none;
+    animation: edge-in linear both;
+    animation-timeline: --slate-y;
+    animation-range: 0 10px;
+  }
+}
+
+@keyframes thumb-y {
+  from {
+    top: 3px;
+    opacity: 1;
+  }
+
+  to {
+    top: calc(100% - 47px);
+    opacity: 1;
+  }
+}
+
+@keyframes thumb-x {
+  from {
+    left: 3px;
+    opacity: 1;
+  }
+
+  to {
+    left: calc(100% - 47px);
+    opacity: 1;
+  }
+}
+
+@keyframes edge-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Machine list ---------- */
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 6px;
+}
+
+.machineRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  transition: background-color 80ms ease;
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--row-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--row-press);
+  }
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+}
+
+.machineName {
+  min-width: 0;
+  overflow: hidden;
+  font: 450 11px/20px var(--name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.times {
+  flex: none;
+  color: var(--t3);
+  font: 450 11px/20px var(--name);
+}
+
+.tag {
+  flex: none;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-m);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  white-space: nowrap;
+}
+
+/* What the app shows for the machine now. */
+.shows {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  white-space: nowrap;
+
+  & code {
+    font: 450 11px/20px var(--name);
+  }
+
+  & svg {
+    flex: none;
+  }
+
+  &[data-kind='preview'],
+  &[data-kind='previews'] {
+    color: var(--pv-ink);
+
+    & code {
+      font-weight: 550;
+    }
+  }
+
+  &[data-kind='undeclared'] {
+    color: var(--warn-ink);
+
+    & svg {
+      color: var(--warn);
+    }
+  }
+
+  &[data-kind='none'],
+  &[data-kind='instances'] {
+    color: var(--t3);
+  }
+}
+
+.more {
+  margin-left: -1px;
+  opacity: 0.8;
+  font: 450 11px/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+.empty {
+  display: grid;
+  flex: 1 1 auto;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 28px 24px 32px;
+  text-align: center;
+
+  & p {
+    max-width: 248px;
+    color: var(--t2);
+    font-size: 11px;
+    line-height: 19px;
+  }
+
+  & code {
+    padding: 1px 4px;
+    border-radius: var(--r-s);
+    background: var(--tag);
+    color: var(--t1);
+    font: 450 11px/16px var(--mono);
+  }
+}
+
+.emptyMark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: var(--r-l);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--t3);
+}
+
+.emptyTitle {
+  font-weight: 550;
+}
+
+/* A line of text in the middle of an empty tab. */
+.quiet {
+  display: grid;
+  flex: 1 1 auto;
+  place-content: center;
+  padding: 24px;
+  color: var(--t3);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---------- Footer strip and status line ---------- */
+
+.strip {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px 0 16px;
+  background: var(--strip);
+  box-shadow: inset 0 1px 0 var(--line);
+
+  /* The tint of a preview fades in over the strip. */
+  &::before {
+    position: absolute;
+    inset: 0;
+    background: var(--pv-soft);
+    box-shadow: inset 0 1px 0 var(--pv-line);
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  &[data-mode='preview']::before {
+    opacity: 1;
+  }
+
+  & > * {
+    position: relative;
+  }
+}
+
+.slot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--t3);
+}
+
+.pathHost {
+  flex: 1 1 0;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-right: 4px;
+  color: var(--t3);
+}
+
+/* The start of a long path is cut, because its end names the page. */
+.pathText {
+  min-width: 0;
+  overflow: hidden;
+  direction: rtl;
+  color: var(--t2);
+  font: 450 11px/16px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  & bdi {
+    direction: ltr;
+  }
+}
+
+.textButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--r-m);
+  color: var(--t2);
+  font: 550 11px/16px var(--sans);
+  white-space: nowrap;
+  transition:
+    background-color 80ms ease,
+    color 80ms ease;
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--row-hover);
+    color: var(--t1);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--row-press);
+    color: var(--t1);
+  }
+
+  /* An action that ends a preview has the color of the preview. */
+  &[data-tone='accent'] {
+    color: var(--pv-ink);
+
+    &:is(:hover, [data-force='hover']) {
+      background: var(--pv-soft);
+      color: var(--pv-ink);
+    }
+
+    &:is(:active, [data-force='active']) {
+      background: var(--pv-strong);
+    }
+  }
+}
+
+/* On the tint of the status line, the hover is one step stronger. */
+.strip[data-mode='preview'] .textButton[data-tone='accent'] {
+  &:is(:hover, [data-force='hover']) {
+    background: var(--pv-soft);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--pv-strong);
+  }
+}
+
+.statusText {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 2px 0 8px;
+  animation: fade 200ms ease;
+}
+
+.statusMode {
+  flex: none;
+  font: 550 11px/20px var(--sans);
+}
+
+/* A part that does not fit goes to a second line, which the height hides. So the source goes first, and whole. */
+.statusFlow {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  min-width: 0;
+  height: 20px;
+  overflow: hidden;
+}
+
+.statusShown {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--t2);
+
+  &[data-strong] {
+    color: var(--t1);
+  }
+}
+
+/* The start of a long state is cut, because its last key names the state. */
+.statusLeaf {
+  min-width: 0;
+  overflow: hidden;
+  direction: rtl;
+  font: 450 11px/20px var(--name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  & bdi {
+    direction: ltr;
+  }
+}
+
+.statusMore {
+  flex: none;
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusNote {
+  flex: none;
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  white-space: nowrap;
+}
+
+.statusPlain {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  & code {
+    color: var(--t1);
+    /* A line height of 1, so that the mono text does not make the line higher than the line of the sentence. */
+    font: 450 11px/1 var(--mono);
+  }
+}
+
+.status[data-mode='undeclared'] .slot {
+  color: var(--warn);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Tabs ---------- */
+
+.tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  color: var(--t2);
+  font: 550 11px/20px var(--sans);
+  /* The fill of the selected tab is under the label and over the fill of the tab. */
+  isolation: isolate;
+  transition:
+    background-color 80ms ease,
+    color 80ms ease;
+
+  /* The fill of a hover is the fill of the selected tab, so a tab under the pointer changes its color only. */
+  &:is(:hover, [data-force='hover']) {
+    color: var(--t1);
+  }
+
+  &:is(:active, [data-force='active']):not([aria-selected='true']) {
+    background: var(--row-hover);
+  }
+
+  &[aria-selected='true'] {
+    color: var(--t1);
+  }
+}
+
+/* The fill of the selected tab, as on a tab of a panel in Figma. A script slides it from the last tab. */
+.tabLine {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--r-m);
+  background: var(--row-hover);
+  transform-origin: left center;
+}
+
+.tabBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  animation: fade 120ms ease;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 10px 0 16px;
+}
+
+.toolbarLabel {
+  color: var(--t2);
+  font: 450 11px/20px var(--sans);
+  white-space: nowrap;
+}
+
+.liveLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--t1);
+  font: 550 11px/20px var(--sans);
+  white-space: nowrap;
+}
+
+/* ---------- Notes ---------- */
+
+.notes {
+  display: grid;
+  flex: none;
+  gap: 6px;
+  padding: 6px 6px 0;
+
+  &[data-under='toolbar'] {
+    padding: 0 6px 6px;
+  }
+}
+
+.note {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px 8px 10px;
+  border-radius: var(--r-m);
+  background: var(--well);
+  color: var(--t2);
+  font-size: 11px;
+  line-height: 18px;
+
+  & svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--t3);
+  }
+
+  & code {
+    color: var(--t1);
+    font: 450 11px/1 var(--mono);
+  }
+
+  &[data-tone='warn'] {
+    background: var(--warn-soft);
+    color: var(--warn-ink);
+
+    & svg {
+      color: var(--warn);
+    }
+
+    & code {
+      color: inherit;
+      font-weight: 550;
+    }
+  }
+}
+
+/* ---------- State tree ---------- */
+
+/* A column, so that the legend is at the end of the tab when the tree is short. */
+.statesScroller {
+  display: flex;
+  flex-direction: column;
+}
+
+.states {
+  padding: 6px;
+}
+
+.tree,
+.branch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.branch {
+  position: relative;
+
+  /* The guide hangs from the middle of the chevron of the group. */
+  &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(17.5px + var(--depth) * 16px);
+    width: 1px;
+    background: var(--line);
+    content: '';
+  }
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 calc(10px + var(--depth) * 16px);
+  border-radius: var(--r-m);
+  color: var(--t2);
+  transition:
+    background-color 80ms ease,
+    color 80ms ease;
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  &:is(:hover, [data-force='hover']):not([aria-disabled='true']) {
+    background: var(--row-hover);
+    color: var(--t1);
+  }
+
+  &:is(:active, [data-force='active']):not([aria-disabled='true']) {
+    background: var(--row-press);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+.group .slot svg {
+  transition: transform 140ms var(--out);
+}
+
+.group[aria-expanded='false'] .slot svg {
+  transform: rotate(-90deg);
+}
+
+.key {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 450 11px/20px var(--name);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A state that the app shows has the first text color. The other states have the second one. */
+.leaf[data-shown] {
+  color: var(--t1);
+}
+
+.leaf[data-requested] {
+  background: var(--pv-soft);
+  color: var(--t1);
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--pv-strong);
+  }
+
+  & .key {
+    font-weight: 550;
+  }
+}
+
+.leaf[data-unavailable] {
+  color: var(--t3);
+}
+
+/* The glyph of a leaf: a dot for the live state, a target for a previewed state, a ring for the others. */
+.glyph {
+  flex: none;
+  border-radius: 50%;
+  transition: box-shadow 80ms ease;
+}
+
+.leaf:is(:hover, [data-force='hover'], :focus-visible, [data-force='focus']):not([aria-disabled='true']) .glyph:not([data-kind]) {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+
+.glyph[data-kind='live'] {
+  width: 6px;
+  height: 6px;
+  background: var(--live);
+  box-shadow: 0 0 0 3px var(--live-halo);
+}
+
+/* The machine is in this leaf, but a preview shows a different leaf. */
+.glyph[data-kind='live-hidden'] {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--live);
+}
+
+.glyph[data-kind='requested'] {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, var(--pv) 0 2px, transparent 2.5px);
+  box-shadow: inset 0 0 0 1.5px var(--pv);
+  animation: pop 220ms var(--spring);
+}
+
+.glyph[data-kind='filled'] {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--pv);
+}
+
+/* What a click does. It shows under the pointer and with the keyboard focus. */
+.hint {
+  flex: none;
+  margin-left: auto;
+  color: var(--t2);
+  font: 450 11px/16px var(--sans);
+  opacity: 0;
+  transition: opacity 80ms ease;
+
+  /* The label of a state with no data shows on the panel at rest. */
+  &[data-always] {
+    color: var(--t3);
+  }
+}
+
+.leaf:is(:hover, [data-force='hover'], :focus-visible, [data-force='focus']) .hint,
+.hint[data-always] {
+  opacity: 1;
+}
+
+/* Two columns, so that the circles are in one line and the diamonds are in one line. */
+.marks {
+  display: grid;
+  grid-template-columns: 8px 8px;
+  flex: none;
+  place-items: center;
+  gap: 5px;
+  margin-right: -1px;
+}
+
+.hint + .marks {
+  margin-left: 2px;
+}
+
+.key + .marks {
+  margin-left: auto;
+}
+
+/* A circle for a recording, a diamond for a fixture. */
+.mark {
+  width: 6px;
+  height: 6px;
+  background: var(--t3);
+  transition: background-color 120ms ease;
+
+  &[data-kind='recorded'] {
+    grid-column: 1;
+    border-radius: 50%;
+  }
+
+  &[data-kind='fixture'] {
+    grid-column: 2;
+    width: 5.3px;
+    height: 5.3px;
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  &[data-used] {
+    background: var(--pv);
+  }
+}
+
+.children {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 4px;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.childButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--r-m);
+  background: var(--tag);
+  color: var(--t1);
+  font: 450 11px/16px var(--name);
+  transition: background-color 80ms ease;
+
+  /* A hit target of 28px for a chip of 24px. */
+  &::after {
+    position: absolute;
+    inset: -2px 0;
+    content: '';
+  }
+
+  & svg {
+    color: var(--t3);
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--row-press);
+  }
+}
+
+/* The legend stays in view at the end of the scroll area, over the last rows. */
+.legend {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: auto;
+  padding: 8px 16px;
+  background: var(--panel);
+  color: var(--t3);
+  font: 450 11px/16px var(--sans);
+}
+
+.legendEdge {
+  display: none;
+}
+
+/* A line over the legend while rows are under it. At the end of the area, the legend is the last line of the tree. */
+@supports (animation-timeline: scroll()) {
+  .legendEdge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: block;
+    height: 1px;
+    background: var(--line);
+    opacity: 0;
+    animation: edge-out linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: calc(100% - 10px) 100%;
+  }
+}
+
+@keyframes edge-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  & .mark {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Context ---------- */
+
+.segments {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: none;
+  height: 28px;
+  padding: 2px;
+  border-radius: var(--r-m);
+  background: var(--tag);
+
+  /* The thumb moves under the selected segment. */
+  &::before {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / 3);
+    border-radius: var(--r-s);
+    background: var(--raised);
+    box-shadow: var(--shadow-thumb);
+    content: '';
+    transform: translateX(calc(var(--index) * 100%));
+    transition: transform 200ms var(--out);
+  }
+}
+
+.segment {
+  position: relative;
+  display: grid;
+
+  & button {
+    position: relative;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--r-s);
+    color: var(--t2);
+    font: 450 11px/24px var(--sans);
+    text-align: center;
+    transition: color 80ms ease;
+  }
+
+  & button:is(:hover, [data-force='hover']):not(:disabled) {
+    color: var(--t1);
+  }
+
+  & button:is(:active, [data-force='active']):not(:disabled, [aria-checked='true']) {
+    background: var(--row-hover);
+  }
+
+  & button[aria-checked='true'] {
+    color: var(--t1);
+  }
+
+  & button:disabled {
+    color: var(--t3);
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  & button:is(:focus-visible, [data-force='focus']) {
+    outline-offset: 0;
+  }
+}
+
+.json {
+  width: max-content;
+  min-width: 100%;
+  padding: 0 6px 8px;
+  font: 450 11px/22px var(--mono);
+  white-space: nowrap;
+}
+
+.jsonRow {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  height: 22px;
+  padding: 0 10px 0 calc(10px + var(--depth) * 14px);
+  border-radius: var(--r-m);
+  text-align: left;
+  transition: background-color 80ms ease;
+
+  &:is(button):hover {
+    background: var(--row-hover);
+  }
+
+  &:is(:focus-visible) {
+    outline-offset: -2px;
+  }
+}
+
+.jsonSlot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 22px;
+  margin-right: 8px;
+  color: var(--t3);
+
+  & svg {
+    transition: transform 120ms var(--out);
+  }
+}
+
+.jsonRow[aria-expanded='false'] .jsonSlot svg {
+  transform: rotate(-90deg);
+}
+
+.jsonKey {
+  color: var(--t2);
+}
+
+.jsonColon {
+  margin-right: 7px;
+  color: var(--t3);
+}
+
+.jsonValue {
+  color: var(--t1);
+
+  &[data-type='string'] {
+    color: var(--json-string);
+    white-space: pre;
+  }
+
+  &[data-type='number'] {
+    color: var(--json-number);
+  }
+
+  &:is([data-type='boolean'], [data-type='null'], [data-type='undefined']) {
+    color: var(--json-literal);
+  }
+
+  &:is([data-type='special'], [data-type='summary']) {
+    color: var(--t3);
+  }
+
+  &[data-type='special'] {
+    font-style: italic;
+  }
+}
+
+/* ---------- Blocked events ---------- */
+
+.events {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 0 6px 6px;
+}
+
+.entryRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-m);
+  transition: background-color 80ms ease;
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--row-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--row-press);
+  }
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  & .slot svg {
+    transition: transform 140ms var(--out);
+  }
+
+  &[aria-expanded='false'] .slot svg {
+    transform: rotate(-90deg);
+  }
+}
+
+.eventType {
+  flex: none;
+  font: 550 11px/20px var(--mono);
+}
+
+.repeats {
+  flex: none;
+  height: 18px;
+  margin-left: -2px;
+  padding: 0 5px;
+  border-radius: var(--r-m);
+  background: var(--tag);
+  color: var(--t2);
+  font: 450 11px/18px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.payload {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--t3);
+  font: 450 11px/20px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.from {
+  flex: none;
+  max-width: 96px;
+  height: 18px;
+  padding: 0 5px;
+  overflow: hidden;
+  border-radius: var(--r-m);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--t2);
+  font: 450 11px/18px var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex: none;
+  color: var(--t3);
+  font: 450 11px/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The line hangs from the chevron of the row, and the values start where the type starts. */
+.details {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 1px 0 7px 17.5px;
+  padding: 1px 10px 2px 15.5px;
+  border-left: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 18px;
+  animation: fade 140ms ease;
+
+  & dt {
+    color: var(--t3);
+  }
+
+  & dd {
+    min-width: 0;
+    color: var(--t1);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  & dd[data-code] {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  & dd span {
+    display: block;
+  }
+}
+
+/* ---------- Settings ---------- */
+
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 16px 14px;
+}
+
+.shortcutGroup {
+  padding: 12px 0 4px;
+  color: var(--t1);
+  font: 550 11px/16px var(--sans);
+
+  &:not(:first-child) {
+    margin-top: 8px;
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  font-size: 11px;
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.keycap {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-m);
+  background: var(--well);
+  box-shadow: var(--shadow-key);
+  color: var(--t1);
+  font: 450 11px/22px var(--sans);
+  text-align: center;
+}
+
+/* ---------- Parts sheet ---------- */
+
+.partsThemes {
+  display: grid;
+  gap: 20px;
+}
+
+.parts {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(344px, 100%), 1fr));
+  gap: 32px 28px;
+  padding: 24px;
+  border-radius: var(--r-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+
+  & *,
+  & *::before,
+  & *::after {
+    animation: none !important;
+  }
+}
+
+.partsTheme {
+  grid-column: 1 / -1;
+  margin-bottom: -12px;
+  color: var(--t1);
+  font: 550 13px/20px var(--sans);
+}
+
+.part {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.partTitle {
+  color: var(--t3);
+  font: 450 11px/16px var(--sans);
+}
+
+.partRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 14px;
+}
+
+.shown {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+
+  /* As wide as the panel, so that a row or the status line has its real width. */
+  &[data-wide] {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    width: 344px;
+    max-width: 100%;
+  }
+}
+
+/* As wide as a row in the panel. */
+.partStack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  width: 332px;
+  max-width: 100%;
+}
+
+.partNotes {
+  display: grid;
+  gap: 6px;
+  width: 332px;
+  max-width: 100%;
+}
+
+.partFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-l);
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--line);
+    content: '';
+    pointer-events: none;
+  }
+}
+
+.scrollThumb[data-static] {
+  position: static;
+  display: block;
+  width: 3px;
+  height: 44px;
+  border-radius: 2px;
+  background: var(--scroll);
+  opacity: 1;
+}
+
+.partLabel {
+  color: var(--t3);
+  font: 450 11px/14px var(--sans);
+}
+
+.partTip {
+  position: static;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root :not(.scrollThumb, .scrollThumbX, .scrollEdge, .legendEdge),
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

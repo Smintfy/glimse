@@ -1,0 +1,2377 @@
+/*
+ * Remote. A toolbar in a corner, and one popover at a time.
+ * All sizes are px, because the overlay is on pages that set their own root font size.
+ * Each custom property has the prefix --r-, so that no property of the docs site gets a new value in this subtree.
+ */
+
+.root {
+  --r-bar: #2a2a2d;
+  --r-bar-hover: #39393c;
+  --r-bar-press: #444447;
+  --r-well: #202023;
+  --r-raised: #38383c;
+  --r-raised-hover: #424247;
+  --r-raised-press: #4a4a50;
+  --r-hover: rgb(255 255 255 / 0.07);
+  --r-press: rgb(255 255 255 / 0.12);
+  --r-line: rgb(255 255 255 / 0.08);
+  --r-divider: rgb(255 255 255 / 0.12);
+  --r-chip: rgb(255 255 255 / 0.1);
+  --r-fg: #f2f2f3;
+  --r-fg-2: #b6b6bb;
+  --r-fg-3: #9a9aa1;
+  --r-accent: #1f6feb;
+  --r-accent-press: #1a5fcc;
+  --r-accent-fg: #6eaeff;
+  --r-accent-page: #2f8cff;
+  --r-accent-soft: rgb(47 140 255 / 0.18);
+  --r-accent-soft-hover: rgb(47 140 255 / 0.24);
+  --r-live: #4cd98a;
+  --r-warn: #f5c05e;
+  --r-danger: #ff8177;
+  --r-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --r-lift: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 10px 28px -6px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.28);
+  --r-key: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 0.5px rgb(255 255 255 / 0.18);
+  --r-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --r-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --r-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --r-exit: cubic-bezier(0.4, 0, 0.2, 1);
+  --r-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --r-side: 16px;
+  --r-gap: 8px;
+  --r-bar-height: 40px;
+  --r-popover: 320px;
+
+  /* A tree of 15 rows with a row of children is 554px high with its header. A lower limit puts a scroll in the first view. */
+  --r-popover-height: 560px;
+
+  /* From the corner edge of the bar to the stepper: the tile, a divider, three tools and a divider. */
+  --r-stepper-at: 162px;
+
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: inline-size;
+  color: var(--r-fg);
+  color-scheme: dark;
+  font: 400 13px/20px var(--r-sans);
+  letter-spacing: 0;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  /* :where() keeps the resets at the specificity of one class, so each class below wins over them. */
+  & :where(h2, h3, p, dl, dt, dd, ul, ol, li) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    list-style: none;
+  }
+
+  & :where(button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  /* The docs site gives inline code a chip. The overlay has no such rule, so the chip is taken off here. */
+  & :where(code, kbd) {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: 500 11.5px/16px var(--r-mono);
+  }
+
+  & :where(svg) {
+    display: block;
+    flex: none;
+  }
+
+  & :focus {
+    outline: none;
+  }
+
+  & :is(:focus-visible, [data-force='focus']) {
+    outline: 2px solid var(--r-accent-fg);
+    outline-offset: 2px;
+  }
+
+  /*
+   * A styled scrollbar always takes width in Chrome, also for a user with a trackpad.
+   * It is as wide as the inset of the rows, and a popover reserves it, so no row moves when a list starts to scroll.
+   */
+  & ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  & ::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.22) padding-box;
+  }
+
+  & ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(255 255 255 / 0.3);
+  }
+
+  & ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* A specimen: the popover and the bar are in the flow, both at the corner side. */
+.root[data-layout='flow'] {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: var(--r-gap);
+  min-width: 0;
+  max-width: 100%;
+  container-type: normal;
+
+  & *,
+  & *::before,
+  & *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.root[data-layout='flow']:is([data-corner$='left']) {
+  align-items: flex-start;
+}
+
+.root[data-layout='flow']:is([data-corner^='top']) {
+  flex-direction: column;
+}
+
+/* ---------- The bar ---------- */
+
+/*
+ * The dock has the size of the open bar also while the bar is closed, and only the surface changes size.
+ * So the tile grows into the bar with no measurement, and a popover has its place before the bar is open.
+ */
+.dock {
+  position: absolute;
+  right: var(--r-side);
+  bottom: var(--r-side);
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 2 * var(--r-side));
+  height: var(--r-bar-height);
+  padding: 4px;
+  isolation: isolate;
+}
+
+.root:is([data-corner$='left']) .dock {
+  right: auto;
+  left: var(--r-side);
+}
+
+.root:is([data-corner^='top']) .dock {
+  top: var(--r-side);
+  bottom: auto;
+}
+
+.root[data-layout='flow'] .dock {
+  position: relative;
+  inset: auto;
+  flex: none;
+  max-width: 100%;
+}
+
+.surface {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--r-bar);
+  box-shadow: var(--r-rim), var(--r-lift);
+  pointer-events: auto;
+  transition:
+    width 180ms var(--r-exit),
+    height 180ms var(--r-exit),
+    background-color 120ms ease,
+    box-shadow 160ms ease,
+    scale 120ms var(--r-out);
+}
+
+.root:is([data-corner$='left']) .surface {
+  right: auto;
+  left: 0;
+}
+
+.root:is([data-corner^='top']) .surface {
+  top: 0;
+  bottom: auto;
+}
+
+.dock[data-open] .surface {
+  width: 100%;
+  height: 100%;
+  transition:
+    width 280ms var(--r-out),
+    height 280ms var(--r-out),
+    background-color 120ms ease,
+    box-shadow 160ms ease;
+}
+
+.dock:not([data-open]):has(.seal:is(:hover, [data-force='hover'])) .surface {
+  background: #343438;
+}
+
+.dock:not([data-open]):has(.seal:is(:active, [data-force='active'])) .surface {
+  background: #3a3a3e;
+  scale: 0.96;
+}
+
+/* A preview is on while the bar is closed. */
+.dock:not([data-open]) .surface[data-previewing] {
+  box-shadow:
+    inset 0 0 0 1px rgb(110 174 255 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    var(--r-lift),
+    0 0 0 3.5px rgb(47 140 255 / 0.2);
+}
+
+.host {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* The state button and the machine button get narrower in a window that is narrower than the bar. */
+.stateHost {
+  flex: 0 1 auto;
+  min-width: 104px;
+}
+
+.machineHost {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.rowHost {
+  display: flex;
+  width: 100%;
+}
+
+.seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--r-fg);
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  transition:
+    background-color 80ms ease,
+    scale 120ms var(--r-out);
+
+  /* The whole tile takes the click, and not only the mark. */
+  &::after {
+    position: absolute;
+    inset: -4px;
+    border-radius: 12px;
+    content: '';
+  }
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: 1px;
+  }
+}
+
+.dock:not([data-open]) .seal {
+  &:is(:active, [data-force='active']) {
+    scale: 0.96;
+  }
+
+  /* The ring goes around the tile. It is on the page, so it has the blue that shows on white and on black. */
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-color: var(--r-accent-page);
+    outline-offset: 6px;
+  }
+}
+
+.dock[data-open] .seal {
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--r-press);
+    scale: 0.96;
+  }
+}
+
+/* The count of previews, at the corner of the closed tile. */
+.count {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  z-index: 1;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--r-accent);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--r-bar);
+  font: 700 10px/16px var(--r-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  animation: pop 240ms var(--r-spring);
+  transition:
+    opacity 100ms ease,
+    scale 100ms ease;
+}
+
+.dock[data-open] .count {
+  opacity: 0;
+  scale: 0.6;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/*
+ * All of the bar but the tile. The clip follows the far edge of the surface while the bar opens and closes.
+ * It is open above and below the bar, and to the corner side, so that it does not cut the tooltips.
+ */
+.parts {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin-right: 2px;
+  clip-path: inset(-80px -54px -80px calc(100% - 2px));
+  transition: clip-path 180ms var(--r-exit);
+}
+
+.root:is([data-corner$='left']) .parts {
+  margin-right: 0;
+  margin-left: 2px;
+  clip-path: inset(-80px calc(100% - 2px) -80px -54px);
+}
+
+.dock[data-open] .parts {
+  clip-path: inset(-80px -54px -80px -4px);
+  pointer-events: auto;
+  transition: clip-path 280ms var(--r-out);
+}
+
+.root:is([data-corner$='left']) .dock[data-open] .parts {
+  clip-path: inset(-80px -4px -80px -54px);
+}
+
+.root[data-layout='flow'] .dock:not([data-open]) .parts {
+  display: none;
+}
+
+/* Each part fades in after the edge of the bar passed it. The index counts from the corner. */
+.part {
+  opacity: 0;
+  transition: opacity 70ms ease;
+}
+
+.dock[data-open] .part {
+  opacity: 1;
+  transition: opacity 140ms ease calc(60ms + var(--i, 0) * 20ms);
+}
+
+.tools,
+.stepper,
+.far {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tools {
+  flex: none;
+}
+
+/* The state button gives way first, down to 104px. Then the name of the machine is cut. */
+.stepper {
+  flex: 0 100 auto;
+  min-width: 172px;
+}
+
+.far {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--r-divider);
+}
+
+.tool {
+  --r-under: var(--r-bar);
+
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--r-fg-2);
+  transition:
+    background-color 80ms ease,
+    color 80ms ease,
+    scale 120ms var(--r-out);
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: 1px;
+  }
+
+  &:is(:hover, [data-force='hover']):not([aria-disabled='true']) {
+    --r-under: var(--r-bar-hover);
+
+    background: var(--r-hover);
+    color: var(--r-fg);
+  }
+
+  &:is(:active, [data-force='active']):not([aria-disabled='true']) {
+    --r-under: var(--r-bar-press);
+
+    background: var(--r-press);
+    color: var(--r-fg);
+    scale: 0.95;
+  }
+
+  /* The popover of the tool is open. */
+  &[aria-expanded='true'] {
+    --r-under: var(--r-accent);
+
+    background: var(--r-accent);
+    color: #fff;
+    box-shadow: var(--r-key);
+
+    &:is(:hover, [data-force='hover']) {
+      background: var(--r-accent);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        inset 0 0 0 1px rgb(255 255 255 / 0.3);
+    }
+
+    &:is(:active, [data-force='active']) {
+      --r-under: var(--r-accent-press);
+
+      background: var(--r-accent-press);
+    }
+  }
+
+  &[aria-disabled='true'] {
+    color: var(--r-fg-3);
+    cursor: default;
+
+    & svg {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* The count of blocked events. */
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--r-accent);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--r-under);
+  font: 700 9.5px/15px var(--r-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  animation: pop 240ms var(--r-spring);
+  transition: box-shadow 80ms ease;
+}
+
+.tool[aria-expanded='true'] .badge {
+  background: #fff;
+  color: var(--r-accent);
+}
+
+/* ---------- The stepper ---------- */
+
+.stateButton {
+  position: relative;
+  display: flex;
+  flex: 0 1 148px;
+  align-items: center;
+  justify-content: center;
+  width: 148px;
+  min-width: 104px;
+  height: 32px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--r-raised);
+  color: var(--r-fg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    scale 120ms var(--r-out);
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: 1px;
+  }
+
+  &:is(:hover, [data-force='hover']):not([aria-disabled='true']) {
+    background: var(--r-raised-hover);
+  }
+
+  &:is(:active, [data-force='active']):not([aria-disabled='true']) {
+    background: var(--r-raised-press);
+    scale: 0.98;
+  }
+
+  /* The states are open. */
+  &[aria-expanded='true'] {
+    background: var(--r-raised-hover);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  }
+
+  &[data-mode='preview'] {
+    background: var(--r-accent);
+    color: #fff;
+    box-shadow: var(--r-key);
+
+    &:is(:hover, [data-force='hover']) {
+      background: var(--r-accent);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.34),
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.5);
+    }
+
+    &[aria-expanded='true'] {
+      background: var(--r-accent);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.26),
+        inset 0 0 0 1px rgb(255 255 255 / 0.2);
+    }
+
+    &:is(:active, [data-force='active']) {
+      background: var(--r-accent-press);
+    }
+  }
+
+  /* No machine, or a machine with no states. */
+  &:is([aria-disabled='true'], [data-mode='none']) {
+    background: rgb(255 255 255 / 0.035);
+    color: var(--r-fg-3);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+  }
+
+  &[data-mode='none']:is(:hover, [data-force='hover'], [aria-expanded='true']):not([aria-disabled='true']) {
+    background: var(--r-hover);
+    color: var(--r-fg-2);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+/* The old label and the new label are in one cell while the label changes. */
+.ticker {
+  display: grid;
+  min-width: 0;
+}
+
+.tick {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 20px;
+
+  &[data-move='in'] {
+    animation: tick-in 180ms var(--r-out);
+  }
+
+  /* Hidden at rest, so that the old label goes at once when animations are off. */
+  &[data-move='out'] {
+    opacity: 0;
+    animation: tick-out 180ms var(--r-out);
+  }
+}
+
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes tick-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+.stateName {
+  min-width: 0;
+  overflow: hidden;
+  font: 500 12px/20px var(--r-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* Words of the panel, and not the name of a state. */
+  &[data-plain] {
+    font: 400 12.5px/20px var(--r-sans);
+  }
+}
+
+.more {
+  flex: none;
+  color: var(--r-fg-2);
+  font: 500 11px/20px var(--r-mono);
+}
+
+.stateButton[data-mode='preview'] .more {
+  color: #fff;
+}
+
+.warnIcon {
+  color: var(--r-warn);
+}
+
+.machine {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 64px;
+  max-width: 150px;
+  height: 32px;
+  padding: 0 4px 0 10px;
+  border-radius: 8px;
+  color: var(--r-fg-2);
+  transition:
+    background-color 80ms ease,
+    color 80ms ease,
+    scale 120ms var(--r-out);
+
+  & svg {
+    color: var(--r-fg-3);
+  }
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: 1px;
+  }
+
+  &:is(:hover, [data-force='hover']):not([aria-disabled='true']) {
+    background: var(--r-hover);
+    color: var(--r-fg);
+  }
+
+  &:is(:active, [data-force='active']):not([aria-disabled='true']) {
+    background: var(--r-press);
+    scale: 0.98;
+  }
+
+  &[aria-expanded='true'] {
+    background: var(--r-press);
+    color: var(--r-fg);
+  }
+
+  &[aria-disabled='true'] {
+    padding-right: 10px;
+    color: var(--r-fg-3);
+    cursor: default;
+  }
+}
+
+.machineName {
+  min-width: 0;
+  overflow: hidden;
+  font: 400 12px/20px var(--r-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-plain] {
+    font: 400 13px/20px var(--r-sans);
+  }
+}
+
+/* The slot is as wide as the button during a preview, and it has no width at other times. */
+.releaseSlot {
+  display: grid;
+  flex: none;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 180ms var(--r-exit);
+
+  &[data-on] {
+    grid-template-columns: 1fr;
+    transition: grid-template-columns 240ms var(--r-out);
+  }
+
+  /*
+   * The button keeps its place at the corner side of the slot, and the far edge of the slot uncovers it.
+   * The clip is open on the other sides, so that it does not cut the tooltip and the focus ring.
+   */
+  /* The clip makes a layer of the part. The layer is over the rest of the bar, so that its tooltip is too. */
+  & > .part {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+    clip-path: inset(-80px -260px -80px -4px);
+  }
+}
+
+.root:is([data-corner$='left']) .releaseSlot > .part {
+  justify-content: flex-start;
+  clip-path: inset(-80px -4px -80px -260px);
+}
+
+.release {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--r-accent-fg);
+  font: 500 13px/20px var(--r-sans);
+  white-space: nowrap;
+  opacity: 0;
+  transition:
+    background-color 80ms ease,
+    opacity 100ms ease,
+    scale 120ms var(--r-out);
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: 1px;
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-accent-soft);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: rgb(47 140 255 / 0.28);
+    scale: 0.97;
+  }
+
+  & svg {
+    display: none;
+  }
+}
+
+/* Release in the bar of a narrow window: an icon, because the row has no room for the word. */
+.release[data-narrow] {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+
+  & svg {
+    display: block;
+  }
+}
+
+.releaseSlot[data-on] .release {
+  opacity: 1;
+  transition:
+    background-color 80ms ease,
+    opacity 160ms ease 60ms,
+    scale 120ms var(--r-out);
+}
+
+/* A count on a solid fill: the previews in Release, and the instances that it frees. */
+.pill {
+  flex: none;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--r-accent);
+  color: #fff;
+  font: 700 10px/16px var(--r-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- Tooltip ---------- */
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 236px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #3b3b40;
+  color: var(--r-fg);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.2),
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    0 6px 16px -4px rgb(0 0 0 / 0.5);
+  font: 500 12px/16px var(--r-sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 2px;
+
+  & kbd {
+    flex: none;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.13);
+    color: var(--r-fg);
+    font: 500 11px/16px var(--r-sans);
+    text-align: center;
+  }
+
+  /* The tooltip fades in. It hides at once, so that a press does not show it with the words of the next state. */
+  &[data-open] {
+    opacity: 1;
+    translate: -50% 0;
+    transition:
+      opacity 100ms ease,
+      translate 100ms ease;
+  }
+
+  &[data-align='start'] {
+    left: 0;
+    translate: 0 2px;
+  }
+
+  &[data-align='end'] {
+    right: 0;
+    left: auto;
+    translate: 0 2px;
+  }
+
+  &[data-open]:is([data-align='start'], [data-align='end']) {
+    translate: 0 0;
+  }
+
+  &[data-side='below'] {
+    top: calc(100% + 6px);
+    bottom: auto;
+  }
+
+  /* Beside the closed tile, toward the middle of the window. */
+  &:is([data-side='left'], [data-side='right']) {
+    top: 50%;
+    bottom: auto;
+  }
+
+  &[data-side='left'] {
+    right: calc(100% + 12px);
+    left: auto;
+    translate: 2px -50%;
+  }
+
+  &[data-side='right'] {
+    left: calc(100% + 12px);
+    translate: -2px -50%;
+  }
+
+  &[data-open]:is([data-side='left'], [data-side='right']) {
+    translate: 0 -50%;
+  }
+
+  &[data-tone='danger'] {
+    color: var(--r-danger);
+  }
+}
+
+/* A tooltip of the bar is on the side of the popovers: 6px from the edge of the bar. */
+.dock .tip[data-side='bar'] {
+  bottom: calc(100% + 10px);
+}
+
+.root:is([data-corner^='top']) .dock .tip[data-side='bar'] {
+  top: calc(100% + 10px);
+  bottom: auto;
+}
+
+/* ---------- Popover ---------- */
+
+.popover {
+  /* From the corner edge of the popover to the middle of its button, where the popover grows from. */
+  --r-origin: 69px;
+
+  /* From the corner edge of the bar to the corner edge of the popover. */
+  --r-popover-at: 0px;
+
+  position: absolute;
+  right: calc(var(--r-side) + var(--r-popover-at));
+  bottom: calc(var(--r-side) + var(--r-bar-height) + var(--r-gap));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: var(--r-popover);
+  max-width: calc(100% - 2 * var(--r-side));
+  max-height: min(var(--r-popover-height), calc(100% - 88px));
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--r-bar);
+  box-shadow: var(--r-lift);
+  pointer-events: auto;
+  transform-origin: calc(100% - var(--r-origin)) 100%;
+  animation: popover-in 140ms var(--r-out) backwards;
+
+  /* The rim is over the content, so that the strip does not cover it. */
+  &::after {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    border-radius: inherit;
+    box-shadow: var(--r-rim);
+    content: '';
+    pointer-events: none;
+  }
+
+  &[data-popover='events'] {
+    --r-origin: 103px;
+  }
+
+  &[data-popover='context'] {
+    --r-origin: 137px;
+  }
+
+  /* The states and the machines open over the stepper, so a pick in the list puts the tree in the same place. */
+  &:is([data-popover='states'], [data-popover='machines']) {
+    --r-origin: 108px;
+    --r-popover-at: var(--r-stepper-at);
+  }
+
+  &[data-popover='machines'] {
+    --r-origin: 266px;
+  }
+
+  /* The bar opens at the same time, and the popover waits for it. */
+  &[data-late] {
+    animation-delay: 150ms;
+  }
+
+  &[data-leaving] {
+    pointer-events: none;
+    animation: popover-out 100ms ease-in forwards;
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes popover-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.root:is([data-corner$='left']) .popover {
+  right: auto;
+  left: calc(var(--r-side) + var(--r-popover-at));
+  transform-origin: var(--r-origin) 100%;
+}
+
+.root:is([data-corner^='top']) .popover {
+  top: calc(var(--r-side) + var(--r-bar-height) + var(--r-gap));
+  bottom: auto;
+  transform-origin: calc(100% - var(--r-origin)) 0;
+}
+
+.root[data-corner='top-left'] .popover {
+  transform-origin: var(--r-origin) 0;
+}
+
+.root[data-layout='flow'] .popover {
+  position: relative;
+  inset: auto;
+  flex: none;
+  max-width: 100%;
+  max-height: none;
+}
+
+.head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid var(--r-line);
+
+  /* A picker has its own box, and its text is on the line of the titles. */
+  &[data-picker] {
+    padding-left: 6px;
+  }
+
+  /* The header of the context is full, so its title does not give way. */
+  &[data-tight] .title {
+    flex: none;
+  }
+}
+
+/* Buttons that belong together, such as the two copy actions. */
+.cluster {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--r-fg);
+  font: 600 13px/20px var(--r-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-code] {
+    font: 600 12.5px/20px var(--r-mono);
+  }
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.counter {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--r-chip);
+  color: var(--r-fg-2);
+  font: 500 11px/18px var(--r-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 0 6px 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/*
+ * A scroll area fades at an edge that hides content.
+ * The timeline is off for an area with no scroll, so the area has no fade then.
+ */
+@property --r-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --r-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .root[data-layout='corner'] :is(.body, .json) {
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--r-fade-start), #000 calc(100% - var(--r-fade-end)), transparent);
+    animation: fade-edges linear both;
+    animation-timeline: scroll(self block);
+  }
+}
+
+@keyframes fade-edges {
+  0% {
+    --r-fade-start: 0px;
+    --r-fade-end: 20px;
+  }
+
+  8%,
+  92% {
+    --r-fade-start: 20px;
+    --r-fade-end: 20px;
+  }
+
+  100% {
+    --r-fade-start: 20px;
+    --r-fade-end: 0px;
+  }
+}
+
+/* A text button in a header or in the strip. Its text ends on the line where the text of a row ends. */
+.action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--r-fg-2);
+  font: 500 12.5px/16px var(--r-sans);
+  white-space: nowrap;
+  transition:
+    background-color 80ms ease,
+    color 80ms ease;
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-hover);
+    color: var(--r-fg);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--r-press);
+  }
+
+  /* The action that belongs to a preview has the color of the preview. */
+  &[data-tone='accent'] {
+    color: var(--r-accent-fg);
+
+    &:is(:hover, [data-force='hover']) {
+      background: var(--r-accent-soft);
+      color: var(--r-accent-fg);
+    }
+
+    &:is(:active, [data-force='active']) {
+      background: rgb(47 140 255 / 0.28);
+    }
+  }
+}
+
+.iconButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--r-fg-2);
+  transition:
+    background-color 80ms ease,
+    color 80ms ease;
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-hover);
+    color: var(--r-fg);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--r-press);
+  }
+
+  &[data-status='ok'] {
+    color: var(--r-fg);
+
+    & svg {
+      animation: pop 200ms var(--r-spring);
+    }
+  }
+
+  &[data-status='failed'] {
+    color: var(--r-danger);
+  }
+}
+
+/* ---------- Machines ---------- */
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.machineRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  transition: background-color 80ms ease;
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--r-press);
+  }
+
+  &:is(:hover, [data-force='hover']) :is(.times, .showing[data-mode='live'], .showing[data-mode='none']) {
+    color: var(--r-fg-2);
+  }
+}
+
+.rowName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--r-fg);
+  font: 500 12px/20px var(--r-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.times {
+  flex: none;
+  color: var(--r-fg-3);
+  font: 500 12px/20px var(--r-mono);
+  transition: color 80ms ease;
+}
+
+.tag {
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--r-divider);
+  color: var(--r-fg-2);
+  font: 500 11px/18px var(--r-sans);
+  white-space: nowrap;
+}
+
+/* What the app shows: the live state, or the previewed state. */
+.showing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 46%;
+  color: var(--r-fg-3);
+  font: 400 12px/20px var(--r-mono);
+  transition: color 80ms ease;
+
+  & > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &[data-mode='live'] {
+    color: var(--r-fg-2);
+  }
+
+  &[data-mode='preview'] {
+    color: var(--r-accent-fg);
+  }
+
+  /* Words of the panel, and not the name of a state. */
+  &:is([data-mode='undeclared'], [data-mode='none']) {
+    font: 400 12.5px/20px var(--r-sans);
+  }
+}
+
+.check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--r-fg);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 20px 28px;
+  text-align: center;
+
+  & p {
+    max-width: 252px;
+    color: var(--r-fg-2);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+
+  & code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--r-chip);
+    color: var(--r-fg);
+  }
+}
+
+.emptyMark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--r-well);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.4),
+    inset 0 1px 2px rgb(0 0 0 / 0.25),
+    0 0.5px 0 rgb(255 255 255 / 0.08);
+  color: var(--r-fg-3);
+}
+
+.emptyTitle {
+  color: var(--r-fg);
+  font-weight: 600;
+}
+
+.strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 6px 6px 14px;
+  border-top: 1px solid var(--r-line);
+  background: var(--r-well);
+}
+
+.path {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--r-fg-3);
+}
+
+/* The start of a long path is cut, because its end names the page. */
+.pathText {
+  min-width: 0;
+  overflow: hidden;
+  direction: rtl;
+  font: 400 11.5px/16px var(--r-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  & bdi {
+    direction: ltr;
+  }
+}
+
+/* ---------- States ---------- */
+
+.picker {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+
+  & select {
+    display: block;
+    max-width: 100%;
+    height: 28px;
+    padding: 0 28px 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--r-well);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
+    color: var(--r-fg);
+    font: 600 12.5px/20px var(--r-mono);
+    text-overflow: ellipsis;
+    appearance: none;
+    cursor: pointer;
+    transition: box-shadow 80ms ease;
+  }
+
+  & select:is(:hover, [data-force='hover']) {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+
+  & select:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  & svg {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    color: var(--r-fg-3);
+    pointer-events: none;
+  }
+}
+
+.note {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 8px;
+  background: var(--r-well);
+  color: var(--r-fg-2);
+  font-size: 12.5px;
+  line-height: 18px;
+
+  & svg {
+    margin-top: 1px;
+    color: var(--r-fg-3);
+  }
+
+  & code {
+    color: var(--r-fg);
+  }
+
+  /* The name of the parent goes to the parent, as a chip under Children goes to the child. */
+  & button {
+    border-radius: 3px;
+    color: var(--r-fg);
+    font: 500 11.5px/16px var(--r-mono);
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.3);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 80ms ease;
+
+    &:is(:hover, [data-force='hover']) {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  &[data-tone='warn'] {
+    background: rgb(245 192 94 / 0.1);
+    color: #ecd9ae;
+
+    & svg {
+      color: var(--r-warn);
+    }
+
+    & code {
+      color: #f8e8c4;
+    }
+  }
+}
+
+.hint {
+  padding: 6px 8px 8px;
+  color: var(--r-fg-3);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.tree,
+.branch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.branch {
+  position: relative;
+
+  /* The guide hangs from the middle of the chevron of the group. */
+  &::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(15.5px + var(--depth) * 14px);
+    width: 1px;
+    background: var(--r-line);
+    content: '';
+  }
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 calc(8px + var(--depth) * 14px);
+  border-radius: 8px;
+  transition: background-color 80ms ease;
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  &:is(:hover, [data-force='hover']):not([aria-disabled='true']) {
+    background: var(--r-hover);
+  }
+
+  &:is(:active, [data-force='active']):not([aria-disabled='true']) {
+    background: var(--r-press);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+.group {
+  color: var(--r-fg-2);
+}
+
+.slot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--r-fg-3);
+
+  & svg {
+    transition: rotate 140ms var(--r-out);
+  }
+}
+
+.group[aria-expanded='false'] .slot svg {
+  rotate: -90deg;
+}
+
+.key {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font: 400 12px/20px var(--r-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The glyph of a leaf: a dot for the live state, a target for a previewed state, a ring for a filled state. */
+.glyph {
+  border-radius: 50%;
+}
+
+.leaf:is(:hover, [data-force='hover']):not([aria-disabled='true']) .glyph:not([data-kind]) {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--r-fg-3);
+}
+
+.glyph[data-kind='live'] {
+  width: 6px;
+  height: 6px;
+  background: var(--r-live);
+  box-shadow: 0 0 0 3px rgb(76 217 138 / 0.18);
+}
+
+/* The machine is in this leaf, but a preview shows a different leaf. */
+.glyph[data-kind='live-hidden'] {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--r-live);
+  opacity: 0.8;
+}
+
+.glyph[data-kind='requested'] {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, var(--r-accent-fg) 0 2.5px, transparent 3px);
+  box-shadow: inset 0 0 0 1.5px var(--r-accent-fg);
+  animation: pop 220ms var(--r-spring);
+}
+
+.glyph[data-kind='filled'] {
+  width: 8px;
+  height: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--r-accent-fg);
+  opacity: 0.7;
+}
+
+.leaf[data-requested] {
+  background: var(--r-accent-soft);
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-accent-soft-hover);
+  }
+
+  & .key {
+    color: #fff;
+  }
+}
+
+.leaf[data-filled] {
+  background: rgb(47 140 255 / 0.08);
+}
+
+.leaf[data-unavailable] {
+  & .key,
+  & .marks {
+    opacity: 0.45;
+  }
+}
+
+/* One column for each mark, so that the marks of all rows line up. */
+.marks {
+  display: grid;
+  flex: none;
+  grid-template-columns: 20px 20px;
+  gap: 6px;
+}
+
+.mark {
+  color: var(--r-fg-3);
+  font: 500 10.5px/16px var(--r-mono);
+  text-align: right;
+  transition: color 80ms ease;
+
+  &[data-kind='fixture'] {
+    grid-column: 2;
+  }
+
+  /* The source that feeds the preview. */
+  &[data-used] {
+    color: var(--r-accent-fg);
+    font-weight: 700;
+  }
+}
+
+.node:is(:hover, [data-force='hover'], [data-requested]):not([aria-disabled='true']) .mark:not([data-used]) {
+  color: var(--r-fg-2);
+}
+
+.children {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 4px;
+  color: var(--r-fg-3);
+  font-size: 12.5px;
+}
+
+.childButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px 0 6px;
+  border-radius: 8px;
+  background: var(--r-raised);
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.1);
+  color: var(--r-fg);
+  font: 400 12px/16px var(--r-mono);
+  transition: background-color 80ms ease;
+
+  & svg {
+    color: var(--r-fg-2);
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-raised-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--r-raised-press);
+  }
+}
+
+/* ---------- Context ---------- */
+
+.liveLabel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding-right: 6px;
+  color: var(--r-fg-2);
+  font-size: 12.5px;
+
+  &::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--r-live);
+    box-shadow: 0 0 0 3px rgb(76 217 138 / 0.18);
+    content: '';
+  }
+}
+
+/* The three sources. Each column has the width of its word, and the thumb takes the place of the selected one. */
+.segments {
+  --r-thumb-at: 0px;
+  --r-thumb: 66px;
+
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: 66px 52px 38px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--r-well);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.08);
+
+  &[data-index='1'] {
+    --r-thumb-at: 66px;
+    --r-thumb: 52px;
+  }
+
+  &[data-index='2'] {
+    --r-thumb-at: 118px;
+    --r-thumb: 38px;
+  }
+
+  &::before {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: var(--r-thumb);
+    border-radius: 6px;
+    background: var(--r-raised-hover);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.35),
+      inset 0 0.5px 0 rgb(255 255 255 / 0.14);
+    content: '';
+    translate: var(--r-thumb-at) 0;
+    transition:
+      translate 200ms var(--r-out),
+      width 200ms var(--r-out);
+  }
+}
+
+.segment {
+  position: relative;
+  display: grid;
+
+  & button {
+    position: relative;
+    height: 24px;
+    border-radius: 6px;
+    color: var(--r-fg-2);
+    font: 500 12px/24px var(--r-sans);
+    text-align: center;
+    transition: color 80ms ease;
+  }
+
+  & button:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  & button:is(:hover, [data-force='hover']):not([aria-disabled='true']) {
+    color: var(--r-fg);
+  }
+
+  & button[aria-checked='true'] {
+    color: var(--r-fg);
+  }
+
+  & button[aria-disabled='true'] {
+    color: var(--r-fg-3);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* The context has its own scroll area, so the body does not scroll. */
+.contextBody {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 6px;
+}
+
+/*
+ * The well has one height for every context.
+ * A popover over the bar grows up, so a well that takes the height of its content moves the header under the pointer.
+ */
+.json {
+  flex: 0 1 272px;
+  min-height: 0;
+  padding: 6px 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 8px;
+  background: var(--r-well);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 0.4),
+    inset 0 1px 2px rgb(0 0 0 / 0.22);
+  font: 400 12px/20px var(--r-mono);
+  white-space: nowrap;
+}
+
+/* A specimen shows the whole context, so that no value is under the fold. */
+.root[data-layout='flow'] .json {
+  flex: none;
+}
+
+.jsonRow {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  height: 20px;
+  padding: 0 6px 0 calc(4px + var(--depth) * 14px);
+  border-radius: 4px;
+  text-align: left;
+
+  &:is(button):hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  &:is(:focus-visible) {
+    outline-offset: -2px;
+  }
+}
+
+.jsonSlot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 20px;
+  color: var(--r-fg-3);
+
+  & svg {
+    transition: rotate 120ms var(--r-out);
+  }
+}
+
+.jsonRow[aria-expanded='false'] .jsonSlot svg {
+  rotate: -90deg;
+}
+
+.jsonKey {
+  color: var(--r-fg-2);
+}
+
+.jsonColon {
+  margin-right: 6px;
+  color: var(--r-fg-3);
+}
+
+/* The kinds of value differ in tone and in style, and not in hue: blue and green have one meaning each. */
+.jsonValue {
+  color: var(--r-fg);
+
+  &[data-type='string'] {
+    white-space: pre;
+  }
+
+  &:is([data-type='boolean'], [data-type='null']) {
+    font-weight: 600;
+  }
+
+  &:is([data-type='undefined'], [data-type='special'], [data-type='summary']) {
+    color: var(--r-fg-3);
+  }
+
+  &:is([data-type='undefined'], [data-type='special']) {
+    font-style: italic;
+  }
+}
+
+/* ---------- Blocked events ---------- */
+
+/* The log has one height, so an open row does not move the rows over it. */
+.root[data-layout='corner'] .popover[data-popover='events'] .body {
+  flex: 0 1 292px;
+
+  &:has(> .blank) {
+    display: grid;
+    align-content: center;
+  }
+}
+
+.events {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+}
+
+.entryRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  transition: background-color 80ms ease;
+
+  &:is(:focus-visible, [data-force='focus']) {
+    outline-offset: -2px;
+  }
+
+  &:is(:hover, [data-force='hover']) {
+    background: var(--r-hover);
+  }
+
+  &:is(:active, [data-force='active']) {
+    background: var(--r-press);
+  }
+
+  &:is(:hover, [data-force='hover']) :is(.payload, .time) {
+    color: var(--r-fg-2);
+  }
+
+  &[aria-expanded='false'] .slot svg {
+    rotate: -90deg;
+  }
+}
+
+.eventType {
+  flex: none;
+  color: var(--r-fg);
+  font: 600 12px/20px var(--r-mono);
+}
+
+.repeats {
+  flex: none;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--r-chip);
+  color: var(--r-fg-2);
+  font: 500 10.5px/16px var(--r-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.payload {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--r-fg-3);
+  font: 400 11.5px/20px var(--r-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 80ms ease;
+}
+
+.from {
+  flex: none;
+  max-width: 96px;
+  height: 18px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--r-divider);
+  color: var(--r-fg-2);
+  font: 500 11px/18px var(--r-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex: none;
+  color: var(--r-fg-3);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  transition: color 80ms ease;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0 0 6px 15.5px;
+  padding: 2px 8px 4px 14px;
+  border-left: 1px solid var(--r-line);
+  font-size: 12px;
+  line-height: 18px;
+
+  & dt {
+    color: var(--r-fg-3);
+  }
+
+  & dd {
+    min-width: 0;
+    color: var(--r-fg-2);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  & dd[data-code] {
+    font-family: var(--r-mono);
+    font-size: 11.5px;
+  }
+
+  & dd span {
+    display: block;
+  }
+}
+
+.blank {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 22px 20px 24px;
+  text-align: center;
+
+  & p {
+    max-width: 232px;
+    color: var(--r-fg-2);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+}
+
+/* ---------- Shortcuts ---------- */
+
+.keyGroup {
+  padding: 0 8px;
+  color: var(--r-fg-3);
+  font: 500 11.5px/28px var(--r-sans);
+
+  &:not(:first-child) {
+    margin-top: 6px;
+  }
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  padding: 0 8px;
+  color: var(--r-fg);
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.keycap {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--r-raised);
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 0 rgb(0 0 0 / 0.28),
+    0 0.5px 1px rgb(0 0 0 / 0.4);
+  color: var(--r-fg);
+  font: 500 11.5px/22px var(--r-sans);
+  text-align: center;
+}
+
+/* ---------- A narrow window: the bar has two rows ---------- */
+
+@container (width < 560px) {
+  .dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'stepper stepper stepper'
+      'far tools seal';
+    gap: 4px 0;
+    width: min(var(--r-popover), calc(100% - 2 * var(--r-side)));
+    height: auto;
+  }
+
+  .root:is([data-corner$='left']) .dock {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'stepper stepper stepper'
+      'seal tools far';
+  }
+
+  .root[data-corner='top-right'] .dock {
+    grid-template-areas:
+      'far tools seal'
+      'stepper stepper stepper';
+  }
+
+  .root[data-corner='top-left'] .dock {
+    grid-template-areas:
+      'seal tools far'
+      'stepper stepper stepper';
+  }
+
+  /* The parts are cells of the dock, so the clip of one row is off. The parts fade under the surface. */
+  .parts {
+    display: contents;
+  }
+
+  .sealHost {
+    grid-area: seal;
+  }
+
+  .tools {
+    grid-area: tools;
+  }
+
+  .stepper {
+    grid-area: stepper;
+    min-width: 0;
+  }
+
+  .far {
+    grid-area: far;
+    margin: 0;
+  }
+
+  .stateHost,
+  .machineHost {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .stateButton {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .machine {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .machineName {
+    flex: 1 1 auto;
+  }
+
+  /* Release is an icon in this bar, because the row has no room for the word. */
+  .release {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+
+    & svg {
+      display: block;
+    }
+
+    & :is(.releaseText, .pill) {
+      display: none;
+    }
+  }
+
+  /* Each popover is as wide as the bar, so all of them line up with it. */
+  .root .popover:is([data-popover]) {
+    --r-popover-at: 0px;
+
+    bottom: calc(var(--r-side) + 76px + var(--r-gap));
+    max-height: min(var(--r-popover-height), calc(100% - 124px));
+  }
+
+  .root:is([data-corner^='top']) .popover:is([data-popover]) {
+    top: calc(var(--r-side) + 76px + var(--r-gap));
+    bottom: auto;
+  }
+
+  /* A tooltip at an end of the row grows toward the middle, so that it stays in the window. */
+  .stepper .host:first-child .tip {
+    left: 0;
+    translate: 0 2px;
+
+    &[data-open] {
+      translate: 0 0;
+    }
+  }
+
+  .stepper .host:last-child .tip {
+    right: 0;
+    left: auto;
+    translate: 0 2px;
+
+    &[data-open] {
+      translate: 0 0;
+    }
+  }
+}
+
+/* The popover is narrower than its header needs, so the header of the context has no title. */
+@container (width < 352px) {
+  .head[data-tight] .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- Parts sheet ---------- */
+
+.sheet {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px 28px;
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--r-bar);
+  box-shadow: var(--r-rim), var(--r-lift);
+  container-type: normal;
+  pointer-events: auto;
+}
+
+.piece {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.piece[data-wide] {
+  grid-column: 1 / -1;
+}
+
+.pieceTitle {
+  color: var(--r-fg-3);
+  font: 500 11.5px/16px var(--r-sans);
+}
+
+.pieceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 12px;
+}
+
+.pieceStack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  justify-self: stretch;
+}
+
+.pieceLabel {
+  color: var(--r-fg-3);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+/* A bar of the parts sheet: the surface of the bar around a few of its parts. */
+.pieceBar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--r-bar);
+  box-shadow: var(--r-rim), var(--r-lift);
+}
+
+/* The closed tile of the parts sheet. The dock is in the flow, and it has the size of the tile. */
+.pieceTile {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  max-width: none;
+  height: 40px;
+  padding: 0;
+}
+
+/* The seal of an open bar. The sheet is the surface of the bar. */
+.pieceSeal {
+  position: static;
+  inset: auto;
+  display: inline-flex;
+  max-width: none;
+  height: auto;
+  padding: 0;
+}
+
+/* Two or three short pieces in one cell of the sheet. */
+.pieceColumn {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  min-width: 0;
+}
+
+.pieceTip {
+  position: static;
+  opacity: 1;
+  translate: none;
+}
+
+.pieceWell {
+  justify-self: stretch;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
