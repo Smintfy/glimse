@@ -69,17 +69,19 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
             </Tooltip>
           </div>
         )}
+        {/* The least height is the 40px above the dock, and the 460px of the open overlay: the toolbar, a machine page and the margins. */}
         <TabsContent
           value="preview"
           keepMounted
           render={keepInLayout}
-          className="relative flex min-h-[480px] flex-col px-6 pt-10 pb-20 data-hidden:opacity-0"
+          className="relative flex min-h-[500px] flex-col px-6 pt-10 pb-24 data-hidden:opacity-0"
         >
           <div key={run} className="mx-auto flex w-full max-w-[360px] flex-1 flex-col">
             {apps[adapter]}
           </div>
           <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />}>
-            <p className="absolute right-16 bottom-8 m-0 translate-y-1/2 text-[0.8rem] text-muted-foreground">Click the bubble, or press <ForPlatform apple="⌥S" other="Alt+S" />.</p>
+            {/* The hint is above the tile, and the panel opens over all of it. Beside the tile, the open toolbar covers a part of it. */}
+            <p className="absolute right-4 bottom-18 m-0 text-[0.8rem] text-muted-foreground">Click the tile, or press <ForPlatform apple="⌥S" other="Alt+S" />.</p>
           </OverlayDock>
         </TabsContent>
         <TabsContent value="code" tabIndex={-1} className="absolute inset-0">
