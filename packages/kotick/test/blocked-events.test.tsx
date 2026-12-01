@@ -146,7 +146,7 @@ test('events sent during a preview are blocked and listed, newest first, and rea
   const released = shown();
   await press('Pay');
   const rows = [`FAIL · ${machine.id} · in error · {"note":"card declined"}`, `PAY · ${machine.id} · in error`];
-  expect({ empty, blocked, released, after: { shown: shown(), rows: eventLog().rows }, warnings: output.warn }).toEqual({
+  expect({ empty, blocked, released, after: { shown: shown(), rows: eventLog().rows }, output }).toEqual({
     empty: { count: '', rows: [], clear: 'hidden' },
     blocked: {
       shown: { value: 'error', context: { note: 'none' } },
@@ -155,7 +155,7 @@ test('events sent during a preview are blocked and listed, newest first, and rea
     },
     released: { value: 'editing', context: { note: 'none' } },
     after: { shown: { value: 'processing', context: { note: 'none' } }, rows },
-    warnings: [liveWarning('error', shownKey())],
+    output: { warn: [liveWarning('error', shownKey())], error: [] },
   });
 });
 

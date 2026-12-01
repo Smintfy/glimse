@@ -114,7 +114,7 @@ function RunRow({ run, instanceKey, labelOf }: { run: Run; instanceKey: string; 
           <span className="payload" data-part="payload">
             {run.payload}
           </span>
-          {newest.instanceKey !== instanceKey && <InstanceLabel {...instance} />}
+          {newest.instanceKey !== instanceKey && <InstanceLabel name={instance.name} ordinal={instance.ordinal} />}
         </summary>
         <dl className="details">
           <dt>State</dt>
@@ -137,7 +137,7 @@ function RunRow({ run, instanceKey, labelOf }: { run: Run; instanceKey: string; 
           </dd>
           <dt>Instance</dt>
           <dd data-part="log-instance">
-            <InstanceLabel {...instance} />
+            <InstanceLabel name={instance.name} ordinal={instance.ordinal} />
           </dd>
           <dt>{count > 1 ? 'Last sent' : 'Sent'}</dt>
           <dd data-part="log-time">{formatTime(newest.at)}</dd>
