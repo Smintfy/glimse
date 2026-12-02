@@ -1,5 +1,4 @@
 import { PanelDemo } from '@/components/docs/panel-demo/panel-demo';
-import { PanelFigure } from '@/components/docs/panel-figure';
 
 export const metadata = {
   title: 'Panel',
@@ -8,11 +7,15 @@ export const metadata = {
 
 <PageAdapterTabs />
 
+<PanelDemo id="tour" />
+
 ## Tile
 
 The closed overlay is a tile in a corner of the page. To open the toolbar and the panel, click the tile, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The tile shows a blue dot while a preview is on.
 
 You can drag the tile to a different corner. When you release the tile, it goes to the nearest corner. After a fast drag, the tile continues to the corner in the direction of the drag. You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new corner.
+
+<PanelDemo id="tile" />
 
 ## Toolbar
 
@@ -29,6 +32,8 @@ The open toolbar has four tools, and a button in the place of the tile. The pane
 ### Pick
 
 Use **Pick a machine** to find the machine of a part of the app, with no search in the machine list.
+
+<PanelDemo id="pick" />
 
 1. Click **Pick a machine** in the toolbar. The panel goes away, and the app gets no clicks until the pick stops.
 2. Move the pointer over the app. A blue frame shows the component that owns a machine, with the name of the instance above it.
@@ -53,7 +58,7 @@ The toolbar opens the panel on the machine list. The header shows the number of 
 
 While a preview is on, **Release all** at the bottom of the list releases every preview. The number after it is the number of previewed states.
 
-<PanelFigure page="machines" panelHeight={113} caption="The open toolbar and the machine list, with the checkout and onboarding machines of the demos." />
+<PanelDemo id="machines" />
 
 ## Machine page
 
@@ -90,21 +95,15 @@ The tab has two copy buttons:
 
 After a copy, the button shows a check mark for two seconds. If the browser refuses the copy, the button shows **Copy failed**.
 
-<PanelFigure
-  page="machine"
-  demo="checkout"
-  tab="context"
-  reducerPreview="error"
-  xstatePreview="payment.error"
-  reducerCaption="The Context tab during the same preview. The preview uses the fixture of error, which is its only context source. The copy buttons are at the top right."
-  xstateCaption="The Context tab during the same preview. The preview uses the fixture of payment.error. The name of the source is a menu, because the preview can also use the live context. The copy buttons are at the top right."
-/>
+<PanelDemo id="context" />
 
 ### Events
 
 **Events** lists the blocked events. These are the events that the UI sent during a preview, for all the instances on the page. The newest event is first, and the tab shows the number of events after its name. The list keeps the newest 200 events.
 
 An event from a different instance shows the name of that instance. An event that repeats right away shows once, with a count. Select an event to see the state, the instance, the times, and the payload. **Clear all** at the bottom of the tab removes all the events from the list.
+
+<PanelDemo id="events" />
 
 ## Settings
 

@@ -100,6 +100,28 @@ export function createPointer(scene: Scene) {
     return Array.from(root.querySelectorAll(target.selector)).find((element) => element.textContent?.trim() === target.text) ?? null;
   }
 
+  /**
+   * Scrolls the scroll area of the panel that hides a part of the target, as a reader does with the wheel.
+   * It scrolls only that element, never the page. It returns false when the target shows already.
+   */
+  function reveal(element: Element, box: DOMRect): boolean {
+    for (let node = element.parentElement; node && node !== scene.app; node = node.parentElement) {
+      const overflow = getComputedStyle(node).overflowY;
+
+      if ((overflow !== 'auto' && overflow !== 'scroll') || node.scrollHeight <= node.clientHeight) continue;
+      const area = node.getBoundingClientRect();
+      const margin = 8 * scale();
+      const delta = box.top < area.top ? box.top - area.top - margin : box.bottom > area.bottom ? box.bottom - area.bottom + margin : 0;
+
+      if (delta === 0) return false;
+      node.scrollBy({ top: delta / scale(), behavior: scene.motion() ? 'smooth' : 'instant' });
+
+      return true;
+    }
+
+    return false;
+  }
+
   /** Waits until the target exists and its box is the same on two animation frames. A panel grows and moves in. */
   async function resolve(target: Target): Promise<{ element: Element; box: DOMRect }> {
     const panel = scene.panel();
@@ -112,8 +134,12 @@ export function createPointer(scene: Scene) {
       const element = find(target);
       const box = element?.getBoundingClientRect();
 
-      if (element && box && box.width > 0 && previous && sameBox(box, previous)) return { element, box };
-      previous = box && box.width > 0 ? box : undefined;
+      if (element && box && box.width > 0 && previous && sameBox(box, previous)) {
+        if (!reveal(element, box)) return { element, box };
+        previous = undefined;
+      } else {
+        previous = box && box.width > 0 ? box : undefined;
+      }
 
       if (performance.now() > deadline) throw new MissingTargetError(`No stable ${describeTarget(target)}`);
       await nextFrame(signal);

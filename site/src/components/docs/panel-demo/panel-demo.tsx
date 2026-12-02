@@ -25,6 +25,7 @@ const STAGE_WIDTH = 672;
 
 /** The width of the app pane, beside the 320 px panel and its 16 px margins. */
 const APP_WIDTH = STAGE_WIDTH - 320 - 2 * 16;
+const APP_ZOOM = 0.9;
 
 /** The set without the fixtures of these leaves, so that the panel shows states with no data. */
 function withoutFixtures(set: FixtureSet, leaves: readonly string[]): FixtureSet {
@@ -166,9 +167,13 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
     });
 
     const wake = () => gate.wake();
-    window.addEventListener('scroll', wake, { passive: true, signal });
+    // The docs page scrolls an inner element, and a scroll event does not bubble, so the listener captures.
+    document.addEventListener('scroll', wake, { capture: true, passive: true, signal });
     window.addEventListener('resize', wake, { passive: true, signal });
     document.addEventListener('visibilitychange', wake, { signal });
+    const shown = new IntersectionObserver(wake, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    shown.observe(frame.current!);
+    signal.addEventListener('abort', () => shown.disconnect(), { once: true });
 
     async function remount(): Promise<void> {
       const old = panel();
@@ -231,7 +236,14 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
             className="absolute top-0 left-0 origin-top-left"
             style={{ width: STAGE_WIDTH, height: demo.height, transform: scale === 1 ? undefined : `scale(${scale})` }}
           >
-            <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden px-6 pt-6" style={{ width: APP_WIDTH }}>
+            {/* The zoom fits the tallest checkout screen in the stage, with no change to the shared screens. */}
+            <div
+              ref={app}
+              inert
+              aria-hidden
+              className="absolute inset-y-0 left-0 overflow-hidden px-6 pt-8"
+              style={{ width: APP_WIDTH / APP_ZOOM, zoom: APP_ZOOM }}
+            >
               {dock && (
                 <KotickFigure
                   key={run}

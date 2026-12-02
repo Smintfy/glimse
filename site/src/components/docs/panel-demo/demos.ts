@@ -2,7 +2,7 @@
 // A new demo is a new entry here and nothing else.
 
 import type { Adapter } from '@/content/adapters';
-import { type Beat, type Demo, panel, type Step } from './script';
+import { app, type Beat, type Demo, panel, type Step } from './script';
 
 /** The machine ids of the checkout and onboarding demos. The scene uses them too, so a wrong id fails the demo. */
 export const machineIds = {
@@ -22,7 +22,7 @@ type Leaf = keyof (typeof leaves)['reducer'];
 const MACHINE_PAGE_HEIGHT = 16 + 40 + 8 + 380 + 16;
 
 /**
- * The clicks that collapse the compound states of the XState checkout that the demos do not use.
+ * The clicks that collapse the compound states of the XState checkout that the States demo does not use.
  * The payment leaves then fit in the panel with no scroll.
  */
 function collapse(adapter: Adapter): Step[] {
@@ -43,6 +43,102 @@ function on(adapter: Adapter) {
       panel(`button[data-row="machine"][data-machine="${machineIds[machine][adapter]}"]`),
   };
 }
+
+const corner = panel('button[data-tool="corner"]');
+const tool = (name: 'pick' | 'machines' | 'settings') => panel(`button[data-tool="${name}"]`);
+const tab = (name: 'states' | 'context' | 'events') => panel(`[role="tab"][data-tab="${name}"]`);
+const pickLayer = panel('[data-part="pick-layer"]');
+
+const tour = (adapter: Adapter): Demo => {
+  const { leaf, row } = on(adapter);
+
+  return {
+    title: 'Open the panel and preview a state',
+    height: MACHINE_PAGE_HEIGHT,
+    start: 'tile',
+    beats: [
+      { caption: 'Click the tile to open the toolbar and the panel.', steps: [{ do: 'click', on: corner }] },
+      { caption: 'Select a machine to see its states.', steps: [{ do: 'click', on: row('checkout') }] },
+      {
+        caption: 'Select a leaf to preview it. The app shows that state.',
+        steps: [{ do: 'click', on: leaf('error') }],
+        hold: 2400,
+      },
+      { caption: 'Select the leaf again to release the preview.', steps: [{ do: 'click', on: leaf('error') }] },
+      { caption: 'Click Close to close the toolbar and show the tile again.', steps: [{ do: 'click', on: corner }] },
+    ],
+  };
+};
+
+const tile = (): Demo => ({
+  title: 'Move and open the tile',
+  height: MACHINE_PAGE_HEIGHT,
+  start: 'tile',
+  beats: [
+    {
+      caption: 'Drag the tile to a different corner. The tile goes to the nearest corner.',
+      steps: [{ do: 'drag', from: panel('[data-part="toolbar"]'), to: { x: 0.9, y: 0.12 } }],
+    },
+    { caption: 'Click the tile. The panel opens beside the toolbar.', steps: [{ do: 'click', on: corner }] },
+    {
+      caption: 'Hold the pointer on a tool to see its name.',
+      steps: [
+        { do: 'move', to: tool('pick') },
+        { do: 'wait', ms: 1100 },
+        { do: 'move', to: tool('machines') },
+        { do: 'wait', ms: 900 },
+        { do: 'move', to: tool('settings') },
+      ],
+    },
+    { caption: 'Click Close to show the tile again.', steps: [{ do: 'click', on: corner }] },
+  ],
+});
+
+const pick = (): Demo => ({
+  title: 'Pick a machine in the app',
+  height: MACHINE_PAGE_HEIGHT,
+  start: 'machines',
+  beats: [
+    { caption: 'Click Pick a machine. The panel goes away.', steps: [{ do: 'click', on: tool('pick') }] },
+    {
+      caption: 'Move the pointer over the app. A blue frame shows the component that owns a machine.',
+      steps: [
+        { do: 'point', at: app('ul[aria-label="Cart"]'), through: pickLayer },
+        { do: 'wait', ms: 900 },
+        { do: 'point', at: app('fieldset'), through: pickLayer },
+      ],
+    },
+    {
+      caption: 'Click the framed component to open the page of its machine.',
+      steps: [{ do: 'pick', at: app('fieldset'), through: pickLayer }],
+    },
+  ],
+});
+
+const machines = (adapter: Adapter): Demo => {
+  const { leaf, row } = on(adapter);
+
+  return {
+    title: 'Find a machine in the list',
+    height: MACHINE_PAGE_HEIGHT,
+    start: 'machines',
+    machines: 'checkout+onboarding',
+    beats: [
+      {
+        caption: 'Each row is a machine of the page. Select a row to open the page of its machine.',
+        steps: [{ do: 'click', on: row('checkout') }],
+      },
+      {
+        caption: 'Preview a leaf. Then click Back to go to the list again.',
+        steps: [{ do: 'click', on: leaf('error') }, { do: 'wait', ms: 900 }, { do: 'click', on: panel('button[aria-label="Back"]') }],
+      },
+      {
+        caption: 'A blue dot shows on a machine with a preview. Release all releases every preview.',
+        steps: [{ do: 'move', to: row('checkout') }, { do: 'wait', ms: 1000 }, { do: 'click', on: panel('button[data-row="release"]') }],
+      },
+    ],
+  };
+};
 
 const states = (adapter: Adapter): Demo => {
   const { leaf, mark } = on(adapter);
@@ -81,7 +177,71 @@ const states = (adapter: Adapter): Demo => {
   };
 };
 
-export const demos = { states } satisfies Record<string, (adapter: Adapter) => Demo>;
+const context = (adapter: Adapter): Demo => {
+  const { leaf } = on(adapter);
+
+  // For a reducer machine, Live is available only for the state that the machine is in, so the menu does not show.
+  const menu: Beat[] =
+    adapter === 'xstate'
+      ? [
+          {
+            caption: 'When the preview can use more than one source, select a different source in the menu.',
+            steps: [{ do: 'choose', on: panel('select[aria-label="Context source"]'), value: 'live' }],
+          },
+        ]
+      : [];
+
+  return {
+    title: 'Read the context of a preview',
+    height: MACHINE_PAGE_HEIGHT,
+    start: { machine: 'checkout' },
+    beats: [
+      {
+        caption: 'Preview a leaf. Then open Context.',
+        steps: [{ do: 'click', on: leaf('error') }, { do: 'wait', ms: 700 }, { do: 'click', on: tab('context') }],
+      },
+      { caption: 'Context shows the context of the preview and the name of its source.', steps: [{ do: 'wait', ms: 600 }] },
+      ...menu,
+      {
+        caption: 'Go back to States. Select the leaf again to release the preview.',
+        steps: [{ do: 'click', on: tab('states') }, { do: 'wait', ms: 500 }, { do: 'click', on: leaf('error') }],
+      },
+    ],
+  };
+};
+
+const events = (adapter: Adapter): Demo => {
+  const { leaf } = on(adapter);
+  const retry = app('button', 'Retry');
+
+  return {
+    title: 'See the blocked events',
+    height: MACHINE_PAGE_HEIGHT,
+    start: { machine: 'checkout' },
+    beats: [
+      { caption: 'Preview a leaf.', steps: [{ do: 'click', on: leaf('error') }] },
+      {
+        caption: 'Use the app. The preview blocks each event that the app sends.',
+        steps: [{ do: 'click', on: retry }, { do: 'wait', ms: 400 }, { do: 'click', on: retry }],
+      },
+      { caption: 'Events lists the blocked events.', steps: [{ do: 'click', on: tab('events') }] },
+      {
+        caption: 'Select an event to see its details.',
+        steps: [{ do: 'click', on: panel('li[data-part="log-entry"] > details > summary') }],
+        hold: 2400,
+      },
+      {
+        caption: 'Clear all removes the events from the list.',
+        steps: [{ do: 'click', on: panel('[role="tabpanel"][data-tab="events"] footer button') }],
+      },
+    ],
+  };
+};
+
+export const demos = { tour, tile, pick, machines, states, context, events } satisfies Record<
+  string,
+  (adapter: Adapter) => Demo
+>;
 
 export type DemoId = keyof typeof demos;
 
