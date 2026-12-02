@@ -149,7 +149,7 @@ async function runLoop(host: PlayerHost): Promise<void> {
           await gate.wait(() => frameShows(frame), signal);
         }
 
-        await pointer.run(step);
+        await pointer.run(step, `${host.id}:${beatIndex}:${stepIndex}`);
       } catch (error) {
         if (signal.aborted) throw error;
         throw new StepError(`beat ${beatIndex + 1}, step ${stepIndex + 1} (${describeStep(step)}): ${String(error)}`);

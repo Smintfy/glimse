@@ -1,6 +1,7 @@
 // The emulated pointer of a panel demo. It moves the cursor and sends DOM events to the real overlay and the app.
 
 import { ACTIVE_ATTRIBUTE, HOVER_ATTRIBUTE, mirrorHoverStyles } from './hover-styles';
+import { dwell, landing, type Motion, plan, type Point, type Random, seeded } from './motion';
 import { describeTarget, type StagePoint, type Step, type Target } from './script';
 
 /** The parts of the stage that the pointer works on. */
@@ -13,7 +14,7 @@ export interface Scene {
   signal: AbortSignal;
   /** The player divides each wait and each travel time by this number. */
   speed(): number;
-  /** False with reduced motion: the cursor jumps, with no transition. */
+  /** False with reduced motion: the cursor jumps. */
   motion(): boolean;
 }
 
@@ -72,6 +73,9 @@ type Box = { x: number; y: number; width: number; height: number };
 const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 
 const centerOf = (box: Box) => ({ clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 });
+
+/** The size of the tile, the target of a drag, in the px of the stage. */
+const DRAG_TARGET = 40;
 
 export function createPointer(scene: Scene) {
   const { signal } = scene;
@@ -155,25 +159,34 @@ export function createPointer(scene: Scene) {
     return { x: (clientX - stage.x) / ratio, y: (clientY - stage.y) / ratio };
   }
 
-  function place(point: { x: number; y: number }, duration: number): void {
+  function place(point: Point): void {
     at = point;
-    scene.cursor.style.transition = duration > 0 ? `transform ${duration}ms ease-in-out` : 'none';
     scene.cursor.style.transform = `translate(${point.x}px, ${point.y}px)`;
   }
 
-  /** Moves the cursor to a point of the stage, in a time that grows with the distance. */
-  async function travel(point: { x: number; y: number }): Promise<void> {
-    const distance = Math.hypot(point.x - at.x, point.y - at.y);
+  /** Plays a motion on animation frames, and calls `each` with each point of the stage that it places. */
+  async function animate(motion: Motion, each?: (point: Point) => void): Promise<void> {
+    const duration = motion.duration / scene.speed();
+    const start = performance.now();
 
-    if (!scene.motion() || distance < 1) {
-      place(point, 0);
+    for (let u = 0; u < 1; ) {
+      await nextFrame(signal);
+      u = duration > 0 ? Math.min(1, (performance.now() - start) / duration) : 1;
+      const point = motion.at(u);
+      place(point);
+      each?.(point);
+    }
+  }
+
+  /** Moves the cursor to a point of the stage, toward a target of `size` px. */
+  async function travel(point: Point, size: number, random: Random): Promise<void> {
+    if (!scene.motion()) {
+      place(point);
 
       return;
     }
 
-    const duration = Math.min(900, Math.max(300, 300 + distance * 1.5)) / scene.speed();
-    place(point, duration);
-    await sleep(duration, signal);
+    await animate(plan(at, point, size, random));
   }
 
   function pointerEvent(type: string, point: { clientX: number; clientY: number }, init: PointerEventInit = {}): PointerEvent {
@@ -217,11 +230,12 @@ export function createPointer(scene: Scene) {
     element.dispatchEvent(pointerEvent('pointerout', { clientX: 0, clientY: 0 }, { relatedTarget: scene.stage }));
   }
 
-  async function arrive(target: Target): Promise<{ element: Element; point: { clientX: number; clientY: number } }> {
+  async function arrive(target: Target, random: Random): Promise<{ element: Element; point: { clientX: number; clientY: number } }> {
     const { element, box } = await resolve(target);
     unhover();
-    const point = centerOf(box);
-    await travel(toStage(point.clientX, point.clientY));
+    const spot = landing(box, random);
+    const point = { clientX: spot.x, clientY: spot.y };
+    await travel(toStage(spot.x, spot.y), Math.min(box.width, box.height) / scale(), random);
     hover(element, point);
 
     return { element, point };
@@ -254,9 +268,9 @@ export function createPointer(scene: Scene) {
     }
   }
 
-  async function point(step: Extract<Step, { do: 'point' | 'pick' }>): Promise<void> {
+  async function point(step: Extract<Step, { do: 'point' | 'pick' }>, random: Random): Promise<void> {
     await withLiveApp(async () => {
-      const { point: spot } = await arrive(step.at);
+      const { point: spot } = await arrive(step.at, random);
       const { element: layer } = await resolve(step.through);
       layer.dispatchEvent(pointerEvent('pointermove', spot));
 
@@ -267,8 +281,8 @@ export function createPointer(scene: Scene) {
     });
   }
 
-  async function drag(step: Extract<Step, { do: 'drag' }>): Promise<void> {
-    const { element: bar, point: from } = await arrive(step.from);
+  async function drag(step: Extract<Step, { do: 'drag' }>, random: Random): Promise<void> {
+    const { element: bar, point: from } = await arrive(step.from, random);
     unhover();
     const stage = scene.stage.getBoundingClientRect();
     const to = { clientX: stage.x + step.to.x * stage.width, clientY: stage.y + step.to.y * stage.height };
@@ -279,16 +293,15 @@ export function createPointer(scene: Scene) {
     bar.dispatchEvent(pointerEvent('pointerdown', from, { buttons: 1 }));
 
     try {
-      const frames = scene.motion() ? Math.max(1, Math.round(36 / scene.speed())) : 1;
-
-      for (let frame = 1; frame <= frames; frame++) {
-        const t = frame / frames;
-        const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-        const spot = { clientX: from.clientX + (to.clientX - from.clientX) * eased, clientY: from.clientY + (to.clientY - from.clientY) * eased };
-        place(toStage(spot.clientX, spot.clientY), 0);
+      const origin = scene.stage.getBoundingClientRect();
+      const ratio = scale();
+      const end = toStage(to.clientX, to.clientY);
+      // The same arc and speed as a travel, with no overshoot, which would read as a shake of the tile.
+      const motion = scene.motion() ? plan(at, end, DRAG_TARGET, random, { overshoot: false }) : { duration: 0, at: () => end };
+      await animate(motion, (point) => {
+        const spot = { clientX: origin.x + point.x * ratio, clientY: origin.y + point.y * ratio };
         window.dispatchEvent(pointerEvent('pointermove', spot, { buttons: 1 }));
-        await nextFrame(signal);
-      }
+      });
 
       window.dispatchEvent(pointerEvent('pointerup', to));
     } finally {
@@ -296,8 +309,8 @@ export function createPointer(scene: Scene) {
     }
   }
 
-  async function choose(step: Extract<Step, { do: 'choose' }>): Promise<void> {
-    const { element } = await arrive(step.on);
+  async function choose(step: Extract<Step, { do: 'choose' }>, random: Random): Promise<void> {
+    const { element } = await arrive(step.on, random);
 
     if (!(element instanceof HTMLSelectElement)) throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
     // A native menu cannot open from a script, so the press sets the value at once.
@@ -311,20 +324,23 @@ export function createPointer(scene: Scene) {
     /** Puts the cursor at a point of the stage with no travel. */
     rest(point: StagePoint): void {
       unhover();
-      place({ x: point.x * scene.stage.offsetWidth, y: point.y * scene.stage.offsetHeight }, 0);
+      place({ x: point.x * scene.stage.offsetWidth, y: point.y * scene.stage.offsetHeight });
     },
     unhover,
     find,
     resolve,
-    async run(step: Step): Promise<void> {
+    /** Runs a step. The seed gives the step the same path, landing and dwell on each loop. */
+    async run(step: Step, seed: string): Promise<void> {
+      const random = seeded(seed);
+
       switch (step.do) {
         case 'move':
-          await arrive(step.to);
+          await arrive(step.to, random);
 
           return;
         case 'click': {
-          const { element, point: spot } = await arrive(step.on);
-          await pause(150);
+          const { element, point: spot } = await arrive(step.on, random);
+          await pause(dwell(random));
           await press(element, () => click(element, spot));
 
           return;
@@ -332,15 +348,15 @@ export function createPointer(scene: Scene) {
 
         case 'point':
         case 'pick':
-          await point(step);
+          await point(step, random);
 
           return;
         case 'choose':
-          await choose(step);
+          await choose(step, random);
 
           return;
         case 'drag':
-          await drag(step);
+          await drag(step, random);
 
           return;
         case 'wait':
