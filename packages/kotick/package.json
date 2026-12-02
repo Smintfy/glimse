@@ -1,6 +1,6 @@
 {
   "name": "kotick",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Preview every state of every state machine on the page, in place. Supports XState v5 and useReducer machines.",
   "license": "MIT",
   "repository": {
