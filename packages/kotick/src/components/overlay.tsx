@@ -82,7 +82,7 @@ export function Overlay(props: OverlayProps) {
   });
 
   // The panel goes away while the toolbar moves, and comes back from the new corner.
-  const { mounted, closing } = usePresence(showsPanel(shell) && !drag.moving);
+  const { mounted, closing, ref: panelRef } = usePresence(showsPanel(shell) && !drag.moving);
   const { onPanel, focusWithPage } = usePanelFocus(panelId, host, page);
 
   function openMachine(machineId: string): void {
@@ -247,7 +247,7 @@ export function Overlay(props: OverlayProps) {
             onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}
           />
           {view && (
-            <Panel id={showsPanel(shell) ? panelId : undefined} page={page.kind} closing={closing} header={view.header}>
+            <Panel id={showsPanel(shell) ? panelId : undefined} panelRef={panelRef} page={page.kind} closing={closing} header={view.header}>
               {view.body}
             </Panel>
           )}

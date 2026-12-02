@@ -98,9 +98,10 @@ These techniques replace a mock. Each one was tried in this package.
 - **The tabs of a machine page.** The content of the three tabs stays in the DOM, and the tabs that do not show have
   the `hidden` attribute. So `panel()`, `marks()` and `blockedEvents()` read a tab that does not show. `pickSource()`
   and `copy()` select the Context tab first, as a developer does, and then go back.
-- **Layout and motion.** jsdom has no layout and no `matchMedia`. So the overlay moves the toolbar to its corner with
-  no spring and removes the panel with no exit transition, and a test sees the end state at once. The tip with the
-  full text of a cut name needs the widths of the layout, so only a browser shows it.
+- **Layout and motion.** jsdom has no layout, no `matchMedia` and no `getAnimations()`. So the overlay moves the
+  toolbar to its corner with no spring, and removes a closing panel one microtask later with no exit transition. A
+  test sees the end state after `flush()`. The tip with the full text of a cut name needs the widths of the layout,
+  so only a browser shows it.
 - **An edit to a machine, as Fast Refresh makes it.** jsdom has no React Refresh. Make the machine in a function, and
   `rerender()` the app with a machine that the function makes again, with the same id. @xstate/react starts the new
   actor from the old one's snapshot, so the live state carries over, as it does in the browser.
