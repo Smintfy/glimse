@@ -39,6 +39,15 @@ export function SealIcon() {
   );
 }
 
+/** An arrow of the pointer, for the Pick tool. */
+export function CursorIcon() {
+  return (
+    <Svg>
+      <path d="M3.6 3.1 15 7.7l-4.7 1.9-1.9 4.7z" fill="currentColor" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 /** A switch that is on. The knob is a hole, so it takes the color of the button under it. */
 export function SwitchIcon() {
   return (

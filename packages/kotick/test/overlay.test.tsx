@@ -419,7 +419,7 @@ describe('the toolbar', () => {
     await click(cornerButton());
     const docs = overlay().querySelector<HTMLAnchorElement>('a[aria-label="Documentation"]');
     expect({ closed, open: tools(), docs: [docs?.href, docs?.target, docs?.rel] }).toEqual({
-      closed: ['Machines', 'Settings', 'Documentation'],
+      closed: ['Pick a machine', 'Machines', 'Settings', 'Documentation'],
       open: [],
       docs: ['https://kotick.smintfy.com/docs', '_blank', 'noreferrer'],
     });

@@ -81,7 +81,7 @@ export function isOpen(): boolean {
 	return cornerButton().getAttribute("aria-expanded") === "true";
 }
 
-type Tool = "Machines" | "Settings";
+type Tool = "Pick a machine" | "Machines" | "Settings";
 
 /** Clicks a tool of the open toolbar. */
 export async function pressTool(name: Tool): Promise<void> {
@@ -113,7 +113,7 @@ function shownPage(): string {
 }
 
 /** The text of the tooltip of a control of the toolbar, such as `Close Alt+S`. */
-export function tooltip(control: "corner" | "machines" | "settings" | "docs"): string {
+export function tooltip(control: "corner" | "pick" | "machines" | "settings" | "docs"): string {
 	return one(`[role="tooltip"][data-for="${control}"]`).textContent ?? "";
 }
 

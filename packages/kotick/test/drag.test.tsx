@@ -61,7 +61,7 @@ describe('a press that moves a little', () => {
     {
       moved: '3px right and 3px down, 4.2px',
       to: { x: 767, y: 567 },
-      expected: { corner: 'bottom-right', box: { x: 639, y: 544 }, open: true, stored: { v: 1, open: true } },
+      expected: { corner: 'bottom-right', box: { x: 605, y: 544 }, open: true, stored: { v: 1, open: true } },
     },
     {
       moved: '3px right and 4px down, 5px',
@@ -152,7 +152,7 @@ test('a drag moves the open toolbar too: the panel goes away during the drag, an
   await release(rest[rest.length - 1]);
 
   expect({ during, ...seen(), page: toolbar().page }).toEqual({
-    during: { box: { x: -19.7, y: 40 }, page: 'none' },
+    during: { box: { x: -24.3, y: 40 }, page: 'none' },
     corner: 'top-left',
     box: { x: 16, y: 16 },
     open: true,
@@ -200,7 +200,7 @@ describe('a cancelled drag', () => {
 
     expect(seen()).toEqual({
       corner: 'bottom-right',
-      box: { x: 639, y: 544 },
+      box: { x: 605, y: 544 },
       open: true,
       stored: { v: 1, open: true },
     });

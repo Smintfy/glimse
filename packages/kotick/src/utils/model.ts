@@ -49,22 +49,42 @@ function entryOf(handle: MachineHandle, ordinal: number | undefined): InstanceEn
   };
 }
 
+/** The shells of the open toolbar with no pick. A pick starts from one of them. */
+type OpenShell = 'toolbar' | 'panel' | 'settings';
+
+/** A pick remembers the shell that it started from, and goes back to it when it ends with no machine. */
+export type PickShell = `pick:${OpenShell}`;
+
 /**
  * What the overlay shows. `tile` is the closed overlay. `toolbar` is the toolbar with no panel.
  * `panel` is the toolbar with the panel on the machine list or on a machine page. `settings` is the panel on the settings page.
+ * A pick shows the toolbar with no panel, over a layer that frames the component of a machine. It is not stored.
  */
-export type Shell = 'tile' | 'toolbar' | 'panel' | 'settings';
+export type Shell = 'tile' | OpenShell | PickShell;
 
 /** A control of the toolbar that changes what the overlay shows. The shortcut does what the corner button does. */
-export type Control = 'corner' | 'machines' | 'settings';
+export type Control = 'corner' | 'machines' | 'settings' | 'pick';
 
-/** What a click on each control leads to. The tile shows only the corner button. */
-export const NEXT_SHELL: Record<Shell, Record<Control, Shell>> = {
+/** The tile shows only the corner button, so it has no pick. */
+type ShellTable = { tile: Record<Exclude<Control, 'pick'>, Shell> } & Record<Exclude<Shell, 'tile'>, Record<Control, Shell>>;
+
+/**
+ * What a click on each control leads to. During a pick, Machines, Settings and the corner button do what they do from the toolbar.
+ * The Pick tool, Esc and a click on no machine end a pick on the shell that it started from.
+ */
+export const NEXT_SHELL: ShellTable = {
   tile: { corner: 'panel', machines: 'panel', settings: 'settings' },
-  toolbar: { corner: 'tile', machines: 'panel', settings: 'settings' },
-  panel: { corner: 'tile', machines: 'toolbar', settings: 'settings' },
-  settings: { corner: 'tile', machines: 'panel', settings: 'toolbar' },
+  toolbar: { corner: 'tile', machines: 'panel', settings: 'settings', pick: 'pick:toolbar' },
+  panel: { corner: 'tile', machines: 'toolbar', settings: 'settings', pick: 'pick:panel' },
+  settings: { corner: 'tile', machines: 'panel', settings: 'toolbar', pick: 'pick:settings' },
+  'pick:toolbar': { corner: 'tile', machines: 'panel', settings: 'settings', pick: 'toolbar' },
+  'pick:panel': { corner: 'tile', machines: 'panel', settings: 'settings', pick: 'panel' },
+  'pick:settings': { corner: 'tile', machines: 'panel', settings: 'settings', pick: 'settings' },
 };
+
+export function isPick(shell: Shell): shell is PickShell {
+  return shell.startsWith('pick:');
+}
 
 export function showsPanel(shell: Shell): boolean {
   return shell === 'panel' || shell === 'settings';

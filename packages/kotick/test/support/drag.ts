@@ -18,7 +18,7 @@ export interface PointerStep extends Point {
 const ROOT: Box = { x: 0, y: 0, width: 800, height: 600 };
 
 const TILE = 40;
-const OPEN_WIDTH = 145;
+const OPEN_WIDTH = 179;
 const INSET = 16;
 
 const POINTER_ID = 1;

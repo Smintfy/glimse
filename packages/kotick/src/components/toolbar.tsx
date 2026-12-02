@@ -1,14 +1,14 @@
 import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { DOCS_URL } from '../utils/docs';
-import type { Control, Shell } from '../utils/model';
-import { CloseIcon, GearIcon, GlobeIcon, SealIcon, SwitchIcon } from './icons';
+import { isPick, type Control, type Shell } from '../utils/model';
+import { CloseIcon, CursorIcon, GearIcon, GlobeIcon, SealIcon, SwitchIcon } from './icons';
 import { Tip } from './tip';
 
 type ToolId = Control | 'docs';
 
 /** The tools in the order of the screen, from left to right. Only the corner button changes its end with the corner. */
-const TOOLS_IN_ORDER: readonly ToolId[] = ['machines', 'settings', 'docs'];
+const TOOLS_IN_ORDER: readonly ToolId[] = ['pick', 'machines', 'settings', 'docs'];
 
 /** The distance from the corner end of the toolbar to the center of the corner button, and to the center of the tool next to it. */
 const CORNER_CENTER = 20;
@@ -41,10 +41,12 @@ interface ToolbarProps {
   dragging: boolean;
   /** The pointer handlers of the drag to a corner. */
   handlers: HTMLAttributes<HTMLDivElement>;
-  onPress(control: Control): void;
+  onPress(control: Exclude<Control, 'pick'>): void;
+  /** Starts or ends a pick. Undefined on the tile, which has no pick. */
+  onPick: (() => void) | undefined;
 }
 
-export function Toolbar({ shell, right, previews, shortcutLabel, panelId, dragging, handlers, onPress }: ToolbarProps) {
+export function Toolbar({ shell, right, previews, shortcutLabel, panelId, dragging, handlers, onPress, onPick }: ToolbarProps) {
   const open = shell !== 'tile';
   const toolsRef = useRef<HTMLDivElement>(null);
   const cornerTipId = useId();
@@ -85,6 +87,18 @@ export function Toolbar({ shell, right, previews, shortcutLabel, panelId, draggi
       <button
         type="button"
         className="tool"
+        aria-label="Pick a machine"
+        aria-pressed={isPick(shell)}
+        data-tool="pick"
+        data-tip="pick"
+        data-accent=""
+        onClick={onPick}
+      >
+        <CursorIcon />
+      </button>
+      <button
+        type="button"
+        className="tool"
         aria-label="Machines"
         aria-pressed={shell === 'panel'}
         data-tool="machines"
@@ -93,7 +107,7 @@ export function Toolbar({ shell, right, previews, shortcutLabel, panelId, draggi
       >
         <SwitchIcon />
         {/* A preview is on, and the panel does not show its machine. */}
-        {previews > 0 && (shell === 'toolbar' || shell === 'settings') && <span className="tool-dot" data-part="dot" />}
+        {previews > 0 && open && shell !== 'panel' && <span className="tool-dot" data-part="dot" />}
       </button>
       <button
         type="button"
@@ -131,6 +145,7 @@ export function Toolbar({ shell, right, previews, shortcutLabel, panelId, draggi
       </div>
       {open ? (
         <>
+          <Tip target="pick" label="Pick a machine in the app" side="away" style={at('pick')} />
           <Tip target="machines" label={shell === 'panel' ? 'Hide the panel' : 'Machines'} side="away" style={at('machines')} />
           <Tip target="settings" label="Settings" side="away" style={at('settings')} />
           <Tip target="docs" label="Documentation" side="away" style={at('docs')} />

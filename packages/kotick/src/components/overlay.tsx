@@ -12,11 +12,14 @@ import type { OverlayHost } from '../utils/host';
 import {
   findInstance,
   groupMachines,
+  isPick,
   NEXT_SHELL,
   showsPanel,
   type Control,
+  type InstanceEntry,
   type MachineGroup,
   type PanelPage,
+  type PickShell,
   type Shell,
   type Tab,
 } from '../utils/model';
@@ -25,6 +28,7 @@ import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut,
 import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
 import { ListHeader, MachineHeader, Panel, SettingsHeader } from './panel';
+import { PickLayer } from './pick-layer';
 import { SettingsPage } from './settings-page';
 import { TipProvider } from './tip';
 import { Toolbar } from './toolbar';
@@ -47,8 +51,8 @@ export function Overlay(props: OverlayProps) {
   const panelId = useId();
 
   const [settings, update] = useStoredSettings(props.settings);
-  const [subpage, setSubpage] = useState(props.defaultSubpage);
-  const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, subpage);
+  const [unstored, setUnstored] = useState<Unstored | undefined>(props.defaultSubpage);
+  const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, unstored);
   const position = resolvePosition(settings, defaultPosition);
 
   // The panel keeps its page while it fades out, so its page comes from the last time that it showed.
@@ -57,6 +61,12 @@ export function Overlay(props: OverlayProps) {
   if (showsPanel(shell) && panelShell !== shell) setPanelShell(shell);
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
+
+  const byInstanceId = useMemo(
+    () => new Map(groups.flatMap((group) => group.instances.map((entry) => [entry.handle.instanceId, entry] as const))),
+    [groups],
+  );
+
   const [instanceKey, setInstanceKey] = useState<string>();
   const [tab, setTab] = useState<Tab>(props.defaultTab ?? 'states');
   const page = pageToShow(panelShell, groups, { machineId: settings.machine, instanceKey, tab });
@@ -107,13 +117,29 @@ export function Overlay(props: OverlayProps) {
     openMachine(groups[(index + step + groups.length) % groups.length].machineId);
   }
 
-  function press(control: Control, from: Origin = control): void {
-    const next = NEXT_SHELL[shell][control];
+  function press(control: Exclude<Control, 'pick'>, from: Origin = control): void {
+    go(NEXT_SHELL[shell][control], from);
+  }
 
+  // A pick is not stored, so a reload during a pick shows the shell that it started from.
+  function go(next: Shell, from: Origin, patch?: Settings): void {
     if (showsPanel(next) !== showsPanel(shell)) onPanel(showsPanel(next), from);
     else focusWithPage();
-    setSubpage(next === 'settings' ? 'settings' : undefined);
-    update({ open: next !== 'tile', panel: next === 'toolbar' ? false : undefined });
+
+    if (isPick(next)) {
+      setUnstored(next);
+
+      return;
+    }
+
+    setUnstored(next === 'settings' ? 'settings' : undefined);
+    update({ open: next !== 'tile', panel: next === 'toolbar' ? false : undefined, ...patch });
+  }
+
+  function pickMachine(entry: InstanceEntry): void {
+    setTab('states');
+    setInstanceKey(entry.key);
+    go('panel', 'pick', { machine: entry.handle.machineId });
   }
 
   const toggle = useLatest(() => press('corner', 'shortcut'));
@@ -199,6 +225,14 @@ export function Overlay(props: OverlayProps) {
       onKeyDown={onKeyDown}
       {...tips.handlers}
     >
+      {isPick(shell) && (
+        <PickLayer
+          host={host}
+          find={(instanceId) => byInstanceId.get(instanceId)}
+          onPick={pickMachine}
+          onEnd={() => go(NEXT_SHELL[shell].pick, 'pick')}
+        />
+      )}
       <TipProvider value={tips.shown}>
         <div className="stack">
           <Toolbar
@@ -210,6 +244,7 @@ export function Overlay(props: OverlayProps) {
             dragging={drag.dragging}
             handlers={drag.handlers}
             onPress={press}
+            onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}
           />
           {view && (
             <Panel id={panelId} panelRef={panelRef} page={page.kind} closing={closing} header={view.header}>
@@ -227,12 +262,17 @@ interface PageView {
   body: ReactNode;
 }
 
-function shellOf(open: boolean, settings: Settings, subpage: 'settings' | undefined): Shell {
+/** The part of the shell that is not stored: the settings page, and a pick. */
+type Unstored = 'settings' | PickShell;
+
+function shellOf(open: boolean, settings: Settings, unstored: Unstored | undefined): Shell {
   if (!open) return 'tile';
+
+  if (unstored !== undefined && unstored !== 'settings') return unstored;
 
   if (settings.panel === false) return 'toolbar';
 
-  return subpage === 'settings' ? 'settings' : 'panel';
+  return unstored === 'settings' ? 'settings' : 'panel';
 }
 
 /** The machine page that the panel is on: the stored machine, and what the user picked on it since the page loaded. */
