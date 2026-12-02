@@ -585,22 +585,35 @@
   }
 }
 
-/* The panel grows from the corner button of the bar. Its exit is faster than its entrance. */
+/*
+ * The panel grows from the corner button of the bar, and moves away from the bar. Its exit is faster than its entrance.
+ * A hidden panel is 4px nearer to the bar than a panel that shows.
+ */
 .panel {
-  transition:
-    opacity 180ms var(--ease-out),
-    scale 180ms var(--ease-out);
+  --hidden-offset: 0 4px;
+
+  transition-property: opacity, scale, translate, filter;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   @starting-style {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.98;
+    translate: var(--hidden-offset);
+    filter: blur(2px);
   }
 
   &[data-closing] {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.98;
+    translate: var(--hidden-offset);
+    filter: blur(2px);
     pointer-events: none;
     transition-duration: 120ms;
+  }
+
+  [data-position^='top'] & {
+    --hidden-offset: 0 -4px;
   }
 }
 
@@ -1593,7 +1606,7 @@
   transition-delay: 0ms !important;
 }
 
-/* Reduced motion keeps the fades and the color changes, and stops each movement and each change of size. */
+/* Reduced motion keeps the fades and the color changes, and stops each movement, each change of size and the blur of the panel. */
 @media (prefers-reduced-motion: reduce) {
   .root :is(.bar, .tabs-on) {
     transition: none !important;
@@ -1606,6 +1619,11 @@
 
   .root :is(.panel, .tip, .swap) {
     scale: 1 !important;
+  }
+
+  .root .panel {
+    translate: none !important;
+    filter: none !important;
   }
 
   .root :is(.slot, .json-slot) svg {
