@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { blockIfPreviewing } from '../core/blocking';
-import { nextInstanceId } from '../core/instance-id';
+import { createOwnerMark, OWNER } from '../core/owner-mark';
 import { callLoggingErrors, getPageRegistry, toInstanceKey } from '../core/registry';
 import { warnOnce } from '../core/warn-once';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
@@ -124,7 +124,8 @@ export function useDevMachineReducer<
 ): [state: State, dispatch: (event: Event) => void] {
   const [real, dispatchReal] = useRuntime(machine, initial, ...args);
   // Not useId(): roots that hydrate apart can repeat its values.
-  const [instanceId] = useState(nextInstanceId);
+  const [owner] = useState(createOwnerMark);
+  const instanceId = owner[OWNER];
   const committed = useRef<Committed<State, Event, Key, Input>>(undefined);
   const registry = getPageRegistry();
   const label = args[0]?.debug?.label;
