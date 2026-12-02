@@ -90,6 +90,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
               <TabsList
                 aria-label="File"
                 activateOnFocus
+                indicator={false}
                 className="scroll-fade-x min-w-0 justify-start gap-px overflow-x-auto overflow-y-hidden bg-transparent p-0 [scrollbar-width:none]"
               >
                 {source.files.map(({ name }) => (
