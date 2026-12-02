@@ -47,10 +47,10 @@ export function Toc({ items, scrollRootId }: { items: readonly NavItem[]; scroll
     <aside className="sticky top-0 max-h-full overflow-y-auto py-10 pr-8 max-xl:hidden">
       {headings.length > 0 && (
         <nav aria-labelledby="toc-title">
-          <h2 id="toc-title" className="m-0 mb-3 text-[0.8rem]">
+          <h2 id="toc-title" className="m-0 mb-3 text-xs">
             On this page
           </h2>
-          <ul className="border-l text-[0.8rem]">
+          <ul className="flex flex-col gap-px border-l text-xs">
             {headings.map((heading) => (
               <li key={heading.id}>
                 <a

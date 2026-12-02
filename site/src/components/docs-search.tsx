@@ -137,7 +137,7 @@ export function DocsSearchProvider({ groups, children }: { groups: readonly Sear
             ))}
           </CommandList>
           <div className="flex items-center gap-2 border-t px-4 py-2.5 text-xs text-muted-foreground">
-            <Kbd className="mx-0 bg-background shadow-edge">↵</Kbd>
+            <Kbd className="mx-0">↵</Kbd>
             Go to page
           </div>
         </Command>
@@ -152,7 +152,7 @@ export function DocsSearchButton() {
   return (
     <Button
       variant="outline"
-      className="w-full justify-between pr-1.5 pl-3 text-[0.8rem] font-normal text-muted-foreground transition-[box-shadow] duration-150 ease-out hover:bg-background hover:text-muted-foreground hover:shadow-[0_0_0_1px_oklch(0_0_0/0.2),0_1px_2px_var(--shadow-drop)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.22),0_1px_2px_var(--shadow-drop)] dark:hover:shadow-[0_0_0_1px_oklch(1_0_0/0.34),0_1px_2px_var(--shadow-drop)] motion-reduce:transition-none"
+      className="w-full justify-between pr-1.5 pl-3 text-[13px] font-normal text-muted-foreground transition-[box-shadow] duration-150 ease-out hover:bg-background hover:text-muted-foreground [--shadow-hairline:0_0_0_1px_var(--input-strong)] hover:[--shadow-hairline:0_0_0_1px_var(--input-hover)] motion-reduce:transition-none"
       onClick={openSearch}
     >
       Search...

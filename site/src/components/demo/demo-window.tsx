@@ -6,7 +6,6 @@ import { type FixturesInput, Kotick } from 'kotick';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';
-import { ForPlatform } from '@/components/docs/shortcut';
 import { OverlayDock } from '@/components/overlay-dock';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -79,10 +78,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
           <div key={run} className="mx-auto flex w-full max-w-[360px] flex-1 flex-col">
             {apps[adapter]}
           </div>
-          <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />}>
-            {/* The hint is above the tile, and the panel opens over all of it. Beside the tile, the open toolbar covers a part of it. */}
-            <p className="absolute right-4 bottom-18 m-0 text-[0.8rem] text-muted-foreground">Click the tile, or press <ForPlatform apple="⌥S" other="Alt+S" />.</p>
-          </OverlayDock>
+          <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />} />
         </TabsContent>
         <TabsContent value="code" tabIndex={-1} className="absolute inset-0">
           <Tabs value={fileName} onValueChange={setFileName} className="size-full gap-0">

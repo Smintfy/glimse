@@ -37,7 +37,7 @@ function Node({ label, x, y, width }: Box) {
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--foreground)"
-        className="font-mono text-[0.8rem]"
+        className="font-mono text-[13px]"
       >
         {label}
       </text>
@@ -47,7 +47,7 @@ function Node({ label, x, y, width }: Box) {
 
 function EdgeLabel({ x, y, anchor = 'middle', children }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; children: string }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} dominantBaseline="central" fill="var(--muted-foreground)" className="font-mono text-[12px]">
+    <text x={x} y={y} textAnchor={anchor} dominantBaseline="central" fill="var(--muted-foreground)" className="font-mono text-sm">
       {children}
     </text>
   );

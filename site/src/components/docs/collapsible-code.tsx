@@ -31,12 +31,12 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
   return (
     <div data-collapsed={!expanded || undefined} className={`relative ${preClasses}`}>
       {children}
-      <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 rounded-full bg-background">
+      <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 rounded-[min(var(--radius-md),12px)] bg-background">
         <Button
           variant="outline"
           size="sm"
           aria-expanded={expanded}
-          className="group/toggle rounded-full text-[13px] aria-expanded:bg-background aria-expanded:text-inherit aria-expanded:hover:bg-hover aria-expanded:hover:text-foreground"
+          className="group/toggle aria-expanded:bg-background aria-expanded:text-inherit aria-expanded:hover:bg-hover aria-expanded:hover:text-foreground"
           onClick={(event) => (expanded ? collapse(event.currentTarget) : setExpanded(true))}
         >
           {expanded ? 'Show less' : 'Show more'}

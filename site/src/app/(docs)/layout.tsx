@@ -18,7 +18,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
-      <SidebarProvider style={{ '--sidebar-width': '240px' }}>
+      <SidebarProvider style={{ '--sidebar-width': '280px' }}>
         <DocsSearchProvider groups={searchGroups}>
           <Nav entries={navEntries} resources={resources} />
           <SidebarInset className="h-svh">

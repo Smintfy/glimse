@@ -182,6 +182,8 @@ const jsx = {
       )
       .join('\n\n');
   },
+  // A div only changes the layout on the page, for example the width of a table column.
+  div: childrenMarkdown,
   CheckoutDemo: () =>
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
   ArchitectureDiagram: (element) => `*Figure: ${stringAttribute(element, 'caption')}*`,

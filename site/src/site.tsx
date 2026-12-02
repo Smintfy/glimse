@@ -108,7 +108,8 @@ export type NavSection = { title: string; defaultOpen: boolean; items: readonly 
 export type NavEntry = NavItem | NavSection;
 
 /** Links to other sites. They are not in `nav`, because the pager, the TOC, and the link check read only docs pages. */
-export type ExternalLink = { href: string; title: string };
+/** The sidebar shows `note` after the title in a muted color, for example an old name of the site. */
+export type ExternalLink = { href: string; title: string; note?: string };
 
 /** A row of the Resources group in the sidebar: a docs page or a link to another site. */
 export type Resource = NavItem | ExternalLink;
@@ -119,7 +120,7 @@ export const resources: readonly Resource[] = [
   docsItem('changelog'),
   { href: repoUrl, title: 'GitHub' },
   { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
-  { href: 'https://x.com/smintfy', title: 'X (Twitter)' },
+  { href: 'https://x.com/smintfy', title: 'X', note: '(Twitter)' },
 ];
 
 function docsItem(slug: DocsSlug): NavItem {

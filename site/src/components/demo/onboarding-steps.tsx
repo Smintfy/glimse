@@ -42,7 +42,7 @@ function StepFrame({ index, title, lead, back, actions, children }: StepFramePro
   return (
     <div className="flex flex-1 flex-col gap-6 text-sm font-medium">
       <div className="grid gap-1">
-        <p aria-hidden className="m-0 mb-2 text-[0.8rem] font-normal text-muted-foreground">
+        <p aria-hidden className="m-0 mb-2 text-[13px] font-normal text-muted-foreground">
           Step {index + 1} of {stepCount}
         </p>
         <h3 className="m-0 text-base font-medium">{title}</h3>
@@ -197,7 +197,7 @@ export function WorkspaceStep({ account, busy, failed, error, canBack, canCreate
           aria-describedby="onboarding-workspace-hint"
           onChange={(event) => send({ type: 'UPDATE_WORKSPACE', workspace: event.target.value })}
         />
-        <p id="onboarding-workspace-hint" className={`m-0 text-[0.8rem] font-normal ${failed ? 'text-destructive' : 'text-muted-foreground'}`}>
+        <p id="onboarding-workspace-hint" className={`m-0 text-[13px] font-normal ${failed ? 'text-destructive' : 'text-muted-foreground'}`}>
           {failed ? `${error ?? 'Could not create the workspace'}.` : `Any name works. The name ${takenWorkspace} is taken.`}
         </p>
       </form>

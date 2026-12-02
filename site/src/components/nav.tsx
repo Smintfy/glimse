@@ -26,12 +26,12 @@ import {
 import type { NavEntry, NavItem, NavSection, Resource } from '@/site';
 
 const itemClassName =
-  'h-7.5 px-3 text-[0.8rem] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
+  'h-7.5 px-3 text-[13px] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
 
 function NavGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <SidebarGroup className="py-0">
-      <SidebarGroupLabel className="mb-1 h-auto px-3 text-[0.8rem] font-normal text-muted-foreground">{title}</SidebarGroupLabel>
+      <SidebarGroupLabel className="mb-1 h-auto px-3 text-[13px] font-normal text-muted-foreground">{title}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">{children}</SidebarMenu>
       </SidebarGroupContent>
@@ -139,7 +139,10 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
                   render={<a href={resource.href} target="_blank" rel="noopener" />}
                   className={itemClassName}
                 >
-                  <span>{resource.title}</span>
+                  <span>
+                    {resource.title}
+                    {resource.note && <span className="text-muted-foreground"> {resource.note}</span>}
+                  </span>
                   <ArrowUpRight aria-hidden className="ml-auto size-3.5 text-muted-foreground" />
                 </SidebarMenuButton>
               )}
