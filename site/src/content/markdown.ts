@@ -8,6 +8,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { demos, isDemoId } from '@/components/docs/panel-demo/demos';
 import { adapters } from '@/content/adapters';
 import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-prompt';
 import { costs } from '@/content/costs';
@@ -140,6 +141,25 @@ function installMarkdown(packages: string): string {
   return `\`\`\`bash\n${first}\n\`\`\`\n\nOther package managers: ${alternatives}.`;
 }
 
+/** The title and the captions of a panel demo, once, or for each adapter when they differ. */
+function panelDemo(element: JsxElement): string {
+  const id = stringAttribute(element, 'id');
+
+  if (!isDemoId(id)) throw new Error(`<PanelDemo> has no demo "${id}".`);
+
+  const scripts = adapters.map(({ id: adapter, entry }) => {
+    const demo = demos[id](adapter);
+
+    return { entry, title: demo.title, list: demo.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n') };
+  });
+
+  const [first] = scripts;
+
+  if (scripts.every(({ list }) => list === first.list)) return `*Demo: ${first.title}*\n\n${first.list}`;
+
+  return scripts.map(({ entry, title, list }) => `*Demo: ${title}*, with \`${entry}\`:\n\n${list}`).join('\n\n');
+}
+
 const jsx = {
   AdapterTabs: adapterTabs,
   AgentPrompt: () =>
@@ -175,6 +195,7 @@ const jsx = {
       .map(({ id, entry }) => `With \`${entry}\`:\n\n*Figure: ${stringAttribute(element, `${id}Caption`)}*`)
       .join('\n\n');
   },
+  PanelDemo: panelDemo,
   PageAdapterTabs: () => '',
   PropsTable: propsTable,
   Shortcut: (element) =>

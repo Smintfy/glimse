@@ -1,3 +1,4 @@
+import { PanelDemo } from '@/components/docs/panel-demo/panel-demo';
 import { PanelFigure } from '@/components/docs/panel-figure';
 
 export const metadata = {
@@ -74,14 +75,7 @@ The page has three tabs, **States**, **Context**, and **Events**. The panel has 
 - For a [reducer machine](/docs/reducer), a state with no recording and no fixture is greyed out, and you cannot select it. The live context belongs to another state, so a preview cannot use it. A note above the tree names these states. Another note shows when the machine is in a state that its definition does not declare.
 - While a preview is on, **Release all** at the bottom of the tab releases every preview.
 
-<PanelFigure
-  page="machine"
-  demo="checkout"
-  reducerPreview="error"
-  xstatePreview="payment.error"
-  reducerCaption="The States tab of the checkout machine during a preview of error. The leaves show the R and F marks, and the F mark of error is filled. The ring shows that the machine is in cart. The success state has no recording and no fixture, so it is greyed out. A note above the tree names it."
-  xstateCaption="The States tab of the checkout machine during a preview of payment.error. The leaves show the R and F marks, and the F mark of error is filled. The ring shows that the machine is in payment.idle."
-/>
+<PanelDemo id="states" />
 
 ### Context
 
