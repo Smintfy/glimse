@@ -15,14 +15,32 @@ You can drag the tile to a different corner. When you release the tile, it goes 
 
 ## Toolbar
 
-The open toolbar has three tools, and a button in the place of the tile. The panel opens on the side of the toolbar that is away from the edge of the window. To see the name of a tool, hold the pointer on it.
+The open toolbar has four tools, and a button in the place of the tile. The panel opens on the side of the toolbar that is away from the edge of the window. To see the name of a tool, hold the pointer on it.
 
 | Tool | Action |
 |---|---|
+| **Pick a machine** | Starts a pick. Click a part of the app to open the page of its machine. See [Pick](#pick). A second click stops the pick. |
 | **Machines** | Hides the panel, and shows it again. On the settings page, it goes to the machines again. The tool shows a blue dot while a preview is on and the panel does not show the machines. |
 | **Settings** | Opens the [settings page](#settings). A second click hides the panel. |
 | **Documentation** | Opens these docs in a new tab. |
 | **Close** | Closes the toolbar and the panel, and shows the tile again. A hidden panel shows again the next time that the toolbar opens. |
+
+### Pick
+
+Use **Pick a machine** to find the machine of a part of the app, with no search in the machine list.
+
+1. Click **Pick a machine** in the toolbar. The panel goes away, and the app gets no clicks until the pick stops.
+2. Move the pointer over the app. A blue frame shows the component that owns a machine, with the name of the instance above it.
+3. Click the framed component. The panel opens the page of that instance on **States**.
+
+To stop the pick, press <Kbd>Esc</Kbd>, click a part of the app that has no frame, or click **Pick a machine** again. The overlay then shows what it showed before the pick.
+
+The frame shows the nearest component up the tree that calls a kotick hook, such as `useMachine()` or `useMachineReducer()`. So the frame shows the machine of a child component, not the machine of its parent. If one component calls two hooks, the frame shows the first one.
+
+Pick cannot find these machines:
+
+- An actor that you connect with `connect()`. No component owns it.
+- An instance with `debug: { disabled: true }`. The frame shows the next owner up the tree.
 
 ## Machine list
 
@@ -111,6 +129,7 @@ The **Settings** tool opens the settings page. The page lists the keyboard short
 | <Kbd>←</Kbd> / <Kbd>→</Kbd> | Machine page | Go to the previous or next tab |
 | <Kbd>↑</Kbd> / <Kbd>↓</Kbd> | Machine page | Go to the previous or next event |
 | <Kbd>[</Kbd> / <Kbd>]</Kbd> | Machine page | Go to the previous or next machine |
+| <Kbd>Esc</Kbd> | Anywhere, during a pick | Stop the pick |
 | <Kbd>Esc</Kbd> | Toolbar and panel | Release all previews |
 
 The table shows the keys for your system. On macOS, <Kbd>Home</Kbd> and <Kbd>End</Kbd> also work. On a machine page, the keys for a state work while **States** shows. The keys for a tab work while the focus is on a tab. The keys for an event work while the focus is on an event.
