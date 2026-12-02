@@ -44,7 +44,7 @@ export function Toc({ items, scrollRootId }: { items: readonly NavItem[]; scroll
   const active = useHeadingInView(headings, scrollRootId);
 
   return (
-    <aside className="sticky top-0 max-h-full overflow-y-auto pt-[23px] pb-10 pr-8 max-xl:hidden">
+    <aside className="sticky top-0 max-h-full overflow-y-auto py-10 pr-8 max-xl:hidden">
       {headings.length > 0 && (
         <nav aria-labelledby="toc-title">
           <h2 id="toc-title" className="m-0 mb-3 text-[0.8rem]">

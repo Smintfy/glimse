@@ -2,7 +2,7 @@
 
 import { FileTextIcon, HashIcon, SearchIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { createContext, type ReactNode, use, useEffect, useState } from 'react';
 import { ForPlatform } from '@/components/docs/shortcut';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +16,7 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
+import { useSidebar } from '@/components/ui/sidebar';
 import type { Heading, NavItem, SearchGroup } from '@/site';
 
 type Result = { kind: 'page'; page: NavItem } | { kind: 'heading'; page: NavItem; heading: Heading };
@@ -42,8 +43,23 @@ function search(items: readonly NavItem[], query: string): Result[] {
 
 const hasPage = (results: readonly Result[]) => results.some((result) => result.kind === 'page');
 
-export function DocsSearch({ groups }: { groups: readonly SearchGroup[] }) {
+const OpenSearch = createContext<(() => void) | null>(null);
+
+function useOpenSearch(): () => void {
+  const openSearch = use(OpenSearch);
+
+  if (!openSearch) throw new Error('A search button must be inside DocsSearchProvider.');
+
+  return openSearch;
+}
+
+/**
+ * Own the search dialog and the Cmd/Ctrl+K shortcut. The dialog is outside the sidebar, because the mobile sidebar
+ * unmounts when it closes. The search closes the mobile sidebar before it opens, so only one modal is open.
+ */
+export function DocsSearchProvider({ groups, children }: { groups: readonly SearchGroup[]; children: ReactNode }) {
   const router = useRouter();
+  const { setOpenMobile } = useSidebar();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -51,6 +67,7 @@ export function DocsSearch({ groups }: { groups: readonly SearchGroup[] }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
+        setOpenMobile(false);
         setOpen((value) => !value);
       }
     };
@@ -58,7 +75,12 @@ export function DocsSearch({ groups }: { groups: readonly SearchGroup[] }) {
     window.addEventListener('keydown', onKeyDown);
 
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [setOpenMobile]);
+
+  const openSearch = () => {
+    setOpenMobile(false);
+    setOpen(true);
+  };
 
   const onOpenChange = (value: boolean) => {
     setOpen(value);
@@ -78,27 +100,8 @@ export function DocsSearch({ groups }: { groups: readonly SearchGroup[] }) {
   };
 
   return (
-    <>
-      <Button
-        variant="secondary"
-        className="w-56 justify-between pr-1.5 pl-3 font-normal text-muted-foreground max-md:hidden lg:w-64"
-        onClick={() => setOpen(true)}
-      >
-        Search documentation...
-        <KbdGroup>
-          <Kbd className="mx-0 bg-background shadow-edge"><ForPlatform apple="⌘" other="Ctrl" /></Kbd>
-          <Kbd className="mx-0 bg-background shadow-edge">K</Kbd>
-        </KbdGroup>
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Search documentation"
-        className="md:hidden"
-        onClick={() => setOpen(true)}
-      >
-        <SearchIcon />
-      </Button>
+    <OpenSearch value={openSearch}>
+      {children}
       <CommandDialog
         open={open}
         onOpenChange={onOpenChange}
@@ -139,6 +142,34 @@ export function DocsSearch({ groups }: { groups: readonly SearchGroup[] }) {
           </div>
         </Command>
       </CommandDialog>
-    </>
+    </OpenSearch>
+  );
+}
+
+export function DocsSearchButton() {
+  const openSearch = useOpenSearch();
+
+  return (
+    <Button
+      variant="outline"
+      className="w-full justify-between pr-1.5 pl-3 text-[0.8rem] font-normal text-muted-foreground transition-[box-shadow] duration-150 ease-out hover:bg-background hover:text-muted-foreground hover:shadow-[0_0_0_1px_oklch(0_0_0/0.2),0_1px_2px_var(--shadow-drop)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.22),0_1px_2px_var(--shadow-drop)] dark:hover:shadow-[0_0_0_1px_oklch(1_0_0/0.34),0_1px_2px_var(--shadow-drop)] motion-reduce:transition-none"
+      onClick={openSearch}
+    >
+      Search...
+      <KbdGroup className="max-md:hidden">
+        <Kbd className="mx-0"><ForPlatform apple="⌘" other="Ctrl" /></Kbd>
+        <Kbd className="mx-0">K</Kbd>
+      </KbdGroup>
+    </Button>
+  );
+}
+
+export function DocsSearchIconButton() {
+  const openSearch = useOpenSearch();
+
+  return (
+    <Button variant="ghost" size="icon-sm" aria-label="Search documentation" onClick={openSearch}>
+      <SearchIcon />
+    </Button>
   );
 }

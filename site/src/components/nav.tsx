@@ -4,7 +4,9 @@ import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { DocsSearchButton } from '@/components/docs-search';
 import { Logo } from '@/components/logo';
+import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -96,13 +98,19 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
   const { setOpenMobile } = useSidebar();
 
   return (
-    <Sidebar className="top-bar h-[calc(100svh-var(--spacing-bar))] group-data-[side=left]:border-r-0">
-      <SidebarHeader className="h-bar shrink-0 flex-row items-center gap-2 border-b px-4 py-0 md:hidden">
-        <Link href="/" aria-label="kotick home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
-          <Logo className="size-5" />
-        </Link>
-        <Separator orientation="vertical" className="mx-0.5 bg-input data-vertical:h-4 data-vertical:self-center" />
-        <span className="text-sm text-muted-foreground">Docs</span>
+    <Sidebar className="group-data-[side=left]:border-r-0">
+      <SidebarHeader className="gap-4 px-4 pt-9 pb-0 max-md:pt-4">
+        <div className="flex items-center justify-between pl-3">
+          <div className="flex items-center gap-2">
+            <Link href="/" aria-label="kotick home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
+              <Logo className="size-5" />
+            </Link>
+            <Separator orientation="vertical" className="mx-0.5 bg-input data-vertical:h-4 data-vertical:self-center" />
+            <span className="text-sm text-muted-foreground">Docs</span>
+          </div>
+          <ThemeSwitcher />
+        </div>
+        <DocsSearchButton />
       </SidebarHeader>
       <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-6 px-2 pt-4 pb-10">
         <SidebarGroup className="py-0">

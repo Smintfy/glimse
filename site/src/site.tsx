@@ -115,12 +115,11 @@ export type Resource = NavItem | ExternalLink;
 
 export const repoUrl = 'https://github.com/Smintfy/kotick';
 
-export const xUrl = 'https://x.com/smintfy';
-
 export const resources: readonly Resource[] = [
   docsItem('changelog'),
   { href: repoUrl, title: 'GitHub' },
   { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
+  { href: 'https://x.com/smintfy', title: 'X (Twitter)' },
 ];
 
 function docsItem(slug: DocsSlug): NavItem {
