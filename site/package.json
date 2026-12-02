@@ -7,7 +7,8 @@
     "dev": "next dev --port 3200",
     "build": "next build",
     "start": "next start --port 3200",
-    "test": "next build",
+    "skill": "next build && node scripts/skill-file.mjs",
+    "test": "next build && node scripts/skill-file.mjs --check",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
