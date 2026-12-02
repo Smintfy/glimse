@@ -17,7 +17,7 @@ An app can use both adapters. In a production build, `<Kotick />` renders nothin
 
 Use only the API in this file. Do not guess the API of kotick from XState or other libraries. The examples import from `src` through the `@/` alias. Use the import style of the project.
 
-To set up kotick in a project that does not have it, do the steps at https://kotick.smintfy.com/install.md. The latest version of this skill is at https://kotick.smintfy.com/skill.md. If the installed kotick package has an API that this skill does not show, install the latest version of this skill.
+To set up kotick in a project that does not have it, do the steps at https://kotick.smintfy.com/install.md. If the installed kotick package has an API that this skill does not show, run `npx skills add Smintfy/kotick -y` to install the latest version of this skill.
 
 ## Select the adapter
 
