@@ -83,7 +83,7 @@ export function Overlay(props: OverlayProps) {
 
   // The panel goes away while the toolbar moves, and comes back from the new corner.
   const { mounted, closing } = usePresence(showsPanel(shell) && !drag.moving);
-  const { panelRef, onPanel, focusWithPage } = usePanelFocus(showsPanel(shell), host, page);
+  const { onPanel, focusWithPage } = usePanelFocus(panelId, host, page);
 
   function openMachine(machineId: string): void {
     focusWithPage();
@@ -247,7 +247,7 @@ export function Overlay(props: OverlayProps) {
             onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}
           />
           {view && (
-            <Panel id={panelId} panelRef={panelRef} page={page.kind} closing={closing} header={view.header}>
+            <Panel id={showsPanel(shell) ? panelId : undefined} page={page.kind} closing={closing} header={view.header}>
               {view.body}
             </Panel>
           )}
@@ -313,19 +313,20 @@ type Origin = Control | 'shortcut';
  * When a tool hides the panel, it gives focus to that tool.
  * When a click or a key in the panel goes to another page, focus goes into the new page.
  * Call onPanel() before the panel shows or hides, and focusWithPage() before the page changes.
+ * Only the panel that shows has the id `panelId`.
  */
-function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
-  const panelRef = useRef<HTMLElement>(null);
+function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
   const returnFocus = useRef<HTMLElement | null>(null);
   // Set until the next commit, which shows the new page. `from` is the page before it, or undefined when the panel shows.
   const moveFocus = useRef<{ from: PanelPage | undefined } | null>(null);
+  const shownPanel = () => host.shadow.getElementById(panelId);
 
   useIsomorphicLayoutEffect(() => {
     const request = moveFocus.current;
     moveFocus.current = null;
-    const panel = panelRef.current;
+    const panel = request && shownPanel();
 
-    if (request && shown && panel) focusTarget(panel, page, request.from).focus();
+    if (panel) focusTarget(panel, page, request.from).focus();
   });
 
   function onPanel(next: boolean, from: Origin): void {
@@ -338,7 +339,7 @@ function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
       return;
     }
 
-    if (panelRef.current?.contains(host.shadow.activeElement)) {
+    if (shownPanel()?.contains(host.shadow.activeElement)) {
       const closes = from === 'corner' || from === 'shortcut';
       const back = closes ? returnFocus.current : null;
 
@@ -351,10 +352,10 @@ function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
 
   // Only when focus is in the panel: a page that changes on its own, such as when its machine registers, keeps it.
   function focusWithPage(): void {
-    if (panelRef.current?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
+    if (shownPanel()?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
   }
 
-  return { panelRef, onPanel, focusWithPage };
+  return { onPanel, focusWithPage };
 }
 
 function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | undefined): HTMLElement {

@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useFullText } from '../hooks/use-full-text';
 import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
@@ -8,8 +8,8 @@ import { Count, Dot } from './kit';
 import { Hinted } from './tip';
 
 interface PanelProps {
-  id: string;
-  panelRef: Ref<HTMLElement>;
+  /** Only the panel that shows has the id. The toolbar points to it, and focus goes into it. */
+  id: string | undefined;
   page: PanelPage['kind'];
   /** The panel is in its exit transition. */
   closing: boolean;
@@ -24,7 +24,6 @@ export function Panel(props: PanelProps) {
   return (
     // Focus lands on the panel only as a fallback, and the controls inside show where it is.
     <section
-      ref={props.panelRef}
       id={props.id}
       className="panel"
       data-page={props.page}
