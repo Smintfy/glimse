@@ -21,8 +21,11 @@ type Leaf = keyof (typeof leaves)['reducer'];
 /** The scale at which the stage draws the overlay. */
 export const PANEL_SCALE = 0.8;
 
-/** The height of a stage that shows a machine page: the margins, the toolbar, the gap and the panel, at the scale of the panel. */
-const MACHINE_PAGE_HEIGHT = (16 + 40 + 8 + 380 + 16) * PANEL_SCALE;
+/** The space between the panel and the far edge of the stage, so the panel does not fill the stage. */
+const ROOM = 80;
+
+/** The height of a stage that shows a machine page: the margins, the toolbar, the gap, the panel and the room, at the scale of the panel. */
+const MACHINE_PAGE_HEIGHT = (16 + 40 + 8 + 380 + 16 + ROOM) * PANEL_SCALE;
 
 /**
  * The clicks that collapse the compound states of the XState checkout that the States demo does not use.
@@ -106,11 +109,7 @@ const pick = (): Demo => ({
     { caption: 'Click Pick a machine. The panel goes away.', steps: [{ do: 'click', on: tool('pick') }] },
     {
       caption: 'Move the pointer over the app. A blue frame shows the component that owns a machine.',
-      steps: [
-        { do: 'point', at: app('[data-demo="chrome"]'), through: pickLayer },
-        { do: 'wait', ms: 900 },
-        { do: 'point', at: checkout, through: pickLayer },
-      ],
+      steps: [{ do: 'point', at: checkout, through: pickLayer }],
     },
     {
       caption: 'Click the framed component to open the page of its machine.',

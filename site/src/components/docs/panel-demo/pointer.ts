@@ -77,8 +77,15 @@ const centerOf = (box: Box) => ({ clientX: box.x + box.width / 2, clientY: box.y
 /** The size of the tile, the target of a drag, in the px of the stage. */
 const DRAG_TARGET = 40;
 
+/**
+ * Each pointer gets an id of its own, as each real pointer does. The drag of the tile listens on window and follows
+ * one pointer id, so it ignores the reader's mouse (id 1) and the other demos of the page.
+ */
+let lastPointerId = 1000;
+
 export function createPointer(scene: Scene) {
   const { signal } = scene;
+  const pointerId = ++lastPointerId;
   /** The cursor position in the logical px of the stage. */
   let at = { x: 0, y: 0 };
   let hovered: { element: Element; root: Node } | undefined;
@@ -194,7 +201,7 @@ export function createPointer(scene: Scene) {
       bubbles: true,
       composed: true,
       cancelable: true,
-      pointerId: 1,
+      pointerId,
       pointerType: 'mouse',
       isPrimary: true,
       button: 0,
@@ -234,8 +241,12 @@ export function createPointer(scene: Scene) {
     const { element, box } = await resolve(target);
     unhover();
     const spot = landing(box, random);
-    const point = { clientX: spot.x, clientY: spot.y };
-    await travel(toStage(spot.x, spot.y), Math.min(box.width, box.height) / scale(), random);
+    const end = toStage(spot.x, spot.y);
+    await travel(end, Math.min(box.width, box.height) / scale(), random);
+    // The reader can scroll the page during the travel, so the client point comes from the stage point after it.
+    const stage = scene.stage.getBoundingClientRect();
+    const ratio = scale();
+    const point = { clientX: stage.x + end.x * ratio, clientY: stage.y + end.y * ratio };
     hover(element, point);
 
     return { element, point };

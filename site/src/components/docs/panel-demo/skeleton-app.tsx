@@ -62,25 +62,11 @@ function XStateCheckout() {
 
 const checkouts: Record<Adapter, () => ReactNode> = { reducer: ReducerCheckout, xstate: XStateCheckout };
 
-/**
- * The page around the checkout. It calls no kotick hook, so the Pick tool frames only the checkout.
- */
 export function SkeletonApp({ adapter }: { adapter: Adapter }) {
   const Checkout = checkouts[adapter];
 
   return (
-    <div className="flex h-full flex-col items-center gap-4 px-6 pt-5">
-      <div data-demo="chrome" className="flex w-full items-center justify-between rounded-lg bg-foreground/[0.04] px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="size-3.5 rounded-[5px] bg-foreground/80" />
-          <Bar className="w-12" />
-        </div>
-        <div className="flex gap-1.5">
-          <span className="h-2 w-7 rounded-full bg-foreground/10" />
-          <span className="h-2 w-7 rounded-full bg-foreground/10" />
-          <span className="h-2 w-7 rounded-full bg-foreground/20" />
-        </div>
-      </div>
+    <div className="flex h-full flex-col items-center px-6 pt-16">
       <Checkout />
     </div>
   );
@@ -97,7 +83,7 @@ function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: Prim
     <div
       data-demo="checkout"
       data-view={view}
-      className="grid w-61 gap-3 rounded-xl border border-foreground/10 bg-background p-4 shadow-sm"
+      className="grid w-61 gap-3 rounded-xl bg-background p-4 shadow-edge"
     >
       {view === 'cart' && <Cart shipping={sketch.shipping} onPress={press} />}
       {view === 'empty' && <Empty onPress={press} />}

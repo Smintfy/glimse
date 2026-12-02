@@ -2,10 +2,8 @@
 
 import type { FixtureSet } from 'kotick';
 import { type FigurePage, figureReducer, KotickFigure, type KotickFigureProps } from 'kotick/figure';
-import { Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
-import { Button } from '@/components/ui/button';
 import type { Adapter } from '@/content/adapters';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
 import { fixturesInEveryBuild } from '@/demo/checkout/xstate/fixtures';
@@ -50,25 +48,17 @@ function toPage(start: FigureStart, adapter: Adapter): FigurePage {
 
 /**
  * The lifecycle of a demo. `idle` has no scene yet, because the figure is far from the viewport.
+ * `paused` shows the first frame and does not play, because the reader asks for reduced motion.
  * `run` is the key of the scene: a new one remounts the app and the figure, which is the only reset.
  */
-type Lifecycle =
-  | { status: 'idle'; wish: boolean | undefined }
-  | { status: 'playing' | 'paused'; run: number }
-  | { status: 'failed'; run: number };
+type Lifecycle = { status: 'idle' } | { status: 'playing' | 'paused' | 'failed'; run: number };
 
-type Action = { type: 'near'; motion: boolean } | { type: 'toggle' } | { type: 'remount' } | { type: 'fail' };
+type Action = { type: 'near'; motion: boolean } | { type: 'remount' } | { type: 'fail' };
 
 function lifecycle(state: Lifecycle, action: Action): Lifecycle {
   switch (action.type) {
     case 'near':
-      return state.status === 'idle' ? { status: (state.wish ?? action.motion) ? 'playing' : 'paused', run: 0 } : state;
-    case 'toggle':
-      if (state.status === 'idle') return { status: 'idle', wish: !state.wish };
-
-      if (state.status === 'failed') return { status: 'playing', run: state.run + 1 };
-
-      return { status: state.status === 'playing' ? 'paused' : 'playing', run: state.run };
+      return state.status === 'idle' ? { status: action.motion ? 'playing' : 'paused', run: 0 } : state;
     case 'remount':
       return state.status === 'idle' ? state : { ...state, run: state.run + 1 };
     case 'fail':
@@ -90,7 +80,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
 
 function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo: Demo }) {
   const inline = useInlineSwitch();
-  const [state, dispatch] = useReducer(lifecycle, { status: 'idle', wish: undefined });
+  const [state, dispatch] = useReducer(lifecycle, { status: 'idle' });
   const [beat, setBeat] = useState(0);
   const [loops, setLoops] = useState(0);
   const [error, setError] = useState<string>();
@@ -103,12 +93,12 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
   const cursor = useRef<HTMLDivElement>(null);
   const [gate] = useState(createGate);
   const mounted = state.status !== 'idle';
-  const wish = state.status === 'playing' || (state.status === 'idle' && state.wish === true);
+  const playing = state.status === 'playing';
   const run = state.status === 'idle' ? -1 : state.run;
   const runRef = useRef(run);
   runRef.current = run;
 
-  useEffect(() => gate.setWish(wish), [gate, wish]);
+  useEffect(() => gate.setWish(playing), [gate, playing]);
 
   // Mount the scene when the figure comes within one viewport of the screen.
   useEffect(() => {
@@ -276,24 +266,23 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
       </div>
       <div className="mt-3 flex items-start gap-3">
         {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
-        <p aria-hidden className="m-0 min-h-12 flex-1 text-xs text-muted-foreground sm:min-h-8">
+        {/* A new caption is a new element, so it fades in from its starting style. Two beats with one caption do not fade. */}
+        <p
+          key={demo.beats[beat]?.caption}
+          aria-hidden
+          className="m-0 min-h-12 flex-1 text-xs text-muted-foreground transition-opacity duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 sm:min-h-8"
+        >
           {demo.beats[beat]?.caption}
         </p>
         <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
           {demo.beats.map((_beat, index) => (
             // The beats of a demo never change order, and two beats can have one caption.
-            <span key={index} className={`size-1.5 rounded-full ${index === beat ? 'bg-foreground' : 'bg-muted-foreground/30'}`} />
+            <span
+              key={index}
+              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
+            />
           ))}
         </div>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="-mt-1 shrink-0 text-muted-foreground"
-          aria-label={wish ? 'Pause the demo' : 'Play the demo'}
-          onClick={() => dispatch({ type: 'toggle' })}
-        >
-          {wish ? <Pause /> : <Play />}
-        </Button>
       </div>
       <ol className="sr-only">
         {demo.beats.map((entry) => (
