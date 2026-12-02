@@ -1599,9 +1599,13 @@
     transition: none !important;
   }
 
-  .root :is(.panel, .tip, .swap, .tool, .tab, .icon-button) {
-    scale: 1 !important;
+  /* Lightning CSS drops scale from a rule that also sets transform, so each property has its own rule. */
+  .root :is(.tool, .tab, .icon-button) {
     transform: none !important;
+  }
+
+  .root :is(.panel, .tip, .swap) {
+    scale: 1 !important;
   }
 
   .root :is(.slot, .json-slot) svg {
