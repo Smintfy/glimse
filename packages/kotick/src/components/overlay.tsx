@@ -14,7 +14,7 @@ import {
   groupMachines,
   isPick,
   NEXT_SHELL,
-  showsPanel,
+  panelOf,
   type Control,
   type InstanceEntry,
   type MachineGroup,
@@ -53,12 +53,8 @@ export function Overlay(props: OverlayProps) {
   const [settings, update] = useStoredSettings(props.settings);
   const [unstored, setUnstored] = useState<Unstored | undefined>(props.defaultSubpage);
   const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, unstored);
+  const panel = panelOf(shell);
   const position = resolvePosition(settings, defaultPosition);
-
-  // The panel keeps its page while it fades out, so its page comes from the last time that it showed.
-  const [panelShell, setPanelShell] = useState(shell);
-
-  if (showsPanel(shell) && panelShell !== shell) setPanelShell(shell);
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
 
@@ -69,7 +65,9 @@ export function Overlay(props: OverlayProps) {
 
   const [instanceKey, setInstanceKey] = useState<string>();
   const [tab, setTab] = useState<Tab>(props.defaultTab ?? 'states');
-  const page = pageToShow(panelShell, groups, { machineId: settings.machine, instanceKey, tab });
+  const machinesPage = machinesPageOf(groups, { machineId: settings.machine, instanceKey, tab });
+  // Focus goes into the page of the panel that shows.
+  const page = panel === 'settings' ? SETTINGS_PAGE : machinesPage;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tips = useTooltips();
@@ -81,9 +79,10 @@ export function Overlay(props: OverlayProps) {
     onMove: (next) => update({ position: next, positionDefault: defaultPosition }),
   });
 
-  // The panel goes away while the toolbar moves, and comes back from the new corner.
-  const { mounted, closing } = usePresence(showsPanel(shell) && !drag.moving);
-  const { panelRef, onPanel, focusWithPage } = usePanelFocus(showsPanel(shell), host, page);
+  // A panel goes away while the toolbar moves, and comes back from the new corner.
+  const machinesPresence = usePresence(panel === 'machines' && !drag.moving);
+  const settingsPresence = usePresence(panel === 'settings' && !drag.moving);
+  const { onPanel, focusWithPage } = usePanelFocus(panelId, host, page);
 
   function openMachine(machineId: string): void {
     focusWithPage();
@@ -112,8 +111,8 @@ export function Overlay(props: OverlayProps) {
   }
 
   function cycleMachine(step: 1 | -1): void {
-    if (page.kind !== 'machine' || groups.length < 2) return;
-    const index = groups.indexOf(page.group);
+    if (machinesPage.kind !== 'machine' || groups.length < 2) return;
+    const index = groups.indexOf(machinesPage.group);
     openMachine(groups[(index + step + groups.length) % groups.length].machineId);
   }
 
@@ -123,7 +122,9 @@ export function Overlay(props: OverlayProps) {
 
   // A pick is not stored, so a reload during a pick shows the shell that it started from.
   function go(next: Shell, from: Origin, patch?: Settings): void {
-    if (showsPanel(next) !== showsPanel(shell)) onPanel(showsPanel(next), from);
+    const shows = panelOf(next) !== undefined;
+
+    if (shows !== (panel !== undefined)) onPanel(shows, from);
     else focusWithPage();
 
     if (isPick(next)) {
@@ -167,7 +168,7 @@ export function Overlay(props: OverlayProps) {
     registry.release();
   }
 
-  function pageView(): PageView {
+  function pageView(page: PanelPage): PageView {
     switch (page.kind) {
       case 'machines':
         return {
@@ -214,7 +215,15 @@ export function Overlay(props: OverlayProps) {
     }
   }
 
-  const view = mounted ? pageView() : undefined;
+  function renderPanel(page: PanelPage, { ref, closing }: ReturnType<typeof usePresence>): ReactNode {
+    const view = pageView(page);
+
+    return (
+      <Panel id={closing ? undefined : panelId} panelRef={ref} page={page.kind} closing={closing} header={view.header}>
+        {view.body}
+      </Panel>
+    );
+  }
 
   return (
     <div
@@ -240,17 +249,16 @@ export function Overlay(props: OverlayProps) {
             right={position.endsWith('right')}
             previews={Object.keys(snapshot.overrides).length}
             shortcutLabel={shortcut?.label}
-            panelId={showsPanel(shell) ? panelId : undefined}
+            panelId={panel ? panelId : undefined}
             dragging={drag.dragging}
             handlers={drag.handlers}
             onPress={press}
             onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}
           />
-          {view && (
-            <Panel id={panelId} panelRef={panelRef} page={page.kind} closing={closing} header={view.header}>
-              {view.body}
-            </Panel>
-          )}
+          <div className="panels">
+            {machinesPresence.mounted && renderPanel(machinesPage, machinesPresence)}
+            {settingsPresence.mounted && renderPanel(SETTINGS_PAGE, settingsPresence)}
+          </div>
         </div>
       </TipProvider>
     </div>
@@ -275,15 +283,17 @@ function shellOf(open: boolean, settings: Settings, unstored: Unstored | undefin
   return unstored === 'settings' ? 'settings' : 'panel';
 }
 
-/** The machine page that the panel is on: the stored machine, and what the user picked on it since the page loaded. */
+/** The machine page that the machines panel is on: the stored machine, and what the user picked on it since the page loaded. */
 interface MachineChoice {
   machineId: string | undefined;
   instanceKey: string | undefined;
   tab: Tab;
 }
 
-function pageToShow(shell: Shell, groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
-  if (shell === 'settings') return { kind: 'settings' };
+const SETTINGS_PAGE: PanelPage = { kind: 'settings' };
+
+/** The page of the machines panel: the page of the chosen machine while it is registered, or else the machine list. */
+function machinesPageOf(groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
   const group = groups.find((candidate) => candidate.machineId === choice.machineId);
 
   if (!group) return { kind: 'machines' };
@@ -313,19 +323,20 @@ type Origin = Control | 'shortcut';
  * When a tool hides the panel, it gives focus to that tool.
  * When a click or a key in the panel goes to another page, focus goes into the new page.
  * Call onPanel() before the panel shows or hides, and focusWithPage() before the page changes.
+ * Only the panel that shows has the id `panelId`.
  */
-function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
-  const panelRef = useRef<HTMLElement>(null);
+function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
   const returnFocus = useRef<HTMLElement | null>(null);
   // Set until the next commit, which shows the new page. `from` is the page before it, or undefined when the panel shows.
   const moveFocus = useRef<{ from: PanelPage | undefined } | null>(null);
+  const shownPanel = () => host.shadow.getElementById(panelId);
 
   useIsomorphicLayoutEffect(() => {
     const request = moveFocus.current;
     moveFocus.current = null;
-    const panel = panelRef.current;
+    const panel = request && shownPanel();
 
-    if (request && shown && panel) focusTarget(panel, page, request.from).focus();
+    if (panel) focusTarget(panel, page, request.from).focus();
   });
 
   function onPanel(next: boolean, from: Origin): void {
@@ -338,7 +349,7 @@ function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
       return;
     }
 
-    if (panelRef.current?.contains(host.shadow.activeElement)) {
+    if (shownPanel()?.contains(host.shadow.activeElement)) {
       const closes = from === 'corner' || from === 'shortcut';
       const back = closes ? returnFocus.current : null;
 
@@ -351,10 +362,10 @@ function usePanelFocus(shown: boolean, host: OverlayHost, page: PanelPage) {
 
   // Only when focus is in the panel: a page that changes on its own, such as when its machine registers, keeps it.
   function focusWithPage(): void {
-    if (panelRef.current?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
+    if (shownPanel()?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
   }
 
-  return { panelRef, onPanel, focusWithPage };
+  return { onPanel, focusWithPage };
 }
 
 function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | undefined): HTMLElement {

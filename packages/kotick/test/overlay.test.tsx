@@ -424,6 +424,41 @@ describe('the toolbar', () => {
       docs: ['https://kotick.smintfy.com/docs', '_blank', 'noreferrer'],
     });
   });
+
+  test('a tool that changes the panel closes the old panel while the new one opens, and the closing panel takes no focus and no click', async () => {
+    render(
+      <>
+        <Run machine={createToggleMachine()} />
+        <Kotick defaultOpen />
+      </>,
+    );
+    await flush();
+
+    const panels = () =>
+      [...overlay().querySelectorAll('section[aria-label="Kotick"]')].map((section) => ({
+        page: section.getAttribute('data-page'),
+        inert: section.hasAttribute('inert'),
+        controlled: section.id !== '' && section.id === cornerButton().getAttribute('aria-controls'),
+      }));
+
+    // A click with no flush() reads the panels before the closing panel goes.
+    fireEvent.click(button('Settings'));
+    const changing = panels();
+    fireEvent.click(button('Machines'));
+    const back = panels();
+    await flush();
+    expect({ changing, back, settled: panels() }).toEqual({
+      changing: [
+        { page: 'machines', inert: true, controlled: false },
+        { page: 'settings', inert: false, controlled: true },
+      ],
+      back: [
+        { page: 'machines', inert: false, controlled: true },
+        { page: 'settings', inert: true, controlled: false },
+      ],
+      settled: [{ page: 'machines', inert: false, controlled: true }],
+    });
+  });
 });
 
 describe('the tabs of a machine page', () => {

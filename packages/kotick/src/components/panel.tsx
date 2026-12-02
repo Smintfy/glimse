@@ -8,7 +8,8 @@ import { Count, Dot } from './kit';
 import { Hinted } from './tip';
 
 interface PanelProps {
-  id: string;
+  /** Only the panel that shows has the id. The toolbar points to it, and focus goes into it. */
+  id: string | undefined;
   panelRef: Ref<HTMLElement>;
   page: PanelPage['kind'];
   /** The panel is in its exit transition. */

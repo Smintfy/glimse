@@ -88,19 +88,16 @@
     pointer-events: auto;
   }
 
+  /*
+   * The stack is as high as the root, so its height is known, and a panel can shrink to the space that the bar leaves.
+   * The direction of the stack keeps the bar at the corner.
+   */
   & > .stack {
     position: absolute;
-    max-width: calc(100% - 32px);
-    max-height: calc(100% - 32px);
-    margin: 16px;
-  }
-
-  &[data-position^='top'] > .stack {
     top: 0;
-  }
-
-  &[data-position^='bottom'] > .stack {
     bottom: 0;
+    max-width: calc(100% - 32px);
+    margin: 16px;
   }
 
   &[data-position$='left'] > .stack {
@@ -196,6 +193,28 @@
 
   [data-position$='left'] > & {
     align-items: flex-start;
+  }
+}
+
+/*
+ * The panels are in one cell next to the bar, so a panel that opens and a panel that closes are at one place.
+ * The cell has no minimum size, so in a short window the panel shrinks to the space that the bar leaves.
+ */
+.panels {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  max-width: 100%;
+  max-height: 380px;
+
+  /* A panel that is shorter than the cell is at the side of the bar. */
+  [data-position^='bottom'] & {
+    align-items: end;
+  }
+
+  [data-position^='top'] & {
+    align-items: start;
   }
 }
 
@@ -547,12 +566,11 @@
   /* The tip with the full text of a cut name has its place from the panel. */
   position: relative;
   display: flex;
-  flex: 0 1 auto;
+  grid-area: 1 / 1;
   flex-direction: column;
   width: 320px;
   max-width: 100%;
-  min-height: 0;
-  max-height: 380px;
+  max-height: 100%;
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -567,22 +585,35 @@
   }
 }
 
-/* The panel grows from the corner button of the bar. Its exit is faster than its entrance. */
+/*
+ * The panel grows from the corner button of the bar, and moves away from the bar. Its exit is faster than its entrance.
+ * A hidden panel is 4px nearer to the bar than a panel that shows.
+ */
 .panel {
-  transition:
-    opacity 180ms var(--ease-out),
-    scale 180ms var(--ease-out);
+  --hidden-offset: 0 4px;
+
+  transition-property: opacity, scale, translate, filter;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   @starting-style {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.98;
+    translate: var(--hidden-offset);
+    filter: blur(2px);
   }
 
   &[data-closing] {
     opacity: 0;
-    scale: 0.97;
+    scale: 0.98;
+    translate: var(--hidden-offset);
+    filter: blur(2px);
     pointer-events: none;
     transition-duration: 120ms;
+  }
+
+  [data-position^='top'] & {
+    --hidden-offset: 0 -4px;
   }
 }
 
@@ -1575,15 +1606,24 @@
   transition-delay: 0ms !important;
 }
 
-/* Reduced motion keeps the fades and the color changes, and stops each movement and each change of size. */
+/* Reduced motion keeps the fades and the color changes, and stops each movement, each change of size and the blur of the panel. */
 @media (prefers-reduced-motion: reduce) {
   .root :is(.bar, .tabs-on) {
     transition: none !important;
   }
 
-  .root :is(.panel, .tip, .swap, .tool, .tab, .icon-button) {
-    scale: 1 !important;
+  /* Lightning CSS drops scale from a rule that also sets transform, so each property has its own rule. */
+  .root :is(.tool, .tab, .icon-button) {
     transform: none !important;
+  }
+
+  .root :is(.panel, .tip, .swap) {
+    scale: 1 !important;
+  }
+
+  .root .panel {
+    translate: none !important;
+    filter: none !important;
   }
 
   .root :is(.slot, .json-slot) svg {
