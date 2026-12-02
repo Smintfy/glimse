@@ -1,44 +1,20 @@
 'use client';
 
-import type { FixtureSet } from 'kotick';
-import { type FigurePage, figureReducer, KotickFigure, type KotickFigureProps } from 'kotick/figure';
+import { type FigurePage, KotickFigure } from 'kotick/figure';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import type { Adapter } from '@/content/adapters';
-import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
-import { fixturesInEveryBuild } from '@/demo/checkout/xstate/fixtures';
-import { onboardingReducerFixtures } from '@/demo/onboarding/reducer/fixtures';
-import { initialOnboarding, onboardingReducerMachine } from '@/demo/onboarding/reducer/machine';
-import { onboardingFixtures } from '@/demo/onboarding/xstate/fixtures';
-import { onboardingMachine } from '@/demo/onboarding/xstate/machine';
 import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
 import { createGate, play } from './player';
 import { createPointer } from './pointer';
-import type { Demo, FigureStart } from './script';
-import { SkeletonApp } from './skeleton-app';
+import { scenes } from './scenes';
+import type { FigureStart } from './script';
 
 /** The logical width of the stage: the docs column. */
 const STAGE_WIDTH = 672;
 
 /** The width of the app pane: the stage beside the 320 px panel and its 16 px margins, drawn at the scale of the panel. */
 const APP_WIDTH = STAGE_WIDTH - (320 + 2 * 16) * PANEL_SCALE;
-
-/** The set without the fixtures of these leaves, so that the panel shows states with no data. */
-function withoutFixtures(set: FixtureSet, leaves: readonly string[]): FixtureSet {
-  return { ...set, states: Object.fromEntries(Object.entries(set.states).filter(([leaf]) => !leaves.includes(leaf))) };
-}
-
-/** The fixtures of the checkout app, and the onboarding machine, which has no app, so the figure owns it. */
-const scenes: Record<Adapter, { fixtures: FixtureSet[]; onboarding: Pick<KotickFigureProps, 'machines' | 'reducers' | 'fixtures'> }> = {
-  reducer: {
-    fixtures: [withoutFixtures(checkoutReducerFixtures, ['success'])],
-    onboarding: { reducers: [figureReducer(onboardingReducerMachine, initialOnboarding)], fixtures: [onboardingReducerFixtures] },
-  },
-  xstate: {
-    fixtures: fixturesInEveryBuild.map((set) => withoutFixtures(set, ['shipping.express', 'shipping.pickup'])),
-    onboarding: { machines: [onboardingMachine], fixtures: onboardingFixtures },
-  },
-};
 
 function toPage(start: FigureStart, adapter: Adapter): FigurePage {
   if (start === 'tile' || start === 'machines') return { kind: start };
@@ -49,11 +25,12 @@ function toPage(start: FigureStart, adapter: Adapter): FigurePage {
 /**
  * The lifecycle of a demo. `idle` has no scene yet, because the figure is far from the viewport.
  * `paused` shows the first frame and does not play, because the reader asks for reduced motion.
- * `run` is the key of the scene: a new one remounts the app and the figure, which is the only reset.
+ * The adapter and `run` are the key of the scene: a new one remounts the app and the figure, which is the only reset.
+ * A switch to a different adapter starts a failed demo again from `idle`.
  */
 type Lifecycle = { status: 'idle' } | { status: 'playing' | 'paused' | 'failed'; run: number };
 
-type Action = { type: 'near'; motion: boolean } | { type: 'remount' } | { type: 'fail' };
+type Action = { type: 'near'; motion: boolean } | { type: 'remount' } | { type: 'fail' } | { type: 'switch' };
 
 function lifecycle(state: Lifecycle, action: Action): Lifecycle {
   switch (action.type) {
@@ -63,6 +40,8 @@ function lifecycle(state: Lifecycle, action: Action): Lifecycle {
       return state.status === 'idle' ? state : { ...state, run: state.run + 1 };
     case 'fail':
       return state.status === 'idle' ? state : { status: 'failed', run: state.run };
+    case 'switch':
+      return state.status === 'failed' ? { status: 'idle' } : state;
   }
 }
 
@@ -73,17 +52,23 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const [adapter] = useAdapter();
   // The player starts again when the demo object changes, so a render of the page must not make a new one.
   const demo = useMemo(() => demos[id](adapter), [id, adapter]);
-
-  // A new adapter is a new scene and a new player.
-  return <PanelDemoOf key={adapter} id={id} adapter={adapter} demo={demo} />;
-}
-
-function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo: Demo }) {
   const inline = useInlineSwitch();
   const [state, dispatch] = useReducer(lifecycle, { status: 'idle' });
   const [beat, setBeat] = useState(0);
   const [loops, setLoops] = useState(0);
   const [error, setError] = useState<string>();
+  const [sceneAdapter, setSceneAdapter] = useState(adapter);
+
+  // A new adapter is a new scene in the same stage. A remount of the whole demo would show an empty frame until the
+  // intersection observer reports again, and a narrow column would show the stage at full size for that frame.
+  if (sceneAdapter !== adapter) {
+    setSceneAdapter(adapter);
+    setBeat(0);
+    setLoops(0);
+    setError(undefined);
+    dispatch({ type: 'switch' });
+  }
+
   const [scale, setScale] = useState(1);
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   const figure = useRef<HTMLElement>(null);
@@ -136,6 +121,7 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
     const controller = new AbortController();
     const { signal } = controller;
     const figureElement = figure.current!;
+    const cursorElement = cursor.current!;
     const panel = () => dock.querySelector('[data-kotick-root]')?.shadowRoot ?? null;
 
     const speed = () => {
@@ -147,7 +133,7 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
     const pointer = createPointer({
       stage: stage.current!,
       app: app.current!,
-      cursor: cursor.current!,
+      cursor: cursorElement,
       panel,
       signal,
       speed,
@@ -182,7 +168,7 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
       gate,
       signal,
       frame: frame.current!,
-      cursor: cursor.current!,
+      cursor: cursorElement,
       speed,
       remount,
       onBeat: setBeat,
@@ -193,11 +179,16 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
       if (!signal.aborted) console.error(reason);
     });
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      // The cursor stays after a switch of the adapter, so the next player must not get it pressed or at the old place.
+      delete cursorElement.dataset.pressed;
+      delete cursorElement.dataset.visible;
+    };
   }, [playable, dock, gate, id, demo]);
 
-  const scene = demo.machines === 'checkout+onboarding' ? scenes[adapter].onboarding : undefined;
-  const fixtures = [...scenes[adapter].fixtures, ...(scene?.fixtures ?? [])];
+  const { perAdapter, place, build } = scenes[demo.scene ?? 'checkout'];
+  const scene = build(adapter);
 
   return (
     <figure
@@ -211,7 +202,7 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
       data-loops={loops}
       data-error={error}
     >
-      {inline && (
+      {inline && perAdapter && (
         <div className="mb-2 flex justify-end">
           <AdapterSwitch />
         </div>
@@ -223,17 +214,16 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
             className="absolute top-0 left-0 origin-top-left"
             style={{ width: STAGE_WIDTH, height: demo.height, transform: scale === 1 ? undefined : `scale(${scale})` }}
           >
-            <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: APP_WIDTH }}>
+            <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: place === 'behind' ? STAGE_WIDTH : APP_WIDTH }}>
               {dock && (
                 <KotickFigure
-                  key={run}
-                  {...scene}
-                  fixtures={fixtures}
+                  key={`${adapter}:${run}`}
+                  {...scene.figure}
                   page={toPage(demo.start, adapter)}
                   position="bottom-right"
                   portalTarget={dock}
                 >
-                  <SkeletonApp adapter={adapter} />
+                  {scene.app}
                 </KotickFigure>
               )}
             </div>
@@ -264,31 +254,36 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
           </div>
         )}
       </div>
-      <div className="mt-3 flex items-start gap-3">
-        {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
-        {/* A new caption is a new element, so it fades in from its starting style. Two beats with one caption do not fade. */}
-        <p
-          key={demo.beats[beat]?.caption}
-          aria-hidden
-          className="m-0 min-h-12 flex-1 text-xs text-muted-foreground transition-opacity duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 sm:min-h-8"
-        >
-          {demo.beats[beat]?.caption}
-        </p>
-        <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
-          {demo.beats.map((_beat, index) => (
-            // The beats of a demo never change order, and two beats can have one caption.
-            <span
-              key={index}
-              className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
-            />
-          ))}
-        </div>
-      </div>
-      <ol className="sr-only">
-        {demo.beats.map((entry) => (
-          <li key={entry.caption}>{entry.caption}</li>
-        ))}
-      </ol>
+      {demo.captions !== false && (
+        <>
+          <div className="mt-3 flex items-start gap-3">
+            {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
+            {/* A new caption is a new element, so it fades in from its starting style. */}
+            {/* Two beats with one caption do not fade. */}
+            <p
+              key={demo.beats[beat]?.caption}
+              aria-hidden
+              className="m-0 min-h-12 flex-1 text-xs text-muted-foreground transition-opacity duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 sm:min-h-8"
+            >
+              {demo.beats[beat]?.caption}
+            </p>
+            <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
+              {demo.beats.map((_beat, index) => (
+                // The beats of a demo never change order, and two beats can have one caption.
+                <span
+                  key={index}
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
+                />
+              ))}
+            </div>
+          </div>
+          <ol className="sr-only">
+            {demo.beats.map((entry) => (
+              <li key={entry.caption}>{entry.caption}</li>
+            ))}
+          </ol>
+        </>
+      )}
     </figure>
   );
 }

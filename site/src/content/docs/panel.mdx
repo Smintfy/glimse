@@ -98,7 +98,7 @@ The page has three tabs, **States**, **Context**, and **Events**. The panel has 
 
 <PanelDemo id="context" />
 
-**Context** shows the context of the instance. During a preview, it shows the context that the preview uses, and the name of its source: **Recorded**, **Fixture**, or **Live**. When the preview can use more than one source, the name is a menu. Select a different source in the menu.
+During a preview, the tab shows the context that the preview uses, and the name of its source: **Recorded**, **Fixture**, or **Live**. When the preview can use more than one source, the name is a menu. Select a different source in the menu.
 
 For a reducer machine, **Live** is available only for the state that the machine is in. For an XState machine, a note shows when the preview has no recording and no fixture, and thus uses the live context.
 
@@ -115,7 +115,7 @@ A preview keeps the app in one state, so it blocks the events that the app sends
 
 <PanelDemo id="events" />
 
-**Events** lists the blocked events. These are the events that the UI sent during a preview, for all the instances on the page. The newest event is first, and the tab shows the number of events after its name. The list keeps the newest 200 events.
+The list has the events of all the instances on the page. The newest event is first, and the tab shows the number of events after its name. The list keeps the newest 200 events.
 
 An event from a different instance shows the name of that instance. An event that repeats right away shows once, with a count. Select an event to see the state, the instance, the times, and the payload. **Clear all** at the bottom of the tab removes all the events from the list.
 

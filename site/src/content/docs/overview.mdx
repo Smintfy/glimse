@@ -1,9 +1,13 @@
+import { PanelDemo } from '@/components/docs/panel-demo/panel-demo';
+
 export const metadata = {
   title: 'Kotick',
   description: 'See every state of every state machine on the page, and preview any of them in place.',
 };
 
-`<Kotick />` is a development overlay for React apps that use state machines. It lists each machine that runs on the page and every state in its definition, including the states that you have not visited. Click a state to show it in the real app, with real layout and data. You do not have to click through the flow, slow down the network, or force an API error to get there.
+<PanelDemo id="dashboard" />
+
+`<Kotick />` is a development overlay for React apps that use state machines. It lists each machine that runs on the page and every state in its definition, including the states that you have not visited. Click a state to show it in the running app. You do not have to click through the flow, slow down the network, or force an API error to get there.
 
 ## Try a preview
 
@@ -13,7 +17,7 @@ During a preview, your components get the selected state in place of the real on
 
 ## Why kotick
 
-| Benefit | What it means |
+| Feature | What it does |
 |---|---|
 | [In context](/docs/concepts#previews) | Previews render in the running app, not in a separate story or sandbox. |
 | [Blocked events](/docs/concepts#blocked-events) | A preview changes only what components see. The real machine keeps running, and kotick blocks and logs the events that the UI sends during a preview. |
@@ -21,6 +25,8 @@ During a preview, your components get the selected state in place of the real on
 | [No panel in production](/docs/install#before-you-deploy) | `<Kotick />` renders nothing in a production build, and the bundler removes the registry and the panel. |
 
 ## Pick an adapter
+
+kotick shows only state that is a machine, because it reads the list of states from the machine. State in `useState` flags or in a store such as Zustand does not show in the panel. [Why use a state machine](/docs/concepts#why-use-a-state-machine) explains the difference, and [Supported state](/docs/limitations#supported-state) lists what kotick supports.
 
 kotick has an adapter for each kind of machine. An app can use one of them or both. [Choose an adapter](/docs/concepts#choose-an-adapter) compares them.
 

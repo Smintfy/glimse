@@ -147,13 +147,18 @@ function panelDemo(element: JsxElement): string {
 
   if (!isDemoId(id)) throw new Error(`<PanelDemo> has no demo "${id}".`);
 
-  const scripts = adapters.map(({ id: adapter, entry }) => {
+  const scripts = adapters.flatMap(({ id: adapter, entry }) => {
     const demo = demos[id](adapter);
 
-    return { entry, title: demo.title, list: demo.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n') };
+    // A demo with no captions has no text, so the Markdown copy leaves it out.
+    if (demo.captions === false) return [];
+
+    return [{ entry, title: demo.title, list: demo.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n') }];
   });
 
   const [first] = scripts;
+
+  if (first === undefined) return '';
 
   if (scripts.every(({ list }) => list === first.list)) return `*Demo: ${first.title}*\n\n${first.list}`;
 

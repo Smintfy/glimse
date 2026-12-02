@@ -25,8 +25,14 @@ export type Step =
   | { do: 'drag'; from: Target; to: StagePoint }
   | { do: 'wait'; ms: number };
 
-/** One caption and the steps that it describes. `hold` is the rest after the last step, in ms. */
-export type Beat = { caption: string; steps: readonly Step[]; hold?: number };
+/** The steps of one part of a demo. `hold` is the rest after the last step, in ms. */
+export type Beat = { steps: readonly Step[]; hold?: number; caption?: never };
+
+/** A beat with the caption that the figure shows during its steps. */
+export type CaptionedBeat = Omit<Beat, 'caption'> & { caption: string };
+
+/** The app and the machines of a stage. */
+export type SceneId = 'checkout' | 'checkout+onboarding' | 'dashboard';
 
 export type MachineTab = 'states' | 'context' | 'events';
 
@@ -39,12 +45,11 @@ export type Demo = {
   /** The logical height of the stage in px. The tallest state of the script must fit. */
   height: number;
   start: FigureStart;
-  /** The onboarding machine has no app, so the figure owns it. */
-  machines?: 'checkout' | 'checkout+onboarding';
+  /** The default is `checkout`. */
+  scene?: SceneId;
   /** Steps that run before the scene shows, with no cursor travel and no waits. */
   setup?: readonly Step[];
-  beats: readonly Beat[];
-};
+} & ({ captions?: true; beats: readonly CaptionedBeat[] } | { captions: false; beats: readonly Beat[] });
 
 export const panel = (selector: string): Target => ({ in: 'panel', selector });
 

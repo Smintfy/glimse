@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { DocsSearchIconButton, DocsSearchProvider } from '@/components/docs-search';
 import { Logo } from '@/components/logo';
-import { Nav } from '@/components/nav';
+import { Nav, NavMenuButton } from '@/components/nav';
 import { Toc } from '@/components/toc';
 import { Separator } from '@/components/ui/separator';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { nav, navEntries, resources, searchGroups } from '@/site';
 
 const contentId = 'content';
@@ -32,12 +32,12 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
               </div>
               <div className="-mr-1.5 flex items-center gap-1">
                 <DocsSearchIconButton />
-                <SidebarTrigger />
+                <NavMenuButton />
               </div>
             </header>
             <div
               id={contentId}
-              className="relative grid min-h-0 flex-1 items-start overflow-y-auto [scrollbar-gutter:stable] scroll-pt-10 max-md:scroll-pt-6 xl:grid-cols-[minmax(0,1fr)_240px]"
+              className="relative grid min-h-0 flex-1 group-data-mobile-open/sidebar-wrapper:invisible items-start overflow-y-auto [scrollbar-gutter:stable] scroll-pt-10 max-md:scroll-pt-6 xl:grid-cols-[minmax(0,1fr)_240px]"
             >
               <div className="min-w-0 px-12 pt-10 pb-16 max-lg:px-8 max-md:px-4 max-md:pt-6 max-md:pb-12">
                 <div className="mx-auto max-w-2xl">{children}</div>

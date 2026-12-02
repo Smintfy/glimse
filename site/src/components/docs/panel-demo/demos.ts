@@ -2,13 +2,21 @@
 // A new demo is a new entry here and nothing else.
 
 import type { Adapter } from '@/content/adapters';
-import { app, type Beat, type Demo, panel, type Step } from './script';
+import { app, type CaptionedBeat, type Demo, panel, type Step } from './script';
 
 /** The machine ids of the checkout and onboarding demos. The scene uses them too, so a wrong id fails the demo. */
 export const machineIds = {
   checkout: { reducer: 'checkout-reducer', xstate: 'checkout-xstate' },
   onboarding: { reducer: 'onboarding-reducer', xstate: 'onboarding-xstate' },
 } satisfies Record<string, Record<Adapter, string>>;
+
+/** The machine ids of the dashboard, which is the same for each adapter. */
+export const dashboardIds = {
+  revenue: 'revenue-chart',
+  orders: 'orders-table',
+  activity: 'activity-feed',
+  invite: 'invite-dialog',
+} as const;
 
 /** The checkout leaves that the demos use, by their reducer name. */
 const leaves = {
@@ -26,6 +34,12 @@ const ROOM = 80;
 
 /** The height of a stage that shows a machine page: the margins, the toolbar, the gap, the panel and the room, at the scale of the panel. */
 const MACHINE_PAGE_HEIGHT = (16 + 40 + 8 + 380 + 16 + ROOM) * PANEL_SCALE;
+
+/**
+ * The height of the dashboard stage.
+ * The header and the stat tiles of the dashboard stay above the panel of a machine page.
+ */
+const DASHBOARD_HEIGHT = 490;
 
 /**
  * The clicks that collapse the compound states of the XState checkout that the States demo does not use.
@@ -125,7 +139,7 @@ const machines = (adapter: Adapter): Demo => {
     title: 'Find a machine in the list',
     height: MACHINE_PAGE_HEIGHT,
     start: 'machines',
-    machines: 'checkout+onboarding',
+    scene: 'checkout+onboarding',
     beats: [
       {
         caption: 'Each row is a machine of the page. Select a row to open the page of its machine.',
@@ -146,7 +160,7 @@ const machines = (adapter: Adapter): Demo => {
 const states = (adapter: Adapter): Demo => {
   const { leaf, mark } = on(adapter);
 
-  const greyed: Beat[] =
+  const greyed: CaptionedBeat[] =
     adapter === 'reducer'
       ? [
           {
@@ -184,7 +198,7 @@ const context = (adapter: Adapter): Demo => {
   const { leaf } = on(adapter);
 
   // For a reducer machine, Live is available only for the state that the machine is in, so the menu does not show.
-  const menu: Beat[] =
+  const menu: CaptionedBeat[] =
     adapter === 'xstate'
       ? [
           {
@@ -241,7 +255,55 @@ const events = (adapter: Adapter): Demo => {
   };
 };
 
-export const demos = { tour, tile, pick, machines, states, context, events } satisfies Record<
+const dashboard = (): Demo => {
+  const row = (machine: keyof typeof dashboardIds) => panel(`button[data-row="machine"][data-machine="${dashboardIds[machine]}"]`);
+  const leaf = (name: string) => panel(`li[role="treeitem"][data-leaf="${name}"]`);
+  const back = panel('button[aria-label="Back"]');
+
+  return {
+    title: 'Preview the states of a dashboard',
+    height: DASHBOARD_HEIGHT,
+    start: 'machines',
+    scene: 'dashboard',
+    captions: false,
+    beats: [
+      {
+        steps: [{ do: 'click', on: row('revenue') }, { do: 'click', on: leaf('loading') }, { do: 'wait', ms: 1000 }, { do: 'click', on: leaf('error') }],
+        hold: 1600,
+      },
+      {
+        // The panel covers the activity feed, so the toolbar goes to the other side before the preview.
+        steps: [
+          { do: 'click', on: back },
+          { do: 'wait', ms: 500 },
+          { do: 'drag', from: panel('[data-part="toolbar"]'), to: { x: 0.12, y: 0.9 } },
+          { do: 'wait', ms: 600 },
+          { do: 'click', on: row('activity') },
+          { do: 'click', on: leaf('empty') },
+        ],
+        hold: 1600,
+      },
+      {
+        steps: [
+          { do: 'click', on: tool('pick') },
+          { do: 'point', at: app('[data-demo="orders"]'), through: pickLayer },
+          { do: 'wait', ms: 900 },
+          { do: 'pick', at: app('[data-demo="invite"]'), through: pickLayer },
+          { do: 'click', on: leaf('open') },
+          { do: 'wait', ms: 1100 },
+          { do: 'click', on: leaf('failed') },
+        ],
+        hold: 1600,
+      },
+      {
+        steps: [{ do: 'click', on: back }, { do: 'wait', ms: 700 }, { do: 'click', on: panel('button[data-row="release"]') }],
+        hold: 1800,
+      },
+    ],
+  };
+};
+
+export const demos = { tour, tile, pick, machines, states, context, events, dashboard } satisfies Record<
   string,
   (adapter: Adapter) => Demo
 >;

@@ -5,7 +5,7 @@ export const metadata = {
   description: 'Connect XState v5 machines through kotick/xstate, and preview each state in place.',
 };
 
-`kotick/xstate` connects XState v5 machines to kotick. It exports all the functions of `@xstate/react`, with the same names and signatures, so the change to your components is an import.
+`kotick/xstate` connects XState v5 machines to kotick. It exports all the functions of `@xstate/react`, with the same names and signatures, so in your components you change only the import.
 
 ```ts
 import { connect, defineFixtures, useMachine, useSelector } from 'kotick/xstate';
@@ -77,7 +77,7 @@ checkout
 The rules in [Previews](/docs/concepts#previews) apply. An XState machine adds these:
 
 - **The preview is a real XState snapshot.** `matches()`, `hasTag()`, `can()`, and `status` work as usual.
-- **In a parallel machine, the regions that you did not select keep their real state.**
+- **You can preview one region of a parallel machine.** The regions that you did not select keep their real state.
 - **The real actor continues to run.** Timers, invoked promises, and callbacks continue in it.
 - **A state without a recording or a fixture uses the live context.** kotick logs a warning, because the live context often does not fit the state. To give the state its own context, visit it in the app or write a [fixture](/docs/fixtures) for it.
 - **Events from machines are blocked too.** The events that `sendTo()`, `forwardTo()`, and delayed events send to a previewed actor go to the event log, as the events from the UI do.

@@ -3,6 +3,12 @@ export const metadata = {
   description: 'What kotick cannot do in this version.',
 };
 
+## Supported state
+
+- **kotick sees only state machines.** It shows the states that a machine declares, including the states that you have not visited. State in `useState` flags, in a plain `useReducer`, or in a store such as Zustand, Redux, or Jotai does not declare its states, so the panel does not show it. Convert that state to a [reducer machine](/docs/reducer#convert-a-switch-reducer) or an XState machine first.
+- **kotick works with XState v5 only.** It does not work with XState v4 or v6.
+- **kotick is part of your app code.** You declare reducer machines with `defineReducerMachine` and call `useMachineReducer`, or import the XState hooks from `kotick/xstate`. Production builds keep a small runtime, as [Choose an adapter](/docs/concepts#choose-an-adapter) shows.
+
 ## Previews
 
 These limits apply to both adapters:
@@ -34,7 +40,7 @@ kotick records context to show it in [previews](/docs/concepts#context-for-a-pre
 ## The panel
 
 - **Pick cannot find an actor from `connect()`.** No component owns the actor, so the Pick tool has nothing to frame. Open its page from the machine list.
-- **You cannot select a history state.**
+- **You cannot select a history state.** The state tree does not show history states.
 - **The arrow keys move through the leaves that show.** Compound and parallel states cannot get focus, so only a click collapses or expands them. The arrow keys skip the leaves of a collapsed state.
 - **The state tree shows the fixtures of the first instance of a machine id.** When `debug.id` gives two different machines the same id, the instance of the second machine can get other fixtures.
 - **A transform on `body` moves the overlay.** If `body` has a `transform`, a `filter`, or `contain`, it becomes the containing block of the overlay. Use `portalTarget={document.documentElement}` on such pages.

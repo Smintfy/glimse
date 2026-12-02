@@ -130,7 +130,7 @@ The component then calls `useMachineReducer` in place of `useReducer`, and has n
 
 ## Define a machine
 
-A machine follows five rules. TypeScript checks rules 1 and 3, and each fixture of rule 2. The panel greys out each state that does not have data yet. Rules 4 and 5 are yours to follow.
+A machine follows five rules. TypeScript checks rules 1 and 3, and each fixture of rule 2. The panel greys out each state that does not have data yet. TypeScript and the panel do not check rules 4 and 5.
 
 1. **One key, the `discriminant`, holds the name of the state.** `states` has one entry for each name. TypeScript checks the entries against your union, so a missing state, an extra state, and a misspelled event do not compile.
 2. **A state needs data before you can preview it.** A visit in the app records its state object. `defineFixtures` takes a state object for each state that you list, and each fixture is a whole state of its own name. To make the fixtures file fail when a state has no fixture, check the set with `satisfies CompleteFixtures<typeof machine>`. See [Define fixtures](/docs/fixtures#define-fixtures).

@@ -1,17 +1,19 @@
 'use client';
 
-import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, MenuIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { DocsSearchButton } from '@/components/docs-search';
 import { Logo } from '@/components/logo';
 import { ThemeSwitcher } from '@/components/theme-switcher';
+import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -24,6 +26,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import type { NavEntry, NavItem, NavSection, Resource } from '@/site';
+
+const menuId = 'docs-menu';
 
 const itemClassName =
   'h-7.5 px-3 text-[13px] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
@@ -94,12 +98,33 @@ function Section({ section }: { section: NavSection }) {
   );
 }
 
+/** Opens and closes the menu below the bar on small screens. */
+export function NavMenuButton() {
+  const { openMobile, toggleSidebar } = useSidebar();
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      data-sidebar="trigger"
+      className="aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
+      aria-expanded={openMobile}
+      aria-controls={menuId}
+      onClick={toggleSidebar}
+    >
+      {openMobile ? <XIcon aria-hidden /> : <MenuIcon aria-hidden />}
+      <span className="sr-only">Menu</span>
+    </Button>
+  );
+}
+
 export function Nav({ entries, resources }: { entries: readonly NavEntry[]; resources: readonly Resource[] }) {
   const { setOpenMobile } = useSidebar();
 
   return (
-    <Sidebar className="group-data-[side=left]:border-r-0">
-      <SidebarHeader className="gap-4 px-4 pt-9 pb-0 max-md:pt-4">
+    <Sidebar id={menuId} className="group-data-[side=left]:border-r-0">
+      {/* The bar of the docs shows the logo and the search on small screens. */}
+      <SidebarHeader className="gap-4 px-4 pt-9 pb-0 max-md:hidden">
         <div className="flex items-center justify-between pl-3">
           <div className="flex items-center gap-2">
             <Link href="/" aria-label="kotick home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
@@ -112,7 +137,7 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
         </div>
         <DocsSearchButton />
       </SidebarHeader>
-      <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-6 px-2 pt-4 pb-10">
+      <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-6 px-2 pt-4 pb-10 max-md:px-0">
         <SidebarGroup className="py-0">
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
@@ -150,6 +175,9 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
           ))}
         </NavGroup>
       </SidebarContent>
+      <SidebarFooter className="flex-row justify-end px-4 py-3 md:hidden">
+        <ThemeSwitcher />
+      </SidebarFooter>
     </Sidebar>
   );
 }
