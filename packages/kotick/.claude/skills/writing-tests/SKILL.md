@@ -1,6 +1,8 @@
 ---
 name: writing-tests
 description: This skill should be used when writing, changing, porting or reviewing a test in packages/kotick, or when oxlint flags a test file there. It covers black-box tests through the public entries, the ban on mocks, exact assertions and file layout.
+metadata:
+  internal: true
 ---
 
 # Writing tests for kotick
