@@ -255,7 +255,7 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
               className="absolute top-0 left-0 origin-top-left [contain:layout]"
               style={{ width: STAGE_WIDTH / PANEL_SCALE, height: demo.height / PANEL_SCALE, transform: `scale(${PANEL_SCALE})` }}
             />
-            <div ref={cursor} aria-hidden className="group pointer-events-none absolute top-0 left-0 z-10">
+            <div ref={cursor} aria-hidden data-demo="cursor" className="group pointer-events-none absolute top-0 left-0 z-10">
               <svg
                 viewBox="0 0 20 24"
                 width="20"

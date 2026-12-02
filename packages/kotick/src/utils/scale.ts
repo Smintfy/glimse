@@ -5,9 +5,10 @@
  */
 export function scaleOf(element: HTMLElement): number {
   const layout = element.offsetWidth;
+  const drawn = element.getBoundingClientRect().width;
 
-  // jsdom and a hidden element have no layout size.
-  return layout > 0 ? element.getBoundingClientRect().width / layout : 1;
+  // jsdom and a hidden element have no layout size, and an element at `scale(0)` has no drawn size.
+  return layout > 0 && drawn > 0 ? drawn / layout : 1;
 }
 
 /**

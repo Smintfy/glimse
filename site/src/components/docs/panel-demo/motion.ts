@@ -90,7 +90,8 @@ const CORRECTION_MS = 110;
 
 /**
  * Plans a move to a target of the given size, in the px of the stage.
- * The arc bends to one side by 6% to 16% of the distance at its control points, more near the start than near the end.
+ * The arc bends to one side by 10% to 20% of the distance at its control points, more near the start than near the end.
+ * The path itself then leaves the straight line by about 6% to 11% of the distance.
  * A short move is almost straight.
  */
 export function plan(from: Point, to: Point, size: number, random: Random, options: { overshoot?: boolean } = {}): Motion {
@@ -101,7 +102,7 @@ export function plan(from: Point, to: Point, size: number, random: Random, optio
   if (distance < 1) return { duration: 0, at: () => to };
   const normal = { x: -dy / distance, y: dx / distance };
   const side = random() < 0.5 ? -1 : 1;
-  const bend = side * between(random, 0.06, 0.16) * distance * Math.min(1, distance / 160);
+  const bend = side * between(random, 0.1, 0.2) * distance * Math.min(1, distance / 160);
   const over = options.overshoot !== false && distance > OVERSHOOT_FROM ? between(random, 2, 5) : 0;
   const end = { x: to.x + (dx / distance) * over, y: to.y + (dy / distance) * over };
   const p1 = { x: from.x + dx * 0.3 + normal.x * bend, y: from.y + dy * 0.3 + normal.y * bend };
