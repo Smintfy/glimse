@@ -57,7 +57,7 @@ export type PickShell = `pick:${OpenShell}`;
 
 /**
  * What the overlay shows. `tile` is the closed overlay. `toolbar` is the toolbar with no panel.
- * `panel` is the toolbar with the panel on the machine list or on a machine page. `settings` is the panel on the settings page.
+ * `panel` is the toolbar with the machines panel, on the machine list or on a machine page. `settings` is the toolbar with the settings panel.
  * A pick shows the toolbar with no panel, over a layer that frames the component of a machine. It is not stored.
  */
 export type Shell = 'tile' | OpenShell | PickShell;
@@ -86,8 +86,14 @@ export function isPick(shell: Shell): shell is PickShell {
   return shell.startsWith('pick:');
 }
 
-export function showsPanel(shell: Shell): boolean {
-  return shell === 'panel' || shell === 'settings';
+/** The overlay has two panels. `machines` shows the machine list and the machine pages. */
+export type PanelKind = 'machines' | 'settings';
+
+/** The panel that the shell shows, or undefined when it shows no panel. */
+export function panelOf(shell: Shell): PanelKind | undefined {
+  if (shell === 'panel') return 'machines';
+
+  return shell === 'settings' ? 'settings' : undefined;
 }
 
 /** A machine page shows one of these at a time. */

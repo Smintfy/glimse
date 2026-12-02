@@ -88,19 +88,16 @@
     pointer-events: auto;
   }
 
+  /*
+   * The stack is as high as the root, so its height is known, and a panel can shrink to the space that the bar leaves.
+   * The direction of the stack keeps the bar at the corner.
+   */
   & > .stack {
     position: absolute;
-    max-width: calc(100% - 32px);
-    max-height: calc(100% - 32px);
-    margin: 16px;
-  }
-
-  &[data-position^='top'] > .stack {
     top: 0;
-  }
-
-  &[data-position^='bottom'] > .stack {
     bottom: 0;
+    max-width: calc(100% - 32px);
+    margin: 16px;
   }
 
   &[data-position$='left'] > .stack {
@@ -196,6 +193,28 @@
 
   [data-position$='left'] > & {
     align-items: flex-start;
+  }
+}
+
+/*
+ * The panels are in one cell next to the bar, so a panel that opens and a panel that closes are at one place.
+ * The cell has no minimum size, so in a short window the panel shrinks to the space that the bar leaves.
+ */
+.panels {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  max-width: 100%;
+  max-height: 380px;
+
+  /* A panel that is shorter than the cell is at the side of the bar. */
+  [data-position^='bottom'] & {
+    align-items: end;
+  }
+
+  [data-position^='top'] & {
+    align-items: start;
   }
 }
 
@@ -547,12 +566,11 @@
   /* The tip with the full text of a cut name has its place from the panel. */
   position: relative;
   display: flex;
-  flex: 0 1 auto;
+  grid-area: 1 / 1;
   flex-direction: column;
   width: 320px;
   max-width: 100%;
-  min-height: 0;
-  max-height: 380px;
+  max-height: 100%;
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
