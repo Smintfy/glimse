@@ -18,7 +18,6 @@ export default function NotFound() {
     <main className="flex min-h-svh flex-col items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
         <header className="text-center">
-          <p className="mb-6 text-5xl font-medium tracking-tight text-(--link) tabular-nums">404</p>
           <h1>Page not found</h1>
           <p className="mt-4 mb-2 text-muted-foreground">No page has this address. It may have moved.</p>
           <p className="mb-8 text-muted-foreground">Try one of these pages instead:</p>
