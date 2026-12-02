@@ -110,11 +110,13 @@ export function createPointer(scene: Scene) {
 
       if ((overflow !== 'auto' && overflow !== 'scroll') || node.scrollHeight <= node.clientHeight) continue;
       const area = node.getBoundingClientRect();
-      const margin = 8 * scale();
+      // The overlay is drawn at a different scale than the stage, so the area gives its own.
+      const ratio = area.height / node.offsetHeight || 1;
+      const margin = 8 * ratio;
       const delta = box.top < area.top ? box.top - area.top - margin : box.bottom > area.bottom ? box.bottom - area.bottom + margin : 0;
 
       if (delta === 0) return false;
-      node.scrollBy({ top: delta / scale(), behavior: scene.motion() ? 'smooth' : 'instant' });
+      node.scrollBy({ top: delta / ratio, behavior: scene.motion() ? 'smooth' : 'instant' });
 
       return true;
     }

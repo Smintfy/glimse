@@ -18,8 +18,11 @@ const leaves = {
 
 type Leaf = keyof (typeof leaves)['reducer'];
 
-/** The height of a stage that shows a machine page: the margins, the toolbar, the gap and the panel. */
-const MACHINE_PAGE_HEIGHT = 16 + 40 + 8 + 380 + 16;
+/** The scale at which the stage draws the overlay. */
+export const PANEL_SCALE = 0.8;
+
+/** The height of a stage that shows a machine page: the margins, the toolbar, the gap and the panel, at the scale of the panel. */
+const MACHINE_PAGE_HEIGHT = (16 + 40 + 8 + 380 + 16) * PANEL_SCALE;
 
 /**
  * The clicks that collapse the compound states of the XState checkout that the States demo does not use.
@@ -48,6 +51,7 @@ const corner = panel('button[data-tool="corner"]');
 const tool = (name: 'pick' | 'machines' | 'settings') => panel(`button[data-tool="${name}"]`);
 const tab = (name: 'states' | 'context' | 'events') => panel(`[role="tab"][data-tab="${name}"]`);
 const pickLayer = panel('[data-part="pick-layer"]');
+const checkout = app('[data-demo="checkout"]');
 
 const tour = (adapter: Adapter): Demo => {
   const { leaf, row } = on(adapter);
@@ -103,14 +107,14 @@ const pick = (): Demo => ({
     {
       caption: 'Move the pointer over the app. A blue frame shows the component that owns a machine.',
       steps: [
-        { do: 'point', at: app('ul[aria-label="Cart"]'), through: pickLayer },
+        { do: 'point', at: app('[data-demo="chrome"]'), through: pickLayer },
         { do: 'wait', ms: 900 },
-        { do: 'point', at: app('fieldset'), through: pickLayer },
+        { do: 'point', at: checkout, through: pickLayer },
       ],
     },
     {
       caption: 'Click the framed component to open the page of its machine.',
-      steps: [{ do: 'pick', at: app('fieldset'), through: pickLayer }],
+      steps: [{ do: 'pick', at: checkout, through: pickLayer }],
     },
   ],
 });
@@ -212,7 +216,7 @@ const context = (adapter: Adapter): Demo => {
 
 const events = (adapter: Adapter): Demo => {
   const { leaf } = on(adapter);
-  const retry = app('button', 'Retry');
+  const retry = app('[data-demo="primary"]');
 
   return {
     title: 'See the blocked events',

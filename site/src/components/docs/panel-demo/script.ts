@@ -4,7 +4,7 @@
 export type Target = {
   in: 'panel' | 'app';
   selector: string;
-  /** The text of the element, for an app control that has no attribute to select it by. */
+  /** The text of the element, for a control that has no attribute to select it by. */
   text?: string;
 };
 
@@ -48,7 +48,7 @@ export type Demo = {
 
 export const panel = (selector: string): Target => ({ in: 'panel', selector });
 
-export const app = (selector: string, text?: string): Target => (text === undefined ? { in: 'app', selector } : { in: 'app', selector, text });
+export const app = (selector: string): Target => ({ in: 'app', selector });
 
 /** A short name of a step for an error message. */
 export function describeStep(step: Step): string {

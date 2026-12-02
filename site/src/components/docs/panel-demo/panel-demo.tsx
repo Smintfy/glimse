@@ -3,36 +3,32 @@
 import type { FixtureSet } from 'kotick';
 import { type FigurePage, figureReducer, KotickFigure, type KotickFigureProps } from 'kotick/figure';
 import { Pause, Play } from 'lucide-react';
-import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { Button } from '@/components/ui/button';
 import type { Adapter } from '@/content/adapters';
-import { Checkout as ReducerCheckout } from '@/demo/checkout/reducer/checkout';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
-import { Checkout as XStateCheckout } from '@/demo/checkout/xstate/checkout';
 import { fixturesInEveryBuild } from '@/demo/checkout/xstate/fixtures';
 import { onboardingReducerFixtures } from '@/demo/onboarding/reducer/fixtures';
 import { initialOnboarding, onboardingReducerMachine } from '@/demo/onboarding/reducer/machine';
 import { onboardingFixtures } from '@/demo/onboarding/xstate/fixtures';
 import { onboardingMachine } from '@/demo/onboarding/xstate/machine';
-import { type DemoId, demos, machineIds } from './demos';
+import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
 import { createGate, play } from './player';
 import { createPointer } from './pointer';
 import type { Demo, FigureStart } from './script';
+import { SkeletonApp } from './skeleton-app';
 
 /** The logical width of the stage: the docs column. */
 const STAGE_WIDTH = 672;
 
-/** The width of the app pane, beside the 320 px panel and its 16 px margins. */
-const APP_WIDTH = STAGE_WIDTH - 320 - 2 * 16;
-const APP_ZOOM = 0.9;
+/** The width of the app pane: the stage beside the 320 px panel and its 16 px margins, drawn at the scale of the panel. */
+const APP_WIDTH = STAGE_WIDTH - (320 + 2 * 16) * PANEL_SCALE;
 
 /** The set without the fixtures of these leaves, so that the panel shows states with no data. */
 function withoutFixtures(set: FixtureSet, leaves: readonly string[]): FixtureSet {
   return { ...set, states: Object.fromEntries(Object.entries(set.states).filter(([leaf]) => !leaves.includes(leaf))) };
 }
-
-const apps: Record<Adapter, () => ReactNode> = { reducer: ReducerCheckout, xstate: XStateCheckout };
 
 /** The fixtures of the checkout app, and the onboarding machine, which has no app, so the figure owns it. */
 const scenes: Record<Adapter, { fixtures: FixtureSet[]; onboarding: Pick<KotickFigureProps, 'machines' | 'reducers' | 'fixtures'> }> = {
@@ -82,7 +78,7 @@ function lifecycle(state: Lifecycle, action: Action): Lifecycle {
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A looped demo: a cursor operates the real panel beside the checkout app. */
+/** A looped demo: a cursor operates the real panel beside a sketch of the checkout app. */
 export function PanelDemo({ id }: { id: DemoId }) {
   const [adapter] = useAdapter();
   // The player starts again when the demo object changes, so a render of the page must not make a new one.
@@ -210,7 +206,6 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
     return () => controller.abort();
   }, [playable, dock, gate, id, demo]);
 
-  const App = apps[adapter];
   const scene = demo.machines === 'checkout+onboarding' ? scenes[adapter].onboarding : undefined;
   const fixtures = [...scenes[adapter].fixtures, ...(scene?.fixtures ?? [])];
 
@@ -238,14 +233,7 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
             className="absolute top-0 left-0 origin-top-left"
             style={{ width: STAGE_WIDTH, height: demo.height, transform: scale === 1 ? undefined : `scale(${scale})` }}
           >
-            {/* The zoom fits the tallest checkout screen in the stage, with no change to the shared screens. */}
-            <div
-              ref={app}
-              inert
-              aria-hidden
-              className="absolute inset-y-0 left-0 overflow-hidden px-6 pt-8"
-              style={{ width: APP_WIDTH / APP_ZOOM, zoom: APP_ZOOM }}
-            >
+            <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: APP_WIDTH }}>
               {dock && (
                 <KotickFigure
                   key={run}
@@ -255,11 +243,18 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
                   position="bottom-right"
                   portalTarget={dock}
                 >
-                  <App />
+                  <SkeletonApp adapter={adapter} />
                 </KotickFigure>
               )}
             </div>
-            <div ref={setDock} inert aria-hidden className="absolute inset-0 [contain:layout]" />
+            {/* The dock covers the stage at the scale of the panel, so the overlay keeps the layout of a real page. */}
+            <div
+              ref={setDock}
+              inert
+              aria-hidden
+              className="absolute top-0 left-0 origin-top-left [contain:layout]"
+              style={{ width: STAGE_WIDTH / PANEL_SCALE, height: demo.height / PANEL_SCALE, transform: `scale(${PANEL_SCALE})` }}
+            />
             <div ref={cursor} aria-hidden className="group pointer-events-none absolute top-0 left-0 z-10">
               <svg
                 viewBox="0 0 20 24"
