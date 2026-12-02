@@ -3,6 +3,7 @@ import { useLatest } from '../hooks/use-latest';
 import type { OverlayHost } from '../utils/host';
 import type { InstanceEntry } from '../utils/model';
 import { boxOf, findOwner } from '../utils/owner';
+import { scaleOf } from '../utils/scale';
 
 /** The height of the name over the frame and its 4px gap. Under it, the name goes below the frame. */
 const NAME_SPACE = 24;
@@ -13,7 +14,7 @@ interface Hit {
   frame: Frame | undefined;
 }
 
-/** The box of the component in the layer, cut to the layer, and the side of the frame where its name has room. */
+/** The box of the component in the CSS px of the layer, cut to the layer, and the side of the frame where its name has room. */
 interface Frame {
   left: number;
   top: number;
@@ -116,16 +117,15 @@ function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | 
 
   if (!box || !layer) return undefined;
   const area = layer.getBoundingClientRect();
-  const left = Math.max(box.left, area.left);
-  const top = Math.max(box.top, area.top);
-  const width = Math.min(box.right, area.right) - left;
-  const height = Math.min(box.bottom, area.bottom) - top;
+  const scale = scaleOf(layer);
+  const left = (Math.max(box.left, area.left) - area.left) / scale;
+  const top = (Math.max(box.top, area.top) - area.top) / scale;
+  const width = (Math.min(box.right, area.right) - area.left) / scale - left;
+  const height = (Math.min(box.bottom, area.bottom) - area.top) / scale - top;
 
   if (width <= 0 || height <= 0) return undefined;
-  const bottom = top + height;
+  const room = area.height / scale - top - height;
+  const side = top >= NAME_SPACE ? 'above' : room >= NAME_SPACE ? 'below' : 'inside';
 
-  const side =
-    top - area.top >= NAME_SPACE ? 'above' : area.bottom - bottom >= NAME_SPACE ? 'below' : 'inside';
-
-  return { left: left - area.left, top: top - area.top, width, height, side };
+  return { left, top, width, height, side };
 }

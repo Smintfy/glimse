@@ -384,6 +384,19 @@ describe('the nearest owner', () => {
   });
 });
 
+test('in an overlay drawn at half its size, the frame has the layout box that covers the component', async () => {
+  const light = createLight();
+  await mount(<Light machine={light} name="Hall" />);
+  place(region('Hall'), new DOMRect(100, 200, 300, 80));
+  await pressTool('Pick a machine');
+  const found = pointAt(button('Hall'));
+  Object.defineProperty(found, 'offsetWidth', { configurable: true, get: () => VIEWPORT.width * 2 });
+  fireEvent.pointerMove(found, { clientX: 10, clientY: 10 });
+  await flush();
+
+  expect(frame()).toEqual({ name: light.id, side: 'above', box: '200px 400px 600px 160px' });
+});
+
 test('the frame follows its component when the page scrolls, and its name goes below it at the top of the window', async () => {
   const light = createLight();
   await mount(<Light machine={light} name="Hall" />);

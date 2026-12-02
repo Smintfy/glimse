@@ -2,6 +2,7 @@ import { Fragment, type CSSProperties, type RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { DataAvailability, Override, RegistrySnapshot, StateNodeInfo } from '../types';
 import type { InstanceEntry, StateWarnings } from '../utils/model';
+import { scrollIntoArea } from '../utils/scale';
 import { ChevronIcon, ChildIcon, LockIcon, WarnIcon } from './icons';
 import { Dot, InstanceLabel, Note, Scroller, useScrollerRef, type DotState } from './kit';
 import { ReleaseFooter } from './release';
@@ -38,7 +39,10 @@ export function StatesTab(props: StatesTabProps) {
 
   // Release all takes its height from the scroll area when the first preview starts. The row that the user clicked stays in view.
   useIsomorphicLayoutEffect(() => {
-    if (releasable) scrollerRef.current?.querySelector('[role="treeitem"][tabindex="0"]')?.scrollIntoView?.({ block: 'nearest' });
+    const scroller = scrollerRef.current;
+    const row = scroller?.querySelector('[role="treeitem"][tabindex="0"]');
+
+    if (releasable && scroller && row) scrollIntoArea(scroller, row);
   }, [releasable]);
 
   if (props.nodes.length === 0) {

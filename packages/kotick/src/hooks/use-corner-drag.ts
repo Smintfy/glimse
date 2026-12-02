@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as Reac
 import { flushSync } from 'react-dom';
 import type { Position } from '../types';
 import { prefersReducedMotion } from '../utils/motion';
+import { scaleOf } from '../utils/scale';
 import {
   addSample,
   measureBounds,
@@ -35,8 +36,10 @@ interface Press {
   listeners: AbortController;
 }
 
+/** The points of a drag are client px. Only the translate of the toolbar is in its own CSS px, which differ under a scale. */
 interface Drag extends Omit<Press, 'kind'> {
   kind: 'dragging';
+  scale: number;
   bounds: Bounds;
   origin: Point;
   at: Point;
@@ -114,7 +117,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     const drag = current.kind === 'pressed' ? startDrag(current) : current;
     const moved = { x: drag.origin.x + pointer.x - drag.start.x, y: drag.origin.y + pointer.y - drag.start.y };
     const at = within(drag.bounds, moved);
-    setOffset(drag.bar, at, drag.bounds.slots[latest.current.position]);
+    setOffset(drag, at, drag.bounds.slots[latest.current.position]);
     gesture.current = { ...drag, at, samples: addSample(drag.samples, { ...pointer, time: event.timeStamp }) };
   }
 
@@ -152,12 +155,13 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     bar.style.removeProperty('translate');
     const bounds = measureBounds(root.getBoundingClientRect(), bar.getBoundingClientRect(), latest.current.position);
     const origin = { x, y };
-    setOffset(bar, origin, bounds.slots[latest.current.position]);
+    const scale = scaleOf(root);
+    setOffset({ bar, scale }, origin, bounds.slots[latest.current.position]);
     // Without the capture, the drag stops when the pointer goes over a frame.
     bar.setPointerCapture(press.pointerId);
     setPhase('dragging');
 
-    return { ...press, kind: 'dragging', bounds, origin, at: origin, samples: [] };
+    return { ...press, kind: 'dragging', scale, bounds, origin, at: origin, samples: [] };
   }
 
   function cancel(): void {
@@ -177,10 +181,10 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
       setPhase('settling');
     });
     const slot = drag.bounds.slots[corner];
-    spring(drag.bar, { x: drag.at.x - slot.x, y: drag.at.y - slot.y }, speed);
+    spring(drag, { x: drag.at.x - slot.x, y: drag.at.y - slot.y }, speed);
   }
 
-  function spring(bar: HTMLElement, from: Point, speed: Point): void {
+  function spring({ bar, scale }: Drag, from: Point, speed: Point): void {
     let { x, y } = from;
     let vx = clampSpeed(speed.x);
     let vy = clampSpeed(speed.y);
@@ -197,7 +201,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
       return;
     }
 
-    bar.style.translate = `${x}px ${y}px`;
+    bar.style.translate = translate(x, y, scale);
 
     function step(now: number): void {
       // Small fixed steps keep the spring stable when a frame is late.
@@ -219,7 +223,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
         return;
       }
 
-      bar.style.translate = `${x}px ${y}px`;
+      bar.style.translate = translate(x, y, scale);
       frame.current = requestAnimationFrame(step);
     }
 
@@ -272,6 +276,10 @@ function clampSpeed(value: number): number {
 }
 
 /** The transform is on the toolbar itself. A custom property on a parent would restyle each child on each move. */
-function setOffset(bar: HTMLElement, at: Point, slot: Point): void {
-  bar.style.translate = `${at.x - slot.x}px ${at.y - slot.y}px`;
+function setOffset({ bar, scale }: Pick<Drag, 'bar' | 'scale'>, at: Point, slot: Point): void {
+  bar.style.translate = translate(at.x - slot.x, at.y - slot.y, scale);
+}
+
+function translate(x: number, y: number, scale: number): string {
+  return `${x / scale}px ${y / scale}px`;
 }

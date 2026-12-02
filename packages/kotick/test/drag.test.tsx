@@ -140,6 +140,21 @@ describe('in a frame smaller than the window, such as a portal target', () => {
   });
 });
 
+describe('in a container drawn at half its size, such as a scaled docs figure', () => {
+  test('the toolbar stays under the pointer during the drag, and ends in the corner near the release', async () => {
+    render(<Kotick />);
+    await flush();
+    layout(undefined, 0.5);
+    const during = await drag(stroke(START, { x: 200, y: 150 }, SLOW));
+
+    expect({ during, corner: corner(), box: barAt() }).toEqual({
+      during: { box: { x: 180, y: 130 }, captured: true },
+      corner: 'top-left',
+      box: { x: 16, y: 16 },
+    });
+  });
+});
+
 test('a drag moves the open toolbar too: the panel goes away during the drag, and shows again at the new corner', async () => {
   render(<Kotick defaultOpen />);
   await flush();

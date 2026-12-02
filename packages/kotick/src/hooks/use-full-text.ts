@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import { hasKeyboardFocus } from '../utils/focus';
+import { scaleOf } from '../utils/scale';
 import { isElement } from '../utils/shortcut';
 
 /** The full text of a name that an ellipsis cuts, and its place in the panel. */
@@ -62,16 +63,20 @@ export function useFullText() {
 
     const box = mark.getBoundingClientRect();
     const frame = panel.getBoundingClientRect();
+    const scale = scaleOf(panel);
+    const width = frame.width / scale;
+    const nameLeft = (box.left - frame.left) / scale;
+    const nameTop = (box.top - frame.top) / scale;
     // The tip starts at the name. When that leaves too little width for the text, it starts more to the left.
-    const left = Math.max(INSET, Math.min(box.left - frame.left, frame.width - INSET - LEAST_WIDTH));
-    const under = box.top - frame.top < TOP_BAND;
+    const left = Math.max(INSET, Math.min(nameLeft, width - INSET - LEAST_WIDTH));
+    const under = nameTop < TOP_BAND;
 
     const next = {
       text: mark.textContent ?? '',
       left,
-      top: (under ? box.bottom : box.top) - frame.top,
+      top: under ? (box.bottom - frame.top) / scale : nameTop,
       under,
-      maxWidth: frame.width - INSET - left,
+      maxWidth: width - INSET - left,
     };
 
     if (wait === 0) setFull(next);

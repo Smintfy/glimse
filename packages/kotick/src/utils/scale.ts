@@ -1,0 +1,25 @@
+/**
+ * The ratio of the drawn size of an element to its layout size.
+ * It is not 1 when an ancestor has a transform, such as a docs figure that scales the overlay.
+ * Client px divided by this ratio are CSS px of the element.
+ */
+export function scaleOf(element: HTMLElement): number {
+  const layout = element.offsetWidth;
+
+  // jsdom and a hidden element have no layout size.
+  return layout > 0 ? element.getBoundingClientRect().width / layout : 1;
+}
+
+/**
+ * Scrolls the area by the least distance that shows the item, as `scrollIntoView({ block: 'nearest' })` does.
+ * It scrolls only the area. `scrollIntoView` also scrolls each ancestor, such as the page around a docs figure.
+ */
+export function scrollIntoArea(area: HTMLElement, item: Element): void {
+  const box = item.getBoundingClientRect();
+  const frame = area.getBoundingClientRect();
+  const above = box.top - frame.top;
+  const below = box.bottom - frame.bottom;
+  const delta = above < 0 ? above : below > 0 ? Math.min(below, above) : 0;
+
+  if (delta !== 0) area.scrollTop += delta / scaleOf(area);
+}

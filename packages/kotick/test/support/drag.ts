@@ -46,11 +46,17 @@ function width(): number {
 
 const laidOut = new WeakSet<Element>();
 
-export function layout(box: Box = ROOT): void {
+/**
+ * Gives the root and the toolbar their client boxes, as the browser does. jsdom has no layout.
+ * Under a `scale`, as in a scaled container, the root has a layout width of `box.width / scale`,
+ * and the toolbar moves `scale` times its translate on the screen.
+ */
+export function layout(box: Box = ROOT, scale = 1): void {
   const root = element('[data-position]');
   const target = bar();
   laidOut.add(root);
   root.getBoundingClientRect = () => new DOMRect(box.x, box.y, box.width, box.height);
+  Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => box.width / scale });
 
   target.getBoundingClientRect = () => {
     const corner = root.dataset.position ?? '';
@@ -58,7 +64,7 @@ export function layout(box: Box = ROOT): void {
     const left = corner.endsWith('left') ? box.x + INSET : box.x + box.width - INSET - width();
     const top = corner.startsWith('top') ? box.y + INSET : box.y + box.height - INSET - TILE;
 
-    return new DOMRect(left + x, top + y, width(), TILE);
+    return new DOMRect(left + x * scale, top + y * scale, width(), TILE);
   };
 }
 
