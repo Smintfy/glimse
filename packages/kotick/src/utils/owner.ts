@@ -1,6 +1,6 @@
 // SAFETY: This module reads the internals of React, which React does not document: the fiber that React keeps on
-// each DOM node, its `return`, `child`, `sibling`, `tag` and `stateNode`, and the hooks of a function component in
-// `memoizedState` and `next`. A type guard checks each value before the walk reads it. When a key or a shape is
+// each DOM node, its `return`, `child`, `sibling`, `alternate`, `tag` and `stateNode`, and the hooks of a function
+// component in `memoizedState` and `next`. A type guard checks each value before the walk reads it. When a key or a shape is
 // missing, the result is "no owner", never an error.
 
 import { isOwnerMark, OWNER } from '../core/owner-mark';
@@ -19,6 +19,7 @@ interface Fiber {
   return: unknown;
   child: unknown;
   sibling: unknown;
+  alternate: unknown;
   stateNode: unknown;
   memoizedState: unknown;
 }
@@ -49,7 +50,7 @@ export function findOwner<T>(element: Element, lookup: (instanceId: string) => T
       for (let hook = fiber.memoizedState; isHook(hook); hook = hook.next) {
         const owner = isOwnerMark(hook.memoizedState) ? lookup(hook.memoizedState[OWNER]) : undefined;
 
-        if (owner !== undefined) return { owner, nodes: hostNodes(isFiber(fiber.child) ? fiber.child : undefined, []) };
+        if (owner !== undefined) return { owner, nodes: nodesOf(fiber) };
       }
     }
   } catch {
@@ -88,6 +89,22 @@ function fiberOf(element: Element): Fiber | undefined {
   return undefined;
 }
 
+/**
+ * The nearest DOM elements of a component.
+ * React keeps two copies of a fiber, and the copy that a DOM node points to can be one render old.
+ * So the elements come from the two copies. boxOf() ignores an element that left the page.
+ */
+function nodesOf(fiber: Fiber): Element[] {
+  const nodes = hostNodes(isFiber(fiber.child) ? fiber.child : undefined, []);
+  const other = isFiber(fiber.alternate) && isFiber(fiber.alternate.child) ? fiber.alternate.child : undefined;
+
+  for (const node of hostNodes(other, [])) {
+    if (!nodes.includes(node)) nodes.push(node);
+  }
+
+  return nodes;
+}
+
 /** The first DOM element down each branch from `fiber` and its siblings. */
 function hostNodes(first: Fiber | undefined, into: Element[]): Element[] {
   for (let node = first; node; node = isFiber(node.sibling) ? node.sibling : undefined) {
@@ -107,6 +124,7 @@ function isFiber(value: unknown): value is Fiber {
     'return' in value &&
     'child' in value &&
     'sibling' in value &&
+    'alternate' in value &&
     'stateNode' in value &&
     'memoizedState' in value
   );

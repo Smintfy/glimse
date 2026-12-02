@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'kotick/reducer';
 import { useMachine } from 'kotick/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
@@ -71,6 +71,24 @@ function Door({ machine, name, disabled = false, children }: PartProps & { machi
       <button type="button">{`${name} is ${String(snapshot.value)}`}</button>
       {children}
     </section>
+  );
+}
+
+/** A component that returns a fragment. Each click on its second button adds a note at the top level. */
+function Lamp({ machine }: { machine: LightMachine }) {
+  const [state] = useMachineReducer(machine, { status: 'off' });
+  const [notes, setNotes] = useState<readonly number[]>([]);
+
+  return (
+    <>
+      <button type="button">{`Lamp is ${state.status}`}</button>
+      <button type="button" onClick={() => setNotes([...notes, notes.length + 1])}>
+        Add a note
+      </button>
+      {notes.map((note) => (
+        <p key={note} role="note">{`Note ${note}`}</p>
+      ))}
+    </>
   );
 }
 
@@ -290,6 +308,29 @@ describe('the end of a pick with no machine', () => {
       stored,
     });
   });
+});
+
+// React keeps one of the two copies of a fiber on a DOM node, and each render changes which copy is current.
+// So the test adds its last note after an odd and after an even number of renders.
+test.each([1, 2])('the frame covers each element of a fragment, also the last of %i that later renders added', async (notes) => {
+  const light = createLight();
+  // Deeper than the overlay, as in an app. A render of the overlay copies only the fibers next to its own path.
+  await mount(
+    <main>
+      <Lamp machine={light} />
+    </main>,
+  );
+  place(button('Lamp'), new DOMRect(100, 100, 120, 40));
+
+  for (let note = 1; note <= notes; note++) {
+    fireEvent.click(screen.getByRole('button', { name: 'Add a note' }));
+    place(screen.getByText(`Note ${note}`), new DOMRect(100, 100 + note * 50, 300, 40));
+  }
+
+  await pressTool('Pick a machine');
+  await hover(button('Lamp'));
+
+  expect(frame()).toEqual({ name: light.id, side: 'above', box: `100px 100px 300px ${notes * 50 + 40}px` });
 });
 
 describe('the nearest owner', () => {
