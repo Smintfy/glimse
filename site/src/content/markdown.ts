@@ -186,15 +186,6 @@ const jsx = {
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
   ArchitectureDiagram: (element) => `*Figure: ${stringAttribute(element, 'caption')}*`,
   Kbd: (element) => `\`${toString(element)}\``,
-  PanelFigure: (element) => {
-    const caption = optionalStringAttribute(element, 'caption');
-
-    if (caption !== undefined) return `*Figure: ${caption}*`;
-
-    return adapters
-      .map(({ id, entry }) => `With \`${entry}\`:\n\n*Figure: ${stringAttribute(element, `${id}Caption`)}*`)
-      .join('\n\n');
-  },
   PanelDemo: panelDemo,
   PageAdapterTabs: () => '',
   PropsTable: propsTable,

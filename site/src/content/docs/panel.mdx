@@ -7,15 +7,19 @@ export const metadata = {
 
 <PageAdapterTabs />
 
+The panel shows the machines of the page, and previews their states in the app. Each demo on this page runs the real panel beside the checkout demo. To use the panel yourself, open the [examples](/docs/examples).
+
 <PanelDemo id="tour" />
 
 ## Tile
 
-The closed overlay is a tile in a corner of the page. To open the toolbar and the panel, click the tile, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The tile shows a blue dot while a preview is on.
-
-You can drag the tile to a different corner. When you release the tile, it goes to the nearest corner. After a fast drag, the tile continues to the corner in the direction of the drag. You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new corner.
+The closed overlay is a tile in a corner of the page. The tile opens the toolbar and the panel.
 
 <PanelDemo id="tile" />
+
+To open the toolbar and the panel, click the tile, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The tile shows a blue dot while a preview is on.
+
+You can drag the tile to a different corner. When you release the tile, it goes to the nearest corner. After a fast drag, the tile continues to the corner in the direction of the drag. You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new corner.
 
 ## Toolbar
 
@@ -50,6 +54,10 @@ Pick cannot find these machines:
 
 ## Machine list
 
+The machine list shows the machines of the page. Select a row to open the page of its machine.
+
+<PanelDemo id="machines" />
+
 The toolbar opens the panel on the machine list. The header shows the number of machines and the path of the page. Each row shows the id of a machine. A row also shows these parts:
 
 - The number of instances, such as `x2`, when the machine has more than one.
@@ -57,8 +65,6 @@ The toolbar opens the panel on the machine list. The header shows the number of 
 - A blue dot, while an instance of the machine is previewed.
 
 While a preview is on, **Release all** at the bottom of the list releases every preview. The number after it is the number of previewed states.
-
-<PanelDemo id="machines" />
 
 ## Machine page
 
@@ -70,7 +76,9 @@ The page has three tabs, **States**, **Context**, and **Events**. The panel has 
 
 ### States
 
-**States** shows the state tree.
+**States** shows the state tree. Select a leaf to show that state in the app.
+
+<PanelDemo id="states" />
 
 - Select a leaf to preview it. Select the leaf again to release the preview. In a parallel XState machine, you can preview one leaf of each region at the same time.
 - Select a compound or parallel state to collapse or expand it.
@@ -80,9 +88,11 @@ The page has three tabs, **States**, **Context**, and **Events**. The panel has 
 - For a [reducer machine](/docs/reducer), a state with no recording and no fixture is greyed out, and you cannot select it. The live context belongs to another state, so a preview cannot use it. A note above the tree names these states. Another note shows when the machine is in a state that its definition does not declare.
 - While a preview is on, **Release all** at the bottom of the tab releases every preview.
 
-<PanelDemo id="states" />
-
 ### Context
+
+**Context** shows the data that the app gets from the machine, or from a preview.
+
+<PanelDemo id="context" />
 
 **Context** shows the context of the instance. During a preview, it shows the context that the preview uses, and the name of its source: **Recorded**, **Fixture**, or **Live**. When the preview can use more than one source, the name is a menu. Select a different source in the menu.
 
@@ -95,15 +105,15 @@ The tab has two copy buttons:
 
 After a copy, the button shows a check mark for two seconds. If the browser refuses the copy, the button shows **Copy failed**.
 
-<PanelDemo id="context" />
-
 ### Events
+
+A preview keeps the app in one state, so it blocks the events that the app sends. **Events** shows them.
+
+<PanelDemo id="events" />
 
 **Events** lists the blocked events. These are the events that the UI sent during a preview, for all the instances on the page. The newest event is first, and the tab shows the number of events after its name. The list keeps the newest 200 events.
 
 An event from a different instance shows the name of that instance. An event that repeats right away shows once, with a count. Select an event to see the state, the instance, the times, and the payload. **Clear all** at the bottom of the tab removes all the events from the list.
-
-<PanelDemo id="events" />
 
 ## Settings
 
