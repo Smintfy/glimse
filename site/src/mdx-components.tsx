@@ -10,7 +10,6 @@ import { Shortcut } from '@/components/docs/shortcut';
 import { Kbd } from '@/components/ui/kbd';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Adapter } from '@/content/adapters';
-import { skillInstallCommand } from '@/content/agent-prompt';
 import { packageManagers } from '@/content/package-managers';
 import { currentOrigin } from '@/content/current-origin';
 import { CheckoutExample } from '@/demo/checkout/example';
@@ -64,14 +63,6 @@ function SiteLink({ path }: { path: `/${string}` }) {
   return <a href={href}>{href.replace(/^https?:\/\//, '')}</a>;
 }
 
-function SkillInstallCommand() {
-  return (
-    <CodeBlock>
-      <code className="language-bash">{skillInstallCommand(currentOrigin())}</code>
-    </CodeBlock>
-  );
-}
-
 function CheckoutDemo() {
   return (
     <CheckoutExample fixturesHref={checkedHref('/docs/fixtures')} pageHref={demoHref('checkout')} sources={demoSources('checkout')} />
@@ -97,7 +88,6 @@ const components = {
   PageAdapterTabs,
   AgentPrompt,
   SiteLink,
-  SkillInstallCommand,
   CheckoutDemo,
   PropsTable,
   Prop,
