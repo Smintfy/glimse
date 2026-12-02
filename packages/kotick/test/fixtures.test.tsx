@@ -78,7 +78,7 @@ function checkoutMarks(changes: Record<string, string[]> = {}) {
   };
 }
 
-const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses live context.';
+const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses the live context.';
 
 function liveWarning(leaves: string, key: string) {
   return `[kotick] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context.`;
@@ -157,7 +157,7 @@ test('a fixture gives a state its context: the tree marks the leaf, and a previe
       marks: checkoutMarks({ done: ['fixture'] }),
       shown: { value: 'done', context: { step: 99, note: 'placed' } },
       panel: {
-        instance: `${checkout.id} · 1`,
+        instance: checkout.id,
         previewed: ['done'],
         filled: [],
         source: 'fixture',
@@ -364,7 +364,7 @@ describe('matching a set to a machine', () => {
       shown: shown(),
       warnings: output.warn,
     }).toEqual({
-      instance: `${debugId} · 1`,
+      instance: debugId,
       marks: checkoutMarks({ done: ['fixture'] }),
       source: 'fixture',
       shown: { value: 'done', context: { step: 99, note: 'by machine' } },
@@ -415,7 +415,7 @@ describe('fixtures that register after a preview', () => {
     expect({ before, after: { panel: panel(), shown: shown() }, warnings: output.warn }).toEqual({
       before: {
         panel: {
-          instance: `${machine.id} · 1`,
+          instance: machine.id,
           previewed: ['paying.card.error'],
           filled: ['paying.shipping.standard'],
           source: 'live',
@@ -427,7 +427,7 @@ describe('fixtures that register after a preview', () => {
       },
       after: {
         panel: {
-          instance: `${machine.id} · 1`,
+          instance: machine.id,
           previewed: ['paying.card.error'],
           filled: ['paying.shipping.standard'],
           source: 'fixture',

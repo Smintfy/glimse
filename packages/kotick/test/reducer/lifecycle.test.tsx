@@ -49,12 +49,12 @@ test('two instances of one machine have their own labels and previews, and an un
 
   expect({ both, moved, unmounted: { instances: instances(), previewed: panel().previewed } }).toEqual({
     both: {
-      instances: ['First · 1 ●', 'Second · 2'],
+      instances: ['First 1 (preview)', 'Second 2'],
       first: { status: 'loading', orderId: 'o1' },
       second: { status: 'loading', orderId: 'o1' },
     },
     moved: { first: { status: 'loading', orderId: 'o1' }, second: { status: 'success', receipt: 'receipt of o1' } },
-    unmounted: { instances: ['Second · 1'], previewed: [] },
+    unmounted: { instances: ['Second'], previewed: [] },
   });
 });
 
@@ -188,7 +188,7 @@ test('content that Suspense hides stays listed and previewed, and shows its prev
   await flush();
 
   expect({ hidden, revealed: { dialog: screen.queryByText('Dialog')?.textContent, shown: shownOrder() } }).toEqual({
-    hidden: { fallback: 'Loading the dialog', instances: [`${machine.id} · 1`], previewed: ['idle'] },
+    hidden: { fallback: 'Loading the dialog', instances: [machine.id], previewed: ['idle'] },
     revealed: { dialog: 'Dialog', shown: { status: 'idle' } },
   });
 });

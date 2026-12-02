@@ -1,54 +1,67 @@
-import { useId } from 'react';
+import { Fragment } from 'react';
 import { isApple } from '../utils/shortcut';
-import { BODY, SECTION, SECTION_HEAD, SECTION_TITLE } from './classes';
+import { Scroller } from './kit';
+
+interface ShortcutRow {
+  /** The place where the keys work. */
+  where: string;
+  keys: string[];
+  action: string;
+}
 
 /** A function, so the module reads the platform in the browser, not when a server imports it. */
-const pageShortcuts = (): readonly { keys: string[]; action: string }[] => [
-  { keys: ['↑', '↓'], action: 'Previous or next row' },
-  { keys: isApple() ? ['⌘↑', '⌘↓'] : ['Home', 'End'], action: 'First or last row' },
-  { keys: ['Enter'], action: 'Preview or release the state' },
-  { keys: ['Esc'], action: 'Release all previews' },
-  { keys: ['[', ']'], action: 'Previous or next machine' },
-];
+function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
+  const ends = isApple() ? ['⌘↑', '⌘↓'] : ['Home', 'End'];
+
+  const rows: ShortcutRow[] = [
+    { where: 'Machine list', keys: ['↑', '↓'], action: 'Previous or next row' },
+    { where: 'Machine list', keys: ends, action: 'First or last row' },
+    { where: 'Machine page', keys: ['↑', '↓'], action: 'Previous or next state' },
+    { where: 'Machine page', keys: ends, action: 'First or last state' },
+    { where: 'Machine page', keys: ['Enter'], action: 'Preview or release the state' },
+    { where: 'Machine page', keys: ['[', ']'], action: 'Previous or next machine' },
+    { where: 'Toolbar and panel', keys: ['Esc'], action: 'Release all previews' },
+  ];
+
+  if (shortcutLabel === undefined) return rows;
+
+  return [{ where: 'Anywhere', keys: [shortcutLabel], action: 'Open or close the toolbar' }, ...rows];
+}
 
 interface SettingsPageProps {
   /** Undefined while the shortcut is off. */
   shortcutLabel: string | undefined;
 }
 
+/** The keyboard shortcuts, in groups by the place where they work. */
 export function SettingsPage({ shortcutLabel }: SettingsPageProps) {
-  const shortcutsId = useId();
-
-  const shortcuts = shortcutLabel
-    ? [{ keys: [shortcutLabel], action: 'Open or close the panel' }, ...pageShortcuts()]
-    : pageShortcuts();
+  const rows = shortcutRows(shortcutLabel);
 
   return (
-    <div className={BODY}>
-      <section className={SECTION} aria-labelledby={shortcutsId}>
-        <div className={SECTION_HEAD}>
-          <h3 className={SECTION_TITLE} id={shortcutsId}>
-            Shortcuts
-          </h3>
-        </div>
-        <ul className="grid gap-0.5 px-1.5 pb-1" aria-labelledby={shortcutsId}>
-          {shortcuts.map(({ keys, action }) => (
-            <li key={action} className="flex min-h-6 items-center justify-between gap-2 text-base text-muted">
-              <span>{action}</span>
-              <span className="flex flex-none gap-0.75 text-fg">
-                {keys.map((key) => (
-                  <kbd
-                    key={key}
-                    className="h-4 min-w-4 rounded-sm bg-chip px-1 text-center font-[inherit] text-sm leading-4"
-                  >
-                    {key}
-                  </kbd>
-                ))}
-              </span>
-            </li>
+    <div className="page">
+      <Scroller>
+        <ul className="settings" aria-label="Shortcuts">
+          {rows.map(({ where, keys, action }, index) => (
+            <Fragment key={`${where} ${action}`}>
+              {rows[index - 1]?.where !== where && (
+                <li className="settings-group" data-part="group">
+                  {where}
+                </li>
+              )}
+              <li className="setting" data-part="shortcut">
+                <span>{action}</span>
+                <span className="keys">
+                  {keys.map((key) => (
+                    <kbd key={key} className="keycap">
+                      {key}
+                    </kbd>
+                  ))}
+                </span>
+              </li>
+            </Fragment>
           ))}
         </ul>
-      </section>
+      </Scroller>
     </div>
   );
 }

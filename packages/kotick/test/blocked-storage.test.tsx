@@ -6,7 +6,7 @@ import { useMachine } from 'kotick/xstate';
 import { expect, test } from 'vitest';
 import { assign, setup } from 'xstate';
 import { watchConsole } from './support/console';
-import { bubbleCenter, drag, SLOW, stroke } from './support/drag';
+import { cornerCenter, drag, SLOW, stroke } from './support/drag';
 import { flush, freshId, isOpen, marks, overlay, panel, preview, show } from './support/panel';
 
 // A sandboxed frame, or a browser that blocks site data, has no storage.
@@ -71,7 +71,7 @@ function readable(storage: 'localStorage' | 'sessionStorage'): boolean {
   }
 }
 
-test('without storage, recordings mark leaves and feed previews from memory, and the bubble moves and opens the panel', async () => {
+test('without storage, recordings mark leaves and feed previews from memory, and the tile moves and opens the toolbar', async () => {
   jsdom.reconfigure({ url: 'about:blank' });
   const output = watchConsole();
   render(
@@ -82,7 +82,7 @@ test('without storage, recordings mark leaves and feed previews from memory, and
   );
   await flush();
 
-  await drag(stroke(bubbleCenter(), { x: 60, y: 568 }, SLOW));
+  await drag(stroke(cornerCenter(), { x: 60, y: 564 }, SLOW));
   const moved = corner();
   await clickOverlay('Kotick');
   const opened = { open: isOpen(), corner: corner() };

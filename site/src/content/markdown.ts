@@ -8,11 +8,13 @@ import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { demos, isDemoId } from '@/components/docs/panel-demo/demos';
 import { adapters } from '@/content/adapters';
+import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-prompt';
 import { costs } from '@/content/costs';
 import { packageManagers } from '@/content/package-managers';
 import { skill } from '@/content/skill';
-import { demoHref } from '@/site';
+import { demoHref, findPage } from '@/site';
 
 type JsxElement = MdxJsxFlowElement | MdxJsxTextElement;
 
@@ -121,6 +123,17 @@ function adapterTabs(element: JsxElement, source: string): string {
     .join('\n\n');
 }
 
+/** install.md names sections of the skill, and the agent finds them by their titles. */
+const skillSections: ReadonlySet<string> = new Set(findPage('agent-skill')?.headings.map(({ text }) => text));
+
+function skillSection(element: JsxElement): string {
+  const name = stringAttribute(element, 'name');
+
+  if (!skillSections.has(name)) throw new Error(`<SkillSection> names "${name}", but the skill has no H2 or H3 with that title.`);
+
+  return `**${name}**`;
+}
+
 function installMarkdown(packages: string): string {
   const [first, ...others] = packageManagers.map(({ add }) => `${add} ${packages}`);
   const alternatives = others.map((command) => `\`${command}\``).join(', ');
@@ -128,8 +141,37 @@ function installMarkdown(packages: string): string {
   return `\`\`\`bash\n${first}\n\`\`\`\n\nOther package managers: ${alternatives}.`;
 }
 
+/** The title and the captions of a panel demo, once, or for each adapter when they differ. */
+function panelDemo(element: JsxElement): string {
+  const id = stringAttribute(element, 'id');
+
+  if (!isDemoId(id)) throw new Error(`<PanelDemo> has no demo "${id}".`);
+
+  const scripts = adapters.flatMap(({ id: adapter, entry }) => {
+    const demo = demos[id](adapter);
+
+    // A demo with no captions has no text, so the Markdown copy leaves it out.
+    if (demo.captions === false) return [];
+
+    return [{ entry, title: demo.title, list: demo.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n') }];
+  });
+
+  const [first] = scripts;
+
+  if (first === undefined) return '';
+
+  if (scripts.every(({ list }) => list === first.list)) return `*Demo: ${first.title}*\n\n${first.list}`;
+
+  return scripts.map(({ entry, title, list }) => `*Demo: ${title}*, with \`${entry}\`:\n\n${list}`).join('\n\n');
+}
+
 const jsx = {
   AdapterTabs: adapterTabs,
+  AgentPrompt: () =>
+    adapters.map(({ id, entry }) => `With \`${entry}\`:\n\n\`\`\`text\n${agentPrompt(id, siteOrigin)}\n\`\`\``).join('\n\n'),
+  SiteLink: (element) => `${siteOrigin}${stringAttribute(element, 'path')}`,
+  SkillInstallCommand: () => `\`\`\`bash\n${skillInstallCommand(siteOrigin)}\n\`\`\``,
+  SkillSection: skillSection,
   InstallTabs: (element, source) => {
     const packages = optionalStringAttribute(element, 'packages');
 
@@ -145,19 +187,13 @@ const jsx = {
       )
       .join('\n\n');
   },
+  // A div only changes the layout on the page, for example the width of a table column.
+  div: childrenMarkdown,
   CheckoutDemo: () =>
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
   ArchitectureDiagram: (element) => `*Figure: ${stringAttribute(element, 'caption')}*`,
   Kbd: (element) => `\`${toString(element)}\``,
-  PanelFigure: (element) => {
-    const caption = optionalStringAttribute(element, 'caption');
-
-    if (caption !== undefined) return `*Figure: ${caption}*`;
-
-    return adapters
-      .map(({ id, entry }) => `With \`${entry}\`:\n\n*Figure: ${stringAttribute(element, `${id}Caption`)}*`)
-      .join('\n\n');
-  },
+  PanelDemo: panelDemo,
   PageAdapterTabs: () => '',
   PropsTable: propsTable,
   Shortcut: (element) =>
@@ -244,4 +280,11 @@ export async function skillMarkdown(): Promise<string> {
   if (body === undefined || others.length > 0) throw new Error('src/content/docs/agent-skill.mdx must have one {/* SKILL.md */} comment.');
 
   return `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n# ${skill.name}\n\n${mdxToMarkdown(body)}\n`;
+}
+
+/** The install.md that the prompt of the Installation page points to. The agent reads it once and does not save it. */
+export async function agentInstallMarkdown(): Promise<string> {
+  const source = await readFile(path.join(process.cwd(), 'src/content/agent-install.mdx'), 'utf8');
+
+  return `${mdxToMarkdown(source)}\n`;
 }

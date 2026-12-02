@@ -2,6 +2,7 @@ import 'server-only';
 import type { MDXContent } from 'mdx/types';
 import * as agentSkill from '@/content/docs/agent-skill.mdx';
 import * as api from '@/content/docs/api.mdx';
+import * as changelog from '@/content/docs/changelog.mdx';
 import * as concepts from '@/content/docs/concepts.mdx';
 import * as faq from '@/content/docs/faq.mdx';
 import * as fixtures from '@/content/docs/fixtures.mdx';
@@ -43,6 +44,7 @@ const docs = [
   ['limitations', limitations],
   ['faq', faq],
   ['agent-skill', agentSkill],
+  ['changelog', changelog],
 ] as const;
 
 type DocsSlug = (typeof docs)[number][0];
@@ -70,6 +72,10 @@ export type DemoId = (typeof demos)[number]['id'];
 
 export const demoHref = (id: DemoId) => `/docs/examples/${id}`;
 
+export const findDemo = (id: string) => demos.find((demo) => demo.id === id);
+
+export const demoTitle = (demo: (typeof demos)[number]) => `${demo.title} example`;
+
 function docsPage(
   slug: string,
   { metadata, headings, adapterTabs, default: Content }: typeof overview,
@@ -87,8 +93,6 @@ export const overviewPage = docsPage('overview', overview, '/', '/index.md');
 
 export const pitch = overviewPage.description;
 
-export const repoHref = 'https://github.com/Smintfy/kotick';
-
 export const pages: readonly DocsPage[] = docs.map(([slug, module]) =>
   docsPage(slug, module, `/docs/${slug}`, `/docs/${slug}.md`),
 );
@@ -97,7 +101,27 @@ export function findPage(slug: string): DocsPage | undefined {
   return pages.find((page) => page.slug === slug);
 }
 
-export type NavSection = { title: string; items: readonly NavItem[] };
+/** A group of pages that the reader opens and closes in the sidebar. The group of the current page is always open at first. */
+export type NavSection = { title: string; defaultOpen: boolean; items: readonly NavItem[] };
+
+/** A row at the top level of the sidebar. */
+export type NavEntry = NavItem | NavSection;
+
+/** Links to other sites. They are not in `nav`, because the pager, the TOC, and the link check read only docs pages. */
+/** The sidebar shows `note` after the title in a muted color, for example an old name of the site. */
+export type ExternalLink = { href: string; title: string; note?: string };
+
+/** A row of the Resources group in the sidebar: a docs page or a link to another site. */
+export type Resource = NavItem | ExternalLink;
+
+export const repoUrl = 'https://github.com/Smintfy/kotick';
+
+export const resources: readonly Resource[] = [
+  docsItem('changelog'),
+  { href: repoUrl, title: 'GitHub' },
+  { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
+  { href: 'https://x.com/smintfy', title: 'X', note: '(Twitter)' },
+];
 
 function docsItem(slug: DocsSlug): NavItem {
   const page = findPage(slug);
@@ -107,34 +131,43 @@ function docsItem(slug: DocsSlug): NavItem {
   return { href: page.href, title: page.title, headings: page.headings };
 }
 
-export const navSections: readonly NavSection[] = [
+export const navEntries: readonly NavEntry[] = [
+  { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings },
   {
-    title: 'Introduction',
-    items: [
-      { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings },
-      docsItem('install'),
-      examplesPage,
-    ],
+    title: 'Get started',
+    defaultOpen: true,
+    items: [docsItem('install'), docsItem('agent-skill'), docsItem('concepts'), examplesPage],
   },
   {
     title: 'Guides',
-    items: [
-      docsItem('concepts'),
-      docsItem('how-it-works'),
-      docsItem('reducer'),
-      docsItem('xstate'),
-      docsItem('fixtures'),
-      docsItem('nextjs'),
-      docsItem('tests'),
-    ],
+    defaultOpen: false,
+    items: [docsItem('reducer'), docsItem('xstate'), docsItem('fixtures'), docsItem('nextjs'), docsItem('tests')],
   },
   {
     title: 'Reference',
-    items: [docsItem('api'), docsItem('panel'), docsItem('troubleshooting'), docsItem('limitations'), docsItem('faq'), docsItem('agent-skill')],
+    defaultOpen: false,
+    items: [docsItem('api'), docsItem('panel'), docsItem('how-it-works')],
+  },
+  {
+    title: 'Help',
+    defaultOpen: false,
+    items: [docsItem('troubleshooting'), docsItem('limitations'), docsItem('faq')],
   },
 ];
 
-export const nav: readonly NavItem[] = navSections.flatMap(({ items }) => items);
+export const nav: readonly NavItem[] = [
+  ...navEntries.flatMap((entry) => ('items' in entry ? entry.items : [entry])),
+  ...resources.filter((resource) => 'headings' in resource),
+];
+
+/** A group of pages in the search dialog. The group of the top-level sidebar rows has no title. */
+export type SearchGroup = { title?: string; items: readonly NavItem[] };
+
+export const searchGroups: readonly SearchGroup[] = [
+  { items: navEntries.flatMap((entry) => ('items' in entry ? [] : [entry])) },
+  ...navEntries.flatMap((entry) => ('items' in entry ? [entry] : [])),
+  { title: 'Resources', items: resources.filter((resource) => 'headings' in resource) },
+];
 
 const ids = new Map(nav.map(({ href, headings }) => [href, new Set(headings.map(({ id }) => id))]));
 

@@ -4,7 +4,7 @@ import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { cn } from "cn"
 
 type ScrollAreaProps = ScrollAreaPrimitive.Root.Props & {
-  scrollbars?: "vertical" | "horizontal" | "both"
+  scrollbars?: "vertical" | "horizontal" | "both" | "none"
   viewportClassName?: string
 }
 
@@ -30,8 +30,8 @@ function ScrollArea({
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
-      {scrollbars !== "horizontal" && <ScrollBar orientation="vertical" />}
-      {scrollbars !== "vertical" && <ScrollBar orientation="horizontal" />}
+      {(scrollbars === "vertical" || scrollbars === "both") && <ScrollBar orientation="vertical" />}
+      {(scrollbars === "horizontal" || scrollbars === "both") && <ScrollBar orientation="horizontal" />}
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   )

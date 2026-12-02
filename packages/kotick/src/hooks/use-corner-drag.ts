@@ -1,0 +1,285 @@
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
+import type { Position } from '../types';
+import { prefersReducedMotion } from '../utils/motion';
+import { scaleOf } from '../utils/scale';
+import {
+  addSample,
+  measureBounds,
+  snapCorner,
+  velocity,
+  within,
+  type Bounds,
+  type Point,
+  type Sample,
+} from '../utils/snap';
+import { useLatest } from './use-latest';
+
+/** The pointer moves this far before a press becomes a drag, so that a click on a tool stays a click. */
+const DRAG_THRESHOLD = 5;
+
+/** The spring that takes the toolbar to its corner. The damping is under the critical value of 40, so the toolbar goes a little past. */
+const STIFFNESS = 400;
+const DAMPING = 34;
+
+/** The most of the speed of the pointer that the spring starts with, in px per second. */
+const MAX_SPEED = 3200;
+
+const NO_SPEED: Point = { x: 0, y: 0 };
+
+interface Press {
+  kind: 'pressed';
+  pointerId: number;
+  start: Point;
+  bar: HTMLElement;
+  root: HTMLElement;
+  listeners: AbortController;
+}
+
+/** The points of a drag are client px. Only the translate of the toolbar is in its own CSS px, which differ under a scale. */
+interface Drag extends Omit<Press, 'kind'> {
+  kind: 'dragging';
+  scale: number;
+  bounds: Bounds;
+  origin: Point;
+  at: Point;
+  samples: readonly Sample[];
+}
+
+type Gesture = { kind: 'idle' } | Press | Drag | { kind: 'swallowing-click' };
+
+/** `dragging` is the time under the pointer. `settling` goes on until the toolbar rests in its corner. */
+type Phase = 'rest' | 'dragging' | 'settling';
+
+interface CornerDragOptions {
+  rootRef: RefObject<HTMLElement | null>;
+  position: Position;
+  onMove(position: Position): void;
+}
+
+/** The drag of the toolbar to a corner. Put the handlers on the toolbar. */
+export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) {
+  const gesture = useRef<Gesture>({ kind: 'idle' });
+  const frame = useRef(0);
+  const latest = useLatest({ position, onMove });
+  const [phase, setPhase] = useState<Phase>('rest');
+
+  useEffect(
+    () => () => {
+      const current = gesture.current;
+
+      if (isActive(current)) end(current, 'idle');
+      cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
+
+  function onPointerDown(event: ReactPointerEvent<HTMLElement>): void {
+    const current = gesture.current;
+
+    // A second finger does not take the toolbar from the first one.
+    if (current.kind === 'dragging') return;
+
+    // A press can lose its pointerup, such as over a frame before the capture, so a new press replaces it.
+    if (current.kind === 'pressed') end(current, 'idle');
+    gesture.current = { kind: 'idle' };
+    const root = rootRef.current;
+
+    if (event.button !== 0 || !root) return;
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    window.addEventListener('pointermove', onPointerMove, options);
+    window.addEventListener('pointerup', onPointerUp, options);
+    window.addEventListener('pointercancel', onPointerCancel, options);
+    // In the capture phase, so that Escape ends the drag and does not also release the previews.
+    window.addEventListener('keydown', onKeyDown, { ...options, capture: true });
+    window.addEventListener('selectstart', preventDefault, options);
+    // The toolbar moves away from the press, so the browser would drag a link or an image under the press point.
+    window.addEventListener('dragstart', preventDefault, options);
+
+    gesture.current = {
+      kind: 'pressed',
+      pointerId: event.pointerId,
+      start: pointOf(event),
+      bar: event.currentTarget,
+      root,
+      listeners,
+    };
+  }
+
+  function onPointerMove(event: PointerEvent): void {
+    const current = gesture.current;
+
+    if (!isTracked(current, event)) return;
+    const pointer = pointOf(event);
+
+    if (current.kind === 'pressed' && distance(pointer, current.start) < DRAG_THRESHOLD) return;
+    const drag = current.kind === 'pressed' ? startDrag(current) : current;
+    const moved = { x: drag.origin.x + pointer.x - drag.start.x, y: drag.origin.y + pointer.y - drag.start.y };
+    const at = within(drag.bounds, moved);
+    setOffset(drag, at, drag.bounds.slots[latest.current.position]);
+    gesture.current = { ...drag, at, samples: addSample(drag.samples, { ...pointer, time: event.timeStamp }) };
+  }
+
+  function onPointerUp(event: PointerEvent): void {
+    const current = gesture.current;
+
+    if (!isTracked(current, event)) return;
+
+    if (current.kind === 'pressed') {
+      end(current, 'idle');
+
+      return;
+    }
+
+    const speed = velocity(current.samples, event.timeStamp);
+    settle(current, snapCorner(current.bounds, current.at, speed), speed);
+  }
+
+  function onPointerCancel(event: PointerEvent): void {
+    if (isTracked(gesture.current, event)) cancel();
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || gesture.current.kind !== 'dragging') return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancel();
+  }
+
+  function startDrag(press: Press): Drag {
+    const { bar, root } = press;
+    // A grab during the spring takes the toolbar from the place where it is.
+    cancelAnimationFrame(frame.current);
+    const { x, y } = bar.getBoundingClientRect();
+    bar.style.removeProperty('translate');
+    const bounds = measureBounds(root.getBoundingClientRect(), bar.getBoundingClientRect(), latest.current.position);
+    const origin = { x, y };
+    const scale = scaleOf(root);
+    setOffset({ bar, scale }, origin, bounds.slots[latest.current.position]);
+    // Without the capture, the drag stops when the pointer goes over a frame.
+    bar.setPointerCapture(press.pointerId);
+    setPhase('dragging');
+
+    return { ...press, kind: 'dragging', scale, bounds, origin, at: origin, samples: [] };
+  }
+
+  function cancel(): void {
+    const current = gesture.current;
+
+    if (current.kind === 'pressed') end(current, 'idle');
+
+    if (current.kind === 'dragging') settle(current, latest.current.position, NO_SPEED);
+  }
+
+  function settle(drag: Drag, corner: Position, speed: Point): void {
+    end(drag, 'swallowing-click');
+
+    // The toolbar is in its new corner before the spring starts, so the spring only has to bring the offset to zero.
+    flushSync(() => {
+      if (corner !== latest.current.position) latest.current.onMove(corner);
+      setPhase('settling');
+    });
+    const slot = drag.bounds.slots[corner];
+    spring(drag, { x: drag.at.x - slot.x, y: drag.at.y - slot.y }, speed);
+  }
+
+  function spring({ bar, scale }: Drag, from: Point, speed: Point): void {
+    let { x, y } = from;
+    let vx = clampSpeed(speed.x);
+    let vy = clampSpeed(speed.y);
+    let last = performance.now();
+
+    function rest(): void {
+      bar.style.removeProperty('translate');
+      setPhase('rest');
+    }
+
+    if (prefersReducedMotion()) {
+      rest();
+
+      return;
+    }
+
+    bar.style.translate = translate(x, y, scale);
+
+    function step(now: number): void {
+      // Small fixed steps keep the spring stable when a frame is late.
+      let left = Math.min((now - last) / 1000, 1 / 20);
+      last = now;
+
+      while (left > 0) {
+        const dt = Math.min(left, 1 / 240);
+        vx += (-STIFFNESS * x - DAMPING * vx) * dt;
+        vy += (-STIFFNESS * y - DAMPING * vy) * dt;
+        x += vx * dt;
+        y += vy * dt;
+        left -= dt;
+      }
+
+      if (Math.hypot(x, y) < 0.4 && Math.hypot(vx, vy) < 12) {
+        rest();
+
+        return;
+      }
+
+      bar.style.translate = translate(x, y, scale);
+      frame.current = requestAnimationFrame(step);
+    }
+
+    frame.current = requestAnimationFrame(step);
+  }
+
+  function end(current: Press | Drag, next: 'idle' | 'swallowing-click'): void {
+    current.listeners.abort();
+
+    if (current.kind === 'dragging' && current.bar.hasPointerCapture(current.pointerId)) {
+      current.bar.releasePointerCapture(current.pointerId);
+    }
+
+    gesture.current = { kind: next };
+  }
+
+  /** The click that ends a drag is not a click on a tool. */
+  function onClickCapture(event: MouseEvent<HTMLElement>): void {
+    if (gesture.current.kind !== 'swallowing-click') return;
+    gesture.current = { kind: 'idle' };
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  return { handlers: { onPointerDown, onClickCapture }, dragging: phase === 'dragging', moving: phase !== 'rest' };
+}
+
+function isActive(gesture: Gesture): gesture is Press | Drag {
+  return gesture.kind === 'pressed' || gesture.kind === 'dragging';
+}
+
+function isTracked(gesture: Gesture, event: PointerEvent): gesture is Press | Drag {
+  return isActive(gesture) && gesture.pointerId === event.pointerId;
+}
+
+function pointOf(event: Pick<PointerEvent, 'clientX' | 'clientY'>): Point {
+  return { x: event.clientX, y: event.clientY };
+}
+
+function distance(a: Point, b: Point): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function preventDefault(event: Event): void {
+  event.preventDefault();
+}
+
+function clampSpeed(value: number): number {
+  return Math.max(-MAX_SPEED, Math.min(MAX_SPEED, value));
+}
+
+/** The transform is on the toolbar itself. A custom property on a parent would restyle each child on each move. */
+function setOffset({ bar, scale }: Pick<Drag, 'bar' | 'scale'>, at: Point, slot: Point): void {
+  bar.style.translate = translate(at.x - slot.x, at.y - slot.y, scale);
+}
+
+function translate(x: number, y: number, scale: number): string {
+  return `${x / scale}px ${y / scale}px`;
+}

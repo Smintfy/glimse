@@ -20,13 +20,15 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
     import { defineFixtures, type CompleteFixtures } from 'kotick/reducer';
     import { searchMachine } from '@/machines/search';
 
-    export default [
+    const fixtures = [
       defineFixtures(searchMachine, {
         idle: { status: 'idle' },
         loading: { status: 'loading', query: 'linen' },
         ready: { status: 'ready', query: 'linen', hits: ['Linen tote'] },
       } satisfies CompleteFixtures<typeof searchMachine>),
     ];
+
+    export default fixtures;
     ```
 
     `searchMachine` is the machine in [Convert a switch reducer](/docs/reducer#convert-a-switch-reducer).
@@ -43,21 +45,21 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
     const items = [{ id: 'sku_1', name: 'Linen tote', price: 2400, qty: 2 }];
     const card = { number: '4242 4242 4242 4242', expiry: '12/30', cvc: '123' };
 
-    export default [
+    const fixtures = [
       defineFixtures(checkoutMachine, {
         'payment.error': { context: { items, card: { ...card, number: '4000 0000 0000 0002' }, error: 'Card declined' } },
         'payment.success': { context: { items, card, receiptId: 'rcpt_123' } },
       }),
     ];
+
+    export default fixtures;
     ```
 
     `checkoutMachine` is the machine of the checkout demo. To see it, open `machine.ts` in the Code tab of the [checkout example](/docs/examples#checkout).
   </AdapterTab>
 </AdapterTabs>
 
-The loader has a development check, which removes the fixtures and their import from production builds. Use the check of your bundler.
-
-In Vite:
+The loader has a development check, which removes the fixtures and their import from production builds. This check is for Vite:
 
 ```tsx
 import { Kotick } from 'kotick';
@@ -69,21 +71,9 @@ export function DevTools() {
 }
 ```
 
-In Next.js and other bundlers:
+In Next.js and other bundlers, use `process.env.NODE_ENV !== 'production'` as the check. Do not use `process.env.NODE_ENV` in Vite. A default Vite app does not have the Node.js types, so TypeScript does not know `process`. In Next.js, put `'use client'` at the top of the file, as [Next.js](/docs/nextjs) shows.
 
-```tsx
-import { Kotick } from 'kotick';
-
-const fixtures = process.env.NODE_ENV !== 'production' ? () => import('@/debug/fixtures') : undefined;
-
-export function DevTools() {
-  return <Kotick fixtures={fixtures} />;
-}
-```
-
-Do not use `process.env.NODE_ENV` in Vite. A default Vite app does not have the Node.js types, so TypeScript does not know `process`. In Next.js, put `'use client'` at the top of the file. See [Next.js](/docs/nextjs).
-
-The examples import from `src` through the `@/` alias. Next.js sets this alias, but Vite does not. In Vite, add the alias to `paths` in your TypeScript config and to `resolve.alias` in `vite.config.ts`, or use relative imports.
+The examples import from `src` through the `@/` alias. Next.js sets this alias, but Vite does not, so use the import style of your project.
 
 ## How fixtures apply
 

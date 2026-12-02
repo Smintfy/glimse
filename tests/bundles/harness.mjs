@@ -74,11 +74,12 @@ export function check(name, output, dir, extra = '') {
 /**
  * Builds the Next.js app in `dir` with Turbopack or webpack, and scans both outputs.
  * Each bundler builds into its own directory, which the next.config.ts of the fixture reads from NEXT_DIST_DIR.
+ * `flags` selects the bundler. Next.js 15 has no `--webpack` flag, because webpack is its default.
  * Returns that directory.
  */
-export function buildNext(name, dir, bundler) {
+export function buildNext(name, dir, bundler, flags = [`--${bundler}`]) {
   const distDir = `.next-${bundler}`;
-  run('pnpm', ['exec', 'next', 'build', `--${bundler}`], dir, { NEXT_DIST_DIR: distDir });
+  run('pnpm', ['exec', 'next', 'build', ...flags], dir, { NEXT_DIST_DIR: distDir });
   check(name, 'client', join(dir, distDir, 'static'));
   check(name, 'server', join(dir, distDir, 'server'));
 

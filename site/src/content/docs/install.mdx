@@ -19,6 +19,14 @@ kotick has an adapter for each kind of machine. `kotick/reducer` is for `useRedu
 
 Add kotick to `dependencies`, not to `devDependencies`. Your app code imports `kotick/reducer` or `kotick/xstate`, so the production build needs the package.
 
+## Set up with an agent
+
+A coding agent can do the steps on this page for you. Paste this prompt into Claude Code, Cursor, Codex, or another coding agent. The prompt names the adapter that you selected at the top of the page:
+
+<AgentPrompt />
+
+The agent saves the [agent skill](/docs/agent-skill) in your project, installs the package, mounts `<Kotick />`, connects your machines, and writes fixtures for their states. If your app has no machine, the agent lists the components whose state can become a machine, and asks you which ones to change. Later, the saved skill helps the agent write fixtures and convert more reducers.
+
 ## Requirements
 
 kotick uses the versions of these packages that your app has:
@@ -72,37 +80,9 @@ kotick uses the versions of these packages that your app has:
      </AdapterTab>
    </AdapterTabs>
 
-3. Start the dev server, and click the bubble in the bottom-right corner, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
+3. Start the dev server, and click the tile in the bottom-right corner, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
 
-## Check the install
-
-You can check the install from code, for example in a browser test or from an agent. In development, `<Kotick />` adds a `<div data-kotick-root>` to `document.body`, or to `portalTarget`. The overlay is in the open shadow root of this element.
-
-1. Get the shadow root:
-
-   ```js
-   const shadow = document.querySelector('[data-kotick-root]')?.shadowRoot;
-   ```
-
-   If `shadow` is `undefined`, `<Kotick />` is not mounted, or the page is from a production build.
-
-2. Open the panel:
-
-   ```js
-   shadow.querySelector('button[aria-label^="Kotick"]').click();
-   ```
-
-3. After the panel renders, read the machine ids:
-
-   ```js
-   [...shadow.querySelectorAll('[data-machine]')].map((row) => row.getAttribute('data-machine'));
-   ```
-
-   The result is a list such as `['checkout']`. If a machine is not in the list, see [A machine is missing from the panel](/docs/troubleshooting#a-machine-is-missing-from-the-panel).
-
-The panel keeps its open state and its page across reloads. So in a browser that used the panel before, step 2 can close the panel, or open the page of one machine. To start with a closed panel, [reset the panel](/docs/troubleshooting#reset-the-panel) before step 1.
-
-kotick writes nothing to the console when it starts. A message that starts with `[kotick]` tells you about a problem. See [Console warnings](/docs/troubleshooting#console-warnings).
+If the panel does not list a machine, see [A machine is missing from the panel](/docs/troubleshooting#a-machine-is-missing-from-the-panel). A console message that starts with `[kotick]` tells you about a problem. See [Console warnings](/docs/troubleshooting#console-warnings).
 
 ## Before you deploy
 

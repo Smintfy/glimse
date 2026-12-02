@@ -1,7 +1,9 @@
 'use client';
 
+import { InfoIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useAdapter } from '@/components/docs/adapter-tabs';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkout as ReducerCheckout } from '@/demo/checkout/reducer/checkout';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
@@ -35,7 +37,7 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
       <div className="prose">
         <ol>
           <li>
-            Click the bubble to open the panel. Select <strong>{xstate ? 'checkout-xstate' : 'checkout-reducer'}</strong>, then{' '}
+            Click the tile to open the panel. Select <strong>{xstate ? 'checkout-xstate' : 'checkout-reducer'}</strong>, then{' '}
             <strong>error</strong>
             {xstate && (
               <>
@@ -46,11 +48,12 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
             . The checkout shows Card declined. You did not have to type a declined card and pay to get there.
           </li>
           <li>
-            Click <strong>Retry</strong>. The machine does not get the event. Scroll down the panel to{' '}
-            <strong>Blocked events</strong>. It lists RETRY.
+            Click <strong>Retry</strong>. The machine does not get the event. Select the <strong>Events</strong> tab.
+            It lists RETRY.
           </li>
           <li>
-            Select <strong>error</strong> again to release the preview. The checkout shows the real state again.
+            Select the <strong>States</strong> tab, and select <strong>error</strong> again to release the preview.
+            The checkout shows the real state again.
           </li>
         </ol>
         <p>A preview needs context. The marks after each leaf in the panel show where it comes from:</p>
@@ -84,9 +87,7 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
             </TableRow>
             <TableRow>
               <TableCell>None</TableCell>
-              <TableCell>
-                <code>–</code>
-              </TableCell>
+              <TableCell>No mark</TableCell>
               <TableCell>
                 {xstate
                   ? 'The preview uses the live context of the real actor, and logs a warning, because the live context often does not agree with the state.'
@@ -99,10 +100,13 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
           This demo has a <Link href={fixturesHref}>fixture</Link> for each state, so each state has data for a
           preview.
         </p>
-        <p className="border-l-2 border-muted-foreground/30 px-4 py-3 text-sm text-muted-foreground">
-          This site builds kotick in development mode for the demo. In your production build,{' '}
-          <code>&lt;Kotick /&gt;</code> renders nothing.
-        </p>
+        <Alert className="my-6">
+          <InfoIcon />
+          <AlertDescription>
+            This site builds kotick in development mode for the demo. In your production build,{' '}
+            <code>&lt;Kotick /&gt;</code> renders nothing.
+          </AlertDescription>
+        </Alert>
       </div>
     </>
   );

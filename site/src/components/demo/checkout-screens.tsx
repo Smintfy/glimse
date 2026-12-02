@@ -260,7 +260,7 @@ export function Payment({ items, shipping, card, busy, failed, error, canBack, c
           </div>
         </div>
         {cardError && (
-          <p id="card-error" role="alert" className="m-0 text-[0.8rem] text-destructive">
+          <p id="card-error" role="alert" className="m-0 text-[13px] text-destructive">
             {cardError}
           </p>
         )}

@@ -9,13 +9,13 @@ export const metadata = {
 
 <PropsTable>
   <Prop name="position" type="Position" detailedType="'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'" default="'bottom-right'">
-    The corner of the bubble and the panel.
+    The corner of the tile, the toolbar, and the panel.
   </Prop>
   <Prop name="defaultOpen" type="boolean" default="false">
-    Opens the panel on the first visit.
+    Opens the toolbar and the panel on the first visit.
   </Prop>
   <Prop name="shortcut" type="string | false" default="'alt+s'">
-    The keys that open and close the panel. `false` turns the shortcut off. See [Shortcut](#shortcut).
+    The keys that open and close the toolbar and the panel. `false` turns the shortcut off. See [Shortcut](#shortcut).
   </Prop>
   <Prop name="fixtures" type="FixturesInput" detailedType="readonly FixtureSet[] | (() => FixturesResult | PromiseLike<FixturesResult>)">
     Fixture sets, or a function that loads them. See [Fixtures](/docs/fixtures).
@@ -25,7 +25,7 @@ export const metadata = {
   </Prop>
 </PropsTable>
 
-The panel keeps its open state, its corner, and the machine whose page it shows in `localStorage`, so `position` and `defaultOpen` apply only until the user changes them. The user changes the corner when they drag the bubble. After a reload, the panel shows the page of the same machine when that machine registers.
+The overlay keeps its state in `localStorage`: the open toolbar, a hidden panel, the corner, and the machine whose page the panel shows. So `position` and `defaultOpen` apply only until the user changes them. The user changes the corner when they drag the tile or the toolbar. After a reload, the panel shows the page of the same machine when that machine registers.
 
 The overlay renders in a shadow root, so the styles of the page do not change it, and its styles do not change the page. It uses a dark theme on every page.
 
@@ -45,7 +45,7 @@ Write the parts of a shortcut with `+` between them, for example `ctrl+shift+d`.
 
 The key is a value of `KeyboardEvent.key`, for example `s`, `f2`, or `escape`. kotick also accepts these names: `esc`, `space`, `up`, `down`, `left`, `right`, `return`, `del`, and `plus` for the `+` key.
 
-- The modifiers must match exactly. `alt+s` does not open the panel when the user also holds Shift.
+- The modifiers must match exactly. `alt+s` does not open the toolbar when the user also holds Shift.
 - For letters and digits, the physical key also matches. So `alt+s` works on macOS, where Alt+S types `ß`, and on keyboard layouts that move the letters.
 - The shortcut does nothing while the focus is in a text field.
 - kotick ignores a shortcut that it cannot read, and logs a warning: `[kotick] Ignoring the shortcut "…": expected something like "alt+s".`

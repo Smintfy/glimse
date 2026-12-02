@@ -6,4 +6,6 @@ export const MARKERS = {
   'kotick:ui': 'overlay settings',
   __KOTICK_LAST_INSTANCE__: 'adapter hooks and connect()',
   'kotick.preview': 'actor proxy',
+  'kotick.owner': 'owner mark of the hooks',
+  'pick-layer': 'Pick tool',
 };

@@ -6,7 +6,7 @@ import { fromCallback, setup, type Observer, type SnapshotFrom } from 'xstate';
 import { page } from '../support/app';
 import { errorMessage, uncaught } from '../support/console';
 import { describeWithActivity } from '../support/react';
-import { badge, flush, freshId, preview, release, show } from '../support/panel';
+import { previewCount, flush, freshId, preview, release, show } from '../support/panel';
 
 type SocketEvent = { type: 'FINISH' | 'BREAK' };
 
@@ -247,7 +247,7 @@ describe('the actor is replaced during a preview', () => {
 
     await upload.preview('failed');
     await upload.replace('without failed');
-    expect({ previewing: badge(), calls: upload.calls }).toEqual({
+    expect({ previewing: previewCount(), calls: upload.calls }).toEqual({
       previewing: '',
       calls: ['[preview failed]', 'active:failed (old)', '[replace]', 'active:uploading (new)'],
     });

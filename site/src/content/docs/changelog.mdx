@@ -1,0 +1,34 @@
+export const metadata = {
+  title: 'Changelog',
+  description: 'The changes in each release of kotick.',
+};
+
+## 0.2.0
+
+- The overlay has a new design. The bubble is now a tile. A click on the tile, or the shortcut, opens a toolbar with the tools **Pick a machine**, **Machines**, **Settings**, and **Documentation**, and a wider panel. See [Toolbar](/docs/panel#toolbar).
+- The **Pick a machine** tool frames the component of a machine under the pointer. Click the component to open the page of its machine. You add nothing to the app. See [Pick](/docs/panel#pick).
+- A machine page has three tabs, **States**, **Context**, and **Events**, and the panel has the same size on each tab. Before, one page had all the sections. See [Machine page](/docs/panel#machine-page).
+- The **Machines** tool hides the panel and keeps the toolbar open, so that you can see the page under the panel during a preview.
+- You can drag the tile, and the open toolbar, to a different corner. When you release it, it goes to the nearest corner. After a fast drag, it continues to the corner in the direction of the drag. See [Tile](/docs/panel#tile).
+- The **Release** button of an instance is gone. To release a preview, select the previewed state again, select **Release all**, or press <Kbd>Esc</Kbd>.
+- The count on the bubble is gone. The tile shows a dot while a preview is on, and **Release all** shows the number of previewed states.
+- The **Close** button and the **Settings** row of the panel are gone. Use **Close** and **Settings** in the toolbar.
+- The **Settings** page no longer has the **Corner** section. To move the overlay, drag the tile.
+- A state with no recording and no fixture has no mark. Before, it had the **–** mark. See [States](/docs/panel#states).
+- The context source of a preview is a menu on the **Context** tab. The menu shows only when the preview can use more than one source. See [Context](/docs/panel#context).
+- The name of an instance is now `checkout 2`, not `checkout · 2`, and one instance of a machine has no number. **Copy JSON** now writes the instance as `checkout` or `checkout 2`. If a script reads `instance` from that JSON, change the script.
+- A name that is too long for its row shows in full when the pointer rests on the row.
+- The panel fades and scales in and out. When you change tools, the old panel closes while the new panel opens. With reduced motion on, the panel only fades.
+- For a script that drives the overlay, `aria-expanded` of the tile now shows that the toolbar is open. The **Machines** tool can hide the panel while the toolbar is open. See [Drive the panel from a script](/docs/agent-skill#drive-the-panel-from-a-script).
+- A production build with Next.js 15 now removes the overlay, the registry, and the development code of the adapters. Before, a build with Next.js 15.2 kept this code in the JavaScript of the client, where it did nothing. See [Before you deploy](/docs/install#before-you-deploy).
+
+## 0.1.0
+
+The first release.
+
+- `<Kotick />`, the development overlay. It lists each machine that runs on the page and every state in its definition. Select a state to preview it in the running app.
+- `kotick/reducer`, the adapter for `useReducer` machines. It exports [`defineReducerMachine()`](/docs/api#definereducermachine) and [`useMachineReducer()`](/docs/api#usemachinereducer).
+- `kotick/xstate`, the adapter for XState v5 machines. Its hooks have the same names and signatures as in `@xstate/react`. [`connect()`](/docs/api#connect) connects the actors that you create outside React.
+- `defineFixtures()` in both adapters. A fixture gives context to a state that you have not visited. See [Fixtures](/docs/fixtures).
+- Support for React 18 and 19.
+- In a production build, `<Kotick />` renders nothing, and the bundler removes the registry and the panel.

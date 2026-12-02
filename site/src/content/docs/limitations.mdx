@@ -3,6 +3,12 @@ export const metadata = {
   description: 'What kotick cannot do in this version.',
 };
 
+## Supported state
+
+- **kotick sees only state machines.** It shows the states that a machine declares, including the states that you have not visited. State in `useState` flags, in a plain `useReducer`, or in a store such as Zustand, Redux, or Jotai does not declare its states, so the panel does not show it. Convert that state to a [reducer machine](/docs/reducer#convert-a-switch-reducer) or an XState machine first.
+- **kotick works with XState v5 only.** It does not work with XState v4 or v6.
+- **kotick is part of your app code.** You declare reducer machines with `defineReducerMachine` and call `useMachineReducer`, or import the XState hooks from `kotick/xstate`. Production builds keep a small runtime, as [Choose an adapter](/docs/concepts#choose-an-adapter) shows.
+
 ## Previews
 
 These limits apply to both adapters:
@@ -13,7 +19,7 @@ These limits apply to both adapters:
 ### Reducer machines
 
 - **You cannot preview a state that has no recording and no fixture.** The live state object fits only the state that the machine is in. The panel greys out the other states until you visit them or write a [fixture](/docs/fixtures#define-fixtures) for them.
-- **kotick drops the events that the component dispatches during a preview.** It does not replay them after the release. A click handler or a component `useEffect` that dispatches the result of a request loses that event if a preview is open when the response comes. Send the result from the `effect` of the state instead, as rule 5 in [Define a machine](/docs/reducer#define-a-machine) shows.
+- **kotick drops the events that the component dispatches during a preview.** It does not replay them after the release. So send the result of a request from the `effect` of the state, as rule 5 in [Define a machine](/docs/reducer#define-a-machine) shows.
 - **The effect of the previewed state does not run.** The effect of the real state continues to run, and kotick never blocks its `send`.
 - **kotick checks only the name of the state.** A recording or a fixture without a field of the state still previews, and the component gets the object without that field.
 
@@ -33,8 +39,8 @@ kotick records context to show it in [previews](/docs/concepts#context-for-a-pre
 
 ## The panel
 
-- **The panel lists only the machines that an adapter registers.** [A machine is missing from the panel](/docs/troubleshooting#a-machine-is-missing-from-the-panel) lists the causes.
-- **You cannot select a history state.**
+- **Pick cannot find an actor from `connect()`.** No component owns the actor, so the Pick tool has nothing to frame. Open its page from the machine list.
+- **You cannot select a history state.** The state tree does not show history states.
 - **The arrow keys move through the leaves that show.** Compound and parallel states cannot get focus, so only a click collapses or expands them. The arrow keys skip the leaves of a collapsed state.
 - **The state tree shows the fixtures of the first instance of a machine id.** When `debug.id` gives two different machines the same id, the instance of the second machine can get other fixtures.
 - **A transform on `body` moves the overlay.** If `body` has a `transform`, a `filter`, or `contain`, it becomes the containing block of the overlay. Use `portalTarget={document.documentElement}` on such pages.

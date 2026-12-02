@@ -18,7 +18,7 @@ import {
 import { watchConsole } from './support/console';
 import { describeWithActivity, REACT_MAJOR } from './support/react';
 import {
-  badge,
+  previewCount,
   blockedEvents,
   clickLeaf,
   flush,
@@ -34,6 +34,7 @@ import {
   releaseAll,
   show,
   shownKey,
+  sources,
 } from './support/panel';
 
 declare global {
@@ -142,20 +143,12 @@ function shown(name = 'checkout') {
   return JSON.parse(screen.getByRole('status', { name }).textContent ?? 'null');
 }
 
-function sources(): Record<string, string> {
-  const inputs = overlay().querySelectorAll<HTMLInputElement>('[aria-label="Context source"] input');
-
-  return Object.fromEntries(
-    [...inputs].map((input) => [input.value, input.checked ? 'checked' : input.disabled ? 'disabled' : 'enabled']),
-  );
-}
-
 /** Call it on the machine list, such as after machines(). */
 function listActions(): string[] {
   return [...overlay().querySelectorAll('[data-part="row-label"]')].map((label) => label.textContent ?? '');
 }
 
-const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses live context.';
+const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses the live context.';
 
 function liveWarning(leaves: string, key: string) {
   return `[kotick] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context.`;
@@ -318,7 +311,7 @@ describe('instances', () => {
       second: shown('second').value,
       note: screen.getByLabelText<HTMLInputElement>('second note').value,
       previewed: panel().previewed,
-      previewing: badge(),
+      previewing: previewCount(),
       instances: instances(),
     }).toEqual({
       first: 'idle',
@@ -326,7 +319,7 @@ describe('instances', () => {
       note: 'typed before the preview',
       previewed: ['paying.card.error'],
       previewing: '1',
-      instances: [`${machine.id} · 1`, `${machine.id} · 2 ●`],
+      instances: [`${machine.id} 1`, `${machine.id} 2 (preview)`],
     });
   });
 });
@@ -349,7 +342,7 @@ describe('releasing', () => {
     const seen = async () => ({
       first: shown('first').value,
       second: shown('second').value,
-      previewing: badge(),
+      previewing: previewCount(),
       machines: await machines(),
       actions: listActions(),
     });
@@ -363,9 +356,9 @@ describe('releasing', () => {
         second: 'done',
         previewing: '1',
         machines: [first.id, `${second.id} · previewing`],
-        actions: ['Release all', 'Settings'],
+        actions: ['Release all'],
       },
-      all: { first: 'idle', second: 'idle', previewing: '', machines: [first.id, second.id], actions: ['Settings'] },
+      all: { first: 'idle', second: 'idle', previewing: '', machines: [first.id, second.id], actions: [] },
     });
   });
 });
@@ -409,6 +402,35 @@ describe('context', () => {
     });
   });
 
+  test('the source is a select while the preview can use more than one source, and plain text with one source or with no preview', async () => {
+    const machine = createCheckoutMachine();
+    await mount(machine, [
+      defineFixtures(machine, { 'paying.shipping.standard': { context: { step: 7, note: 'standard shipping' } } }),
+    ]);
+    await press('Start');
+    await show(machine.id);
+
+    /** A select with its options, where a source with no data is off, or the text of the control. */
+    const control = () => {
+      const source = overlay().querySelector('[data-part="source"]');
+      const select = source?.querySelector('select');
+
+      return select
+        ? { select: [...select.options].map((option) => `${option.textContent}${option.disabled ? ', off' : ''}`), chosen: select.value }
+        : { text: source?.textContent };
+    };
+
+    const live = control();
+    await preview(machine.id, ['paying.shipping.standard']);
+    const choice = control();
+    await preview(machine.id, ['done']);
+    expect({ live, choice, oneSource: control() }).toEqual({
+      live: { text: 'Context source: Live' },
+      choice: { select: ['Recorded', 'Fixture', 'Live'], chosen: 'recorded' },
+      oneSource: { text: 'Context source: Live' },
+    });
+  });
+
   test('a picked source shows its own context, and the switcher offers only the sources that have some', async () => {
     const output = watchConsole();
     const machine = createCheckoutMachine();
@@ -440,31 +462,31 @@ describe('context', () => {
     expect({ steps, warnings: output.warn }).toEqual({
       steps: [
         {
-          sources: { recorded: 'checked', fixture: 'enabled', live: 'enabled' },
+          sources: { recorded: 'selected', fixture: 'enabled', live: 'enabled' },
           previewed: standard,
           context: { step: 1, note: 'none' },
           warning: '',
         },
         {
-          sources: { recorded: 'enabled', fixture: 'checked', live: 'enabled' },
+          sources: { recorded: 'enabled', fixture: 'selected', live: 'enabled' },
           previewed: standard,
           context: { step: 7, note: 'standard shipping' },
           warning: '',
         },
         {
-          sources: { recorded: 'enabled', fixture: 'enabled', live: 'checked' },
+          sources: { recorded: 'enabled', fixture: 'enabled', live: 'selected' },
           previewed: standard,
           context: { step: 2, note: 'none' },
           warning: '',
         },
         {
-          sources: { recorded: 'checked', fixture: 'enabled', live: 'enabled' },
+          sources: { recorded: 'selected', fixture: 'enabled', live: 'enabled' },
           previewed: standard,
           context: { step: 1, note: 'none' },
           warning: '',
         },
         {
-          sources: { recorded: 'disabled', fixture: 'disabled', live: 'checked' },
+          sources: { recorded: 'disabled', fixture: 'disabled', live: 'selected' },
           previewed: ['done'],
           context: { step: 2, note: 'none' },
           warning: LIVE_WARNING,
@@ -491,7 +513,7 @@ describe('parallel regions', () => {
       inside: {
         shown: { value: { paying: { card: 'error', shipping: 'express' } }, context: { step: 2, note: 'none' } },
         panel: {
-          instance: `${machine.id} · 1`,
+          instance: machine.id,
           previewed: ['paying.card.error'],
           filled: ['paying.shipping.express'],
           source: 'live',
@@ -515,7 +537,7 @@ describe('parallel regions', () => {
     await clickLeaf('paying.shipping.express');
     const takenOut = seen();
     await clickLeaf('paying.card.idle');
-    const last = { value: shown().value, previewed: panel().previewed, badge: badge() };
+    const last = { value: shown().value, previewed: panel().previewed, previews: previewCount() };
     expect({ both, dropped, takenOut, last }).toEqual({
       both: {
         value: '{"paying":{"card":"error","shipping":"express"}}',
@@ -532,7 +554,7 @@ describe('parallel regions', () => {
         previewed: ['paying.card.idle'],
         filled: ['paying.shipping.standard'],
       },
-      last: { value: 'idle', previewed: [], badge: '' },
+      last: { value: 'idle', previewed: [], previews: '' },
     });
   });
 
@@ -572,7 +594,7 @@ describe('an actor that moves on during a preview', () => {
     expect({ shown: shown(), panel: panel() }).toEqual({
       shown: { value: { paying: { card: 'error', shipping: 'standard' } }, context: { step: 1, note: 'none' } },
       panel: {
-        instance: `${machine.id} · 1`,
+        instance: machine.id,
         previewed: ['paying.card.error'],
         filled: ['paying.shipping.standard'],
         source: 'live',
@@ -601,7 +623,7 @@ describe('an actor that moves on during a preview', () => {
     await sendToReal({ type: 'EXPRESS' });
     await pickSource('fixture');
     expect({ offered, shown: shown(), source: panel().source, filled: panel().filled, warnings: output.warn }).toEqual({
-      offered: { recorded: 'checked', fixture: 'enabled', live: 'enabled' },
+      offered: { recorded: 'selected', fixture: 'enabled', live: 'enabled' },
       shown: { value: { paying: { card: 'error', shipping: 'express' } }, context: { step: 3, note: 'declined' } },
       source: 'recorded',
       filled: ['paying.shipping.express'],
@@ -696,7 +718,7 @@ describe('an actor read outside React', () => {
       live: { status: 'active', matches: ['shopping'], tags: ['editable'], can: ['ADD'] },
       paid: { status: 'done', value: 'paid', output: { total: 6 } },
       real: { status: 'active', value: 'shopping', canPay: false },
-      instances: [`${machine.id} · 1`],
+      instances: [machine.id],
     });
   });
 
@@ -844,7 +866,7 @@ describe('a machine that Fast Refresh replaces', () => {
    * The panel shows Clear only while the list has events.
    */
   async function clearBlockedEvents() {
-    const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear');
+    const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 
     if (clear) fireEvent.click(clear);
     await flush();
@@ -902,7 +924,7 @@ describe('a machine that Fast Refresh replaces', () => {
       rendered.length = 0;
       view.rerender(<App machine={createEditedMachine(id, edit)} rendered={rendered} />);
       await flush();
-      const edited = { rendered: [...new Set(rendered)], previewing: badge(), note: note() };
+      const edited = { rendered: [...new Set(rendered)], previewing: previewCount(), note: note() };
       await press('PAY');
       expect({
         edited,
@@ -942,7 +964,7 @@ describe('a machine that Fast Refresh replaces', () => {
         source: 'fixture',
         context: { note: 'gift fixture' },
       },
-      rows: [`CONFIRM · ${id} · 1 · in paying.card.error, paying.shipping.standard, paying.gift.none`],
+      rows: [`CONFIRM · ${id} · in paying.card.error, paying.shipping.standard, paying.gift.none`],
     });
   });
 });

@@ -3,7 +3,10 @@ import { cn } from 'cn';
 import { type ComponentProps, Fragment, isValidElement, type ReactNode } from 'react';
 import { CopyCodeButton } from '@/components/copy-button';
 import { codeTheme } from '@/components/docs/code-theme';
+import { CollapsibleCode } from '@/components/docs/collapsible-code';
 import { ScrollArea } from '@/components/ui/scroll-area';
+
+const collapseLineThreshold = 15;
 
 type FencedCode = { className?: string; children: string };
 
@@ -45,7 +48,7 @@ export function HighlightedPre({ text, lang, className }: { text: string; lang: 
   return (
     <pre
       data-line-numbers={(lang !== 'plain' && text.includes('\n')) || undefined}
-      className={cn('m-0 w-max min-w-full p-(--code-padding) text-[0.8rem] leading-[1.6]', className)}
+      className={cn('m-0 w-max min-w-full p-(--code-padding) text-[13px] leading-[1.6]', className)}
     >
       <code>
         <HighlightedCode text={text} lang={lang} />
@@ -56,16 +59,21 @@ export function HighlightedPre({ text, lang, className }: { text: string; lang: 
 
 export function CodeBlock({ children }: ComponentProps<'pre'>) {
   const { lang, text } = readCode(children);
+  const collapsible = text.split('\n').length > collapseLineThreshold;
+
+  const code = (
+    <ScrollArea
+      scrollbars="none"
+      className="overflow-clip rounded-xl shadow-edge"
+      viewportClassName="scroll-fade-x overflow-y-hidden! overscroll-x-none focus-visible:ring-inset"
+    >
+      <HighlightedPre text={text} lang={lang} className="[@media(hover:none)]:pt-10" />
+    </ScrollArea>
+  );
 
   return (
     <figure className="group relative my-6">
-      <ScrollArea
-        scrollbars="horizontal"
-        className="overflow-clip rounded-xl shadow-edge"
-        viewportClassName="scroll-fade-x overflow-y-hidden! overscroll-x-none focus-visible:ring-inset"
-      >
-        <HighlightedPre text={text} lang={lang} className="[@media(hover:none)]:pt-10" />
-      </ScrollArea>
+      {collapsible ? <CollapsibleCode>{code}</CollapsibleCode> : code}
       <CopyCodeButton />
     </figure>
   );

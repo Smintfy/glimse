@@ -1,6 +1,8 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { Kotick } from 'kotick';
 import { figureReducer, KotickFigure, type FigurePage, type KotickFigureProps } from 'kotick/figure';
-import { defineFixtures as defineReducerFixtures, defineReducerMachine } from 'kotick/reducer';
+import { defineFixtures as defineReducerFixtures, defineReducerMachine, useMachineReducer } from 'kotick/reducer';
 import { defineFixtures, useMachine } from 'kotick/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { createMachine } from 'xstate';
@@ -42,7 +44,7 @@ async function renderFigure(props: Omit<KotickFigureProps, 'position' | 'portalT
   return root;
 }
 
-/** What the open panel shows, read from the header, the machine rows, the leaves, the radio groups and the context. */
+/** What the open panel shows, read from the header, the machine rows, the selected tab, the leaves, the source, the context and Release all. */
 function shown(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('section[aria-label="Kotick"]');
 
@@ -52,10 +54,9 @@ function shown(root: ShadowRoot) {
   return {
     page: panel.dataset.page,
     title: text(panel.querySelector('h2')),
-    chips: [...panel.querySelectorAll('header [data-part="chip"]')].map((chip) => chip.getAttribute('title') ?? text(chip)),
-    rows: [...panel.querySelectorAll('[data-row="machine"]')].map(
-      (row) => `${text(row.querySelector('[data-part="row-name"]'))} · ${text(row.querySelector('[data-part="row-end"]'))}`,
-    ),
+    header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(text),
+    rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(text),
+    tab: panel.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.dataset.tab ?? 'none',
     leaves: Object.fromEntries(
       [...panel.querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
         leaf.dataset.leaf,
@@ -65,60 +66,80 @@ function shown(root: ShadowRoot) {
         ],
       ]),
     ),
-    radios: Object.fromEntries(
-      [...panel.querySelectorAll('[role="radiogroup"]')].map((group) => [
-        group.getAttribute('aria-label') ?? text(root.getElementById(group.getAttribute('aria-labelledby') ?? '')),
-        group.querySelector<HTMLInputElement>('input:checked')?.value,
-      ]),
-    ),
+    source: panel.querySelector<HTMLElement>('[data-part="source"]')?.dataset.source ?? 'none',
     context: [...panel.querySelectorAll('[data-part="json-row"]')].map(text),
+    release: text(panel.querySelector('[data-row="release"] [data-part="count"]')),
   };
 }
 
 // Each figure has its own registry, so the machines of the table can keep their ids.
 test.each([
   {
+    name: 'machine list',
     page: { kind: 'machines' },
     expected: {
       page: 'machines',
       title: 'Machines',
-      chips: ['/', '2'],
-      rows: ['checkout-figure · 4 states', 'toggle-figure · 2 states'],
+      header: ['2 machines', '/'],
+      rows: ['checkout-figure', 'toggle-figure'],
+      tab: 'none',
       leaves: {},
-      radios: {},
+      source: 'none',
       context: [],
+      release: '',
     },
   },
   {
+    name: 'page of a machine, with a preview',
     page: { kind: 'machine', machineId: 'checkout-figure', preview: { leaves: ['card.error'], source: 'fixture' } },
     expected: {
       page: 'machine',
       title: 'checkout-figure',
-      chips: ['1 previewed state'],
+      header: [],
       rows: [],
+      tab: 'states',
       leaves: {
         'card.idle': ['recorded'],
         'card.error': ['fixture', 'previewed'],
         'shipping.standard': ['recorded'],
         'shipping.express': ['none'],
       },
-      radios: { 'Context source': 'fixture' },
+      source: 'fixture',
       context: ['error: "Card declined"'],
+      release: '1 previewed state',
     },
   },
   {
+    name: 'Context tab of a machine',
+    page: { kind: 'machine', machineId: 'toggle-figure', tab: 'context' },
+    expected: {
+      page: 'machine',
+      title: 'toggle-figure',
+      header: [],
+      rows: [],
+      tab: 'context',
+      leaves: { off: ['recorded'], on: ['none'] },
+      source: 'none',
+      context: ['{}'],
+      release: '',
+    },
+  },
+  {
+    name: 'settings page',
     page: { kind: 'settings' },
     expected: {
       page: 'settings',
       title: 'Settings',
-      chips: [],
+      header: [],
       rows: [],
+      tab: 'none',
       leaves: {},
-      radios: {},
+      source: 'none',
       context: [],
+      release: '',
     },
   },
-] satisfies { page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $page.kind page', async ({ page, expected }) => {
+] satisfies { name: string; page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $name', async ({ page, expected }) => {
   const checkout = createCheckoutMachine('checkout-figure');
   const fixtures = defineFixtures(checkout, { 'card.error': { context: { error: 'Card declined' } } });
   const root = await renderFigure({ page, machines: [checkout, createToggleMachine('toggle-figure')], fixtures: [fixtures] });
@@ -140,11 +161,13 @@ describe('with a reducer machine', () => {
     expect(shown(root)).toEqual({
       page: 'machine',
       title: 'light-figure',
-      chips: ['1 previewed state'],
+      header: [],
       rows: [],
+      tab: 'states',
       leaves: { red: ['recorded'], green: ['none'], broken: ['fixture', 'previewed'] },
-      radios: { 'Context source': 'fixture' },
+      source: 'fixture',
       context: ['color: "broken"', 'reason: "Bulb out"'],
+      release: '1 previewed state',
     });
   });
 });
@@ -178,10 +201,129 @@ describe('next to the machines of the page', () => {
       settings: localStorage.getItem('kotick:ui'),
       recordings: Object.keys(sessionStorage).filter((key) => key.startsWith('kotick:recorded:')),
     }).toEqual({
-      rows: [`${figureMachine.id} · 2 states`],
+      rows: [figureMachine.id],
       title: figureMachine.id,
       settings: stored,
       recordings: [`kotick:recorded:${pageMachine.id}`],
     });
+  });
+});
+
+type Pay = { step: 'cart' } | { step: 'declined'; reason: string };
+
+function createPayReducer(id: string) {
+  return defineReducerMachine<Pay, { type: 'RETRY' }>()({
+    id,
+    discriminant: 'step',
+    states: { cart: { on: { RETRY: () => ({ step: 'cart' }) } }, declined: { on: { RETRY: () => ({ step: 'cart' }) } } },
+  });
+}
+
+function createPayMachine(id: string) {
+  return createMachine({
+    id,
+    initial: 'cart',
+    context: { reason: '' },
+    states: { cart: { on: { RETRY: 'cart' } }, declined: { on: { RETRY: 'cart' } } },
+  });
+}
+
+/** An app of each adapter that shows its state and sends RETRY, with a fixture of the declined state. */
+const adapters = [
+  {
+    adapter: 'reducer',
+    create(id: string) {
+      const machine = createPayReducer(id);
+
+      function App(): ReactNode {
+        const [state, dispatch] = useMachineReducer(machine, { step: 'cart' });
+
+        return <PayView step={state.step} reason={state.step === 'declined' ? state.reason : ''} retry={() => dispatch({ type: 'RETRY' })} />;
+      }
+
+      return { app: <App />, fixtures: defineReducerFixtures(machine, { declined: { step: 'declined', reason: 'Card declined' } }) };
+    },
+  },
+  {
+    adapter: 'xstate',
+    create(id: string) {
+      const machine = createPayMachine(id);
+
+      function App(): ReactNode {
+        const [snapshot, send] = useMachine(machine);
+
+        return <PayView step={String(snapshot.value)} reason={snapshot.context.reason} retry={() => send({ type: 'RETRY' })} />;
+      }
+
+      return { app: <App />, fixtures: defineFixtures(machine, { declined: { context: { reason: 'Card declined' } } }) };
+    },
+  },
+];
+
+function PayView({ step, reason, retry }: { step: string; reason: string; retry: () => void }): ReactNode {
+  return (
+    <>
+      <output aria-label="pay">{reason === '' ? step : `${step}: ${reason}`}</output>
+      <button type="button" onClick={retry}>
+        Retry
+      </button>
+    </>
+  );
+}
+
+async function click(element: Element | null | undefined): Promise<void> {
+  if (!element) throw new Error('The overlay has no such control.');
+  fireEvent.click(element);
+  await flush();
+}
+
+describe('with an app as children', () => {
+  test.each(adapters)('previews the $adapter app from the figure, and keeps it out of the page registry', async ({ create }) => {
+    const id = freshId('pay');
+    const { app, fixtures } = create(id);
+    const pageFrame = document.createElement('div');
+    document.body.append(pageFrame);
+    onTestFinished(() => pageFrame.remove());
+    render(<Kotick defaultOpen portalTarget={pageFrame} />);
+    const root = await renderFigure({ page: { kind: 'machine', machineId: id }, fixtures: [fixtures], children: app });
+    const before = screen.getByLabelText('pay').textContent;
+    await click(root.querySelector('[data-leaf="declined"]'));
+    const previewed = screen.getByLabelText('pay').textContent;
+    const pageRoot = pageFrame.querySelector('[data-kotick-root]')?.shadowRoot;
+    await click(pageRoot?.querySelector('button[data-tool="machines"]'));
+
+    expect({
+      before,
+      previewed,
+      figureTitle: shown(root).title,
+      pageRows: [...(pageRoot?.querySelectorAll('button[data-machine]') ?? [])].map((row) => row.getAttribute('data-machine')),
+    }).toEqual({ before: 'cart', previewed: 'declined: Card declined', figureTitle: id, pageRows: [] });
+  });
+
+  test.each(adapters)('logs a click in the $adapter app during a preview in the Events tab of the figure', async ({ create }) => {
+    const id = freshId('pay');
+    const { app, fixtures } = create(id);
+    const root = await renderFigure({ page: { kind: 'machine', machineId: id }, fixtures: [fixtures], children: app });
+    await click(root.querySelector('[data-leaf="declined"]'));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await flush();
+    await click(root.querySelector('[role="tab"][data-tab="events"]'));
+
+    expect({
+      app: screen.getByLabelText('pay').textContent,
+      tab: root.querySelector('[role="tab"][data-tab="events"]')?.textContent,
+      events: [...root.querySelectorAll('[data-part="log-entry"] [data-part="event"]')].map((event) => event.textContent),
+    }).toEqual({ app: 'declined: Card declined', tab: 'Events1 blocked', events: ['RETRY'] });
+  });
+});
+
+describe('on the tile page', () => {
+  test('starts closed, and opens the toolbar on a click of the tile', async () => {
+    const root = await renderFigure({ page: { kind: 'tile' }, machines: [createToggleMachine('toggle-tile')] });
+    const tile = root.querySelector('button[data-tool="corner"]');
+    const closed = tile?.getAttribute('aria-expanded');
+    await click(tile);
+
+    expect({ closed, open: tile?.getAttribute('aria-expanded') }).toEqual({ closed: 'false', open: 'true' });
   });
 });

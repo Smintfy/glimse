@@ -25,7 +25,8 @@ import {
   type SnapshotFrom,
   type StateFrom,
 } from 'xstate';
-import { nextInstanceId } from '../core/instance-id';
+import { createOwnerMark, OWNER, type OwnerMark } from '../core/owner-mark';
+import { useScopedRegistry } from '../shared-hooks/registry-scope';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { useSnapshotCheck } from '../shared-hooks/use-snapshot-check';
 import { isMachineActor } from './actor';
@@ -70,8 +71,7 @@ function isStoppedByXState(actor: AnyActorRef | undefined): boolean {
  * One hook keeps all of this, not one hook for each value.
  * Every row of a list runs these hooks, and each hook has a cost.
  */
-interface HookState {
-  instanceId: string;
+interface HookState extends OwnerMark {
   /**
    * The hook writes these in the commit phase, not during a render.
    * React can throw away a render (a suspended transition), which can make a new actor that never starts.
@@ -87,7 +87,7 @@ function createHookState(): HookState {
   const committed: HookState['committed'] = {};
 
   return {
-    instanceId: nextInstanceId(),
+    ...createOwnerMark(),
     committed,
     memory: createViewMemory(() => committed.actor),
     listening: {},
@@ -161,6 +161,7 @@ function useProxiedActorRef(
   const { debug, ...actorOptions } = options ?? {};
   const [hook] = useState(createHookState);
   const { committed } = hook;
+  const registry = useScopedRegistry();
 
   const observed = useMemo(() => {
     if (!observer) return undefined;
@@ -199,11 +200,11 @@ function useProxiedActorRef(
   let registration: Registration | undefined;
 
   if (!debug?.disabled && isMachineActor(actor)) {
-    binding = getBinding(actor);
+    binding = getBinding(actor, registry);
     registration = binding.registration({
       // The actor's logic rather than this render's: @xstate/react keeps the actor while the config stays the same.
       machineId: resolveMachineId(actor.logic, debug?.id),
-      instanceId: hook.instanceId,
+      instanceId: hook[OWNER],
       label: debug?.label,
     });
   }

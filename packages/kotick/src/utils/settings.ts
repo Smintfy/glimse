@@ -4,7 +4,10 @@ import type { Position } from '../types';
 const SETTINGS_KEY = 'kotick:ui';
 
 export interface Settings {
+  /** The toolbar is open. Closed, the overlay is a tile. */
   open?: boolean;
+  /** False while the open toolbar hides the panel. Unset shows the panel. */
+  panel?: false;
   position?: Position;
   /**
    * The `position` prop the user moved away from. The stored position applies only while the prop stays the same, so
@@ -21,6 +24,7 @@ export interface Settings {
 interface StoredSettings {
   v: 1;
   open?: unknown;
+  panel?: unknown;
   position?: unknown;
   positionDefault?: unknown;
   machine?: unknown;
@@ -61,10 +65,12 @@ function readSettings(): Settings {
   }
 
   if (!isStoredSettings(payload)) return {};
-  const { open, position, positionDefault, machine } = payload;
+  const { open, panel, position, positionDefault, machine } = payload;
   const settings: Settings = {};
 
   if (open === true || open === false) settings.open = open;
+
+  if (panel === false) settings.panel = false;
 
   if (isPosition(position) && isPosition(positionDefault)) {
     settings.position = position;

@@ -275,7 +275,7 @@ describe('what the hooks return', () => {
     expect({ shown: shown('greeting'), machines: rows, instances: instances() }).toEqual({
       shown: { name: 'Grace', input: { name: 'Grace' }, debug: false },
       machines: [provided],
-      instances: [`${provided} · 1`],
+      instances: [provided],
     });
   });
 

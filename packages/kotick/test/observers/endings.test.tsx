@@ -6,7 +6,7 @@ import { createActor, setup, waitFor, type AnyActorRef, type Observer } from 'xs
 import { page, press, systemActor } from '../support/app';
 import { alerts, Boundary } from '../support/boundary';
 import { errorMessage, uncaught } from '../support/console';
-import { badge, clickLeaf, flush, freshId, machines, preview, release } from '../support/panel';
+import { previewCount, clickLeaf, flush, freshId, machines, preview, release } from '../support/panel';
 
 const BROKEN = 'Upload broken';
 
@@ -236,7 +236,7 @@ describe('a waitFor on the actor of a hook whose component unmounts while a prev
     await flush();
     await flush();
 
-    return { log, previewing: badge(), machines: await machines() };
+    return { log, previewing: previewCount(), machines: await machines() };
   }
 
   test.each([
@@ -385,7 +385,7 @@ describe('an actor that fails while a preview hides the failure', () => {
     });
 
     const listed = await machines();
-    expect({ previewed, held, uncaught: messages(errors), heard, machines: listed, previewing: badge() }).toEqual({
+    expect({ previewed, held, uncaught: messages(errors), heard, machines: listed, previewing: previewCount() }).toEqual({
       previewed: ['next failed'],
       held: [],
       uncaught: [],

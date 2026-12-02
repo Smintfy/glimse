@@ -13,7 +13,7 @@ import {
   type OrderState,
 } from '../support/order';
 import {
-  badge,
+  previewCount,
   blockedEvents,
   clickLeaf,
   flush,
@@ -28,7 +28,7 @@ import {
 
 /** Each machine page lists the blocked events of the whole page, so a test first clears those of earlier tests. */
 async function clearBlockedEvents(): Promise<void> {
-  const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear');
+  const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 
   if (clear) fireEvent.click(clear);
   await flush();
@@ -41,7 +41,7 @@ function note(): string {
 function previewed() {
   const { previewed, source } = panel();
 
-  return { previewed, source, badge: badge() };
+  return { previewed, source, previews: previewCount() };
 }
 
 test('the panel lists the states in order with an R mark on each visited state, and a visited state previews without a remount', async () => {
@@ -73,7 +73,7 @@ test('the panel lists the states in order with an R mark on each visited state, 
     live: ['status: "success"', 'receipt: "receipt of o1"'],
     preview: {
       shown: { status: 'loading', orderId: 'o1' },
-      panel: { previewed: ['loading'], source: 'recorded', badge: '1' },
+      panel: { previewed: ['loading'], source: 'recorded', previews: '1' },
       note: 'typed before the preview',
       // The previewed state runs no effect.
       effects: ['start o1', 'cleanup o1'],
@@ -96,14 +96,14 @@ test('an event that the UI sends during a preview is blocked and logged with the
   await press('order: retry');
 
   expect({ blocked, released, sentAgain: { shown: shownOrder(), rows: blockedEvents() } }).toEqual({
-    blocked: { shown: { status: 'idle' }, rows: [`RETRY · ${machine.id} · 1 · in idle`] },
+    blocked: { shown: { status: 'idle' }, rows: [`RETRY · ${machine.id} · in idle`] },
     // The real state handles RETRY, so a blocked RETRY that reached the real machine shows here as `loading`.
     released: {
       shown: { status: 'error', orderId: 'o1', message: 'declined' },
-      rows: [`RETRY · ${machine.id} · 1 · in idle`],
+      rows: [`RETRY · ${machine.id} · in idle`],
       effects: ['start o1', 'cleanup o1'],
     },
-    sentAgain: { shown: { status: 'loading', orderId: 'o1' }, rows: [`RETRY · ${machine.id} · 1 · in idle`] },
+    sentAgain: { shown: { status: 'loading', orderId: 'o1' }, rows: [`RETRY · ${machine.id} · in idle`] },
   });
 });
 
@@ -127,7 +127,7 @@ test('an event that an effect sends during a preview reaches the real machine, a
     },
     released: {
       shown: { status: 'success', receipt: 'receipt of o1' },
-      panel: { previewed: [], source: 'none', badge: '' },
+      panel: { previewed: [], source: 'none', previews: '' },
     },
   });
 });
@@ -160,7 +160,7 @@ describe('an override that the app can’t show', () => {
 
     expect({ before, clicked, submitted: { shown: shownOrder(), rows: blockedEvents() }, output }).toEqual({
       before: { idle: ['recorded'], loading: ['none'], success: ['fixture'], error: ['none'] },
-      clicked: { shown: { status: 'idle' }, panel: { previewed: [], source: 'none', badge: '' } },
+      clicked: { shown: { status: 'idle' }, panel: { previewed: [], source: 'none', previews: '' } },
       submitted: { shown: { status: 'loading', orderId: 'o1' }, rows: [] },
       output: { warn: [ended('fixture')], error: [] },
     });
@@ -187,7 +187,7 @@ describe('an override that the app can’t show', () => {
       sent: true,
       shown: { status: 'loading', orderId: 'o2' },
       rows: [],
-      panel: { previewed: [], source: 'none', badge: '' },
+      panel: { previewed: [], source: 'none', previews: '' },
     });
   });
 });

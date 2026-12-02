@@ -1,20 +1,37 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { warnOnce } from '../core/warn-once';
-import { useBubbleDrag } from '../hooks/use-bubble-drag';
+import { useCornerDrag } from '../hooks/use-corner-drag';
+import { useInputKind } from '../hooks/use-input-kind';
 import { useLatest } from '../hooks/use-latest';
+import { usePresence } from '../hooks/use-presence';
 import { useRegistrySnapshot } from '../hooks/use-registry-snapshot';
+import { useTooltips } from '../hooks/use-tooltips';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { KotickProps, Registry } from '../types';
 import type { OverlayHost } from '../utils/host';
-import { findInstance, groupMachines, type MachineGroup, type PanelPage } from '../utils/model';
+import {
+  findInstance,
+  groupMachines,
+  isPick,
+  NEXT_SHELL,
+  panelOf,
+  type Control,
+  type InstanceEntry,
+  type MachineGroup,
+  type PanelPage,
+  type PickShell,
+  type Shell,
+  type Tab,
+} from '../utils/model';
 import { isPosition, resolvePosition, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
-import { CHIP } from './classes';
-import { HexagonIcon } from './icons';
-import { MachineList, PathChip } from './machine-list';
+import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
-import { Panel } from './panel';
+import { ListHeader, MachineHeader, Panel, SettingsHeader } from './panel';
+import { PickLayer } from './pick-layer';
 import { SettingsPage } from './settings-page';
+import { TipProvider } from './tip';
+import { Toolbar } from './toolbar';
 
 interface OverlayProps extends KotickProps {
   registry: Registry;
@@ -22,6 +39,8 @@ interface OverlayProps extends KotickProps {
   settings: SettingsStore;
   /** Opens the panel on this page instead of the machine list or the stored machine. */
   defaultSubpage?: 'settings';
+  /** The tab that a machine page shows first, instead of the states. */
+  defaultTab?: Tab;
 }
 
 export function Overlay(props: OverlayProps) {
@@ -32,23 +51,38 @@ export function Overlay(props: OverlayProps) {
   const panelId = useId();
 
   const [settings, update] = useStoredSettings(props.settings);
-  const open = settings.open ?? props.defaultOpen === true;
+  const [unstored, setUnstored] = useState<Unstored | undefined>(props.defaultSubpage);
+  const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, unstored);
+  const panel = panelOf(shell);
   const position = resolvePosition(settings, defaultPosition);
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
-  const [subpage, setSubpage] = useState(props.defaultSubpage);
+
+  const byInstanceId = useMemo(
+    () => new Map(groups.flatMap((group) => group.instances.map((entry) => [entry.handle.instanceId, entry] as const))),
+    [groups],
+  );
+
   const [instanceKey, setInstanceKey] = useState<string>();
-  const page = pageToShow(subpage, groups, settings.machine, instanceKey);
+  const [tab, setTab] = useState<Tab>(props.defaultTab ?? 'states');
+  const machinesPage = machinesPageOf(groups, { machineId: settings.machine, instanceKey, tab });
+  // Focus goes into the page of the panel that shows.
+  const page = panel === 'settings' ? SETTINGS_PAGE : machinesPage;
 
-  const { panelRef, bubbleRef, onToggle, focusWithPage } = usePanelFocus(open, host, page);
   const rootRef = useRef<HTMLDivElement>(null);
+  const tips = useTooltips();
+  useInputKind(rootRef);
 
-  const drag = useBubbleDrag({
+  const drag = useCornerDrag({
     rootRef,
     position,
-    enabled: !open,
     onMove: (next) => update({ position: next, positionDefault: defaultPosition }),
   });
+
+  // A panel goes away while the toolbar moves, and comes back from the new corner.
+  const machinesPresence = usePresence(panel === 'machines' && !drag.moving);
+  const settingsPresence = usePresence(panel === 'settings' && !drag.moving);
+  const { onPanel, focusWithPage } = usePanelFocus(panelId, host, page);
 
   function openMachine(machineId: string): void {
     focusWithPage();
@@ -58,13 +92,7 @@ export function Overlay(props: OverlayProps) {
 
   function back(): void {
     focusWithPage();
-    setSubpage(undefined);
     update({ machine: undefined });
-  }
-
-  function openSettings(): void {
-    focusWithPage();
-    setSubpage('settings');
   }
 
   function pickInstance(key: string): void {
@@ -83,20 +111,39 @@ export function Overlay(props: OverlayProps) {
   }
 
   function cycleMachine(step: 1 | -1): void {
-    if (page.kind !== 'machine' || groups.length < 2) return;
-    const index = groups.indexOf(page.group);
+    if (machinesPage.kind !== 'machine' || groups.length < 2) return;
+    const index = groups.indexOf(machinesPage.group);
     openMachine(groups[(index + step + groups.length) % groups.length].machineId);
   }
 
-  function setOpen(next: boolean, from: ToggleOrigin): void {
-    if (next === open) return;
-    onToggle(next, from);
-
-    if (!next) setSubpage(undefined);
-    update({ open: next });
+  function press(control: Exclude<Control, 'pick'>, from: Origin = control): void {
+    go(NEXT_SHELL[shell][control], from);
   }
 
-  const toggle = useLatest(() => setOpen(!open, 'shortcut'));
+  // A pick is not stored, so a reload during a pick shows the shell that it started from.
+  function go(next: Shell, from: Origin, patch?: Settings): void {
+    const shows = panelOf(next) !== undefined;
+
+    if (shows !== (panel !== undefined)) onPanel(shows, from);
+    else focusWithPage();
+
+    if (isPick(next)) {
+      setUnstored(next);
+
+      return;
+    }
+
+    setUnstored(next === 'settings' ? 'settings' : undefined);
+    update({ open: next !== 'tile', panel: next === 'toolbar' ? false : undefined, ...patch });
+  }
+
+  function pickMachine(entry: InstanceEntry): void {
+    setTab('states');
+    setInstanceKey(entry.key);
+    go('panel', 'pick', { machine: entry.handle.machineId });
+  }
+
+  const toggle = useLatest(() => press('corner', 'shortcut'));
   useEffect(() => {
     if (!shortcut) return;
 
@@ -113,145 +160,146 @@ export function Overlay(props: OverlayProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [shortcut, toggle]);
 
-  const previewCount = Object.keys(snapshot.overrides).length;
+  function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
 
-  const bubbleLabel =
-    previewCount === 0
-      ? 'Kotick'
-      : `Kotick, ${previewCount} preview${previewCount === 1 ? '' : 's'} active`;
+    if (isTyping(event.target)) return;
+    event.preventDefault();
+    registry.release();
+  }
 
-  function pageView(): PageView {
+  function pageView(page: PanelPage): PageView {
     switch (page.kind) {
       case 'machines':
         return {
-          title: 'Machines',
-          chips: (
-            <>
-              <PathChip />
-              {groups.length > 0 && (
-                <span className={CHIP} data-part="chip">
-                  {groups.length}
-                </span>
-              )}
-            </>
-          ),
+          header: <ListHeader machines={groups.length} />,
           body: (
             <MachineList
               groups={groups}
               snapshot={snapshot}
-              onOpen={openMachine}
+              onOpen={(machineId) => {
+                // A machine page opens on its states. A tab of the last machine does not stay.
+                setTab('states');
+                openMachine(machineId);
+              }}
               onReleaseAll={() => registry.release()}
-              onSettings={openSettings}
             />
           ),
         };
       case 'settings':
+        return { header: <SettingsHeader />, body: <SettingsPage shortcutLabel={shortcut?.label} /> };
+      case 'machine':
         return {
-          title: 'Settings',
-          onBack: back,
-          body: <SettingsPage shortcutLabel={shortcut?.label} />,
-        };
-      case 'machine': {
-        const requested = snapshot.overrides[page.instance.key]?.requested.length ?? 0;
-
-        return {
-          title: page.group.machineId,
-          chips: requested > 0 && (
-            <span className={CHIP} data-part="chip" title={`${requested} previewed state${requested === 1 ? '' : 's'}`}>
-              {requested}
-            </span>
+          header: (
+            <MachineHeader
+              group={page.group}
+              instance={page.instance}
+              overrides={snapshot.overrides}
+              onBack={back}
+              onPickInstance={pickInstance}
+            />
           ),
-          onBack: back,
           body: (
             <MachinePage
               registry={registry}
               snapshot={snapshot}
               groups={groups}
-              group={page.group}
               instance={page.instance}
-              onPickInstance={pickInstance}
+              tab={page.tab}
+              onTab={setTab}
               onOpenInstance={openInstance}
               onCycleMachine={cycleMachine}
             />
           ),
         };
-      }
     }
   }
 
-  const view = open ? pageView() : undefined;
+  function renderPanel(page: PanelPage, { ref, closing }: ReturnType<typeof usePresence>): ReactNode {
+    const view = pageView(page);
+
+    return (
+      <Panel id={closing ? undefined : panelId} panelRef={ref} page={page.kind} closing={closing} header={view.header}>
+        {view.body}
+      </Panel>
+    );
+  }
 
   return (
-    // "all" on the host leaves direction alone, so the root sets it, or the page's would be inherited.
     <div
       ref={rootRef}
-      className="pointer-events-none absolute inset-0 text-left font-sans text-base leading-normal font-normal text-fg [direction:ltr] [-webkit-font-smoothing:antialiased]"
+      className="root"
       data-position={position}
+      data-tips={tips.instant ? 'instant' : undefined}
+      onKeyDown={onKeyDown}
+      {...tips.handlers}
     >
-      <button
-        ref={bubbleRef}
-        type="button"
-        className="pointer-events-auto absolute grid size-8 cursor-pointer place-items-center rounded-lg border border-bubble-edge bg-bubble p-0 text-white [transition:background-color_120ms_ease] hover:bg-bubble-hover in-data-[position$=left]:left-4 in-data-[position$=right]:right-4 in-data-[position^=bottom]:bottom-4 in-data-[position^=top]:top-4 touch-none select-none data-dragging:cursor-grabbing motion-reduce:[transition:none] motion-safe:data-glide:glide"
-        aria-label={bubbleLabel}
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        title={shortcut ? `Kotick (${shortcut.label})` : 'Kotick'}
-        onPointerDown={drag.onPointerDown}
-        onAnimationEnd={drag.onAnimationEnd}
-        onClick={() => {
-          if (!drag.clickEndsDrag()) setOpen(!open, 'bubble');
-        }}
-      >
-        <HexagonIcon />
-        {previewCount > 0 && (
-          <span
-            className="absolute -top-1.5 -right-1.5 h-4.5 min-w-4.5 rounded-[9px] border-2 border-bg bg-badge px-1.25 text-center text-xs leading-3.5 font-bold text-white tabular-nums"
-            data-part="badge"
-            aria-hidden="true"
-          >
-            {previewCount}
-          </span>
-        )}
-      </button>
-      {view && (
-        <Panel
-          id={panelId}
-          panelRef={panelRef}
-          page={page.kind}
-          title={view.title}
-          chips={view.chips}
-          onBack={view.onBack}
-          shortcutLabel={shortcut?.label}
-          onClose={() => setOpen(false, 'close')}
-          onReleaseAll={() => registry.release()}
-        >
-          {view.body}
-        </Panel>
+      {isPick(shell) && (
+        <PickLayer
+          host={host}
+          find={(instanceId) => byInstanceId.get(instanceId)}
+          onPick={pickMachine}
+          onEnd={() => go(NEXT_SHELL[shell].pick, 'pick')}
+        />
       )}
+      <TipProvider value={tips.shown}>
+        <div className="stack">
+          <Toolbar
+            shell={shell}
+            right={position.endsWith('right')}
+            previews={Object.keys(snapshot.overrides).length}
+            shortcutLabel={shortcut?.label}
+            panelId={panel ? panelId : undefined}
+            dragging={drag.dragging}
+            handlers={drag.handlers}
+            onPress={press}
+            onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}
+          />
+          <div className="panels">
+            {machinesPresence.mounted && renderPanel(machinesPage, machinesPresence)}
+            {settingsPresence.mounted && renderPanel(SETTINGS_PAGE, settingsPresence)}
+          </div>
+        </div>
+      </TipProvider>
     </div>
   );
 }
 
 interface PageView {
-  title: string;
-  chips?: ReactNode;
-  onBack?: () => void;
+  header: ReactNode;
   body: ReactNode;
 }
 
-function pageToShow(
-  subpage: 'settings' | undefined,
-  groups: readonly MachineGroup[],
-  storedMachine: string | undefined,
-  instanceKey: string | undefined,
-): PanelPage {
-  if (subpage === 'settings') return { kind: 'settings' };
-  const group = groups.find((candidate) => candidate.machineId === storedMachine);
+/** The part of the shell that is not stored: the settings page, and a pick. */
+type Unstored = 'settings' | PickShell;
+
+function shellOf(open: boolean, settings: Settings, unstored: Unstored | undefined): Shell {
+  if (!open) return 'tile';
+
+  if (unstored !== undefined && unstored !== 'settings') return unstored;
+
+  if (settings.panel === false) return 'toolbar';
+
+  return unstored === 'settings' ? 'settings' : 'panel';
+}
+
+/** The machine page that the machines panel is on: the stored machine, and what the user picked on it since the page loaded. */
+interface MachineChoice {
+  machineId: string | undefined;
+  instanceKey: string | undefined;
+  tab: Tab;
+}
+
+const SETTINGS_PAGE: PanelPage = { kind: 'settings' };
+
+/** The page of the machines panel: the page of the chosen machine while it is registered, or else the machine list. */
+function machinesPageOf(groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
+  const group = groups.find((candidate) => candidate.machineId === choice.machineId);
 
   if (!group) return { kind: 'machines' };
-  const instance = group.instances.find((entry) => entry.key === instanceKey) ?? group.instances[0];
+  const instance = group.instances.find((entry) => entry.key === choice.instanceKey) ?? group.instances[0];
 
-  return { kind: 'machine', group, instance };
+  return { kind: 'machine', group, instance, tab: choice.tab };
 }
 
 /** The panel settings. They are read once, and written only when the user changes something. */
@@ -266,30 +314,32 @@ function useStoredSettings(store: SettingsStore) {
   return [settings, update] as const;
 }
 
-type ToggleOrigin = 'bubble' | 'shortcut' | 'close';
+/** What showed or hid the panel: a control of the toolbar, or the shortcut. */
+type Origin = Control | 'shortcut';
 
 /**
- * Moves focus into the panel when it opens, so the panel's keys work at once.
- * When the panel closes, it gives focus back to where the shortcut was pressed, or to the bubble.
+ * Moves focus into the panel when it shows, so the panel's keys work at once.
+ * When the corner button or the shortcut hides the panel, it gives focus back to where the shortcut was pressed, or to the corner button.
+ * When a tool hides the panel, it gives focus to that tool.
  * When a click or a key in the panel goes to another page, focus goes into the new page.
- * Call onToggle() before the panel opens or closes, and focusWithPage() before the page changes.
+ * Call onPanel() before the panel shows or hides, and focusWithPage() before the page changes.
+ * Only the panel that shows has the id `panelId`.
  */
-function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
-  const panelRef = useRef<HTMLElement>(null);
-  const bubbleRef = useRef<HTMLButtonElement>(null);
+function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
   const returnFocus = useRef<HTMLElement | null>(null);
-  // Set until the next commit, which shows the new page. `from` is the page before it, or undefined on open.
+  // Set until the next commit, which shows the new page. `from` is the page before it, or undefined when the panel shows.
   const moveFocus = useRef<{ from: PanelPage | undefined } | null>(null);
+  const shownPanel = () => host.shadow.getElementById(panelId);
 
   useIsomorphicLayoutEffect(() => {
     const request = moveFocus.current;
     moveFocus.current = null;
-    const panel = panelRef.current;
+    const panel = request && shownPanel();
 
-    if (request && open && panel) focusTarget(panel, page, request.from).focus();
+    if (panel) focusTarget(panel, page, request.from).focus();
   });
 
-  function onToggle(next: boolean, from: ToggleOrigin): void {
+  function onPanel(next: boolean, from: Origin): void {
     if (next) {
       const active = document.activeElement;
       const outside = active instanceof HTMLElement && active !== host.host;
@@ -299,11 +349,12 @@ function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
       return;
     }
 
-    if (panelRef.current?.contains(host.shadow.activeElement)) {
-      const back = returnFocus.current;
+    if (shownPanel()?.contains(host.shadow.activeElement)) {
+      const closes = from === 'corner' || from === 'shortcut';
+      const back = closes ? returnFocus.current : null;
 
       if (back?.isConnected) back.focus();
-      else bubbleRef.current?.focus();
+      else host.shadow.querySelector<HTMLElement>(`[data-tool="${closes ? 'corner' : from}"]`)?.focus();
     }
 
     returnFocus.current = null;
@@ -311,17 +362,18 @@ function usePanelFocus(open: boolean, host: OverlayHost, page: PanelPage) {
 
   // Only when focus is in the panel: a page that changes on its own, such as when its machine registers, keeps it.
   function focusWithPage(): void {
-    if (panelRef.current?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
+    if (shownPanel()?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
   }
 
-  return { panelRef, bubbleRef, onToggle, focusWithPage };
+  return { onPanel, focusWithPage };
 }
 
 function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | undefined): HTMLElement {
   switch (page.kind) {
     case 'machine':
+      // A hidden tree takes no focus, so the selected tab takes it.
       return (
-        panel.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ??
+        panel.querySelector<HTMLElement>(page.tab === 'states' ? '[role="treeitem"][tabindex="0"]' : '[role="tab"][aria-selected="true"]') ??
         panel.querySelector<HTMLElement>('[data-instance]') ??
         panel
       );
@@ -331,11 +383,7 @@ function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | unde
       const rows = [...panel.querySelectorAll<HTMLElement>('[data-row]')];
 
       const cameFrom =
-        from?.kind === 'machine'
-          ? rows.find((row) => row.dataset.machine === from.group.machineId)
-          : from?.kind === 'settings'
-            ? rows.find((row) => row.dataset.row === 'settings')
-            : undefined;
+        from?.kind === 'machine' ? rows.find((row) => row.dataset.machine === from.group.machineId) : undefined;
 
       return cameFrom ?? rows[0] ?? panel;
     }

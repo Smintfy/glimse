@@ -1,0 +1,64 @@
+'use client';
+
+import type { FixtureSet } from 'kotick';
+import { figureReducer, type KotickFigureProps } from 'kotick/figure';
+import type { ReactNode } from 'react';
+import type { Adapter } from '@/content/adapters';
+import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
+import { fixturesInEveryBuild } from '@/demo/checkout/xstate/fixtures';
+import { onboardingReducerFixtures } from '@/demo/onboarding/reducer/fixtures';
+import { initialOnboarding, onboardingReducerMachine } from '@/demo/onboarding/reducer/machine';
+import { onboardingFixtures } from '@/demo/onboarding/xstate/fixtures';
+import { onboardingMachine } from '@/demo/onboarding/xstate/machine';
+import { DashboardApp } from './dashboard-app';
+import { dashboardFixtures } from './dashboard-machines';
+import type { SceneId } from './script';
+import { SkeletonApp } from './skeleton-app';
+
+/** The app of a stage, and the machines and fixtures that the figure owns. */
+export interface Scene {
+  app: ReactNode;
+  figure: Pick<KotickFigureProps, 'machines' | 'reducers' | 'fixtures'>;
+}
+
+/** The set without the fixtures of these leaves, so that the panel shows states with no data. */
+function withoutFixtures(set: FixtureSet, leaves: readonly string[]): FixtureSet {
+  return { ...set, states: Object.fromEntries(Object.entries(set.states).filter(([leaf]) => !leaves.includes(leaf))) };
+}
+
+const checkoutFixtures: Record<Adapter, FixtureSet[]> = {
+  reducer: [withoutFixtures(checkoutReducerFixtures, ['success'])],
+  xstate: fixturesInEveryBuild.map((set) => withoutFixtures(set, ['shipping.express', 'shipping.pickup'])),
+};
+
+/** The onboarding machine has no app, so the figure owns it. */
+const onboarding: Record<Adapter, Scene['figure']> = {
+  reducer: { reducers: [figureReducer(onboardingReducerMachine, initialOnboarding)], fixtures: [onboardingReducerFixtures] },
+  xstate: { machines: [onboardingMachine], fixtures: onboardingFixtures },
+};
+
+/**
+ * `perAdapter` is false for a scene that is the same for each adapter. Its figure shows no adapter menu.
+ * `place` is the place of the app on the stage: `beside` the panel, or `behind` it.
+ * An app behind the panel fills the stage, and the panel covers a part of it, as on a real page.
+ */
+export const scenes: Record<SceneId, { perAdapter: boolean; place: 'beside' | 'behind'; build(adapter: Adapter): Scene }> = {
+  checkout: {
+    perAdapter: true,
+    place: 'beside',
+    build: (adapter) => ({ app: <SkeletonApp adapter={adapter} />, figure: { fixtures: checkoutFixtures[adapter] } }),
+  },
+  'checkout+onboarding': {
+    perAdapter: true,
+    place: 'beside',
+    build: (adapter) => ({
+      app: <SkeletonApp adapter={adapter} />,
+      figure: { ...onboarding[adapter], fixtures: [...checkoutFixtures[adapter], ...(onboarding[adapter].fixtures ?? [])] },
+    }),
+  },
+  dashboard: {
+    perAdapter: false,
+    place: 'behind',
+    build: () => ({ app: <DashboardApp />, figure: { fixtures: dashboardFixtures } }),
+  },
+};

@@ -6,7 +6,6 @@ import { type FixturesInput, Kotick } from 'kotick';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';
-import { useIsApple } from '@/components/docs/shortcut';
 import { OverlayDock } from '@/components/overlay-dock';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -26,7 +25,6 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
   const [view, setView] = useState<'preview' | 'code'>('preview');
   const [fileName, setFileName] = useState(source.files[0].name);
   const file = source.files.find(({ name }) => name === fileName) ?? source.files[0];
-  const toggleKeys = useIsApple() ? '⌥S' : 'Alt+S';
 
   return (
     <Tabs value={view} onValueChange={setView} render={<figure />} className="not-prose my-6 gap-2">
@@ -70,18 +68,17 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
             </Tooltip>
           </div>
         )}
+        {/* The least height is the 40px above the dock, and the 460px of the open overlay: the toolbar, a machine page and the margins. */}
         <TabsContent
           value="preview"
           keepMounted
           render={keepInLayout}
-          className="relative flex min-h-[480px] flex-col px-6 pt-10 pb-20 data-hidden:opacity-0"
+          className="relative flex min-h-[500px] flex-col px-6 pt-10 pb-24 data-hidden:opacity-0"
         >
           <div key={run} className="mx-auto flex w-full max-w-[360px] flex-1 flex-col">
             {apps[adapter]}
           </div>
-          <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />}>
-            <p className="absolute right-16 bottom-8 m-0 translate-y-1/2 text-[0.8rem] text-muted-foreground">Click the bubble, or press {toggleKeys}.</p>
-          </OverlayDock>
+          <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />} />
         </TabsContent>
         <TabsContent value="code" tabIndex={-1} className="absolute inset-0">
           <Tabs value={fileName} onValueChange={setFileName} className="size-full gap-0">
@@ -89,6 +86,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
               <TabsList
                 aria-label="File"
                 activateOnFocus
+                indicator={false}
                 className="scroll-fade-x min-w-0 justify-start gap-px overflow-x-auto overflow-y-hidden bg-transparent p-0 [scrollbar-width:none]"
               >
                 {source.files.map(({ name }) => (
@@ -103,7 +101,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
               // The viewport, not the panel, is the stop for the Tab key. It scrolls with the arrow keys.
               <TabsContent key={name} value={name} tabIndex={-1} className="min-h-0">
                 <ScrollArea
-                  scrollbars="both"
+                  scrollbars="none"
                   className="size-full overflow-clip rounded-b-2xl"
                   viewportClassName="scroll-fade-xy overscroll-none focus-visible:ring-inset"
                 >

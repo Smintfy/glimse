@@ -9,8 +9,6 @@ kotick turns off only when `process.env.NODE_ENV` is `"production"`. Test runner
 
 ## What kotick does in a test
 
-What kotick does depends on the test environment:
-
 | Environment | What kotick does |
 |---|---|
 | A DOM, such as `jsdom` | `useMachineReducer`, the hooks of `kotick/xstate`, and `connect()` register each instance in a registry on `globalThis`. kotick records the context of each instance in `sessionStorage`, under keys that start with `kotick:recorded:`. If the test renders `<Kotick />`, kotick adds a `<div data-kotick-root>` to `document.body`. |
@@ -37,7 +35,7 @@ The next step depends on the adapter:
 
 <AdapterTabs>
   <AdapterTab adapter="reducer">
-    Do not mock `kotick/reducer`. Its hook runs your transitions and effects, so a mock must keep them. Without a preview, the hook gives the state and the effects of its production version, because it calls that version. It also registers each instance and writes `kotick:recorded:` keys, as the XState hooks do.
+    Do not mock `kotick/reducer`. Its hook runs your transitions and effects. It continues to register each instance and to write the `kotick:recorded:` keys.
   </AdapterTab>
 
   <AdapterTab adapter="xstate">

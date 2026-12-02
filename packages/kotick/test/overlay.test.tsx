@@ -9,6 +9,8 @@ import { watchConsole } from './support/console';
 import type { Json } from './support/json';
 import {
   copy,
+  copyButtons,
+  cornerButton,
   flush,
   freshId,
   isOpen,
@@ -16,11 +18,15 @@ import {
   marks,
   overlay,
   panel,
+  pressTool,
   preview,
   releaseAll,
+  selectTab,
   show,
   shownMachine,
+  tabs,
   toggleState,
+  toolbar,
 } from './support/panel';
 
 const SETTINGS_KEY = 'kotick:ui';
@@ -92,14 +98,6 @@ async function click(element: Element): Promise<void> {
   await flush();
 }
 
-function bubble(): HTMLButtonElement {
-  const found = overlay().querySelector<HTMLButtonElement>('button[aria-expanded]');
-
-  if (!found) throw new Error('The overlay has no bubble.');
-
-  return found;
-}
-
 function button(label: string): HTMLButtonElement {
   const found = [...overlay().querySelectorAll<HTMLButtonElement>('button')].find(
     (candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent === label,
@@ -138,13 +136,15 @@ function announced(): Record<string, string> {
   );
 }
 
+/** The title, the count and the path of the header, and the rows of the machine list. */
 async function machineList() {
   const rows = await machines();
-  const states = [...overlay().querySelectorAll('button[data-machine] [data-part="row-end"]')].map((end) => end.textContent);
 
   return {
-    header: [...overlay().querySelectorAll('header h2, header [data-part="chip"]')].map((part) => part.textContent),
-    rows: rows.map((row, index) => `${row} · ${states[index]}`),
+    header: [...overlay().querySelectorAll('header h2, header [data-part="count"], header [data-part="path"]')].map(
+      (part) => part.textContent,
+    ),
+    rows,
   };
 }
 
@@ -158,7 +158,7 @@ function json(value: Json): string {
   return JSON.stringify(value, null, 2);
 }
 
-test('the bubble opens a panel that lists the page’s machines, a row shows its machine, and Close closes it', async () => {
+test('the tile opens a toolbar and a panel that lists the page’s machines, a row shows its machine, and the corner button closes them', async () => {
   const machine = createCheckoutMachine();
   render(
     <>
@@ -168,19 +168,19 @@ test('the bubble opens a panel that lists the page’s machines, a row shows its
   );
   await flush();
 
-  // The bubble names the panel it opens, for assistive technology.
+  // The corner button names the panel it opens, for assistive technology.
   const controlled = () => {
-    const id = bubble().getAttribute('aria-controls');
+    const id = cornerButton().getAttribute('aria-controls');
 
     return id === null ? null : overlay().getElementById(id)?.getAttribute('aria-label');
   };
 
   const closed = { open: isOpen(), controls: controlled() };
-  await click(bubble());
+  await click(cornerButton());
   const opened = { open: isOpen(), controls: controlled(), machines: await machines() };
   await show(machine.id);
   const shown = shownMachine();
-  await click(button('Close'));
+  await click(cornerButton());
   expect({ closed, opened, shown, reclosed: { open: isOpen(), controls: controlled() } }).toEqual({
     closed: { open: false, controls: null },
     opened: { open: true, controls: 'Kotick', machines: [machine.id] },
@@ -190,7 +190,7 @@ test('the bubble opens a panel that lists the page’s machines, a row shows its
 });
 
 describe('the machine list', () => {
-  test('lists each machine with its states, its instances and a child tag, under the page’s path', async () => {
+  test('lists each machine with its instances and a child tag, and its header counts the machines and has the page’s path', async () => {
     window.history.replaceState(null, '', '/checkout');
     const checkout = createCheckoutMachine();
     const toggle = createToggleMachine();
@@ -217,15 +217,10 @@ describe('the machine list', () => {
     await flush();
     expect({ listed, navigated: (await machineList()).header }).toEqual({
       listed: {
-        header: ['Machines', '/checkout', '4'],
-        rows: [
-          `${checkout.id} · 5 states`,
-          `${toggle.id} · 2 instances · 2 states`,
-          `${parent.id} · 1 state`,
-          `${fetcher.id} · child · 2 states`,
-        ],
+        header: ['Machines', '4 machines', '/checkout'],
+        rows: [checkout.id, `${toggle.id} · 2 instances`, parent.id, `${fetcher.id} · child`],
       },
-      navigated: ['Machines', '/cart', '4'],
+      navigated: ['Machines', '4 machines', '/cart'],
     });
   });
 
@@ -247,7 +242,7 @@ describe('the machine list', () => {
     rerender(page('/cart'));
     await flush();
     expect({ header: (await machineList()).header, errors: output.error }).toEqual({
-      header: ['Machines', '/cart', '1'],
+      header: ['Machines', '1 machine', '/cart'],
       errors: [],
     });
   });
@@ -328,8 +323,59 @@ describe('the host element', () => {
   });
 });
 
-describe('the bubble', () => {
-  test('counts the active previews in a badge and in its name', async () => {
+describe('the toolbar', () => {
+  test('the Machines tool hides and shows the panel, the Settings tool opens and hides the settings, and a reload keeps a hidden panel', async () => {
+    const machine = createToggleMachine();
+
+    const page = () => (
+      <>
+        <Run machine={machine} />
+        <Kotick />
+      </>
+    );
+
+    const { unmount } = render(page());
+    await flush();
+    const seen = [{ open: isOpen(), ...toolbar() }];
+
+    const press = async (act: () => Promise<void>) => {
+      await act();
+      seen.push({ open: isOpen(), ...toolbar() });
+    };
+
+    await press(() => click(cornerButton()));
+    await press(() => pressTool('Machines'));
+    await press(() => pressTool('Machines'));
+    await press(() => pressTool('Settings'));
+    await press(() => pressTool('Machines'));
+    await press(() => pressTool('Settings'));
+    await press(() => pressTool('Settings'));
+    const saved = stored();
+    unmount();
+    render(page());
+    await flush();
+    const reloaded = { open: isOpen(), ...toolbar() };
+    await click(cornerButton());
+    await click(cornerButton());
+    expect({ seen, saved, reloaded, reopened: { open: isOpen(), ...toolbar() }, stored: stored() }).toEqual({
+      seen: [
+        { open: false, on: [], dots: [], page: 'none' },
+        { open: true, on: ['Machines'], dots: [], page: 'machines' },
+        { open: true, on: [], dots: [], page: 'none' },
+        { open: true, on: ['Machines'], dots: [], page: 'machines' },
+        { open: true, on: ['Settings'], dots: [], page: 'settings' },
+        { open: true, on: ['Machines'], dots: [], page: 'machines' },
+        { open: true, on: ['Settings'], dots: [], page: 'settings' },
+        { open: true, on: [], dots: [], page: 'none' },
+      ],
+      saved: { v: 1, open: true, panel: false },
+      reloaded: { open: true, on: [], dots: [], page: 'none' },
+      reopened: { open: true, on: ['Machines'], dots: [], page: 'machines' },
+      stored: { v: 1, open: true },
+    });
+  });
+
+  test('names the number of active previews, and has a dot on the tile, or on the Machines tool while the panel is hidden', async () => {
     const machine = createToggleMachine();
     await mount(
       <>
@@ -338,24 +384,122 @@ describe('the bubble', () => {
       </>,
     );
 
-    const badge = () => ({
-      badge: overlay().querySelector('[data-part="badge"]')?.textContent ?? null,
-      name: bubble().getAttribute('aria-label'),
-    });
-
-    const seen = [badge()];
+    const look = () => ({ name: cornerButton().getAttribute('aria-label'), dots: toolbar().dots });
+    const seen = [look()];
     await preview(machine.id, ['on'], { nth: 1 });
-    seen.push(badge());
+    seen.push(look());
     await preview(machine.id, ['on'], { nth: 2 });
-    seen.push(badge());
+    seen.push(look());
+    await pressTool('Machines');
+    seen.push(look());
+    await pressTool('Settings');
+    seen.push(look());
+    await click(cornerButton());
+    seen.push(look());
+    await click(cornerButton());
     await releaseAll();
-    seen.push(badge());
+    seen.push(look());
     expect(seen).toEqual([
-      { badge: null, name: 'Kotick' },
-      { badge: '1', name: 'Kotick, 1 preview active' },
-      { badge: '2', name: 'Kotick, 2 previews active' },
-      { badge: null, name: 'Kotick' },
+      { name: 'Kotick', dots: [] },
+      { name: 'Kotick, 1 preview active', dots: [] },
+      { name: 'Kotick, 2 previews active', dots: [] },
+      { name: 'Kotick, 2 previews active', dots: ['Machines'] },
+      { name: 'Kotick, 2 previews active', dots: ['Machines'] },
+      { name: 'Kotick, 2 previews active', dots: ['Kotick, 2 previews active'] },
+      { name: 'Kotick', dots: [] },
     ]);
+  });
+
+  test('the tools take no focus and no click while the toolbar is closed, and Documentation opens the docs in a new tab', async () => {
+    render(<Kotick />);
+    await flush();
+
+    const tools = () => [...overlay().querySelectorAll('[data-part="toolbar"] [inert] :is(button, a)')].map((tool) => tool.getAttribute('aria-label'));
+    const closed = tools();
+    await click(cornerButton());
+    const docs = overlay().querySelector<HTMLAnchorElement>('a[aria-label="Documentation"]');
+    expect({ closed, open: tools(), docs: [docs?.href, docs?.target, docs?.rel] }).toEqual({
+      closed: ['Pick a machine', 'Machines', 'Settings', 'Documentation'],
+      open: [],
+      docs: ['https://kotick.smintfy.com/docs', '_blank', 'noreferrer'],
+    });
+  });
+
+  test('a tool that changes the panel closes the old panel while the new one opens, and the closing panel takes no focus and no click', async () => {
+    render(
+      <>
+        <Run machine={createToggleMachine()} />
+        <Kotick defaultOpen />
+      </>,
+    );
+    await flush();
+
+    const panels = () =>
+      [...overlay().querySelectorAll('section[aria-label="Kotick"]')].map((section) => ({
+        page: section.getAttribute('data-page'),
+        inert: section.hasAttribute('inert'),
+        controlled: section.id !== '' && section.id === cornerButton().getAttribute('aria-controls'),
+      }));
+
+    // A click with no flush() reads the panels before the closing panel goes.
+    fireEvent.click(button('Settings'));
+    const changing = panels();
+    fireEvent.click(button('Machines'));
+    const back = panels();
+    await flush();
+    expect({ changing, back, settled: panels() }).toEqual({
+      changing: [
+        { page: 'machines', inert: true, controlled: false },
+        { page: 'settings', inert: false, controlled: true },
+      ],
+      back: [
+        { page: 'machines', inert: false, controlled: true },
+        { page: 'settings', inert: true, controlled: false },
+      ],
+      settled: [{ page: 'machines', inert: false, controlled: true }],
+    });
+  });
+});
+
+describe('the tabs of a machine page', () => {
+  test('a machine page opens on States, a tab shows its content alone, and the Events tab counts the blocked events', async () => {
+    const checkout = createCheckoutMachine();
+    const toggle = createToggleMachine();
+    await mount(
+      <>
+        <Checkout machine={checkout} />
+        <Run machine={toggle} />
+      </>,
+    );
+    await show(checkout.id);
+    const seen = [tabs()];
+
+    for (const name of ['Context', 'Events', 'States'] as const) {
+      await selectTab(name);
+      seen.push(tabs());
+    }
+
+    await preview(checkout.id, ['payment.error']);
+    await selectTab('Events');
+    // The page has one log for all its machines, and an earlier test can leave events in it.
+    const clear = [...overlay().querySelectorAll('button')].find((found) => found.textContent === 'Clear all');
+
+    if (clear) await click(clear);
+    fireEvent.click(screen.getByRole('button', { name: 'Express' }));
+    await flush();
+    const blocked = tabs();
+    await show(toggle.id);
+    expect({ seen, blocked, fromTheList: tabs() }).toEqual({
+      seen: [
+        { selected: ['States'], shown: ['states'] },
+        { selected: ['Context'], shown: ['context'] },
+        { selected: ['Events'], shown: ['events'] },
+        { selected: ['States'], shown: ['states'] },
+      ],
+      blocked: { selected: ['Events1 blocked'], shown: ['events'] },
+      // A machine page that opens from the list is on its states.
+      fromTheList: { selected: ['States'], shown: ['states'] },
+    });
   });
 });
 
@@ -419,7 +563,7 @@ describe('the state tree', () => {
       rows: treeRows(),
       leaves: leaves(),
     }).toEqual({
-      label: `States of ${machine.id} · 1`,
+      label: `States of ${machine.id}`,
       rows: [
         'cart',
         'payment',
@@ -461,9 +605,9 @@ describe('the state tree', () => {
           'payment.success': ['none'],
         },
         announced: {
-          'shipping.standard': 'recorded context',
+          'shipping.standard': 'live, recorded context',
           'shipping.express': 'no recorded or fixture context',
-          'payment.editing': 'recorded context',
+          'payment.editing': 'live, recorded context',
           'payment.error': 'fixture',
           'payment.success': 'no recorded or fixture context',
         },
@@ -474,6 +618,52 @@ describe('the state tree', () => {
         'payment.editing': ['recorded'],
         'payment.error': ['fixture'],
         'payment.success': ['none'],
+      },
+    });
+  });
+
+  test('a dot marks the state that the app is in, the state that a preview shows, and the live state that a preview covers', async () => {
+    const machine = createCheckoutMachine();
+    const fixtures = [defineFixtures(machine, { 'payment.error': { context: { note: 'fixture' } } })];
+    await mount(<Checkout machine={machine} />, { fixtures });
+    await show(machine.id);
+
+    const dots = () =>
+      Object.fromEntries(
+        [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
+          leaf.dataset.leaf,
+          [
+            leaf.querySelector<HTMLElement>('[data-state]')?.dataset.state ?? 'none',
+            ...[...leaf.querySelectorAll('[data-kind][data-used]')].map((mark) => `uses ${mark.getAttribute('data-kind')}`),
+          ].join(', '),
+        ]),
+      );
+
+    const live = dots();
+    await preview(machine.id, ['payment.error']);
+    expect({ live, previewing: { dots: dots(), announced: announced() } }).toEqual({
+      live: {
+        'shipping.standard': 'live',
+        'shipping.express': 'none',
+        'payment.editing': 'live',
+        'payment.error': 'none',
+        'payment.success': 'none',
+      },
+      previewing: {
+        dots: {
+          'shipping.standard': 'live',
+          'shipping.express': 'none',
+          'payment.editing': 'hidden',
+          'payment.error': 'preview, uses fixture',
+          'payment.success': 'none',
+        },
+        announced: {
+          'shipping.standard': 'shown in the preview, live, recorded context',
+          'shipping.express': 'no recorded or fixture context',
+          'payment.editing': 'live under the preview, recorded context',
+          'payment.error': 'previewed, fixture',
+          'payment.success': 'no recorded or fixture context',
+        },
       },
     });
   });
@@ -521,7 +711,7 @@ describe('the state tree', () => {
     await mount(<Run machine={machine} />);
     await show(machine.id);
 
-    const hint = overlay().querySelector('section[aria-labelledby]')?.querySelector('[data-part="hint"]')?.textContent;
+    const hint = overlay().querySelector('[role="tabpanel"][data-tab="states"] [data-part="hint"]')?.textContent;
     expect({ machine: shownMachine(), leaves: leaves(), hint }).toEqual({
       machine: machine.id,
       leaves: [],
@@ -529,14 +719,20 @@ describe('the state tree', () => {
     });
   });
 
-  test('without a machine on the page, the panel says how machines get there', async () => {
+  test('without a machine on the page, the panel says so, and links the documentation', async () => {
     await mount(null);
+    const empty = overlay().querySelector('[data-part="empty"]');
 
-    expect({ machines: await machines(), body: overlay().querySelector('[data-part="empty"]')?.textContent }).toEqual({
+    expect({
+      machines: await machines(),
+      title: empty?.querySelector('h3')?.textContent,
+      text: empty?.querySelector('p')?.textContent,
+      link: empty?.querySelector('a')?.href,
+    }).toEqual({
       machines: [],
-      body:
-        'No machines yet. Hooks from kotick/xstate and kotick/reducer register their machines as they mount, and ' +
-        'connect() registers XState actors created outside React.',
+      title: 'No machines yet',
+      text: 'Read the documentation to get started.',
+      link: 'https://kotick.smintfy.com/docs',
     });
   });
 });
@@ -592,24 +788,19 @@ describe('Copy JSON', () => {
     await mount(<Checkout machine={machine} />);
     await show(machine.id);
 
-    const footer = () =>
-      [...overlay().querySelectorAll('footer button')].map(
-        (found) => `${found.getAttribute('aria-label')}: ${found.textContent}`,
-      );
-
     const live = await copy();
     await preview(machine.id, ['payment.error']);
     const previewing = await copy();
-    const labels = footer();
+    const labels = copyButtons();
     await new Promise((resolve) => setTimeout(resolve, 2100));
     await flush();
     // jsdom has no clipboard, so the status always says the copy failed.
-    expect({ live, previewing, labels, later: footer() }).toEqual({
+    expect({ live, previewing, labels, later: copyButtons() }).toEqual({
       live: {
         copied: [
           json({
             machine: machine.id,
-            instance: `${machine.id} · 1`,
+            instance: machine.id,
             leaves: ['shipping.standard', 'payment.editing'],
             preview: null,
             context: { note: 'live' },
@@ -621,7 +812,7 @@ describe('Copy JSON', () => {
         copied: [
           json({
             machine: machine.id,
-            instance: `${machine.id} · 1`,
+            instance: machine.id,
             leaves: ['payment.error', 'shipping.standard'],
             preview: { requested: ['payment.error'], source: 'live' },
             context: { note: 'live' },
@@ -629,9 +820,9 @@ describe('Copy JSON', () => {
         ],
         status: 'Copy failed',
       },
-      // The button shows the status in place of its label for 2 s, and keeps its name.
-      labels: ['Copy context: Copy context', 'Copy JSON: Copy failed'],
-      later: ['Copy context: Copy context', 'Copy JSON: Copy JSON'],
+      // The tooltip of the button shows the status for 2 s, and the button keeps its name.
+      labels: ['Copy JSON: Copy failed', 'Copy context: Copy context'],
+      later: ['Copy JSON: Copy JSON', 'Copy context: Copy context'],
     });
   });
 
@@ -701,7 +892,7 @@ describe('Copy JSON', () => {
 });
 
 describe('settings', () => {
-  test('the panel remembers whether it is open and the shown machine, until Back shows the list', async () => {
+  test('the overlay remembers whether it is open and the shown machine, until Back shows the list', async () => {
     const checkout = createCheckoutMachine();
     const toggle = createToggleMachine();
 
@@ -716,7 +907,7 @@ describe('settings', () => {
     const { unmount } = render(page());
     await flush();
     const first = isOpen();
-    await click(bubble());
+    await click(cornerButton());
     await show(toggle.id);
     const saved = stored();
     unmount();
@@ -755,11 +946,11 @@ describe('settings', () => {
     expect(look().corner).toBe('top-right');
   });
 
-  test('defaultOpen applies until the user opens or closes the panel', async () => {
+  test('defaultOpen applies until the user opens or closes the toolbar', async () => {
     const { unmount } = render(<Kotick defaultOpen />);
     await flush();
     const first = { open: isOpen(), saved: stored() };
-    await click(button('Close'));
+    await click(cornerButton());
     unmount();
 
     render(<Kotick defaultOpen />);
@@ -793,7 +984,7 @@ describe('settings', () => {
       await flush();
 
       const before = { open: isOpen(), corner: look().corner };
-      await click(bubble());
+      await click(cornerButton());
       expect({ before, saved: stored() }).toEqual({ before: shown, saved });
     });
   });

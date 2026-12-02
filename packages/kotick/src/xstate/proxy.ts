@@ -7,8 +7,8 @@ import {
   type Snapshot,
 } from 'xstate';
 import { blockIfPreviewing } from '../core/blocking';
-import { callLoggingErrors, getPageRegistry, toInstanceKey } from '../core/registry';
-import type { MachineHandle, Override } from '../types';
+import { callLoggingErrors, toInstanceKey } from '../core/registry';
+import type { MachineHandle, Override, Registry } from '../types';
 import { EMPTY_CHILDREN, liveChildren, type ChildActors, type MachineActor } from './actor';
 import { createHandle, inspect } from './handle';
 import { isFallbackId, warnFallbackId, type Identity } from './identity';
@@ -68,11 +68,12 @@ export function findBinding<TActor extends AnyActorRef>(actor: TActor): Binding<
   return bindings.get(actor) as Binding<TActor> | undefined;
 }
 
-export function getBinding<TActor extends MachineActor>(actor: TActor): Binding<TActor> {
+/** The first call for an actor picks the registry of its binding. */
+export function getBinding<TActor extends MachineActor>(actor: TActor, registry: Registry): Binding<TActor> {
   let binding = bindings.get(actor);
 
   if (!binding) {
-    binding = createBinding(actor);
+    binding = createBinding(actor, registry);
     bindings.set(actor, binding);
   }
 
@@ -80,8 +81,7 @@ export function getBinding<TActor extends MachineActor>(actor: TActor): Binding<
   return binding as Binding<TActor>;
 }
 
-function createBinding(actor: MachineActor): Binding {
-  const registry = getPageRegistry();
+function createBinding(actor: MachineActor, registry: Registry): Binding {
   const machine = actor.logic;
   // The instance key the proxy reads previews from. Set by the first registration, so an actor that HMR recreated
   // shows the preview on its first render, and moved by connect() when the id changes.

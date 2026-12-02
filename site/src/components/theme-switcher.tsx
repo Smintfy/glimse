@@ -1,45 +1,34 @@
 'use client';
 
-import { Toggle } from '@base-ui/react/toggle';
-import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { useSyncExternalStore } from 'react';
+import { Button } from '@/components/ui/button';
 
+// The `data-theme-choice` attribute is set before the first paint, so CSS shows the icon of the stored theme without a flash.
 const themes = [
-  { value: 'system', label: 'System', Icon: MonitorIcon },
-  { value: 'light', label: 'Light', Icon: SunIcon },
-  { value: 'dark', label: 'Dark', Icon: MoonIcon },
-];
+  { value: 'system', label: 'System', Icon: MonitorIcon, shown: 'contents choice-light:hidden choice-dark:hidden' },
+  { value: 'light', label: 'Light', Icon: SunIcon, shown: 'hidden choice-light:contents' },
+  { value: 'dark', label: 'Dark', Icon: MoonIcon, shown: 'hidden choice-dark:contents' },
+] as const;
 
-const noChange = () => () => {};
-
-/*
- * The shadcn RadioGroupItem always draws its own dot and ignores children, so it cannot hold an icon.
- * This uses the Base UI ToggleGroup with the TabsList and TabsTrigger styles, at a smaller size.
- */
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
-  // The server does not know the theme, so no item is pressed until the client renders.
-  const mounted = useSyncExternalStore(noChange, () => true, () => false);
+
+  const index = Math.max(
+    themes.findIndex(({ value }) => value === theme),
+    0,
+  );
 
   return (
-    <ToggleGroup
-      aria-label="Theme"
-      value={mounted && theme ? [theme] : []}
-      onValueChange={([next]) => next && setTheme(next)}
-      className="inline-flex h-7 w-fit items-center rounded-lg bg-accent p-[2px] text-muted-foreground"
-    >
-      {themes.map(({ value, label, Icon }) => (
-        <Toggle
-          key={value}
-          value={value}
-          aria-label={label}
-          className="inline-flex size-6 items-center justify-center rounded-md border border-transparent text-foreground/60 transition-all outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-edge [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0"
-        >
-          <Icon />
-        </Toggle>
+    <Button variant="ghost" size="icon-sm" onClick={() => setTheme(themes[(index + 1) % themes.length].value)}>
+      {themes.map(({ value, label, Icon, shown }, position) => (
+        <span key={value} className={shown}>
+          <Icon aria-hidden />
+          <span className="sr-only">
+            Theme: {label}. Switch to {themes[(position + 1) % themes.length].label}.
+          </span>
+        </span>
       ))}
-    </ToggleGroup>
+    </Button>
   );
 }

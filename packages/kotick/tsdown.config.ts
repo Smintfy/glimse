@@ -1,4 +1,5 @@
 import { defineConfig, type UserConfig } from 'tsdown';
+import { devFunction } from './scripts/dev-function.ts';
 
 // kotick/reducer is three files, and no package export names the two inner files.
 const INNER = ['./reducer-machine', './reducer-hook'];
@@ -18,6 +19,7 @@ const common: UserConfig = {
   },
   // The entries with 'use client' start with it, and rolldown keeps it at the top of their output files.
   checks: { moduleLevelDirective: false },
+  plugins: [devFunction],
 };
 
 /**
@@ -43,13 +45,14 @@ export default defineConfig([
   {
     ...common,
     entry: { 'reducer-hook': 'src/reducer/hook.ts' },
-    plugins: [otherBuilds({ './machine': './reducer-machine.js' })],
+    plugins: [devFunction, otherBuilds({ './machine': './reducer-machine.js' })],
   },
   {
     ...common,
     entry: { reducer: 'src/reducer.ts' },
     // src/reducer/define-fixtures.ts imports the definition module as ./machine.
     plugins: [
+      devFunction,
       otherBuilds({
         './reducer/machine': './reducer-machine.js',
         './machine': './reducer-machine.js',

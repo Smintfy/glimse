@@ -6,7 +6,7 @@ import { useMachine } from 'kotick/xstate';
 import { describe, expect, test } from 'vitest';
 import { createMachine, type AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
-import { flush, focused, freshId, isOpen, overlay, show } from './support/panel';
+import { flush, focused, freshId, isOpen, overlay, pressTool, show, tooltip } from './support/panel';
 
 async function press(init: KeyboardEventInit, target: Window | Element = window) {
   fireEvent.keyDown(target, init);
@@ -27,14 +27,14 @@ function Run({ machine }: { machine: AnyStateMachine }) {
   return null;
 }
 
-/** Each row of the Shortcuts section of Settings, as its action and its keys. */
+/** Each row of the settings page: the place where a group of shortcuts works, or a shortcut as its action and its keys. */
 async function settingsShortcuts(): Promise<string[]> {
-  fireEvent.click(control('[data-row="settings"]'));
-  await flush();
+  await pressTool('Settings');
 
-  return [...overlay().querySelectorAll('li')].map(
-    (row) =>
-      `${row.querySelector('span')?.textContent}: ${[...row.querySelectorAll('kbd')].map((key) => key.textContent).join(' ')}`,
+  return [...overlay().querySelectorAll<HTMLElement>('ul[aria-label="Shortcuts"] > li')].map((row) =>
+    row.dataset.part === 'group'
+      ? `In: ${row.textContent}`
+      : `${row.querySelector('span')?.textContent}: ${[...row.querySelectorAll('kbd')].map((key) => key.textContent).join(' ')}`,
   );
 }
 
@@ -42,15 +42,21 @@ test('the tooltips and Settings write the shortcuts as macOS does', async () => 
   render(<Kotick defaultOpen />);
   await flush();
 
-  expect({ bubble: control('button[aria-expanded]').title, settings: await settingsShortcuts() }).toEqual({
-    bubble: 'Kotick (⌥S)',
+  expect({ corner: tooltip('corner'), settings: await settingsShortcuts() }).toEqual({
+    corner: 'Close ⌥S',
     settings: [
-      'Open or close the panel: ⌥S',
+      'In: Anywhere',
+      'Open or close the toolbar: ⌥S',
+      'In: Machine list',
       'Previous or next row: ↑ ↓',
       'First or last row: ⌘↑ ⌘↓',
+      'In: Machine page',
+      'Previous or next state: ↑ ↓',
+      'First or last state: ⌘↑ ⌘↓',
       'Preview or release the state: Enter',
-      'Release all previews: Esc',
       'Previous or next machine: [ ]',
+      'In: Toolbar and panel',
+      'Release all previews: Esc',
     ],
   });
 });
@@ -65,10 +71,7 @@ describe('the shortcut prop', () => {
     await flush();
     await press(init);
 
-    expect({ open: isOpen(), bubble: control('button[aria-expanded]').title }).toEqual({
-      open: true,
-      bubble: `Kotick (${label})`,
-    });
+    expect({ open: isOpen(), corner: tooltip('corner') }).toEqual({ open: true, corner: `Close ${label}` });
   });
 });
 
@@ -79,11 +82,17 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
     states: { editing: {}, processing: {}, success: {} },
   });
 
-  await mount(<Run machine={machine} />);
+  const toggle = createMachine({ id: freshId('toggle'), initial: 'off', states: { off: {}, on: {} } });
+  await mount(
+    <>
+      <Run machine={machine} />
+      <Run machine={toggle} />
+    </>,
+  );
   control('[data-row]').focus();
 
   const seen: string[] = [];
-  const row = () => focused(HTMLElement)?.dataset.row ?? 'none';
+  const row = () => focused(HTMLElement)?.dataset.machine ?? 'none';
   const leaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
 
   for (const key of ['ArrowDown', 'ArrowUp']) {
@@ -100,8 +109,8 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
   }
 
   expect(seen).toEqual([
-    'list ⌘ArrowDown: settings',
-    'list ⌘ArrowUp: machine',
+    `list ⌘ArrowDown: ${toggle.id}`,
+    `list ⌘ArrowUp: ${machine.id}`,
     'page ⌘ArrowDown: success',
     'page ⌘ArrowUp: editing',
   ]);

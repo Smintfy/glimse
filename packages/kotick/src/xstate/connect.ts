@@ -1,5 +1,6 @@
 import type { AnyActorRef } from 'xstate';
 import { nextInstanceId } from '../core/instance-id';
+import { getPageRegistry } from '../core/registry';
 import { warnOnce } from '../core/warn-once';
 import { isMachineActor } from './actor';
 import { resolveMachineId } from './identity';
@@ -25,7 +26,7 @@ export function connect<TActor extends AnyActorRef>(actor: TActor, options?: Deb
   // XState's production build gives no snapshot while the actor starts.
   if (actor.getSnapshot()?.status !== 'active') return actor;
 
-  const created = getBinding(actor);
+  const created = getBinding(actor, getPageRegistry());
   connected.add(created.proxy);
   created
     .registration({ machineId: resolveMachineId(actor.logic, options?.id), instanceId: nextInstanceId(), label: options?.label })
