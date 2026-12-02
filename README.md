@@ -1,5 +1,7 @@
 # kotick
 
+[![skills.sh](https://skills.sh/b/Smintfy/kotick)](https://skills.sh/Smintfy/kotick)
+
 A development overlay that lists every state of every state machine on the page, and previews any of them in place. It has an adapter for `useReducer` machines, `kotick/reducer`, and one for XState v5 machines, `kotick/xstate`.
 
 The docs are at [kotick.smintfy.com](https://kotick.smintfy.com). For installation and usage, see the [package README](packages/kotick/README.md).
