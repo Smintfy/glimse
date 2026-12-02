@@ -3,7 +3,7 @@
 import type { FixtureSet } from 'kotick';
 import { type FigurePage, figureReducer, KotickFigure, type KotickFigureProps } from 'kotick/figure';
 import { Pause, Play } from 'lucide-react';
-import { type ReactNode, useEffect, useReducer, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { Button } from '@/components/ui/button';
 import type { Adapter } from '@/content/adapters';
@@ -85,9 +85,11 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 /** A looped demo: a cursor operates the real panel beside the checkout app. */
 export function PanelDemo({ id }: { id: DemoId }) {
   const [adapter] = useAdapter();
+  // The player starts again when the demo object changes, so a render of the page must not make a new one.
+  const demo = useMemo(() => demos[id](adapter), [id, adapter]);
 
   // A new adapter is a new scene and a new player.
-  return <PanelDemoOf key={adapter} id={id} adapter={adapter} demo={demos[id](adapter)} />;
+  return <PanelDemoOf key={adapter} id={id} adapter={adapter} demo={demo} />;
 }
 
 function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo: Demo }) {
@@ -278,12 +280,14 @@ function PanelDemoOf({ id, adapter, demo }: { id: DemoId; adapter: Adapter; demo
         )}
       </div>
       <div className="mt-3 flex items-start gap-3">
-        <p aria-hidden className="m-0 min-h-8 flex-1 text-xs text-muted-foreground">
+        {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
+        <p aria-hidden className="m-0 min-h-12 flex-1 text-xs text-muted-foreground sm:min-h-8">
           {demo.beats[beat]?.caption}
         </p>
         <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
-          {demo.beats.map((entry, index) => (
-            <span key={entry.caption} className={`size-1.5 rounded-full ${index === beat ? 'bg-foreground' : 'bg-muted-foreground/30'}`} />
+          {demo.beats.map((_beat, index) => (
+            // The beats of a demo never change order, and two beats can have one caption.
+            <span key={index} className={`size-1.5 rounded-full ${index === beat ? 'bg-foreground' : 'bg-muted-foreground/30'}`} />
           ))}
         </div>
         <Button

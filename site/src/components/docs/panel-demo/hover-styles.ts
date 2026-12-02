@@ -20,7 +20,14 @@ function isGroupingRule(rule: CSSRule): rule is CSSGroupingRule {
 }
 
 function copiesOf(rule: CSSRule): string[] {
-  if (isGroupingRule(rule)) return Array.from(rule.cssRules).flatMap(copiesOf);
+  if (isGroupingRule(rule)) {
+    const copies = Array.from(rule.cssRules).flatMap(copiesOf);
+
+    // A condition that is not about hover, such as reduced motion, stays on the copy.
+    return rule instanceof CSSMediaRule && !rule.conditionText.includes('hover')
+      ? copies.map((copy) => `@media ${rule.conditionText}{${copy}}`)
+      : copies;
+  }
 
   if (!isStyleRule(rule) || !/:hover|:active/.test(rule.selectorText)) return [];
   const selector = rule.selectorText.replaceAll(':hover', `[${HOVER_ATTRIBUTE}]`).replaceAll(':active', `[${ACTIVE_ATTRIBUTE}]`);
