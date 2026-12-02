@@ -26,6 +26,7 @@ import {
   type StateFrom,
 } from 'xstate';
 import { createOwnerMark, OWNER, type OwnerMark } from '../core/owner-mark';
+import { useScopedRegistry } from '../shared-hooks/registry-scope';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { useSnapshotCheck } from '../shared-hooks/use-snapshot-check';
 import { isMachineActor } from './actor';
@@ -160,6 +161,7 @@ function useProxiedActorRef(
   const { debug, ...actorOptions } = options ?? {};
   const [hook] = useState(createHookState);
   const { committed } = hook;
+  const registry = useScopedRegistry();
 
   const observed = useMemo(() => {
     if (!observer) return undefined;
@@ -198,7 +200,7 @@ function useProxiedActorRef(
   let registration: Registration | undefined;
 
   if (!debug?.disabled && isMachineActor(actor)) {
-    binding = getBinding(actor);
+    binding = getBinding(actor, registry);
     registration = binding.registration({
       // The actor's logic rather than this render's: @xstate/react keeps the actor while the config stays the same.
       machineId: resolveMachineId(actor.logic, debug?.id),

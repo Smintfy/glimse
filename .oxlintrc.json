@@ -201,10 +201,11 @@
     {
       // kotick/figure is an entry of the workspace for the docs site, and no build has it.
       // It runs XState and reducer machines in the real overlay, so it may import every library and both adapters.
+      // It sets the registry scope of shared hooks, which both adapters read.
       "files": ["packages/kotick/src/figure.tsx"],
       "rules": {
         "no-restricted-imports": ["error", { "patterns": [
-          { "group": ["./**", "../**", "!./components/**", "!./core/**", "!./types", "!./utils/**", "!./xstate/**", "!./reducer/**"], "message": "kotick/figure imports only the overlay, the core, types.ts, utils and the two adapters, and never another entry." }
+          { "group": ["./**", "../**", "!./components/**", "!./core/**", "!./types", "!./utils/**", "!./shared-hooks/**", "!./xstate/**", "!./reducer/**"], "message": "kotick/figure imports only the overlay, the core, types.ts, utils, shared hooks and the two adapters, and never another entry." }
         ] }]
       }
     },

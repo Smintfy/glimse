@@ -8,6 +8,7 @@ import { Overlay } from './components/overlay';
 import { nextInstanceId } from './core/instance-id';
 import { createRegistry, toInstanceKey } from './core/registry';
 import { createInstance } from './reducer/dev-hook';
+import { RegistryScope } from './shared-hooks/registry-scope';
 import type { MachineEvent, ReducerMachine } from './reducer/machine';
 import type { DataSource, FixtureSet, Position, Registry } from './types';
 import type { Tab } from './utils/model';
@@ -16,8 +17,12 @@ import { isMachineActor } from './xstate/actor';
 import { createHandle, inspect } from './xstate/handle';
 import { resolveMachineId } from './xstate/identity';
 
-/** The page that the figure shows. It is the overlay's PanelPage, with ids in place of the registry's objects. */
+/**
+ * The page that the figure shows. It is the overlay's PanelPage, with ids in place of the registry's objects.
+ * `tile` starts the overlay closed.
+ */
 export type FigurePage =
+  | { kind: 'tile' }
   | { kind: 'machines' }
   | { kind: 'settings' }
   | { kind: 'machine'; machineId: string; tab?: Tab; preview?: { leaves: string[]; source?: DataSource } };
@@ -31,6 +36,8 @@ export interface KotickFigureProps {
   page: FigurePage;
   position?: Position;
   portalTarget: Element | ShadowRoot;
+  /** An app for the figure. Its kotick hooks register in the registry of the figure, so the panel previews it. */
+  children?: ReactNode;
 }
 
 /** A machine that the figure registered. */
@@ -47,7 +54,8 @@ export interface FigureReducer {
 
 /**
  * The real panel, open on one page, for the docs.
- * It has its own registry, so it shows only its own machines, and it reads and writes no storage.
+ * It has its own registry, so it shows only its own machines and the machines of its children.
+ * It reads and writes no storage.
  * It reads `machines`, `reducers`, `fixtures` and `page` when it mounts. Give it a new `key` to show others.
  * It does not stop clicks or keys. The page around it must make it read-only, for example with `inert`.
  */
@@ -57,20 +65,23 @@ export function KotickFigure(props: KotickFigureProps): ReactNode {
   const host = useHost(props.portalTarget);
 
   return (
-    host &&
-    createPortal(
-      <Overlay
-        registry={scene.registry}
-        host={host}
-        settings={scene.settings}
-        defaultSubpage={props.page.kind === 'settings' ? 'settings' : undefined}
-        defaultTab={props.page.kind === 'machine' ? props.page.tab : undefined}
-        defaultOpen
-        shortcut={false}
-        position={props.position}
-      />,
-      host.container,
-    )
+    <RegistryScope.Provider value={scene.registry}>
+      {props.children}
+      {host &&
+        createPortal(
+          <Overlay
+            registry={scene.registry}
+            host={host}
+            settings={scene.settings}
+            defaultSubpage={props.page.kind === 'settings' ? 'settings' : undefined}
+            defaultTab={props.page.kind === 'machine' ? props.page.tab : undefined}
+            defaultOpen={props.page.kind !== 'tile'}
+            shortcut={false}
+            position={props.position}
+          />,
+          host.container,
+        )}
+    </RegistryScope.Provider>
   );
 }
 
