@@ -18,6 +18,7 @@ export const metadata = {
 - The context source of a preview is a menu on the **Context** tab. The menu shows only when the preview can use more than one source. See [Context](/docs/panel#context).
 - The name of an instance is now `checkout 2`, not `checkout · 2`, and one instance of a machine has no number. **Copy JSON** now writes the instance as `checkout` or `checkout 2`. If a script reads `instance` from that JSON, change the script.
 - A name that is too long for its row shows in full when the pointer rests on the row.
+- The panel fades and scales in and out. When you change tools, the old panel closes while the new panel opens. With reduced motion on, the panel only fades.
 - For a script that drives the overlay, `aria-expanded` of the tile now shows that the toolbar is open. The **Machines** tool can hide the panel while the toolbar is open. See [Drive the panel from a script](/docs/agent-skill#drive-the-panel-from-a-script).
 - A production build with Next.js 15 now removes the overlay, the registry, and the development code of the adapters. Before, a build with Next.js 15.2 kept this code in the JavaScript of the client, where it did nothing. See [Before you deploy](/docs/install#before-you-deploy).
 
