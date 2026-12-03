@@ -275,6 +275,7 @@ export function StateDiagram() {
     }
 
     if (reducedMotion()) {
+      // oxlint-disable-next-line react/set-state-in-effect -- With reduced motion the dot arrives at once, with no travel to wait for.
       setArrived(beat);
 
       return;

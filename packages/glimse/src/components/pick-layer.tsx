@@ -57,7 +57,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
   const [hit, setHit] = useState<Hit>();
   const [said, setSaid] = useState('');
 
-  // A status region announces a change of its text, not the text that it mounts with.
+  // oxlint-disable-next-line react/set-state-in-effect -- A status region announces a change of its text, not the text that it mounts with.
   useEffect(() => setSaid(KEYS_HINT), []);
 
   const onKey = useLatest((event: KeyboardEvent): void => {

@@ -54,7 +54,6 @@ export default defineConfig({
     'no-console': 'off',
     'react/exhaustive-deps': 'off',
     'react/immutability': 'off',
-    'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
