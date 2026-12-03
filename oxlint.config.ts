@@ -54,7 +54,6 @@ export default defineConfig({
     'no-console': 'off',
     'no-promise-executor-return': 'off',
     'no-self-compare': 'off',
-    'prefer-object-has-own': 'off',
     'react/button-has-type': 'off',
     'react/exhaustive-deps': 'off',
     'react/globals': 'off',
@@ -188,7 +187,9 @@ export default defineConfig({
       rules: {
         'no-restricted-imports': ['error', { patterns: [
           { regex: '.', message: 'The definition module imports nothing, so server code can import a machine file.' }
-        ] }]
+        ] }],
+        // Production browsers run this module, and Object.hasOwn() needs Safari 15.4 or Chrome 93.
+        'prefer-object-has-own': 'off'
       }
     },
     {
