@@ -53,7 +53,6 @@ export default defineConfig({
     'jsx-a11y/prefer-tag-over-role': 'off',
     'no-console': 'off',
     'react/exhaustive-deps': 'off',
-    'react/globals': 'off',
     'react/immutability': 'off',
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',

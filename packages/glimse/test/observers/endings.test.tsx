@@ -214,7 +214,10 @@ describe('a waitFor on the actor of a hook whose component unmounts while a prev
     let actorRef: AnyActorRef | undefined;
 
     function Dialog() {
-      actorRef = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
+      const dialogActor = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
+      React.useLayoutEffect(() => {
+        actorRef = dialogActor;
+      });
 
       return null;
     }
