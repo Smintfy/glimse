@@ -47,7 +47,6 @@ export default defineConfig({
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     '@nkzw/no-instanceof': 'off',
     'import/no-namespace': 'off',
-    'jsx-a11y/no-noninteractive-element-interactions': 'off',
     'no-console': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
@@ -124,6 +123,7 @@ export default defineConfig({
       rules: {
         'jsx-a11y/click-events-have-key-events': 'off',
         'jsx-a11y/interactive-supports-focus': 'off',
+        'jsx-a11y/no-noninteractive-element-interactions': 'off',
         'jsx-a11y/no-static-element-interactions': 'off',
       },
     },
