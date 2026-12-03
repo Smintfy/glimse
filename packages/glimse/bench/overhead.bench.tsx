@@ -111,7 +111,7 @@ test('mounting and unmounting 50 rows, each with useMachine', async ({ bench }) 
 });
 
 test('100 events to an actor outside React', async ({ bench }) => {
-  let plainActor: Actor<typeof counterMachine> | undefined;
+  let plainActor!: Actor<typeof counterMachine>;
 
   const plain = bench(
     'plain actor',
@@ -126,7 +126,7 @@ test('100 events to an actor outside React', async ({ bench }) => {
     },
     () => {
       for (let i = 0; i < 100; i++) {
-        plainActor!.send({ type: 'INC' });
+        plainActor.send({ type: 'INC' });
       }
     },
   );
@@ -137,7 +137,7 @@ test('100 events to an actor outside React', async ({ bench }) => {
   ] as const;
 
   const runs = connected.map(([name, overlay]) => {
-    let actor: Actor<typeof counterMachine> | undefined;
+    let actor!: Actor<typeof counterMachine>;
 
     return bench(
       name,
@@ -154,7 +154,7 @@ test('100 events to an actor outside React', async ({ bench }) => {
       },
       () => {
         for (let i = 0; i < 100; i++) {
-          actor!.send({ type: 'INC' });
+          actor.send({ type: 'INC' });
         }
       },
     );

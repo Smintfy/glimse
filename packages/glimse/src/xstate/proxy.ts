@@ -122,7 +122,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
 
   function watch(): void {
     stopWatching?.();
-    stopWatching = shouldWatch() ? registry.onOverride(key!, emitPreviewChange) : undefined;
+    stopWatching = key !== undefined && shouldWatch() ? registry.onOverride(key, emitPreviewChange) : undefined;
   }
 
   function unwatchIfIdle(): void {
@@ -233,7 +233,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     let stopPreview = noop;
 
     const view = createView(target, () => source, 'notified', () => {
-      views!.delete(view);
+      views?.delete(view);
       stopPreview();
     });
 
@@ -435,14 +435,14 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     proxy,
     registration(identity) {
       // Field by field, so a render that keeps the identity makes no strings. No label is the same as an empty one.
-      const previous = latest?.identity;
+      const previous = latest;
 
       if (
-        previous?.machineId === identity.machineId &&
-        previous.instanceId === identity.instanceId &&
-        (previous.label ?? '') === (identity.label ?? '')
+        previous?.identity.machineId === identity.machineId &&
+        previous.identity.instanceId === identity.instanceId &&
+        (previous.identity.label ?? '') === (identity.label ?? '')
       ) {
-        return latest!.registration;
+        return previous.registration;
       }
 
       const registrationKey = toInstanceKey(identity.machineId, identity.instanceId);

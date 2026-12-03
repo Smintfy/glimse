@@ -53,7 +53,7 @@ export function createHandle(
       (listeners ??= new Set()).add(listener);
 
       return () => {
-        listeners!.delete(listener);
+        listeners?.delete(listener);
       };
     },
     normalizeTarget: (leaves) => completeTarget(machine, leaves, leavesOfSnapshot(machine, actor.getSnapshot())),

@@ -45,7 +45,6 @@ export default defineConfig({
     // The suggested tags also render differently: <output> is inline, <fieldset> has a border, and <progress> draws its own bar.
     'jsx-a11y/prefer-tag-over-role': 'off',
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
-    'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
     'typescript/no-unsafe-call': 'off',
@@ -312,6 +311,12 @@ export default defineConfig({
       // Object.prototype.toString trusts Symbol.toStringTag, which an app's object can set. No single property tells the CSS rule types apart.
       files: ['packages/glimse/src/utils/format.ts', 'site/src/components/docs/panel-demo/hover-styles.ts'],
       rules: { '@nkzw/no-instanceof': 'off' },
+    },
+    {
+      // An entry file renders into the #root element of its own index.html.
+      // Without the element, createRoot() throws "Target container is not a DOM element", so a check before it adds nothing.
+      files: ['examples/*/src/main.tsx', 'tests/bundles/src/main*.tsx', 'tests/no-xstate/src/main.tsx'],
+      rules: { 'typescript/no-non-null-assertion': 'off' },
     },
     {
       // The package tells a developer about a problem with a console message that starts with [glimse].

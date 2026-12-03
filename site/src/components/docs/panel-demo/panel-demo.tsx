@@ -140,15 +140,17 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const playable = mounted && state.status !== 'failed' && dock !== null;
 
   useEffect(() => {
-    if (!playable) {
+    const figureElement = figure.current;
+    const frameElement = frame.current;
+    const stageElement = stage.current;
+    const appElement = app.current;
+    const cursorElement = cursor.current;
+
+    if (!playable || !figureElement || !frameElement || !stageElement || !appElement || !cursorElement) {
       return;
     }
     const controller = new AbortController();
     const { signal } = controller;
-    const figureElement = figure.current!;
-    const stageElement = stage.current!;
-    const cursorElement = cursor.current!;
-    const frameElement = frame.current!;
     const panel = () => dock.querySelector('[data-glimse-root]')?.shadowRoot ?? null;
 
     const speed = () => {
@@ -159,7 +161,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
 
     const pointer = createPointer({
       stage: stageElement,
-      app: app.current!,
+      app: appElement,
       cursor: cursorElement,
       panel,
       signal,
@@ -179,7 +181,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     signal.addEventListener('abort', () => shown.disconnect(), { once: true });
 
     // The stage fades out before the new scene mounts and fades in after it, so the reset of the app and the panel does not show.
-    async function remount(): Promise<void> {
+    const remount = async (): Promise<void> => {
       await fadeThrough(
         stageElement,
         clock,
@@ -201,7 +203,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
         },
         speed(),
       );
-    }
+    };
 
     play({
       id,
