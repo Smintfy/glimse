@@ -275,7 +275,7 @@ export function useSelector<TActor extends Pick<AnyActorRef, 'subscribe' | 'getS
   compare?: (a: T, b: T) => boolean,
 ): T {
   const selection = useXStateSelector(actor, selector, compare);
-  useSnapshotCheck(() => actor?.getSnapshot(), actor?.getSnapshot());
+  useSnapshotCheck<unknown>(() => actor?.getSnapshot(), actor?.getSnapshot());
 
   return selection;
 }
@@ -323,6 +323,7 @@ export function useActor<TLogic extends AnyActorLogic>(
 
   // A proxy's getSnapshot doesn't use `this`. useSyncExternalStore calls it often, so it skips the proxy's get trap.
   const getSnapshot = useMemo(
+    // oxlint-disable-next-line typescript/no-unsafe-return -- XState types the snapshot of an AnyActorRef as any.
     (): (() => Snapshot<unknown>) => (isProxy(actorRef) ? actorRef.getSnapshot : () => actorRef.getSnapshot()),
     [actorRef],
   );

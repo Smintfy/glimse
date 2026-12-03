@@ -46,7 +46,6 @@ export default defineConfig({
     'jsx-a11y/prefer-tag-over-role': 'off',
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     'typescript/no-unsafe-call': 'off',
-    'typescript/no-unsafe-return': 'off',
   },
   overrides: [
     {
@@ -279,6 +278,12 @@ export default defineConfig({
       }
     },
     {
+      // A test reads what the page shows. Its helpers parse the JSON text that a test component renders, collect the attributes of the overlay with Object.fromEntries(), or read an AnyActorRef, and each gives any.
+      // The tests read fields of these values and compare them with literals, as the preset lets a test file do with no-unsafe-member-access off.
+      files: ['packages/glimse/test/**'],
+      rules: { 'typescript/no-unsafe-return': 'off' },
+    },
+    {
       files: ['packages/glimse/bench/**'],
       rules: { 'vitest/expect-expect': 'off' }
     },
@@ -326,6 +331,7 @@ export default defineConfig({
         'typescript/no-unsafe-argument': 'off',
         'typescript/no-unsafe-assignment': 'off',
         'typescript/no-unsafe-member-access': 'off',
+        'typescript/no-unsafe-return': 'off',
       },
     },
     {

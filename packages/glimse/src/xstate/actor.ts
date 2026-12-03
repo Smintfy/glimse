@@ -31,5 +31,6 @@ export function isMachineActor(actor: unknown): actor is MachineActor {
 }
 
 export function liveChildren(snapshot: Snapshot<unknown>): ChildActors {
+  // oxlint-disable-next-line typescript/no-unsafe-return -- XState types the children of an AnyMachineSnapshot as any. A machine snapshot holds its child actors by id.
   return isMachineSnapshot(snapshot) ? snapshot.children : EMPTY_CHILDREN;
 }

@@ -153,7 +153,7 @@ export function toJson(value: unknown, space: number | string = 2): string {
         }
 
         if (item instanceof Set) {
-          return [...item];
+          return Array.from<unknown>(item);
         }
 
         return item;
