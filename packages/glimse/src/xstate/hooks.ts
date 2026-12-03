@@ -388,6 +388,7 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     // SAFETY: The proxy stands in for the actor @xstate/react made from the logic, so it has the logic's types.
     const actor = useProxiedActorRef(providedLogic, { ...actorOptions, ...providedOptions }) as Actor<TLogic>;
 
+    // oxlint-disable-next-line react/no-children-prop -- The Provider makes its element as @xstate/react does, with the children in the props.
     return createElement(OriginalProvider, { value: actor, children });
   }
 
