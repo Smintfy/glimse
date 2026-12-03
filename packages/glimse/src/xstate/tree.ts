@@ -79,15 +79,19 @@ export function nodeId(node: AnyStateNode): string {
   return node.path.join('.');
 }
 
-/** Leaf ids of a state value, in the value's order. */
-export function leavesOfValue(machine: AnyStateMachine, value: StateValue | undefined): Array<string> {
+/** Leaf ids of a state value, in the value's order. XState types the value of a machine's snapshot as any. */
+export function leavesOfValue(machine: AnyStateMachine, value: unknown): Array<string> {
   const leaves: Array<string> = [];
 
-  if (value !== undefined && value !== null) {
+  if (isStateValue(value)) {
     collectLeaves(machine.root, value, leaves);
   }
 
   return leaves;
+}
+
+function isStateValue(value: unknown): value is StateValue {
+  return typeof value === 'string' || (typeof value === 'object' && value !== null);
 }
 
 /** A string value names one child by its key. A map names a child per key, with the value below it. */
