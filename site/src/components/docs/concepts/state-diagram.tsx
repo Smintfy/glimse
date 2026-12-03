@@ -255,9 +255,9 @@ export function StateDiagram() {
     const controller = new AbortController();
     const { signal } = controller;
 
-    play(stageElement, cursorElement, clock, setBeat, signal).catch((reason: Error) => {
+    play(stageElement, cursorElement, clock, setBeat, signal).catch((error: Error) => {
       if (!signal.aborted) {
-        console.error(reason);
+        console.error(error);
       }
     });
 

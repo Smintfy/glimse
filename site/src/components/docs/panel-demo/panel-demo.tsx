@@ -214,9 +214,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
       onLoop: () => setLoops((count) => count + 1),
       onError: setError,
       onFailed: () => dispatch({ type: 'fail' }),
-    }).catch((reason: Error) => {
+    }).catch((playError: Error) => {
       if (!signal.aborted) {
-        console.error(reason);
+        console.error(playError);
       }
     });
 

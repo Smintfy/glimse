@@ -128,9 +128,9 @@ export function PreviewTimeline() {
     const controller = new AbortController();
     const { signal } = controller;
 
-    play(lanesElement, setBeat, setAt, clock, signal).catch((reason: Error) => {
+    play(lanesElement, setBeat, setAt, clock, signal).catch((error: Error) => {
       if (!signal.aborted) {
-        console.error(reason);
+        console.error(error);
       }
     });
 

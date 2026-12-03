@@ -84,7 +84,6 @@ export default defineConfig({
     'typescript/restrict-template-expressions': 'off',
     'typescript/unbound-method': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
-    'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-typeof-undefined': 'off',
     'unicorn/prefer-array-index-of': 'off',
