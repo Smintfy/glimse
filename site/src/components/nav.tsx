@@ -29,15 +29,16 @@ import type { NavEntry, NavItem, NavSection, Resource } from '@/site';
 
 const menuId = 'docs-menu';
 
+// With pr-[7px], the chevrons and arrows have the same center as the K key in the search button.
 const itemClassName =
-  'h-7.5 px-3 text-[13px] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
+  'h-7.5 pr-[7px] pl-3 text-[13px] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
 
 function NavGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <SidebarGroup className="py-0">
       <SidebarGroupLabel className="mb-1 h-auto px-3 text-[13px] font-normal text-muted-foreground">{title}</SidebarGroupLabel>
       <SidebarGroupContent>
-        <SidebarMenu className="gap-0.5">{children}</SidebarMenu>
+        <SidebarMenu className="gap-px">{children}</SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
   );
@@ -86,7 +87,7 @@ function Section({ section }: { section: NavSection }) {
         hiddenUntilFound
         className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
       >
-        <SidebarMenuSub className="mt-0.5 mr-0 mb-1 ml-3 translate-x-0 gap-0.5 py-0 pr-0 pl-1">
+        <SidebarMenuSub className="mt-0.5 mr-0 mb-1 ml-3 translate-x-0 gap-px py-0 pr-0 pl-1">
           {section.items.map((item) => (
             <SidebarMenuSubItem key={item.href}>
               <PageLink item={item} />
@@ -125,7 +126,7 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
     <Sidebar id={menuId} className="group-data-[side=left]:border-r-0">
       {/* The bar of the docs shows the logo and the search on small screens. */}
       <SidebarHeader className="gap-4 px-4 pt-9 pb-0 max-md:hidden">
-        <div className="flex items-center justify-between pl-3">
+        <div className="flex items-center justify-between pr-px pl-3">
           <div className="flex items-center gap-2">
             <Link href="/" aria-label="kotick home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
               <Logo className="size-5" />
@@ -140,7 +141,7 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
       <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-6 px-2 pt-4 pb-10 max-md:px-0">
         <SidebarGroup className="py-0">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-0.5">
+            <SidebarMenu className="gap-px">
               {entries.map((entry) =>
                 'items' in entry ? (
                   <Section key={entry.title} section={entry} />

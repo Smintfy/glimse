@@ -152,7 +152,7 @@ export function DocsSearchButton() {
   return (
     <Button
       variant="outline"
-      className="w-full justify-between pr-1.5 pl-3 text-[13px] font-normal text-muted-foreground transition-[box-shadow] duration-150 ease-out hover:bg-background hover:text-muted-foreground [--shadow-hairline:0_0_0_1px_var(--input-strong)] hover:[--shadow-hairline:0_0_0_1px_var(--input-hover)] motion-reduce:transition-none"
+      className="h-7.5 w-full justify-between pr-1 pl-3 text-[13px] font-normal text-muted-foreground transition-[box-shadow] duration-150 ease-out hover:bg-background hover:text-muted-foreground [--shadow-hairline:0_0_0_1px_var(--input-strong)] hover:[--shadow-hairline:0_0_0_1px_var(--input-hover)] motion-reduce:transition-none"
       onClick={openSearch}
     >
       Search...
