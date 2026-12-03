@@ -270,10 +270,10 @@ function Invite() {
         <span className="block h-1.5 w-8 rounded-full bg-background/50" />
       </button>
       {status !== 'closed' && (
-        <div className="absolute inset-0 z-10 grid place-items-center bg-card/60">
-          {/* The panel is wider than the space beside a dialog at the center, so the dialog is narrow. */}
+        <div className="absolute inset-0 z-10 grid place-items-center bg-card/70 backdrop-blur-xs">
+          {/* When the dialog opens, the panel covers the left side of the app. The dialog moves right by half of its width above w-40, so it gets wider only on the right. */}
           {/* Only its padding goes under the panel. */}
-          <div data-demo="dialog" className="grid w-40 gap-3 rounded-xl bg-background p-4 shadow-edge">
+          <div data-demo="dialog" className="grid w-52 translate-x-6 gap-3 rounded-xl bg-background p-4 shadow-edge">
             {status === 'sent' ? (
               <div className="grid justify-items-center gap-3 py-1">
                 <span className="grid size-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">

@@ -23,7 +23,7 @@ export function ThemeSwitcher() {
     <Button variant="ghost" size="icon-sm" onClick={() => setTheme(themes[(index + 1) % themes.length].value)}>
       {themes.map(({ value, label, Icon, shown }, position) => (
         <span key={value} className={shown}>
-          <Icon aria-hidden />
+          <Icon aria-hidden className="size-[15px]" />
           <span className="sr-only">
             Theme: {label}. Switch to {themes[(position + 1) % themes.length].label}.
           </span>

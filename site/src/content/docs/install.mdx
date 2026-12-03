@@ -7,6 +7,20 @@ kotick has an adapter for each kind of machine. `kotick/reducer` is for `useRedu
 
 <PageAdapterTabs />
 
+## Set up with an agent
+
+A coding agent can do the steps on this page for you. Paste this prompt into Claude Code, Cursor, Codex, or another coding agent. The prompt names the adapter that you selected at the top of the page:
+
+<AgentPrompt />
+
+The agent saves the [agent skill](/docs/agent-skill) in your project, installs the package, mounts `<Kotick />`, connects your machines, and writes fixtures for their states. If your app has no machine, the agent lists the components whose state can become a machine, and asks you which ones to change. Later, the saved skill helps the agent write fixtures and convert more reducers.
+
+## Quick start
+
+<Steps>
+
+### Install the package
+
 <InstallTabs reducer="kotick" xstate="kotick xstate @xstate/react">
   <AdapterTab adapter="reducer">
     `kotick/reducer` needs only React. Your app does not need `xstate` or `@xstate/react`.
@@ -19,13 +33,56 @@ kotick has an adapter for each kind of machine. `kotick/reducer` is for `useRedu
 
 Add kotick to `dependencies`, not to `devDependencies`. Your app code imports `kotick/reducer` or `kotick/xstate`, so the production build needs the package.
 
-## Set up with an agent
+### Mount the overlay
 
-A coding agent can do the steps on this page for you. Paste this prompt into Claude Code, Cursor, Codex, or another coding agent. The prompt names the adapter that you selected at the top of the page:
+Mount the overlay once, near the root of the app. Both adapters use the same overlay:
 
-<AgentPrompt />
+```tsx
+import { Kotick } from 'kotick';
 
-The agent saves the [agent skill](/docs/agent-skill) in your project, installs the package, mounts `<Kotick />`, connects your machines, and writes fixtures for their states. If your app has no machine, the agent lists the components whose state can become a machine, and asks you which ones to change. Later, the saved skill helps the agent write fixtures and convert more reducers.
+export function App() {
+  return (
+    <>
+      <Routes />
+      <Kotick />
+    </>
+  );
+}
+```
+
+### Connect your machines
+
+<AdapterTabs>
+  <AdapterTab adapter="reducer">
+    Declare the reducer as a machine with `defineReducerMachine`. Then call `useMachineReducer` instead of `useReducer`:
+
+    ```diff
+    - const [state, dispatch] = useReducer(reducer, { status: 'idle' });
+    + const [state, dispatch] = useMachineReducer(searchMachine, { status: 'idle' });
+    ```
+
+    [Convert a switch reducer](/docs/reducer#convert-a-switch-reducer) shows how to convert a reducer into a machine.
+  </AdapterTab>
+
+  <AdapterTab adapter="xstate">
+    Import the XState hooks from `kotick/xstate` instead of `@xstate/react`:
+
+    ```diff
+    - import { useMachine, useSelector, createActorContext } from '@xstate/react';
+    + import { useMachine, useSelector, createActorContext } from 'kotick/xstate';
+    ```
+
+    The hooks have the same names and signatures as in `@xstate/react`. Actors that you create outside React also need `connect()`, as [Actors outside React](/docs/xstate#actors-outside-react) shows. To find the old imports, add the lint rule in [Prevent imports from @xstate/react](/docs/xstate#prevent-imports-from-xstatereact).
+  </AdapterTab>
+</AdapterTabs>
+
+### Open the panel
+
+Start the dev server, and click the tile in the bottom-right corner, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
+
+If the panel does not list a machine, see [A machine is missing from the panel](/docs/troubleshooting#a-machine-is-missing-from-the-panel). A console message that starts with `[kotick]` tells you about a problem. See [Console warnings](/docs/troubleshooting#console-warnings).
+
+</Steps>
 
 ## Requirements
 
@@ -36,53 +93,6 @@ kotick uses the versions of these packages that your app has:
 | `react`, `react-dom` | 18 or 19 | Both adapters |
 | `xstate` | 5.28 or later | `kotick/xstate` only |
 | `@xstate/react` | 6.1 or later | `kotick/xstate` only |
-
-## Quick start
-
-1. Mount the overlay once, near the root of the app. Both adapters use the same overlay:
-
-   ```tsx
-   import { Kotick } from 'kotick';
-
-   export function App() {
-     return (
-       <>
-         <Routes />
-         <Kotick />
-       </>
-     );
-   }
-   ```
-
-2. Connect your machines through the adapter:
-
-   <AdapterTabs>
-     <AdapterTab adapter="reducer">
-       Declare the reducer as a machine with `defineReducerMachine`. Then call `useMachineReducer` instead of `useReducer`:
-
-       ```diff
-       - const [state, dispatch] = useReducer(reducer, { status: 'idle' });
-       + const [state, dispatch] = useMachineReducer(searchMachine, { status: 'idle' });
-       ```
-
-       [Convert a switch reducer](/docs/reducer#convert-a-switch-reducer) shows how to convert a reducer into a machine.
-     </AdapterTab>
-
-     <AdapterTab adapter="xstate">
-       Import the XState hooks from `kotick/xstate` instead of `@xstate/react`:
-
-       ```diff
-       - import { useMachine, useSelector, createActorContext } from '@xstate/react';
-       + import { useMachine, useSelector, createActorContext } from 'kotick/xstate';
-       ```
-
-       The hooks have the same names and signatures as in `@xstate/react`. Actors that you create outside React also need `connect()`, as [Actors outside React](/docs/xstate#actors-outside-react) shows. To find the old imports, add the lint rule in [Prevent imports from @xstate/react](/docs/xstate#prevent-imports-from-xstatereact).
-     </AdapterTab>
-   </AdapterTabs>
-
-3. Start the dev server, and click the tile in the bottom-right corner, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
-
-If the panel does not list a machine, see [A machine is missing from the panel](/docs/troubleshooting#a-machine-is-missing-from-the-panel). A console message that starts with `[kotick]` tells you about a problem. See [Console warnings](/docs/troubleshooting#console-warnings).
 
 ## Before you deploy
 

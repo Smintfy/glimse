@@ -2,6 +2,7 @@ import kotick from 'kotick/package.json';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { PageAdapterTabsProvider } from '@/components/docs/adapter-tabs';
+import { ReadMore, ReadMoreRest } from '@/components/docs/changelog';
 import { PageActions } from '@/components/page-actions';
 import { Pager } from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
@@ -13,9 +14,13 @@ import type { DocsPage } from '@/site';
 function changelogComponents(page: DocsPage): MDXComponents | undefined {
   const next = page.headings[0]?.text;
 
-  if (page.slug !== 'changelog' || next === undefined || next === kotick.version) return undefined;
+  if (page.slug !== 'changelog') return undefined;
+
+  if (next === undefined || next === kotick.version) return { ReadMore, ReadMoreRest };
 
   return {
+    ReadMore,
+    ReadMoreRest,
     h2: ({ children, ...props }: ComponentProps<'h2'>) => (
       <AnchorHeading as="h2" {...props}>
         {children}

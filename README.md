@@ -1,6 +1,8 @@
 # kotick
 
+<!-- Restore when skills.sh lists Smintfy/kotick:
 [![skills.sh](https://skills.sh/b/Smintfy/kotick)](https://skills.sh/Smintfy/kotick)
+-->
 
 A development overlay that lists every state of every state machine on the page, and previews any of them in place. It has an adapter for `useReducer` machines, `kotick/reducer`, and one for XState v5 machines, `kotick/xstate`.
 
@@ -19,9 +21,13 @@ The docs are at [kotick.smintfy.com](https://kotick.smintfy.com). For installati
 | `tests/no-xstate` | A fixture app with kotick and no XState, for the same check |
 | `scripts` | The test matrix, and the strings that only debug code contains, for `pnpm check:bundles` and the site build |
 
+[packages/kotick/AGENTS.md](packages/kotick/AGENTS.md) maps the source of the package: its entries, its layers, and which layers can import each other. `pnpm lint` enforces the layers.
+
 ## Development
 
-The repository uses pnpm workspaces. The examples use the TypeScript source of the package, so changes show without a build.
+The repository uses pnpm 12 workspaces. Install [pnpm](https://pnpm.io/installation) first. `npm install` does not work here, because `package.json` pins pnpm.
+
+The examples use the TypeScript source of the package, so changes show without a build.
 
 ```bash
 pnpm install
@@ -34,7 +40,7 @@ pnpm install
 | `pnpm dev:next` | Starts the Next.js example on port 3100, and the style watcher |
 | `pnpm dev:site` | Starts the site on port 3200, and the style watcher |
 | `pnpm build` | Builds the package, the examples, and the site |
-| `pnpm test` | Runs `pnpm lint`, then the unit, adapter, and type tests with Vitest, and builds the site |
+| `pnpm test` | Runs `pnpm lint`, checks that the changelog agrees with the version in `packages/kotick/package.json`, runs the unit, adapter, and type tests with Vitest, and builds the site |
 | `pnpm typecheck` | Checks the types of the package, the examples, and the site |
 | `pnpm lint` | Runs oxlint over the repository with the rules in `.oxlintrc.json` |
 | `pnpm test:matrix` | Runs the tests on React 18 and 19, each with the minimum and the latest XState |
@@ -49,3 +55,16 @@ The overlay's components use the classes of `packages/kotick/styles.css`. Lightn
 Tests use the package the way an app does, with no mocks. The rules are in [writing-tests](packages/kotick/.claude/skills/writing-tests/SKILL.md), and `pnpm lint` enforces most of them.
 
 The docs pages of the site are MDX files in `site/src/content/docs`, and `site/src/site.tsx` lists them in the order of the nav. The site build fails when a docs link goes to a page or a heading that does not exist, when a code block has a language that `@pierre/highlights` does not support, or when the build loses the overlay that the demo on the landing page shows.
+
+In the site, build UI from the shadcn components in `site/src/components/ui`. A client component (a file with `'use client'`) can import only types from `@/site`, because `site/src/site.tsx` is server-only. A value import breaks the pages in `next dev`, and `pnpm typecheck` does not find it. Send the value as a prop from a server component.
+
+### Before you open a pull request
+
+No CI runs the tests, so run them from the repository root:
+
+```bash
+pnpm typecheck
+pnpm test
+```
+
+After a change to `packages/kotick/src`, also run `pnpm test:matrix` and `pnpm check:bundles`. After a change to `packages/kotick/tsdown.config.ts` or `packages/kotick/scripts/dev-function.ts`, run `pnpm check:bundles` and `pnpm --filter kotick test:dist`.

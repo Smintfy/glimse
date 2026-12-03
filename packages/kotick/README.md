@@ -1,6 +1,8 @@
 # kotick
 
+<!-- Restore when skills.sh lists Smintfy/kotick:
 [![skills.sh](https://skills.sh/b/Smintfy/kotick)](https://skills.sh/Smintfy/kotick)
+-->
 
 See every state of every state machine on the page, and preview any of them in place.
 
