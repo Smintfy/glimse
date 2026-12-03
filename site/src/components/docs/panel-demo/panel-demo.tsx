@@ -3,6 +3,7 @@
 import { type FigurePage, KotickFigure } from 'kotick/figure';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
+import { BeatCaption } from '@/components/docs/beat-caption';
 import type { Adapter } from '@/content/adapters';
 import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
 import { createGate, play } from './player';
@@ -254,36 +255,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
           </div>
         )}
       </div>
-      {demo.captions !== false && (
-        <>
-          <div className="mt-3 flex items-start gap-3">
-            {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
-            {/* A new caption is a new element, so it fades in from its starting style. */}
-            {/* Two beats with one caption do not fade. */}
-            <p
-              key={demo.beats[beat]?.caption}
-              aria-hidden
-              className="m-0 min-h-12 flex-1 text-xs text-muted-foreground transition-opacity duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 sm:min-h-8"
-            >
-              {demo.beats[beat]?.caption}
-            </p>
-            <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
-              {demo.beats.map((_beat, index) => (
-                // The beats of a demo never change order, and two beats can have one caption.
-                <span
-                  key={index}
-                  className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
-                />
-              ))}
-            </div>
-          </div>
-          <ol className="sr-only">
-            {demo.beats.map((entry) => (
-              <li key={entry.caption}>{entry.caption}</li>
-            ))}
-          </ol>
-        </>
-      )}
+      {demo.captions !== false && <BeatCaption captions={demo.beats.map((entry) => entry.caption)} beat={beat} />}
     </figure>
   );
 }
