@@ -86,7 +86,6 @@ export default defineConfig({
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-typeof-undefined': 'off',
-    'unicorn/prefer-array-index-of': 'off',
     'unicorn/prefer-set-has': 'off',
   },
   overrides: [

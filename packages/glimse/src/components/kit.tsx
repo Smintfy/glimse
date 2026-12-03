@@ -213,6 +213,7 @@ export function moveRowFocus(event: KeyboardEvent<HTMLElement>, selector: string
   }
   const rows = [...event.currentTarget.querySelectorAll<HTMLElement>(selector)];
   event.preventDefault();
+  // oxlint-disable-next-line unicorn/prefer-array-index-of -- indexOf() on these rows takes an HTMLElement, and the event target is an EventTarget.
   const index = rows.findIndex((row) => row === event.target);
   rows[moveIndex(index, rows.length, move)]?.focus();
 }
