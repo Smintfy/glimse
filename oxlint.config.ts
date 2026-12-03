@@ -61,7 +61,6 @@ export default defineConfig({
     'react/no-unescaped-entities': 'off',
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',
-    'typescript/no-meaningless-void-operator': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unnecessary-type-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',

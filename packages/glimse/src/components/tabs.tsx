@@ -46,6 +46,7 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
 
     if (!slide) {
       // The browser takes the place before the transition comes back.
+      // oxlint-disable-next-line typescript/no-meaningless-void-operator -- The read makes the browser lay out the fill, and void marks it as a statement.
       void on.offsetWidth;
       on.style.transition = '';
     }
