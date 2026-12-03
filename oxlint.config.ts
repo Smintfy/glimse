@@ -54,7 +54,6 @@ export default defineConfig({
     'no-console': 'off',
     'no-promise-executor-return': 'off',
     'no-self-compare': 'off',
-    'prefer-const': 'off',
     'prefer-object-has-own': 'off',
     'react/button-has-type': 'off',
     'react/exhaustive-deps': 'off',

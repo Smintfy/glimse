@@ -274,8 +274,6 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     };
   }
 
-  let proxy: MachineActor;
-
   const members = {
     getSnapshot,
     subscribe,
@@ -316,7 +314,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
   // Bound once per method, so `proxy.on === proxy.on` and React dependency arrays stay stable.
   let bound: Map<PropertyKey, BoundMethod> | undefined;
 
-  proxy = new Proxy(actor, {
+  const proxy: MachineActor = new Proxy(actor, {
     get(target, property) {
       if (isMember(property)) {
         return members[property];
