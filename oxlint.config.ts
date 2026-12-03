@@ -337,7 +337,6 @@ export default defineConfig({
     {
       // XState takes the types of a machine from setup({ types: { context: {} as Context } }), as its docs show, and never reads these values.
       // The rule reports each such assertion. The tests, the bench and the machine files of the examples, the docs demos and the bundle check define their machines that way.
-      // Each assertion in these files has a SAFETY comment.
       files: [
         'packages/glimse/test/**',
         'packages/glimse/bench/**',
