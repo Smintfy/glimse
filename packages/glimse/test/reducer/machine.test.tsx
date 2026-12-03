@@ -193,13 +193,13 @@ describe('the reducer of a machine', () => {
 
   // The types reject these values, so they come from JSON, as a message from a server or a stored state does.
   test('returns the same object for an event with an inherited name', () => {
-    const event: DoorEvent = JSON.parse(JSON.stringify({ type: 'toString' }));
+    const event: DoorEvent = JSON.parse('{"type":"toString"}');
 
     expect(door.reducer(closed, event) === closed).toBe(true);
   });
 
   test.each(['constructor', 'locked'])('returns the same object for a state with the undeclared name %s', (status) => {
-    const stored: DoorState = JSON.parse(JSON.stringify({ status }));
+    const stored: DoorState = JSON.parse(`{"status":"${status}"}`);
 
     expect(door.reducer(stored, { type: 'open' }) === stored).toBe(true);
   });
