@@ -48,7 +48,6 @@ export default defineConfig({
     '@nkzw/no-instanceof': 'off',
     'import/no-namespace': 'off',
     'jsx-a11y/no-noninteractive-element-interactions': 'off',
-    'jsx-a11y/no-static-element-interactions': 'off',
     'no-console': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
@@ -125,6 +124,7 @@ export default defineConfig({
       rules: {
         'jsx-a11y/click-events-have-key-events': 'off',
         'jsx-a11y/interactive-supports-focus': 'off',
+        'jsx-a11y/no-static-element-interactions': 'off',
       },
     },
     {
