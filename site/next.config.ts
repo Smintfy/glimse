@@ -17,7 +17,7 @@ const config: NextConfig = {
   async rewrites() {
     return [
       { source: '/index.md', destination: '/md' },
-      { source: '/docs/:slug([a-z-]+)\\.md', destination: '/docs/:slug/md' },
+      { source: String.raw`/docs/:slug([a-z-]+)\.md`, destination: '/docs/:slug/md' },
     ];
   },
   experimental: {

@@ -76,7 +76,7 @@ function atColumn(text: string, node: Nodes): string {
 }
 
 function tableCell(text: string): string {
-  return text.replaceAll(/\s*\n\s*/g, ' ').replaceAll('|', '\\|');
+  return text.replaceAll(/\s*\n\s*/g, ' ').replaceAll('|', String.raw`\|`);
 }
 
 function propsTable(element: JsxElement, source: string): string {
