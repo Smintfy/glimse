@@ -50,7 +50,7 @@ export function mirrorHoverStyles(root: ShadowRoot): void {
   mirrored.add(sheet);
 
   for (let index = sheet.cssRules.length - 1; index >= 0; index--) {
-    const copies = copiesOf(sheet.cssRules[index]!);
+    const copies = copiesOf(sheet.cssRules[index]);
 
     for (const copy of copies.reverse()) {
       sheet.insertRule(copy, index + 1);
