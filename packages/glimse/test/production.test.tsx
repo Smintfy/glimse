@@ -87,8 +87,8 @@ test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or stor
     loaded,
     used: document.body.innerHTML,
     loads,
-    sessionStorage: { ...sessionStorage },
-    localStorage: { ...localStorage },
+    sessionStorage: Object.fromEntries(Object.entries(sessionStorage)),
+    localStorage: Object.fromEntries(Object.entries(localStorage)),
     added: Reflect.ownKeys(globalThis).filter((key) => !globals.includes(key)),
   }).toEqual({
     loaded: '<div><button type="button">off</button></div>',
@@ -158,8 +158,8 @@ test('a reducer machine runs its transitions and effects: no overlay, globals or
     loaded,
     entered,
     left: { shown: document.body.innerHTML, effects },
-    sessionStorage: { ...sessionStorage },
-    localStorage: { ...localStorage },
+    sessionStorage: Object.fromEntries(Object.entries(sessionStorage)),
+    localStorage: Object.fromEntries(Object.entries(localStorage)),
     added: Reflect.ownKeys(globalThis).filter((key) => !globals.includes(key)),
   }).toEqual({
     loaded: '<div><button type="button">off</button></div>',
