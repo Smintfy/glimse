@@ -1,8 +1,8 @@
 import { act } from '@testing-library/react';
 import { connect, defineFixtures, useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { Actor, assign, createMachine, setup, toPromise, waitFor } from 'xstate';
-import type { AnyActorRef, AnyStateMachine, EventFrom, SnapshotFrom } from 'xstate';
+import { assign, createMachine, setup, toPromise, waitFor } from 'xstate';
+import type { Actor, AnyActorRef, AnyStateMachine, EventFrom, SnapshotFrom } from 'xstate';
 import { mount, start } from '../support/app';
 import { errorMessage, uncaught } from '../support/console';
 import { clickLeaf, flush, freshId, preview, release } from '../support/panel';

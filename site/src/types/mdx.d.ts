@@ -1,5 +1,7 @@
 declare module '*.mdx' {
-  const Content: import('mdx/types').MDXContent;
+  import type { MDXContent } from 'mdx/types';
+
+  const Content: MDXContent;
   export default Content;
 
   export const metadata: { title: string; description: string } | undefined;
