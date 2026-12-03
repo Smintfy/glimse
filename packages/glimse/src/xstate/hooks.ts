@@ -194,6 +194,7 @@ function useProxiedActorRef(
       return;
     }
     const actor = committed.actor;
+    // oxlint-disable-next-line react/immutability -- The subscription belongs to the hook. Its effect points it at the actor that the last commit used.
     observed.subscription.actor = actor;
     observed.subscription.afterStop = isStoppedByXState(actor);
   }, [observed]);
@@ -221,6 +222,7 @@ function useProxiedActorRef(
   useIsomorphicLayoutEffect(() => {
     // Before the connections, which read them.
     // A new observer follows the committed actor's previews from here on, before @xstate/react subscribes it.
+    // oxlint-disable-next-line react/immutability -- The hook writes its committed values in the commit phase, as HookState says.
     committed.actor = actor;
     committed.binding = binding;
     committed.view = view;

@@ -34,6 +34,7 @@ export function useHost(target: Element | ShadowRoot | undefined): OverlayHost |
   const css = overlayStyles();
   useIsomorphicLayoutEffect(() => {
     if (host && host.style.textContent !== css) {
+      // oxlint-disable-next-line react/immutability -- The host's <style> is a DOM node. The effect writes the new CSS into it.
       host.style.textContent = css;
     }
   }, [host, css]);

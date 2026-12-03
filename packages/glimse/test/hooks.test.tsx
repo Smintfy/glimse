@@ -56,6 +56,7 @@ function useCommits<T>(commits: Commits<T>, value: T): void {
   React.useLayoutEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
+      // oxlint-disable-next-line react/immutability -- useCommits counts the commits into the object that the test reads.
       commits.mounts += 1;
     }
 

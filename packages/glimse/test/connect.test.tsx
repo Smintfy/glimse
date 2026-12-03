@@ -276,6 +276,7 @@ describe('an actor that a hook runs', () => {
   type Actors = { hook: AnyActorRef; real: AnyActorRef };
 
   function Toggle({ machine, hook }: { machine: ToggleMachine; hook: Hook }) {
+    // oxlint-disable-next-line react/immutability -- The component gives the hook's actor to the test.
     hook.actor = useMachine(machine, { systemId: SYSTEM_ID })[2];
 
     return null;

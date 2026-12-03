@@ -111,6 +111,7 @@ type Hand = { actorRef?: AnyActorRef };
 
 function Form({ machine, hand }: { machine: FormMachine; hand: Hand }) {
   const actorRef = useActorRef(machine);
+  // oxlint-disable-next-line react/immutability -- The form gives its actor to the test. These tests check what keeps the actor alive, so no effect closure holds it.
   hand.actorRef = actorRef;
   const value = useSelector(actorRef, (snapshot) => snapshot.value);
 

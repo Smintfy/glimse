@@ -110,6 +110,7 @@ export function useMachineReducer<
       let known = results.get(current);
 
       if (!known) {
+        // oxlint-disable-next-line react/immutability -- The step keeps its results in a cache that its memo owns, as the comment above it says.
         results.set(current, (known = new Map()));
       }
       let result = known.get(event);
