@@ -3,7 +3,7 @@ import type { UserConfig } from 'tsdown';
 import { devFunction } from './scripts/dev-function.ts';
 
 // glimse/reducer is three files, and no package export names the two inner files.
-const INNER = ['./reducer-machine', './reducer-hook'];
+const INNER = new Set(['./reducer-machine', './reducer-hook']);
 
 const common: UserConfig = {
   platform: 'neutral',
@@ -13,7 +13,7 @@ const common: UserConfig = {
     // The docs site and the tests import glimse/figure from the workspace. It is no entry, so no build or publish has it.
     // Each build writes the exports of package.json again, and without this function it removes the figure.
     customExports: (exports, { isPublish }) => {
-      const entries = Object.fromEntries(Object.entries(exports).filter(([path]) => !INNER.includes(path)));
+      const entries = Object.fromEntries(Object.entries(exports).filter(([path]) => !INNER.has(path)));
 
       return isPublish ? entries : { ...entries, './figure': './src/figure.tsx' };
     },
