@@ -22,8 +22,11 @@ export default defineConfig({
     '.pi/**',
     '.roo/**',
     '.windsurf/**',
+    'lint/anti-slop/**',
   ],
+  jsPlugins: [{ name: 'anti-slop', specifier: './lint/anti-slop/index.ts' }],
   rules: {
+    'anti-slop/require-safety-comment-for-type-assertion': 'error',
     'import/no-cycle': 'error',
     // A comment states its reason itself. It does not cite the MVP plan, because the plan will be deleted.
     // The terms are the term of the preset, the section sign, the file name of the plan, and the ids of its goals, requirements and decisions.
