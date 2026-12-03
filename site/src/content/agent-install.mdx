@@ -24,6 +24,8 @@ The prompt of the user can name an adapter, `kotick/reducer` or `kotick/xstate`.
 
 Install `kotick` with the package manager of the project. Put it in `dependencies`, not `devDependencies`, because the production build imports the adapters. For `kotick/xstate`, the app also needs `xstate` and `@xstate/react`, so install the ones that it does not have. If the app has no machine, install only `kotick` in this step.
 
+If the app has `xstate` before 5.28 or `@xstate/react` before 6.1, npm stops the install with `ERESOLVE`, also for `kotick/reducer`. Then install that package in the same command as `kotick`, with the range `^5.28.0` or `^6.1.0`. An example is `npm install kotick @xstate/react@^6.1.0`. If the major version changes, ask the user first.
+
 ## 4. Mount the overlay
 
 Mount `<Kotick />` once, in a component that stays mounted when the page changes. In a Vite or other single-page app, put it in the root component, after the routes. In Next.js, do the steps in <SkillSection name="Next.js" /> in the skill. Do not give it the `fixtures` prop yet, because step 6 adds it.
@@ -65,6 +67,7 @@ Tell the user only what you did and checked. If a step failed, tell the user whi
 - Each step of <SkillSection name="Verify" /> that you could not do, such as reading the console.
 - Each side effect, such as a toast, that stays in an event handler. It runs during a preview, because kotick blocks only the event.
 - Each difference that stays after <SkillSection name="Check a changed component" /> in the skill. An example is an input that now ignores text during a submit.
+- Each `useReducer` that is a candidate for a machine, as <SkillSection name="Select the adapter" /> in the skill tells you. Ask the user which ones to change into machines.
 
 If the prompt also asks for a task, such as a fixture for a state, do the task with the skill.
 
@@ -73,7 +76,7 @@ If the prompt also asks for a task, such as a fixture for a state, do the task w
 kotick shows only machines, so the panel lists no machine in an app without one. Set up kotick, and then offer to change the UI state of the app into machines:
 
 1. Do the steps in <SkillSection name="Verify" /> in the skill. The list of machine ids is empty.
-2. Find the components that keep a flow in their state. A flow is a set of `useState` values that together tell which step or status the UI shows, such as `step`, `isLoading`, `error`, and `isSubmitted`. Often a `useEffect` changes them after async work. Good candidates are a form that submits, a wizard, a dialog with steps, and a request with loading, error, and success states. A single toggle, the text of an input, and server data are not flows. Do not replace a global store, such as Redux or Zustand, unless the user asks.
-3. Stop, and answer the user. Tell the user that kotick is installed and mounted, and that the panel lists no machine because the app has none. Then list the candidates. For each candidate, give the file, the states of its machine, and the `useState` values and effects that the machine replaces. Ask which components to change into machines. If no component has a flow, tell the user that kotick has nothing to show yet.
-4. When the user answers, change each component that the user selected into a machine of the adapter from step 2. For `kotick/reducer`, do the steps in <SkillSection name="Convert useState values" /> in the skill. For `kotick/xstate`, install `xstate` and `@xstate/react` if the app does not have them, and do the steps in <SkillSection name="Write an XState machine" /> in the skill.
+2. Find the components that keep a flow in their state. A flow is a set of `useState` values that together tell which step or status the UI shows, such as `step`, `isLoading`, `error`, and `isSubmitted`. The flags of a `useReducer` state can also be a flow. Often a `useEffect`, or a function of a context provider, changes them after async work. Good candidates are a form that submits, a wizard, a dialog with steps, and a request with loading, error, and success states. A single toggle, the text of an input, and server data are not flows. Do not replace a global store, such as Redux or Zustand, unless the user asks.
+3. Stop, and answer the user. Tell the user that kotick is installed and mounted, and that the panel lists no machine because the app has none. Then list the candidates. For each candidate, give the file and the states of its machine. Also give the `useState` values or reducer flags, and the effects, that the machine replaces. Ask which components to change into machines. If no component has a flow, tell the user that kotick has nothing to show yet.
+4. When the user answers, change each component that the user selected into a machine of the adapter from step 2. For `kotick/reducer`, do the steps in <SkillSection name="Convert useState values" /> in the skill. For a `useReducer` candidate, do the steps in <SkillSection name="Convert a switch reducer" /> in place of them. For `kotick/xstate`, install `xstate` and `@xstate/react` if the app does not have them, and do the steps in <SkillSection name="Write an XState machine" /> in the skill.
 5. Do steps 6 to 8.

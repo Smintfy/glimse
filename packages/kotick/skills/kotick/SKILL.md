@@ -17,6 +17,8 @@ An app can use both adapters. In a production build, `<Kotick />` renders nothin
 
 Use only the API in this file. Do not guess the API of kotick from XState or other libraries. The examples import from `src` through the `@/` alias. Use the import style of the project.
 
+In a project without TypeScript, leave out the type arguments, `satisfies`, the interfaces, the type annotations, and the `type` imports. Keep the empty first call of `defineReducerMachine()({ … })`.
+
 To set up kotick in a project that does not have it, do the steps at https://kotick.smintfy.com/install.md. If the installed kotick package has an API that this skill does not show, run `npx skills add Smintfy/kotick -y` to install the latest version of this skill.
 
 ## Select the adapter
@@ -25,6 +27,7 @@ Connect each machine of the app with the adapter of its kind:
 
 - If the app uses `xstate` 5.28 or later with `@xstate/react` 6.1 or later, connect its machines with `kotick/xstate`.
 - If a component keeps a union of states in `useReducer`, with one key that holds the name of the state, connect it with `kotick/reducer`.
+- A `useReducer` state can have no key that holds the name of the state, such as a state with the flags `isLoading` and `error`. It is not a machine, but it is a candidate for a machine. Tell the user about it, and change it only when the user agrees.
 - XState v4, Zustand, Redux, and other state libraries do not work. kotick needs a machine that declares its states.
 
 Write a new machine with the adapter that the user named. If the user named no adapter, use the adapter that the app already uses, or `kotick/reducer` if the app has no machine, because it needs no other package. Do not change a machine into the other kind unless the user asks.
@@ -39,7 +42,7 @@ Use this section for `kotick/reducer`.
 
 A `switch` reducer has one branch for each event. A machine has one handler for each state and event.
 
-1. Make the state a union with one key that holds the name of the state. That key is the `discriminant`.
+1. Make the state a union with one key that holds the name of the state. That key is the `discriminant`. If the state has flags, such as `isLoading` and `error`, make one state for each status that the flags show.
 2. For each branch of the `switch`, write a handler under each state in which the event is valid. Leave the handler out of the other states, and they ignore the event.
 3. Move each `useEffect` that depends on the name of the state to the `effect` of that state. Change `dispatch` to `send`, and read props and hook values through `input()`.
 4. Change `useReducer(reducer, initial)` to `useMachineReducer(machine, initial)`.
@@ -121,11 +124,13 @@ Follow these rules:
 - `states` has one entry for each state name, and no other key. The discriminant has a string literal value in each member of the union.
 - A handler gets `(state, event)` and returns the next state. It is pure, and it gets no input. A state ignores each event that it does not list, and a handler that returns `state` ignores its event.
 - An `effect` gets `(state, send, input)`, and can return a cleanup. It starts after the commit that enters its state. Its cleanup runs after the commit that leaves the state, and when the component unmounts. After the cleanup, `send` does nothing, but other callbacks still run, so check `controller.signal.aborted` before you call them. StrictMode starts the effect, runs its cleanup, and starts it again, so cancel a request in the cleanup, and ignore the rejection that the cancel causes. The `loading` effect above does these things with `AbortController`.
+- A handler that returns a new object with the same state name does not start the effect again. The effect keeps the `state` object that it started with, so it does not get the new values.
 - `input()` returns the newest input that the component gave the hook. A new input does not restart an effect.
-- Send the result of async work with `send` from an `effect`. Do not `await` in an event handler and then `dispatch` the result, and do not `dispatch` it from a component `useEffect`. During a preview, kotick blocks `dispatch` and does not replay the events, so the machine stays in the loading state.
+- Send the result of async work with `send` from an `effect`. Do not `await` in an event handler or in a function of a context provider and then `dispatch` the result. Do not `dispatch` the result from a component `useEffect`. During a preview, kotick blocks `dispatch` and does not replay the events, so the machine stays in the loading state.
 - Call `useMachineReducer` in place of `useReducer`. Do not give `machine.reducer` to `useReducer`. Then no effect runs, and the panel does not list the component.
 - Call `useMachineReducer` only in client components. Server code can import the machine file and call `machine.reducer`.
 - Start a side effect that belongs to a state, such as a toast after a submit, in the `effect` of that state, not in an event handler. During a preview, kotick blocks the event, but the rest of the event handler runs. An `effect` does not run during a preview. If a side effect must stay in an event handler, tell the user.
+- A side effect can belong to one transition, such as a toast only when the user completes a step. A reducer machine has no action for a transition. If no other transition enters the target state, start the side effect in the `effect` of that state. If not, keep it in the event handler, and tell the user.
 
 ### Convert useState values
 
@@ -192,6 +197,8 @@ Use this section for `kotick/xstate`.
    ],
    ```
 
+   If the project uses another linter, add the rule of that linter that blocks an import by name. If the project has no linter, or its linter has no such rule, do not add a linter. Tell the user that no rule blocks new imports from `@xstate/react`.
+
 The hooks and `createActorContext` take one more option, `debug`, and `connect()` takes the same object as its second argument. `debug: { label }` names an instance in the panel. `debug: { id }` replaces the machine id. `debug: { disabled: true }` keeps the actor out of kotick.
 
 ### Write an XState machine
@@ -203,7 +210,7 @@ A component that keeps a flow in `useState` values becomes an XState v5 machine 
 3. Start async work with an invoked `fromPromise` actor in the state that waits for it, not in a `useEffect`. During a preview, kotick does not start invoked actors, so the previewed state stays on the page.
 4. In the component, replace the `useState` calls with `useMachine` from `kotick/xstate`, and change each setter call to a `send` of an event.
 5. A value that does not depend on the state can stay in `useState`, such as a flag of an animation.
-6. Start a side effect that belongs to a state, such as a toast after a submit, in an entry action of that state, not in an event handler. During a preview, kotick blocks the event, but the rest of the event handler runs. If a side effect must stay in an event handler, tell the user.
+6. Start a side effect that belongs to a state, such as a toast after a submit, in an entry action of that state, not in an event handler. A side effect can belong to one transition, such as a toast only when the user completes a step. Start it in the `actions` of that transition. During a preview, kotick blocks the event, but the rest of the event handler runs. If a side effect must stay in an event handler, tell the user.
 
 ### Write fixtures for XState machines
 
@@ -229,7 +236,7 @@ export default fixtures;
 
 ## Load the fixtures
 
-A fixture gives data to a state that the user has not visited yet, such as an error. Without a recording or a fixture, a reducer machine cannot preview the state, and an XState machine uses the live context and logs a warning.
+A fixture gives data to a state that the user has not visited yet, such as an error. Without a recording or a fixture, a reducer machine cannot preview the state, and an XState machine uses the live context and logs a warning. When a state has a recording and a fixture, a preview uses the recording. To preview the fixture, select **Fixture** in the **Context source** menu of the **Context** tab. kotick keeps the recordings in the `sessionStorage` of the tab, so they stay after a reload until the tab closes.
 
 Put the fixture sets of all machines in an array, in a file of their own, and make the array the default export. Give the array a name, because some lint configs, such as `eslint-config-next`, do not allow an anonymous default export. [Write fixtures for reducer machines](#write-fixtures-for-reducer-machines) and [Write fixtures for XState machines](#write-fixtures-for-xstate-machines) show the sets.
 
@@ -289,7 +296,7 @@ Call `useMachineReducer`, the hooks of `kotick/xstate`, and `createActorContext(
 
 ## Verify
 
-1. Run the type check of the project. It checks the machine definitions, the `input` of the hook, and the keys and values of the fixtures.
+1. Run the type check of the project. It checks the machine definitions, the `input` of the hook, and the keys and values of the fixtures. A project without TypeScript has no type check. In such a project, step 4 shows a `[kotick]` message for each fixture with an incorrect key or discriminant. On the page of each machine, the states without a fixture match `[data-leaf]:not(:has([data-kind="fixture"]))`.
 2. If you can control a browser, open the app in development, and run this in the page. The result is the list of machine ids, such as `['search']`. Each machine must be in it.
 
    ```js
@@ -306,7 +313,7 @@ Call `useMachineReducer`, the hooks of `kotick/xstate`, and `createActorContext(
 
    The closed overlay is a tile, and the click opens its toolbar and the panel on the machine list. The overlay keeps its state in `localStorage` under `kotick:ui`: the open toolbar, a hidden panel, and the machine whose page the panel shows. So the click can close the toolbar, and the panel can open on a machine page, which has no list. To start with the closed tile, remove that key and reload the page.
 3. If you changed a component into a machine, do the steps in [Check a changed component](#check-a-changed-component).
-4. Read the browser console. kotick writes nothing when it works. Each message that starts with `[kotick]` tells you about a problem. If you cannot read the console, tell the user that you did not check it.
+4. Read the browser console after each page load and after each preview. Some browser tools show only the newest messages, and they do not show the messages of the steps before. kotick writes nothing when it works. Each message that starts with `[kotick]` tells you about a problem. If you cannot read the console, tell the user that you did not check it.
 
 | Message starts with | Fix |
 |---|---|
@@ -355,7 +362,8 @@ To check a preview, drive the panel from a script in the page. These selectors a
 | `[role="tab"]` | A tab of a machine page. `data-tab` is `states`, `context`, or `events`. Click a tab to show it. The shown tab has `aria-selected="true"`. The parts of the other tabs stay in the shadow root, so the selectors below work on each tab. |
 | `[data-leaf]` | A state of the shown machine, on the **States** tab. `data-leaf` holds the leaf id, such as `payment.error`. Click it to preview the state, and click it again to release the preview. A previewed state has `aria-selected="true"`. A state that has no data for a preview has `aria-disabled="true"`, and a click on it does nothing. |
 | `[data-leaf] [data-kind]` | The data of a state. `data-kind` is `recorded`, `fixture`, or `none`. A state with a recording and a fixture has one element for each. |
-| `[data-testid="kotick-json"]` | The context of the shown state, on the **Context** tab. |
+| `select[aria-label="Context source"]` | The source of the context of a preview, on the **Context** tab: `recorded`, `fixture`, or `live`. It is in the shadow root only when more than one source has data. To change the source, set `value`, and dispatch a `change` event. |
+| `[data-testid="kotick-json"]` | The context of the shown state, on the **Context** tab. Its text is not JSON. Each row is `key: value`, and an object at level 3 or lower shows only `{…}`. |
 | `[data-part="log-entry"]` | A row of the blocked events, on the **Events** tab. These are the events that the UI sent during a preview. |
 
 During a preview, read the page to check that it shows the state. Then release the preview, so that the app shows the real state again. The panel can be over the part of the page that you read or click. To move it out of the way, click `button[aria-label="Machines"]`, which hides the panel and keeps the preview.
