@@ -62,7 +62,6 @@ export default defineConfig({
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-meaningless-void-operator': 'off',
-    'typescript/no-misused-promises': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unnecessary-type-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',

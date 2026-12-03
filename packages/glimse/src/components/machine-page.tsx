@@ -322,7 +322,7 @@ export function MachinePage(props: MachinePageProps) {
               registry.preview(key, { leaves: [...override.requested], source });
             }
           }}
-          onCopy={copy}
+          onCopy={(action) => void copy(action)}
         />,
       )}
       {panel(
