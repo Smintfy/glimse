@@ -7,8 +7,11 @@ import { products, type Product } from '@/lib/products.ts';
 export function searchProducts(query: string, signal: AbortSignal, offline: boolean): Promise<Product[]> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      if (offline) reject(new Error('Connection lost'));
-      else resolve(products.filter((product) => product.name.toLowerCase().includes(query.trim().toLowerCase())));
+      if (offline) {
+        reject(new Error('Connection lost'));
+      } else {
+        resolve(products.filter((product) => product.name.toLowerCase().includes(query.trim().toLowerCase())));
+      }
     }, 600);
 
     signal.addEventListener('abort', () => {

@@ -13,7 +13,9 @@ const collapseLineThreshold = 15;
 type FencedCode = { className?: string; children: string };
 
 function readCode(children: ReactNode) {
-  if (!isValidElement<FencedCode>(children)) throw new Error('A <pre> in the docs is not a fenced code block.');
+  if (!isValidElement<FencedCode>(children)) {
+    throw new Error('A <pre> in the docs is not a fenced code block.');
+  }
 
   const { className = '', children: text } = children.props;
   const lang = /language-(\S+)/.exec(className)?.[1] ?? 'plain';

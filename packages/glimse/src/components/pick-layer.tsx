@@ -59,11 +59,15 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
   useEffect(() => setSaid(KEYS_HINT), []);
 
   const onKey = useLatest((event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
 
     if (event.key === 'Escape') {
       // A full-text tip closes first, as a tooltip does. Its listener starts after this one when the pick opened the panel.
-      if (host.shadow.querySelector('[data-part="full-text"]')) return;
+      if (host.shadow.querySelector('[data-part="full-text"]')) {
+        return;
+      }
       // Before the overlay's own Esc, which releases the previews.
       event.preventDefault();
       onEnd('escape');
@@ -75,10 +79,14 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
     const layer = layerRef.current;
 
     // The panel and the text fields keep their own keys.
-    if ((step === undefined && event.key !== 'Enter') || !layer || keepsKeys(event)) return;
+    if ((step === undefined && event.key !== 'Enter') || !layer || keepsKeys(event)) {
+      return;
+    }
 
     if (step === undefined) {
-      if (!hit) return;
+      if (!hit) {
+        return;
+      }
       event.preventDefault();
       onPick(hit.entry, hit.nodes);
 
@@ -113,7 +121,9 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
 
   const framed = hit !== undefined;
   useEffect(() => {
-    if (!framed) return;
+    if (!framed) {
+      return;
+    }
     const follow = (): void => setHit((current) => current && { ...current, frame: frameOf(current.nodes(), layerRef.current) });
     window.addEventListener('scroll', follow, { capture: true, passive: true });
     window.addEventListener('resize', follow);
@@ -129,10 +139,14 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
 
     for (const element of layer.ownerDocument.elementsFromPoint(event.clientX, event.clientY)) {
       // The page sees the layer as the host of the overlay.
-      if (host.host.contains(element)) continue;
+      if (host.host.contains(element)) {
+        continue;
+      }
       const found = findOwner(element, find);
 
-      if (found) return { entry: found.owner, nodes: found.nodes, frame: frameOf(found.nodes(), layer) };
+      if (found) {
+        return { entry: found.owner, nodes: found.nodes, frame: frameOf(found.nodes(), layer) };
+      }
     }
 
     return undefined;
@@ -149,8 +163,11 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       onClick={(event) => {
         const found = hitAt(event);
 
-        if (found) onPick(found.entry, found.nodes);
-        else onEnd('miss');
+        if (found) {
+          onPick(found.entry, found.nodes);
+        } else {
+          onEnd('miss');
+        }
       }}
     >
       {hit?.frame && (
@@ -183,13 +200,19 @@ function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string
   const owners: Owner<InstanceEntry>[] = [];
 
   for (const element of doc.body.querySelectorAll('*')) {
-    if (overlayHost.contains(element)) continue;
+    if (overlayHost.contains(element)) {
+      continue;
+    }
     const found = findOwner(element, find);
 
-    if (!found || seen.has(found.owner.key)) continue;
+    if (!found || seen.has(found.owner.key)) {
+      continue;
+    }
     seen.add(found.owner.key);
 
-    if (boxOf(found.nodes())) owners.push(found);
+    if (boxOf(found.nodes())) {
+      owners.push(found);
+    }
   }
 
   return owners;
@@ -198,7 +221,9 @@ function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string
 function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | undefined {
   const box = boxOf(nodes);
 
-  if (!box || !layer) return undefined;
+  if (!box || !layer) {
+    return undefined;
+  }
   const area = layer.getBoundingClientRect();
   const scale = scaleOf(layer);
   const gap = FRAME_GAP * scale;
@@ -207,7 +232,9 @@ function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | 
   const width = (Math.min(box.right + gap, area.right) - area.left) / scale - left;
   const height = (Math.min(box.bottom + gap, area.bottom) - area.top) / scale - top;
 
-  if (width <= 0 || height <= 0) return undefined;
+  if (width <= 0 || height <= 0) {
+    return undefined;
+  }
   const room = area.height / scale - top - height;
   const side = top >= NAME_SPACE ? 'above' : room >= NAME_SPACE ? 'below' : 'inside';
 

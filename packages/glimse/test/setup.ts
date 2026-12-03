@@ -7,7 +7,9 @@ configure({ reactStrictMode: true });
 recordPointerCapture();
 
 function recordPointerCapture(): void {
-  if (typeof Element === 'undefined') return;
+  if (typeof Element === 'undefined') {
+    return;
+  }
   const captured = new WeakMap<Element, Set<number>>();
 
   const idsOf = (element: Element): Set<number> => {
@@ -32,7 +34,9 @@ function recordPointerCapture(): void {
 
 beforeEach(() => {
   // Server tests have no page.
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') {
+    return;
+  }
   localStorage.clear();
   sessionStorage.clear();
   window.history.replaceState(null, '', '/');
@@ -49,5 +53,7 @@ afterEach(() => {
  * Without it, the page writes them 500 ms after a visit, which can be during the next test.
  */
 function writePendingRecordings(): void {
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('pagehide'));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('pagehide'));
+  }
 }

@@ -15,10 +15,14 @@ const DEFAULT_MACHINE_ID = '(machine)';
 const fallbackIds = new WeakMap<AnyStateMachine, string>();
 
 export function resolveMachineId(machine: AnyStateMachine, debugId?: string): string {
-  if (isId(debugId)) return debugId;
+  if (isId(debugId)) {
+    return debugId;
+  }
 
   // A JavaScript app can give a machine an id that is not a string.
-  if (isId(machine.id) && machine.id !== DEFAULT_MACHINE_ID) return machine.id;
+  if (isId(machine.id) && machine.id !== DEFAULT_MACHINE_ID) {
+    return machine.id;
+  }
 
   return fallbackMachineId(machine);
 }
@@ -59,7 +63,9 @@ export function warnFallbackId(id: string): void {
 function signature(node: AnyStateNode): string {
   const children = childNodes(node).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
-  if (children.length === 0) return node.type;
+  if (children.length === 0) {
+    return node.type;
+  }
 
   return `${node.type}{${children.map((child) => `${JSON.stringify(child.key)}:${signature(child)}`).join(',')}}`;
 }

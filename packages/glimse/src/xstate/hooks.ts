@@ -100,7 +100,9 @@ function ensureConnection<T extends object>(
   key: T | undefined,
   connect: (key: T) => () => void,
 ): void {
-  if (slot.current?.key === key) return;
+  if (slot.current?.key === key) {
+    return;
+  }
   slot.current?.disconnect();
   slot.current = key === undefined ? undefined : { key, disconnect: connect(key) };
 }
@@ -123,7 +125,9 @@ function useConnection<T extends object>(
 
     return () => {
       // A newer key's connection, made in this commit's layout phase, stays.
-      if (slot.current === undefined || slot.current.key !== key) return;
+      if (slot.current === undefined || slot.current.key !== key) {
+        return;
+      }
       slot.current.disconnect();
       slot.current = undefined;
     };
@@ -134,14 +138,18 @@ function listen(committed: HookState['committed'], { binding, view }: Listening)
   const stop = binding.onPreviewChange(view.showCurrent);
 
   // XState repeats a finished or failed actor's ending when @xstate/react restarts it, but tells a stopped one nothing.
-  if (view.owes()) view.showCurrent();
+  if (view.owes()) {
+    view.showCurrent();
+  }
 
   return () => {
     stop();
 
     // The hook no longer previews the actor (debug.disabled).
     // When a new actor replaced this one in the same render, @xstate/react subscribes the committed view to it.
-    if (committed.binding === undefined) (committed.view ?? view).detach(binding);
+    if (committed.binding === undefined) {
+      (committed.view ?? view).detach(binding);
+    }
   };
 }
 
@@ -164,7 +172,9 @@ function useProxiedActorRef(
   const registry = useScopedRegistry();
 
   const observed = useMemo(() => {
-    if (!observer) return undefined;
+    if (!observer) {
+      return undefined;
+    }
     // Each view has its own subscription, so a render that React throws away can't move the committed one.
     const subscription: ObserverSubscription = {};
 
@@ -186,7 +196,9 @@ function useProxiedActorRef(
   // Runs right before @xstate/react's effect that subscribes the observer, whenever that one runs, and reads the actor
   // that one's closure holds: the one committed last. @xstate/react resets the status when it restarts a stopped actor.
   useEffect(() => {
-    if (!observed) return;
+    if (!observed) {
+      return;
+    }
     const actor = committed.actor;
     observed.subscription.actor = actor;
     observed.subscription.afterStop = isStoppedByXState(actor);
@@ -224,7 +236,9 @@ function useProxiedActorRef(
 
     // An Activity reveal runs this layout effect again before @xstate/react restarts the actor.
     // With a new actor, settle() moves the memory to it before the replaced actor tells the observer more.
-    if (!listening) view?.settle();
+    if (!listening) {
+      view?.settle();
+    }
     // @xstate/react starts the actor in a passive effect, after this layout effect.
     // So the registry records the first rendered snapshot and every snapshot that start() goes through.
     ensureConnection(hook.registration, registration, connectRegistration);
@@ -239,7 +253,9 @@ function createStore() {
   const listeners = new Set<() => void>();
 
   const emit = (): void => {
-    for (const listener of Array.from(listeners)) listener();
+    for (const listener of Array.from(listeners)) {
+      listener();
+    }
   };
 
   return {
@@ -314,7 +330,9 @@ export function useActor<TLogic extends AnyActorLogic>(
   const snapshot = useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
   useSnapshotCheck(getSnapshot, snapshot);
 
-  if (snapshot.status === 'error') throw snapshot.error;
+  if (snapshot.status === 'error') {
+    throw snapshot.error;
+  }
 
   // SAFETY: The proxy stands in for the actor @xstate/react made from `logic`, so it and its snapshots have the logic's
   // types.

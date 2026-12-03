@@ -28,7 +28,9 @@ const HOLDER = '[data-full], [data-leaf], [data-group], [data-part="node"], summ
 
 /** The element with the `data-full` mark in the part that holds `target`. */
 function markOf(target: EventTarget | null): HTMLElement | undefined {
-  if (!isElement(target)) return undefined;
+  if (!isElement(target)) {
+    return undefined;
+  }
   const holder = target.closest<HTMLElement>(HOLDER);
 
   return (holder?.matches('[data-full]') ? holder : holder?.querySelector<HTMLElement>('[data-full]')) ?? undefined;
@@ -49,10 +51,14 @@ export function useFullText() {
   const shown = full !== undefined;
   // Esc closes the full text that shows, and the overlay gets no Esc for it, which would release the previews.
   useEffect(() => {
-    if (!shown) return;
+    if (!shown) {
+      return;
+    }
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (event.key !== 'Escape' || event.defaultPrevented) {
+        return;
+      }
       event.preventDefault();
       hovered.current = undefined;
       setFull(undefined);
@@ -96,15 +102,20 @@ export function useFullText() {
       maxWidth: width - INSET - left,
     };
 
-    if (wait === 0) setFull(next);
-    else timer.current = setTimeout(() => setFull(next), wait);
+    if (wait === 0) {
+      setFull(next);
+    } else {
+      timer.current = setTimeout(() => setFull(next), wait);
+    }
   }
 
   const handlers = {
     onPointerOver(event: PointerEvent<HTMLElement>): void {
       const mark = markOf(event.target);
 
-      if (mark === hovered.current || event.pointerType === 'touch') return;
+      if (mark === hovered.current || event.pointerType === 'touch') {
+        return;
+      }
       hovered.current = mark;
       setFull(undefined);
       show(event.currentTarget, mark, REST_MS);
@@ -114,7 +125,9 @@ export function useFullText() {
     // The row moves under the tip when its area scrolls.
     onScrollCapture: hide,
     onFocus(event: FocusEvent<HTMLElement>): void {
-      if (hasKeyboardFocus(event.target)) show(event.currentTarget, markOf(event.target), 0);
+      if (hasKeyboardFocus(event.target)) {
+        show(event.currentTarget, markOf(event.target), 0);
+      }
     },
     onBlur: hide,
   };

@@ -230,7 +230,9 @@ describe('with several recordings that hold a leaf', () => {
     await mount(<Checkout machine={machine} />);
 
     // Steps 1 to 5: idle + standard, error + standard, error + express, error + standard again, idle + standard.
-    for (const name of ['Start', 'Fail', 'Express', 'Standard', 'Retry']) await press(name);
+    for (const name of ['Start', 'Fail', 'Express', 'Standard', 'Retry']) {
+      await press(name);
+    }
 
     const previews = [];
 
@@ -445,7 +447,9 @@ describe('with more than 50 configurations', () => {
     sessionStorage.setItem(recordedKey(machine.id), JSON.stringify({ v: 1, entries }));
     await mount(<Controls machine={machine} events={{ Next: { type: 'NEXT' } }} />);
 
-    for (let index = 0; index < nexts; index++) clickInSameTask('Next');
+    for (let index = 0; index < nexts; index++) {
+      clickInSameTask('Next');
+    }
     await flush();
     await show(machine.id);
     const marked = marks();
@@ -686,16 +690,22 @@ describe('at the storage limits', () => {
 
     // No write can come between these clicks and the pagehide.
     // So the one warning counts all 6 recordings of the second machine.
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'first');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'first');
+    }
 
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'second');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'second');
+    }
     hidePage();
     const shared = { first: storedLeaves(first.id), second: storedLeaves(second.id) };
 
     // A Date keeps every configuration of the first machine in memory, so its key goes.
     await press('Stamp', 'first');
 
-    for (let index = 0; index < 5; index++) await press('Next', 'first');
+    for (let index = 0; index < 5; index++) {
+      await press('Next', 'first');
+    }
     await press('First', 'second');
     hidePage();
     expect({
@@ -718,12 +728,16 @@ describe('at the storage limits', () => {
     const output = watchConsole();
     const { first, second } = await mountBulk();
 
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'first');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'first');
+    }
     hidePage();
     const stored = storedLeaves(first.id);
     sessionStorage.clear();
 
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'second');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'second');
+    }
     hidePage();
     expect({
       stored,
@@ -834,7 +848,9 @@ describe('at the storage limits', () => {
 
     // No write can come between these clicks and the pagehide.
     // So the one warning counts all 8 recordings.
-    for (let index = 0; index < 7; index++) clickInSameTask('Next');
+    for (let index = 0; index < 7; index++) {
+      clickInSameTask('Next');
+    }
     hidePage();
     const full = storedLeaves(machine.id);
 

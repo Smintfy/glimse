@@ -11,7 +11,9 @@ export async function copyText(text: string, container: Node): Promise<boolean> 
 
   const document = container.ownerDocument ?? globalThis.document;
 
-  if (!document) return false;
+  if (!document) {
+    return false;
+  }
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.setAttribute('readonly', '');
@@ -31,7 +33,9 @@ export async function copyText(text: string, container: Node): Promise<boolean> 
   } finally {
     textarea.remove();
 
-    if (isFocusable(focused)) focused.focus();
+    if (isFocusable(focused)) {
+      focused.focus();
+    }
   }
 }
 

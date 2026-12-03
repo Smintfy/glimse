@@ -48,16 +48,22 @@ export const withQty = (items: LineItem[], id: string, qty: number) =>
 export function expiryProblem(expiry: string, now = new Date()): string | undefined {
   const digits = digitsOf(expiry);
 
-  if (digits.length < 4) return undefined;
+  if (digits.length < 4) {
+    return undefined;
+  }
 
   const month = Number(digits.slice(0, 2));
   const year = 2000 + Number(digits.slice(2, 4));
 
-  if (month < 1 || month > 12) return 'The expiry month must be 01 to 12';
+  if (month < 1 || month > 12) {
+    return 'The expiry month must be 01 to 12';
+  }
 
   const firstDayAfterExpiryMonth = new Date(year, month);
 
-  if (firstDayAfterExpiryMonth <= now) return 'The card has expired. Use a card with a later expiry date';
+  if (firstDayAfterExpiryMonth <= now) {
+    return 'The card has expired. Use a card with a later expiry date';
+  }
 
   return undefined;
 }
@@ -72,7 +78,9 @@ export const isCardComplete = (card: Card) =>
 export async function chargeCard(card: Card): Promise<{ receiptId: string }> {
   await new Promise((resolve) => setTimeout(resolve, 800));
 
-  if (digitsOf(card.number).endsWith('0002')) throw new Error('Card declined');
+  if (digitsOf(card.number).endsWith('0002')) {
+    throw new Error('Card declined');
+  }
 
   return { receiptId: `rcpt_${Math.random().toString(36).slice(2, 8)}` };
 }

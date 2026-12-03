@@ -83,7 +83,9 @@ function Run({ machine }: { machine: AnyStateMachine }) {
  */
 function Router({ path }: { path: string }) {
   React.useInsertionEffect(() => {
-    if (window.location.pathname === path) return;
+    if (window.location.pathname === path) {
+      return;
+    }
     window.history.pushState(null, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, [path]);
@@ -101,7 +103,9 @@ function button(label: string): HTMLButtonElement {
     (candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent === label,
   );
 
-  if (!found) throw new Error(`The overlay has no ${label} button.`);
+  if (!found) {
+    throw new Error(`The overlay has no ${label} button.`);
+  }
 
   return found;
 }
@@ -470,7 +474,9 @@ describe('the tabs of a machine page', () => {
     // The page has one log for all its machines, and an earlier test can leave events in it.
     const clear = [...overlay().querySelectorAll('button')].find((found) => found.textContent === 'Clear all');
 
-    if (clear) await click(clear);
+    if (clear) {
+      await click(clear);
+    }
     fireEvent.click(screen.getByRole('button', { name: 'Express' }));
     await flush();
     const blocked = tabs();

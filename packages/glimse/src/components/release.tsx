@@ -11,7 +11,9 @@ interface ReleaseFooterProps {
 export function ReleaseFooter({ overrides, onReleaseAll }: ReleaseFooterProps) {
   const count = Object.values(overrides).reduce((sum, override) => sum + override.requested.length, 0);
 
-  if (count === 0) return null;
+  if (count === 0) {
+    return null;
+  }
 
   return (
     <footer className="footer">

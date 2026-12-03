@@ -11,11 +11,15 @@ export function recordedKey(machineId: string): string {
 export function readStored(machineId: string): Payload | null {
   const raw = sessionStorage.getItem(recordedKey(machineId));
 
-  if (raw === null) return null;
+  if (raw === null) {
+    return null;
+  }
 
   const stored: Json = JSON.parse(raw);
 
-  if (!isPayload(stored)) throw new Error(`The recordings of ${machineId} are not a payload: ${raw.slice(0, 200)}`);
+  if (!isPayload(stored)) {
+    throw new Error(`The recordings of ${machineId} are not a payload: ${raw.slice(0, 200)}`);
+  }
 
   return stored;
 }

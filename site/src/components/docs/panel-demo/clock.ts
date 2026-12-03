@@ -19,15 +19,21 @@ export function createClock() {
     now,
 
     setPaused(next: boolean): void {
-      if (next === paused) return;
+      if (next === paused) {
+        return;
+      }
 
       if (next) {
         base = now();
         paused = true;
 
-        for (const sleeper of sleepers) clearTimeout(sleeper.timer);
+        for (const sleeper of sleepers) {
+          clearTimeout(sleeper.timer);
+        }
 
-        for (const animation of animations) animation.pause();
+        for (const animation of animations) {
+          animation.pause();
+        }
 
         return;
       }
@@ -35,9 +41,13 @@ export function createClock() {
       since = performance.now();
       paused = false;
 
-      for (const sleeper of sleepers) sleeper.timer = setTimeout(sleeper.fire, sleeper.due - now());
+      for (const sleeper of sleepers) {
+        sleeper.timer = setTimeout(sleeper.fire, sleeper.due - now());
+      }
 
-      for (const animation of animations) animation.play();
+      for (const animation of animations) {
+        animation.play();
+      }
     },
 
     /** Resolves after `ms` of clock time. It rejects when the signal aborts. */
@@ -66,7 +76,9 @@ export function createClock() {
 
         sleepers.add(sleeper);
 
-        if (!paused) sleeper.timer = setTimeout(sleeper.fire, ms);
+        if (!paused) {
+          sleeper.timer = setTimeout(sleeper.fire, ms);
+        }
         signal.addEventListener('abort', abort, { once: true });
       });
     },
@@ -75,7 +87,9 @@ export function createClock() {
     track(animation: Animation): void {
       animations.add(animation);
 
-      if (paused) animation.pause();
+      if (paused) {
+        animation.pause();
+      }
 
       const forget = () => animations.delete(animation);
       animation.finished.then(forget, forget);

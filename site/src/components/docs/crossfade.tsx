@@ -57,7 +57,9 @@ export function Crossfade<T>({
   // A fade that stops before its end also removes it, so an invisible item does not keep its space in the cell.
   // A child can end an opacity transition of its own, and the event bubbles.
   function end(event: TransitionEvent<HTMLDivElement>): void {
-    if (event.target === event.currentTarget && event.propertyName === 'opacity') setLeaving(undefined);
+    if (event.target === event.currentTarget && event.propertyName === 'opacity') {
+      setLeaving(undefined);
+    }
   }
 
   return (

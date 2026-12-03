@@ -42,7 +42,9 @@ function reset(): void {
 }
 
 function mountOverlay(overlay: boolean): void {
-  if (overlay) render(<Glimse defaultOpen={false} />);
+  if (overlay) {
+    render(<Glimse defaultOpen={false} />);
+  }
 }
 
 test('a transition that re-renders a useMachine component', async ({ bench }) => {
@@ -121,7 +123,9 @@ test('100 events to an actor outside React', async ({ bench }) => {
       },
     },
     () => {
-      for (let i = 0; i < 100; i++) plainActor!.send({ type: 'INC' });
+      for (let i = 0; i < 100; i++) {
+        plainActor!.send({ type: 'INC' });
+      }
     },
   );
 
@@ -147,7 +151,9 @@ test('100 events to an actor outside React', async ({ bench }) => {
         },
       },
       () => {
-        for (let i = 0; i < 100; i++) actor!.send({ type: 'INC' });
+        for (let i = 0; i < 100; i++) {
+          actor!.send({ type: 'INC' });
+        }
       },
     );
   });

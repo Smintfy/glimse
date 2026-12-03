@@ -27,7 +27,9 @@ export function freshId(name: string): string {
 export function overlay(): ShadowRoot {
 	const root = document.querySelector("[data-glimse-root]")?.shadowRoot;
 
-	if (!root) throw new Error("Render <Glimse /> first.");
+	if (!root) {
+	  throw new Error("Render <Glimse /> first.");
+	}
 
 	return root;
 }
@@ -39,7 +41,9 @@ function all<T extends Element = HTMLElement>(selector: string): T[] {
 function one<T extends Element = HTMLElement>(selector: string): T {
 	const found = overlay().querySelector<T>(selector);
 
-	if (!found) throw new Error(`Nothing in the overlay matches ${selector}.`);
+	if (!found) {
+	  throw new Error(`Nothing in the overlay matches ${selector}.`);
+	}
 
 	return found;
 }
@@ -61,12 +65,15 @@ async function choose(select: HTMLSelectElement, value: string): Promise<void> {
 export function focused<T extends Element>(kind: new () => T): T | null {
 	const element = overlay().activeElement;
 
-	if (element === null) return null;
+	if (element === null) {
+	  return null;
+	}
 
-	if (!(element instanceof kind))
-		throw new Error(
-			`The focus is on <${element.localName}>, not on a ${kind.name}.`,
-		);
+	if (!(element instanceof kind)) {
+	  throw new Error(
+ 			`The focus is on <${element.localName}>, not on a ${kind.name}.`,
+ 		);
+	}
 
 	return element;
 }
@@ -129,14 +136,18 @@ function backButton(): HTMLButtonElement | null {
  * The Machines tool shows a hidden panel and leaves the settings page. Back leaves a machine page.
  */
 async function toList(): Promise<void> {
-	if (shownPage() === "none" || shownPage() === "settings")
-		await pressTool("Machines");
+	if (shownPage() === "none" || shownPage() === "settings") {
+	  await pressTool("Machines");
+	}
 	const back = backButton();
 
-	if (back) await click(back);
+	if (back) {
+	  await click(back);
+	}
 
-	if (shownPage() !== "machines")
-		throw new Error("The Machines tool and Back do not lead to the machine list.");
+	if (shownPage() !== "machines") {
+	  throw new Error("The Machines tool and Back do not lead to the machine list.");
+	}
 }
 
 /**
@@ -153,7 +164,9 @@ export async function show(machineId: string, nth = 1): Promise<void> {
 			(found) => found.dataset.machine === machineId,
 		);
 
-		if (!row) throw new Error(`The machine list has no ${machineId}.`);
+		if (!row) {
+		  throw new Error(`The machine list has no ${machineId}.`);
+		}
 		await click(row);
 	}
 
@@ -162,17 +175,20 @@ export async function show(machineId: string, nth = 1): Promise<void> {
 	);
 
 	if (!instances) {
-		if (nth !== 1)
-			throw new Error(
-				`${machineId} has one instance, so it has no instance ${nth}.`,
-			);
+		if (nth !== 1) {
+		  throw new Error(
+ 				`${machineId} has one instance, so it has no instance ${nth}.`,
+ 			);
+		}
 
 		return;
 	}
 
 	const option = instances.options[nth - 1];
 
-	if (!option) throw new Error(`${machineId} has no instance ${nth}.`);
+	if (!option) {
+	  throw new Error(`${machineId} has no instance ${nth}.`);
+	}
 	await choose(instances, option.value);
 }
 
@@ -182,7 +198,9 @@ export async function toggleState(key: string): Promise<void> {
 		(found) => found.querySelector('[data-part="key"]')?.textContent === key,
 	);
 
-	if (!row) throw new Error(`The tree has no state ${key} with states in it.`);
+	if (!row) {
+	  throw new Error(`The tree has no state ${key} with states in it.`);
+	}
 	await click(row);
 }
 
@@ -200,7 +218,9 @@ export function tabs() {
 export async function selectTab(name: TabName): Promise<void> {
 	const tab = all('[role="tab"]').find((found) => found.textContent?.startsWith(name));
 
-	if (!tab) throw new Error(`The panel has no ${name} tab.`);
+	if (!tab) {
+	  throw new Error(`The panel has no ${name} tab.`);
+	}
 	await click(tab);
 }
 
@@ -218,7 +238,9 @@ async function onTab<Result>(name: TabName, act: () => Promise<Result>): Promise
 async function releaseShown(): Promise<boolean> {
 	const previewed = all('[data-leaf][aria-selected="true"]').map((leaf) => leaf.dataset.leaf);
 
-	for (const leaf of previewed) await click(one(`[data-leaf="${leaf}"]`));
+	for (const leaf of previewed) {
+	  await click(one(`[data-leaf="${leaf}"]`));
+	}
 
 	return previewed.length > 0;
 }
@@ -240,9 +262,13 @@ export async function preview(
 	// A click puts its leaf first, so the last leaf is clicked first.
 	const clickOrder = [...leaves].reverse();
 
-	for (const leaf of clickOrder) await click(one(`[data-leaf="${leaf}"]`));
+	for (const leaf of clickOrder) {
+	  await click(one(`[data-leaf="${leaf}"]`));
+	}
 
-	if (source) await pickSource(source);
+	if (source) {
+	  await pickSource(source);
+	}
 }
 
 /** Clicks a leaf of the shown tree. The leaf joins the instance's preview, or leaves it when it is in it already. */
@@ -269,7 +295,9 @@ export function sources(): Record<Source, string> {
 	const selected = one('[data-part="source"]').dataset.source;
 
 	const state = (source: Source) => {
-		if (source === selected) return "selected";
+		if (source === selected) {
+		  return "selected";
+		}
 		const option = [...(select?.options ?? [])].find((found) => found.value === source);
 
 		return option && !option.disabled ? "enabled" : "disabled";
@@ -289,10 +317,11 @@ export function copyButtons(): string[] {
 export async function release(machineId: string, nth = 1): Promise<void> {
 	await show(machineId, nth);
 
-	if (!(await releaseShown()))
-		throw new Error(
-			`Instance ${nth} of ${machineId} has no preview to release.`,
-		);
+	if (!(await releaseShown())) {
+	  throw new Error(
+ 			`Instance ${nth} of ${machineId} has no preview to release.`,
+ 		);
+	}
 }
 
 /**
@@ -300,7 +329,9 @@ export async function release(machineId: string, nth = 1): Promise<void> {
  * On the list already, it clicks before it waits, so the click comes before the registry's next flush.
  */
 export async function releaseAll(): Promise<void> {
-	if (shownPage() !== "machines") await toList();
+	if (shownPage() !== "machines") {
+	  await toList();
+	}
 
 	const found = all<HTMLButtonElement>("button").find(
 		(candidate) =>
@@ -308,7 +339,9 @@ export async function releaseAll(): Promise<void> {
 			"Release all",
 	);
 
-	if (!found) throw new Error("The machine list has no Release all button.");
+	if (!found) {
+	  throw new Error("The machine list has no Release all button.");
+	}
 	await click(found);
 }
 
@@ -362,13 +395,18 @@ export async function copy(
 		`button[aria-label="${name}"]`,
 	);
 
-	if (!found) throw new Error(`The panel has no ${name} button.`);
+	if (!found) {
+	  throw new Error(`The panel has no ${name} button.`);
+	}
 	const copied: string[] = [];
 
 	const read = (records: MutationRecord[]) => {
 		for (const record of records) {
-			for (const node of record.addedNodes)
-				if (node instanceof HTMLTextAreaElement) copied.push(node.value);
+			for (const node of record.addedNodes) {
+			  if (node instanceof HTMLTextAreaElement) {
+ 				  copied.push(node.value);
+ 				}
+			}
 		}
 	};
 
@@ -441,16 +479,22 @@ export async function machines(): Promise<string[]> {
 
 		const tag = row.querySelector('[data-part="tag"]')?.textContent;
 
-		if (tag) parts.push(tag);
+		if (tag) {
+		  parts.push(tag);
+		}
 		const count = row.querySelector('[data-part="times"]')?.textContent;
 
-		if (count) parts.push(count.replace(/^x/, ""));
+		if (count) {
+		  parts.push(count.replace(/^x/, ""));
+		}
 
 		const previewing = row
 			.querySelector('[data-part="previewing"]')
 			?.textContent?.replace(/^, /, "");
 
-		if (previewing) parts.push(previewing);
+		if (previewing) {
+		  parts.push(previewing);
+		}
 
 		return parts.join(" · ");
 	});
@@ -466,7 +510,9 @@ export function instances(): string[] {
 		'select[aria-label="Instance"]',
 	);
 
-	if (picker) return [...picker.options].map((option) => option.textContent ?? "");
+	if (picker) {
+	  return [...picker.options].map((option) => option.textContent ?? "");
+	}
 
 	const name = shownName();
 

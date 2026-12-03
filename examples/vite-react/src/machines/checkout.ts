@@ -25,7 +25,9 @@ const digitsOf = (cardNumber: string) => cardNumber.replace(/\D/g, '');
 const charge = fromPromise<{ receiptId: string }, { cardNumber: string }>(async ({ input }) => {
   await new Promise((resolve) => setTimeout(resolve, 800));
 
-  if (digitsOf(input.cardNumber).endsWith('0002')) throw new Error('Card declined');
+  if (digitsOf(input.cardNumber).endsWith('0002')) {
+    throw new Error('Card declined');
+  }
 
   return { receiptId: `rcpt_${Math.random().toString(36).slice(2, 8)}` };
 });

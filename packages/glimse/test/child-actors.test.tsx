@@ -87,7 +87,9 @@ async function run(machine: AnyStateMachine): Promise<AnyActorRef> {
     />,
   );
 
-  if (!actor) throw new Error('The component did not render.');
+  if (!actor) {
+    throw new Error('The component did not render.');
+  }
 
   return actor;
 }
@@ -106,7 +108,9 @@ function childOf(actor: AnyActorRef, id: string): AnyActorRef {
   const snapshot: AnyMachineSnapshot = actor.getSnapshot();
   const child = snapshot.children[id];
 
-  if (!child) throw new Error(`No child "${id}".`);
+  if (!child) {
+    throw new Error(`No child "${id}".`);
+  }
 
   return child;
 }
@@ -115,7 +119,9 @@ function childOf(actor: AnyActorRef, id: string): AnyActorRef {
 function family() {
   const states = overlay().querySelector('[role="tabpanel"][data-tab="states"]');
 
-  if (!states) throw new Error('The panel shows no States tab.');
+  if (!states) {
+    throw new Error('The panel shows no States tab.');
+  }
 
   return {
     hint: states.querySelector('p[data-part="hint"]')?.textContent ?? '',
@@ -351,7 +357,9 @@ describe('a child that fails', () => {
     orphans.push(...tickers.slice(before));
     const failedOnStart = { value: actor.getSnapshot().value, machines: await machines() };
 
-    for (const orphan of orphans) await send(orphan, { type: 'TICK' });
+    for (const orphan of orphans) {
+      await send(orphan, { type: 'TICK' });
+    }
     const ticked = { values: orphans.map((orphan) => orphan.getSnapshot().value), machines: await machines() };
     expect({ running, failed, retried, failedOnStart, ticked }).toEqual({
       running: listed,

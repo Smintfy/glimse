@@ -75,7 +75,9 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     () => () => {
       const current = gesture.current;
 
-      if (isActive(current)) end(current, 'idle');
+      if (isActive(current)) {
+        end(current, 'idle');
+      }
       cancelAnimationFrame(frame.current);
     },
     [],
@@ -85,14 +87,20 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     const current = gesture.current;
 
     // A second finger does not take the toolbar from the first one.
-    if (current.kind === 'dragging') return;
+    if (current.kind === 'dragging') {
+      return;
+    }
 
     // A press can lose its pointerup, such as over a frame before the capture, so a new press replaces it.
-    if (current.kind === 'pressed') end(current, 'idle');
+    if (current.kind === 'pressed') {
+      end(current, 'idle');
+    }
     gesture.current = { kind: 'idle' };
     const root = rootRef.current;
 
-    if (event.button !== 0 || !root) return;
+    if (event.button !== 0 || !root) {
+      return;
+    }
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
     window.addEventListener('pointermove', onPointerMove, options);
@@ -117,10 +125,14 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
   function onPointerMove(event: PointerEvent): void {
     const current = gesture.current;
 
-    if (!isTracked(current, event)) return;
+    if (!isTracked(current, event)) {
+      return;
+    }
     const pointer = pointOf(event);
 
-    if (current.kind === 'pressed' && distance(pointer, current.start) < DRAG_THRESHOLD) return;
+    if (current.kind === 'pressed' && distance(pointer, current.start) < DRAG_THRESHOLD) {
+      return;
+    }
     const drag = current.kind === 'pressed' ? startDrag(current) : current;
     const moved = { x: drag.origin.x + pointer.x - drag.start.x, y: drag.origin.y + pointer.y - drag.start.y };
     const at = within(drag.bounds, moved);
@@ -131,7 +143,9 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
   function onPointerUp(event: PointerEvent): void {
     const current = gesture.current;
 
-    if (!isTracked(current, event)) return;
+    if (!isTracked(current, event)) {
+      return;
+    }
 
     if (current.kind === 'pressed') {
       end(current, 'idle');
@@ -151,11 +165,15 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
   }
 
   function onPointerCancel(event: PointerEvent): void {
-    if (isTracked(gesture.current, event)) cancel();
+    if (isTracked(gesture.current, event)) {
+      cancel();
+    }
   }
 
   function onKeyDown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || gesture.current.kind !== 'dragging') return;
+    if (event.key !== 'Escape' || gesture.current.kind !== 'dragging') {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     cancel();
@@ -181,9 +199,13 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
   function cancel(): void {
     const current = gesture.current;
 
-    if (current.kind === 'pressed') end(current, 'idle');
+    if (current.kind === 'pressed') {
+      end(current, 'idle');
+    }
 
-    if (current.kind === 'dragging') settle(current, latest.current.placement, NO_SPEED);
+    if (current.kind === 'dragging') {
+      settle(current, latest.current.placement, NO_SPEED);
+    }
   }
 
   function settle(drag: Drag, placement: Placement, speed: Point): void {
@@ -192,7 +214,9 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     // The toolbar is at its new placement before the spring starts, so the spring only has to bring the offset to zero.
     flushSync(() => {
       // A new free spot is a new object, so it always moves. Escape passes the current placement, and stores nothing.
-      if (placement !== latest.current.placement) latest.current.onMove(placement);
+      if (placement !== latest.current.placement) {
+        latest.current.onMove(placement);
+      }
       setPhase('settling');
     });
     // The CSS gives the toolbar its place and its shape, so the place where the spring ends is measured, as at the grab.
@@ -212,7 +236,9 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     const root = rootRef.current;
     const bar = root?.querySelector<HTMLElement>('[data-part="toolbar"]');
 
-    if (!root || !bar || dockOf(latest.current.placement) === dock) return;
+    if (!root || !bar || dockOf(latest.current.placement) === dock) {
+      return;
+    }
     const box = bar.getBoundingClientRect();
     const bounds = measureBounds(root.getBoundingClientRect(), box, scaleOf(root));
     // No spring, as for a slot from the Position select.
@@ -277,7 +303,9 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
 
   /** The click that ends a drag is not a click on a tool. */
   function onClickCapture(event: MouseEvent<HTMLElement>): void {
-    if (gesture.current.kind !== 'swallowing-click') return;
+    if (gesture.current.kind !== 'swallowing-click') {
+      return;
+    }
     gesture.current = { kind: 'idle' };
     event.preventDefault();
     event.stopPropagation();

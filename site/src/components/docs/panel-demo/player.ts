@@ -21,7 +21,9 @@ export function createGate() {
   let wish = false;
 
   function wake(): void {
-    for (const waiter of Array.from(waiters)) waiter();
+    for (const waiter of Array.from(waiters)) {
+      waiter();
+    }
   }
 
   return {
@@ -120,7 +122,9 @@ async function runLoop(host: PlayerHost): Promise<void> {
     try {
       await pointer.apply(step);
     } catch (error) {
-      if (signal.aborted) throw error;
+      if (signal.aborted) {
+        throw error;
+      }
       throw new StepError(`setup, step ${index + 1} (${describeStep(step)}): ${String(error)}`);
     }
   }
@@ -141,7 +145,9 @@ async function runLoop(host: PlayerHost): Promise<void> {
           const { box } = await pointer.resolve(target);
 
           // The gate would wait forever for a target that a scroll area of the panel hides.
-          if (!inside(frame.getBoundingClientRect(), box)) throw new MissingTargetError('The target is outside the frame');
+          if (!inside(frame.getBoundingClientRect(), box)) {
+            throw new MissingTargetError('The target is outside the frame');
+          }
           await gate.wait(() => {
             const element = pointer.find(target);
 
@@ -153,7 +159,9 @@ async function runLoop(host: PlayerHost): Promise<void> {
 
         await pointer.run(step, `${host.id}:${beatIndex}:${stepIndex}`);
       } catch (error) {
-        if (signal.aborted) throw error;
+        if (signal.aborted) {
+          throw error;
+        }
         throw new StepError(`beat ${beatIndex + 1}, step ${stepIndex + 1} (${describeStep(step)}): ${String(error)}`);
       }
     }
@@ -177,9 +185,13 @@ export async function play(host: PlayerHost): Promise<void> {
       host.onError(undefined);
       host.onLoop();
     } catch (error) {
-      if (host.signal.aborted) return;
+      if (host.signal.aborted) {
+        return;
+      }
 
-      if (!(error instanceof StepError || error instanceof MissingTargetError)) throw error;
+      if (!(error instanceof StepError || error instanceof MissingTargetError)) {
+        throw error;
+      }
       const message = `[panel-demo] ${host.id}: ${error.message}`;
       console.error(message);
       host.onError(message);

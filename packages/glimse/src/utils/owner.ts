@@ -48,12 +48,16 @@ export interface Owner<T> {
 export function findOwner<T>(element: Element, lookup: (instanceId: string) => T | undefined): Owner<T> | undefined {
   try {
     for (let fiber = fiberOf(element); fiber; fiber = isFiber(fiber.return) ? fiber.return : undefined) {
-      if (!FUNCTION_TAGS.has(fiber.tag)) continue;
+      if (!FUNCTION_TAGS.has(fiber.tag)) {
+        continue;
+      }
 
       for (let hook = fiber.memoizedState; isHook(hook); hook = hook.next) {
         const owner = isOwnerMark(hook.memoizedState) ? lookup(hook.memoizedState[OWNER]) : undefined;
 
-        if (owner !== undefined) return { owner, nodes: () => nodesOf(fiber) };
+        if (owner !== undefined) {
+          return { owner, nodes: () => nodesOf(fiber) };
+        }
       }
     }
   } catch {
@@ -71,10 +75,14 @@ export function boxOf(nodes: readonly Element[]): DOMRect | undefined {
   let bottom = -Infinity;
 
   for (const node of nodes) {
-    if (!node.isConnected) continue;
+    if (!node.isConnected) {
+      continue;
+    }
     const box = node.getBoundingClientRect();
 
-    if (box.width === 0 && box.height === 0) continue;
+    if (box.width === 0 && box.height === 0) {
+      continue;
+    }
     left = Math.min(left, box.left);
     top = Math.min(top, box.top);
     right = Math.max(right, box.right);
@@ -86,7 +94,9 @@ export function boxOf(nodes: readonly Element[]): DOMRect | undefined {
 
 function fiberOf(element: Element): Fiber | undefined {
   for (const [key, value] of Object.entries(element)) {
-    if (key.startsWith(FIBER_PREFIX)) return isFiber(value) ? value : undefined;
+    if (key.startsWith(FIBER_PREFIX)) {
+      return isFiber(value) ? value : undefined;
+    }
   }
 
   return undefined;
@@ -102,7 +112,9 @@ function nodesOf(fiber: Fiber): Element[] {
   const other = isFiber(fiber.alternate) && isFiber(fiber.alternate.child) ? fiber.alternate.child : undefined;
 
   for (const node of hostNodes(other, [])) {
-    if (!nodes.includes(node)) nodes.push(node);
+    if (!nodes.includes(node)) {
+      nodes.push(node);
+    }
   }
 
   return nodes;
@@ -111,8 +123,11 @@ function nodesOf(fiber: Fiber): Element[] {
 /** The first DOM element down each branch from `fiber` and its siblings. */
 function hostNodes(first: Fiber | undefined, into: Element[]): Element[] {
   for (let node = first; node; node = isFiber(node.sibling) ? node.sibling : undefined) {
-    if (HOST_TAGS.has(node.tag) && node.stateNode instanceof Element) into.push(node.stateNode);
-    else hostNodes(isFiber(node.child) ? node.child : undefined, into);
+    if (HOST_TAGS.has(node.tag) && node.stateNode instanceof Element) {
+      into.push(node.stateNode);
+    } else {
+      hostNodes(isFiber(node.child) ? node.child : undefined, into);
+    }
   }
 
   return into;

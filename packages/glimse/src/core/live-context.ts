@@ -10,7 +10,9 @@ export function liveContextFits(
   leaves: PreviewLeaves,
 ): boolean {
   // A handle from an older copy of glimse on the page has no `sharedContext`, so it counts as shared.
-  if (handle.capabilities?.sharedContext !== false) return true;
+  if (handle.capabilities?.sharedContext !== false) {
+    return true;
+  }
 
   try {
     const active = handle.getActiveLeaves();

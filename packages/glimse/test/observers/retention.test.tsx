@@ -29,10 +29,14 @@ function finishJob(subscriber: Observer<JobSnapshot>, subscribe: 'before' | 'aft
   const actor = createActor(createJobMachine()).start();
   const job = connect(actor);
 
-  if (subscribe === 'before') job.subscribe(subscriber);
+  if (subscribe === 'before') {
+    job.subscribe(subscriber);
+  }
   job.send({ type: 'FINISH' });
 
-  if (subscribe === 'after') job.subscribe(subscriber);
+  if (subscribe === 'after') {
+    job.subscribe(subscriber);
+  }
 
   return new WeakRef(actor);
 }
@@ -112,7 +116,9 @@ function Form({ machine, hand }: { machine: FormMachine; hand: Hand }) {
 }
 
 function actorOf(hand: Hand): AnyActorRef {
-  if (!hand.actorRef) throw new Error('The form did not render.');
+  if (!hand.actorRef) {
+    throw new Error('The form did not render.');
+  }
 
   return hand.actorRef;
 }
@@ -134,11 +140,15 @@ async function navigateAway(when: 'while mounted' | 'after unmount'): Promise<We
   const actorRef = actorOf(hand);
   hand.actorRef = undefined;
 
-  if (when === 'while mounted') awaitSaved(actorRef);
+  if (when === 'while mounted') {
+    awaitSaved(actorRef);
+  }
   unmount();
   await flush();
 
-  if (when === 'after unmount') awaitSaved(actorRef);
+  if (when === 'after unmount') {
+    awaitSaved(actorRef);
+  }
   const system = new WeakRef(actorRef.system);
   await flush();
 

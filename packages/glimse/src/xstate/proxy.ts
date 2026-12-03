@@ -107,7 +107,9 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
 
     try {
       for (const listener of Array.from(previewListeners)) {
-        if (previewListeners.has(listener)) callLoggingErrors(listener, `A subscriber of "${key}" threw.`);
+        if (previewListeners.has(listener)) {
+          callLoggingErrors(listener, `A subscriber of "${key}" threw.`);
+        }
       }
     } finally {
       emitting--;
@@ -127,7 +129,9 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
   }
 
   function unwatchIfIdle(): void {
-    if (emitting > 0 || !stopWatching || shouldWatch()) return;
+    if (emitting > 0 || !stopWatching || shouldWatch()) {
+      return;
+    }
     stopWatching();
     stopWatching = undefined;
   }
@@ -137,11 +141,15 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     const entry = (): void => listener();
     previewListeners.add(entry);
 
-    if (!stopWatching) watch();
+    if (!stopWatching) {
+      watch();
+    }
     let active = true;
 
     return () => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
       active = false;
       previewListeners.delete(entry);
       unwatchIfIdle();
@@ -149,7 +157,9 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
   }
 
   function setKey(next: string): void {
-    if (key === next) return;
+    if (key === next) {
+      return;
+    }
     key = next;
     watch();
     emitPreviewChange();
@@ -174,7 +184,9 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       forced = { override, base, children: EMPTY_CHILDREN, snapshot: base };
     }
 
-    if (!forced.base) return undefined;
+    if (!forced.base) {
+      return undefined;
+    }
     // Children don't survive resolveState, so the live ones are carried over for components reading them.
     const children = liveChildren(live);
 
@@ -232,7 +244,9 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     const subscription = actor.subscribe(view.observer);
 
     // An observer without next, such as toPromise's, has nothing to show, and listening would only keep it alive.
-    if (target.next && !view.isClosed()) stopPreview = onPreviewChange(view.showCurrent);
+    if (target.next && !view.isClosed()) {
+      stopPreview = onPreviewChange(view.showCurrent);
+    }
 
     return {
       unsubscribe() {
@@ -270,12 +284,16 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     subscribe,
     // XState rejects string events itself, before anything is delivered.
     send: (event: AnyEventObject): void => {
-      if (isStringEvent(event) || !blockIfPreviewing(registry, currentOverride(), event)) actor.send(event);
+      if (isStringEvent(event) || !blockIfPreviewing(registry, currentOverride(), event)) {
+        actor.send(event);
+      }
     },
     // XState's sendTo, forwardTo and delayed sends call this on their target.
     // So sends through the proxy are blocked too.
     _send: (event: AnyEventObject): void => {
-      if (!blockIfPreviewing(registry, currentOverride(), event)) actor._send(event);
+      if (!blockIfPreviewing(registry, currentOverride(), event)) {
+        actor._send(event);
+      }
     },
     select,
     // These return the actor itself, which has to stay the proxy: `connect(createActor(m)).start()`.
@@ -303,17 +321,25 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
 
   proxy = new Proxy(actor, {
     get(target, property) {
-      if (isMember(property)) return members[property];
+      if (isMember(property)) {
+        return members[property];
+      }
 
-      if (property === 'ref') return proxy;
+      if (property === 'ref') {
+        return proxy;
+      }
 
-      if (property === observable) return observe;
+      if (property === observable) {
+        return observe;
+      }
       // SAFETY: The trap forwards every key a consumer reads. A key the actor's type doesn't declare, such as a private
       // field of XState's Actor, reads what the actor holds. The trap passes it on, or binds it when it is a function.
       const value: unknown = target[property as keyof MachineActor];
 
       // Unbound: a bound constructor isn't the class, and test snapshots print it as "bound Actor".
-      if (!isActorMethod(value) || property === 'constructor') return value;
+      if (!isActorMethod(value) || property === 'constructor') {
+        return value;
+      }
       bound ??= new Map();
       let entry = bound.get(property);
 
@@ -334,7 +360,9 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       const listeners = (endListeners = new Set());
 
       const ended = (message: string): void => {
-        for (const end of Array.from(listeners)) callLoggingErrors(end, message);
+        for (const end of Array.from(listeners)) {
+          callLoggingErrors(end, message);
+        }
       };
 
       const { stop, _error } = actor;
@@ -361,18 +389,24 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       key: registrationKey,
       handle,
       connect({ untilStopped = false } = {}) {
-        if (isFallbackId(machine, identity.machineId)) warnFallbackId(identity.machineId);
+        if (isFallbackId(machine, identity.machineId)) {
+          warnFallbackId(identity.machineId);
+        }
         connections++;
         setKey(registrationKey);
 
-        if (!stopWatching) watch();
+        if (!stopWatching) {
+          watch();
+        }
         const unregister = registry.register(handle);
         record(actor.getSnapshot());
         let connected = true;
         let stopInspecting = noop;
 
         const disconnect = (): void => {
-          if (!connected) return;
+          if (!connected) {
+            return;
+          }
           connected = false;
           endListeners?.delete(disconnect);
           stopInspecting();
@@ -387,10 +421,14 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
           record(snapshot);
           notify();
 
-          if (untilStopped && snapshot.status !== 'active') disconnect();
+          if (untilStopped && snapshot.status !== 'active') {
+            disconnect();
+          }
         });
 
-        if (untilStopped) onEnd(disconnect);
+        if (untilStopped) {
+          onEnd(disconnect);
+        }
 
         return disconnect;
       },
@@ -421,16 +459,24 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     },
     onPreviewChange,
     dropObservers() {
-      if (views) for (const view of Array.from(views)) view.drop();
+      if (views) {
+        for (const view of Array.from(views)) {
+          view.drop();
+        }
+      }
     },
   };
 }
 
 function sameChildren(a: ChildActors, b: ChildActors): boolean {
-  if (a === b) return true;
+  if (a === b) {
+    return true;
+  }
   const keysA = Object.keys(a);
 
-  if (keysA.length !== Object.keys(b).length) return false;
+  if (keysA.length !== Object.keys(b).length) {
+    return false;
+  }
 
   return keysA.every((key) => Object.hasOwn(b, key) && a[key] === b[key]);
 }

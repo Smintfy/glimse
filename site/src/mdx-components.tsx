@@ -64,7 +64,9 @@ function Install(props: { packages: string } | { command: string } | (Record<Ada
     return <InstallTabs commands={[{ manager: 'command', text: props.command, code }]} />;
   }
 
-  if ('packages' in props) return <InstallTabs commands={installCommands(props.packages)} />;
+  if ('packages' in props) {
+    return <InstallTabs commands={installCommands(props.packages)} />;
+  }
 
   const commands: Record<Adapter, InstallCommand[]> = {
     xstate: installCommands(props.xstate),

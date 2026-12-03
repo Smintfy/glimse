@@ -122,7 +122,9 @@ function shown(name = 'search'): SearchState {
 }
 
 async function respond(request: SearchRequest | undefined): Promise<void> {
-  if (request === undefined) throw new Error('The effect of loading started no such request.');
+  if (request === undefined) {
+    throw new Error('The effect of loading started no such request.');
+  }
   await act(async () => request.respond());
 }
 
@@ -205,7 +207,9 @@ describe('the reducer of a machine', () => {
   test('runs a transition in a browser that has no Object.hasOwn', () => {
     const hasOwn = Object.getOwnPropertyDescriptor(Object, 'hasOwn');
 
-    if (hasOwn === undefined) throw new Error('This runtime has no Object.hasOwn to remove.');
+    if (hasOwn === undefined) {
+      throw new Error('This runtime has no Object.hasOwn to remove.');
+    }
     Reflect.deleteProperty(Object, 'hasOwn');
     let seen;
 

@@ -156,7 +156,9 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
 
   if (group.instances.length === 1) {
     // A label from the app names the instance even when the machine has no other instance to pick.
-    if (name === undefined) return null;
+    if (name === undefined) {
+      return null;
+    }
 
     return (
       <span className="instance" data-static="">

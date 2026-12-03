@@ -16,7 +16,9 @@ export function watchConsole(): ConsoleOutput {
     const channel = `console.${level}`;
 
     const record: ChannelListener = (message) => {
-      if (!Array.isArray(message)) throw new TypeError(`${channel} published no list of arguments.`);
+      if (!Array.isArray(message)) {
+        throw new TypeError(`${channel} published no list of arguments.`);
+      }
       output[level].push(format(...message));
     };
 

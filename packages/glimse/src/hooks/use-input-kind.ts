@@ -7,7 +7,9 @@ import { useEffect, type RefObject } from 'react';
 export function useInputKind(rootRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const set = (kind: 'key' | 'pointer') => () => {
-      if (rootRef.current) rootRef.current.dataset.input = kind;
+      if (rootRef.current) {
+        rootRef.current.dataset.input = kind;
+      }
     };
 
     const listeners = new AbortController();

@@ -42,7 +42,9 @@ export function StatesTab(props: StatesTabProps) {
     const scroller = scrollerRef.current;
     const row = scroller?.querySelector('[role="treeitem"][tabindex="0"]');
 
-    if (releasable && scroller && row) scrollIntoArea(scroller, row);
+    if (releasable && scroller && row) {
+      scrollIntoArea(scroller, row);
+    }
   }, [releasable]);
 
   if (props.nodes.length === 0) {
@@ -155,10 +157,14 @@ function useReveal(scrollerRef: RefObject<HTMLDivElement | null>, instanceKey: s
     const scroller = scrollerRef.current;
     const target = scroller?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]');
 
-    if (!scroller || !target) return;
+    if (!scroller || !target) {
+      return;
+    }
     const least = topIn(scroller, target) + target.offsetHeight + ROW_INSET - scroller.clientHeight;
 
-    if (least <= 0) return;
+    if (least <= 0) {
+      return;
+    }
     // The area starts at the edge of a row, so that it does not open on a row that is cut.
     const rows = [...scroller.querySelectorAll<HTMLElement>('[data-part="node"], [data-leaf]')];
     const first = rows.find((row) => topIn(scroller, row) >= least);

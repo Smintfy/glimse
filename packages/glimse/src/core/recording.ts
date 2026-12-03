@@ -83,7 +83,9 @@ function serializeEntry(entry: RecordedEntry): string | null {
     return null;
   }
 
-  if (context === undefined || context.length > MAX_ENTRY_SIZE || !Number.isFinite(entry.at)) return null;
+  if (context === undefined || context.length > MAX_ENTRY_SIZE || !Number.isFinite(entry.at)) {
+    return null;
+  }
 
   return `{"leaves":${JSON.stringify(entry.leaves)},"at":${entry.at},"context":${context}}`;
 }
@@ -92,14 +94,20 @@ function replaceValue(holder: ContextHolder, key: string, seen: Set<object>): Js
   // JSON.stringify applies toJSON before the replacer sees its value argument, which would hide a Date behind a string.
   const value = holder[key];
 
-  if (isJsonScalar(value)) return value;
+  if (isJsonScalar(value)) {
+    return value;
+  }
 
   // Checked before the plain-object case below, which would otherwise persist a ref as `{}`.
-  if (isActorRef(value)) throw UNSERIALIZABLE;
+  if (isActorRef(value)) {
+    throw UNSERIALIZABLE;
+  }
 
   if (isDroppedByJson(value)) {
     // Dropping a property is fine, but an array would get a null in its place.
-    if (Array.isArray(holder)) throw UNSERIALIZABLE;
+    if (Array.isArray(holder)) {
+      throw UNSERIALIZABLE;
+    }
 
     return undefined;
   }
@@ -123,7 +131,9 @@ function isDroppedByJson(value: unknown): value is Function | undefined {
 }
 
 function isJsonContainer(value: unknown): value is object {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
   const prototype = Object.getPrototypeOf(value);
 
   return Array.isArray(value) || prototype === Object.prototype || prototype === null;
@@ -188,17 +198,23 @@ function readStored(storage: Storage, key: string): RecordedEntry[] | undefined 
   try {
     const raw = storage.getItem(key);
 
-    if (raw === null) return undefined;
+    if (raw === null) {
+      return undefined;
+    }
     payload = JSON.parse(raw);
   } catch {
     return undefined;
   }
 
-  if (!isStoredPayload(payload)) return undefined;
+  if (!isStoredPayload(payload)) {
+    return undefined;
+  }
   const entries: RecordedEntry[] = [];
 
   for (const item of payload.entries) {
-    if (!isStoredEntry(item)) return undefined;
+    if (!isStoredEntry(item)) {
+      return undefined;
+    }
     entries.push({ leaves: [...item.leaves].sort(), context: item.context, at: item.at });
   }
 
@@ -213,7 +229,9 @@ function otherRecordingsSize(storage: Storage, ownKey: string): number {
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
 
-      if (key === null || key === ownKey || !key.startsWith(STORAGE_PREFIX)) continue;
+      if (key === null || key === ownKey || !key.startsWith(STORAGE_PREFIX)) {
+        continue;
+      }
       size += key.length + (storage.getItem(key)?.length ?? 0);
     }
   } catch {
@@ -263,7 +281,9 @@ export function createRecordingStore(
       const count = machine.leafCounts.get(leaf) ?? 0;
       machine.leafCounts.set(leaf, count + 1);
 
-      if (count === 0) changed = true;
+      if (count === 0) {
+        changed = true;
+      }
     }
 
     return changed;
@@ -303,7 +323,9 @@ export function createRecordingStore(
 
     // The newest entry is replaced in place, as a delete makes the Map rehash.
     // The instances of a list record the same configuration one after the other.
-    if (previous && previous !== machine.newest) machine.entries.delete(key);
+    if (previous && previous !== machine.newest) {
+      machine.entries.delete(key);
+    }
     machine.entries.set(key, entry);
     machine.newest = entry;
 
@@ -312,7 +334,9 @@ export function createRecordingStore(
 
       if (machine.entries.size > MAX_CONFIGURATIONS) {
         for (const [oldestKey, oldest] of machine.entries) {
-          if (machine.entries.size <= MAX_CONFIGURATIONS) break;
+          if (machine.entries.size <= MAX_CONFIGURATIONS) {
+            break;
+          }
           machine.entries.delete(oldestKey);
           changed = removeLeaves(machine, oldest.leaves) || changed;
         }
@@ -325,28 +349,40 @@ export function createRecordingStore(
 
     machine.dirty = true;
 
-    if (storage && timer === undefined) timer = setTimeout(flush, PERSIST_INTERVAL_MS);
+    if (storage && timer === undefined) {
+      timer = setTimeout(flush, PERSIST_INTERVAL_MS);
+    }
 
-    if (changed) availabilityChanged(machineId, machine);
+    if (changed) {
+      availabilityChanged(machineId, machine);
+    }
   };
 
   function lookup(machineId: string, requested: string[], normalized: string[]): RecordedEntry | undefined {
     const machine = machines.get(machineId);
 
-    if (!machine) return undefined;
+    if (!machine) {
+      return undefined;
+    }
     const sorted = [...normalized].sort();
     const exact = machine.entries.get(sorted.join('|'));
 
-    if (exact && sameLeaves(exact.leaves, sorted)) return exact;
+    if (exact && sameLeaves(exact.leaves, sorted)) {
+      return exact;
+    }
 
     let newestFirst: RecordedEntry[] | undefined;
 
     for (const leaf of requested) {
-      if (!machine.leafCounts.has(leaf)) continue;
+      if (!machine.leafCounts.has(leaf)) {
+        continue;
+      }
       newestFirst ??= [...machine.entries.values()].reverse();
       const match = newestFirst.find((entry) => entry.leaves.includes(leaf));
 
-      if (match) return match;
+      if (match) {
+        return match;
+      }
     }
 
     return undefined;
@@ -355,7 +391,9 @@ export function createRecordingStore(
   function recordedLeaves(machineId: string): ReadonlySet<string> {
     const machine = machines.get(machineId);
 
-    if (!machine || machine.leafCounts.size === 0) return EMPTY_LEAVES;
+    if (!machine || machine.leafCounts.size === 0) {
+      return EMPTY_LEAVES;
+    }
     machine.leaves ??= new Set(machine.leafCounts.keys());
 
     return machine.leaves;
@@ -364,20 +402,28 @@ export function createRecordingStore(
   function hydrate(machineId: string): void {
     const machine = machineFor(machineId);
 
-    if (machine.hydrated) return;
+    if (machine.hydrated) {
+      return;
+    }
     machine.hydrated = true;
 
-    if (!storage) return;
+    if (!storage) {
+      return;
+    }
     const stored = readStored(storage, STORAGE_PREFIX + machineId);
 
-    if (!stored) return;
+    if (!stored) {
+      return;
+    }
 
     const restored = new Map<string, RecordedEntry>();
 
     for (const entry of stored) {
       const key = entry.leaves.join('|');
 
-      if (machine.entries.has(key)) continue;
+      if (machine.entries.has(key)) {
+        continue;
+      }
       restored.delete(key);
       restored.set(key, entry);
     }
@@ -386,17 +432,25 @@ export function createRecordingStore(
     const room = Math.max(0, MAX_CONFIGURATIONS - machine.entries.size);
     const kept = [...restored].slice(Math.max(0, restored.size - room));
 
-    if (kept.length === 0) return;
+    if (kept.length === 0) {
+      return;
+    }
 
     const entries = new Map(kept);
     let changed = false;
 
-    for (const [, entry] of kept) changed = addLeaves(machine, entry.leaves) || changed;
+    for (const [, entry] of kept) {
+      changed = addLeaves(machine, entry.leaves) || changed;
+    }
 
-    for (const [key, entry] of machine.entries) entries.set(key, entry);
+    for (const [key, entry] of machine.entries) {
+      entries.set(key, entry);
+    }
     machine.entries = entries;
 
-    if (changed) availabilityChanged(machineId, machine);
+    if (changed) {
+      availabilityChanged(machineId, machine);
+    }
   }
 
   function persist(machineId: string, machine: MachineRecordings, target: Storage): void {
@@ -410,7 +464,9 @@ export function createRecordingStore(
         serialized.set(entry, item);
       }
 
-      if (item !== null) items.push(item);
+      if (item !== null) {
+        items.push(item);
+      }
     }
 
     const key = STORAGE_PREFIX + machineId;
@@ -424,7 +480,9 @@ export function createRecordingStore(
     for (let i = items.length - 1; i >= 0; i--) {
       length += items[i].length + (count > 0 ? 1 : 0);
 
-      if (length > budget) break;
+      if (length > budget) {
+        break;
+      }
       count++;
     }
 
@@ -470,10 +528,14 @@ export function createRecordingStore(
     clearTimeout(timer);
     timer = undefined;
 
-    if (!storage) return;
+    if (!storage) {
+      return;
+    }
 
     for (const [machineId, machine] of machines) {
-      if (!machine.dirty) continue;
+      if (!machine.dirty) {
+        continue;
+      }
       machine.dirty = false;
       // A write replaces what's stored, so recordings from an earlier page load are merged in first.
       hydrate(machineId);

@@ -29,7 +29,9 @@ function copiesOf(rule: CSSRule): string[] {
       : copies;
   }
 
-  if (!isStyleRule(rule) || !/:hover|:active/.test(rule.selectorText)) return [];
+  if (!isStyleRule(rule) || !/:hover|:active/.test(rule.selectorText)) {
+    return [];
+  }
   const selector = rule.selectorText.replaceAll(':hover', `[${HOVER_ATTRIBUTE}]`).replaceAll(':active', `[${ACTIVE_ATTRIBUTE}]`);
 
   return [`${selector}{${rule.style.cssText}}`];
@@ -42,12 +44,16 @@ function copiesOf(rule: CSSRule): string[] {
 export function mirrorHoverStyles(root: ShadowRoot): void {
   const sheet = root.querySelector('style')?.sheet;
 
-  if (!sheet || mirrored.has(sheet)) return;
+  if (!sheet || mirrored.has(sheet)) {
+    return;
+  }
   mirrored.add(sheet);
 
   for (let index = sheet.cssRules.length - 1; index >= 0; index--) {
     const copies = copiesOf(sheet.cssRules[index]!);
 
-    for (const copy of copies.reverse()) sheet.insertRule(copy, index + 1);
+    for (const copy of copies.reverse()) {
+      sheet.insertRule(copy, index + 1);
+    }
   }
 }

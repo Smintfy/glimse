@@ -8,9 +8,13 @@ export function Onboarding() {
   const [snapshot, send] = useMachine(onboardingMachine);
   const account = snapshot.context;
 
-  if (snapshot.matches('profile')) return <ProfileStep account={account} canNext={snapshot.can({ type: 'NEXT' })} send={send} />;
+  if (snapshot.matches('profile')) {
+    return <ProfileStep account={account} canNext={snapshot.can({ type: 'NEXT' })} send={send} />;
+  }
 
-  if (snapshot.matches('role')) return <RoleStep account={account} canNext={snapshot.can({ type: 'NEXT' })} send={send} />;
+  if (snapshot.matches('role')) {
+    return <RoleStep account={account} canNext={snapshot.can({ type: 'NEXT' })} send={send} />;
+  }
 
   if (snapshot.matches('workspace')) {
     return (

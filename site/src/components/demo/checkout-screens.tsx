@@ -160,7 +160,9 @@ export function Cart({ items, shipping, send }: OrderProps & { send: Send }) {
           onValueChange={(key) => {
             const option = shippingOptions.find((candidate) => candidate.key === key);
 
-            if (option) send(option.event);
+            if (option) {
+              send(option.event);
+            }
           }}
         >
           {shippingOptions.map((option) => (

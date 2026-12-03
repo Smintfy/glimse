@@ -10,7 +10,9 @@ export function generateStaticParams() {
 export async function GET(_request: Request, { params }: RouteContext<'/docs/[slug]/md'>) {
   const page = findPage((await params).slug);
 
-  if (!page) return new Response('Not found', { status: 404 });
+  if (!page) {
+    return new Response('Not found', { status: 404 });
+  }
 
   return new Response(await pageMarkdown(page), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

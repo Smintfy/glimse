@@ -59,9 +59,13 @@ export function ButtonFace({ busy, label }: { busy: boolean; label?: string }) {
   return (
     <Crossfade blur value={{ busy, label }} keyOf={(face) => (face.busy ? 'busy' : `label:${face.label ?? ''}`)} className="place-items-center">
       {(face) => {
-        if (face.busy) return <Spinner />;
+        if (face.busy) {
+          return <Spinner />;
+        }
 
-        if (face.label === undefined) return <span className="block h-[0.38em] w-[3em] rounded-full bg-background/50" />;
+        if (face.label === undefined) {
+          return <span className="block h-[0.38em] w-[3em] rounded-full bg-background/50" />;
+        }
 
         return <span className="text-[11px]">{face.label}</span>;
       }}

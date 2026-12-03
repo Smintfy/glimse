@@ -125,7 +125,9 @@ function navItem({ href, title, headings }: NavItem): NavItem {
 function docsItem(slug: DocsSlug): NavItem {
   const page = findPage(slug);
 
-  if (!page) throw new Error(`No docs page has the slug ${slug}.`);
+  if (!page) {
+    throw new Error(`No docs page has the slug ${slug}.`);
+  }
 
   return navItem(page);
 }
@@ -168,9 +170,13 @@ function brokenLink(href: string): string | undefined {
   const [path = '', id] = href.split('#');
   const pageIds = ids.get(path);
 
-  if (pageIds === undefined) return `no page has the path ${path}`;
+  if (pageIds === undefined) {
+    return `no page has the path ${path}`;
+  }
 
-  if (id !== undefined && !pageIds.has(id)) return `${path} has no H2 or H3 with the id "${id}"`;
+  if (id !== undefined && !pageIds.has(id)) {
+    return `${path} has no H2 or H3 with the id "${id}"`;
+  }
 
   return undefined;
 }
@@ -183,12 +189,16 @@ const problems = [['overview', overview] as const, ['examples', examples] as con
   }),
 );
 
-if (problems.length > 0) throw new Error(`The docs have broken links.\n${problems.map((line) => `- ${line}`).join('\n')}`);
+if (problems.length > 0) {
+  throw new Error(`The docs have broken links.\n${problems.map((line) => `- ${line}`).join('\n')}`);
+}
 
 export function checkedHref(href: string): string {
   const problem = brokenLink(href);
 
-  if (problem) throw new Error(`The link ${href} is broken: ${problem}.`);
+  if (problem) {
+    throw new Error(`The link ${href} is broken: ${problem}.`);
+  }
 
   return href;
 }

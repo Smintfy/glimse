@@ -43,7 +43,6 @@ export default defineConfig({
     ],
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     '@nkzw/no-instanceof': 'off',
-    'curly': 'off',
     'import/consistent-type-specifier-style': 'off',
     'import/no-namespace': 'off',
     'jsx-a11y/click-events-have-key-events': 'off',

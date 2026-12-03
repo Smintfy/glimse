@@ -75,7 +75,9 @@ export function ChoiceSelect<T extends string>({ label, value, choices, describe
       onChange={(event) => {
         const next = choices.find((choice) => choice.value === event.target.value);
 
-        if (next) onSelect(next.value);
+        if (next) {
+          onSelect(next.value);
+        }
       }}
     >
       {choices.map((choice) => (
@@ -149,10 +151,14 @@ export function Scroller({ scrollerRef, children }: ScrollerProps) {
     const thumb = thumbRef.current;
     const Observer = window.ResizeObserver;
 
-    if (!scroller || !thumb || !Observer) return;
+    if (!scroller || !thumb || !Observer) {
+      return;
+    }
 
     function sync(): void {
-      if (!scroller || !thumb) return;
+      if (!scroller || !thumb) {
+        return;
+      }
       const { scrollTop, scrollHeight, clientHeight } = scroller;
       const over = scrollHeight - clientHeight;
 
@@ -174,7 +180,9 @@ export function Scroller({ scrollerRef, children }: ScrollerProps) {
     const observer = new Observer(sync);
     observer.observe(scroller);
 
-    for (const child of scroller.children) observer.observe(child);
+    for (const child of scroller.children) {
+      observer.observe(child);
+    }
 
     return () => {
       scroller.removeEventListener('scroll', sync);
@@ -194,10 +202,14 @@ export function Scroller({ scrollerRef, children }: ScrollerProps) {
 
 /** Moves the focus through the rows of a list with the arrow keys, Home and End. */
 export function moveRowFocus(event: KeyboardEvent<HTMLElement>, selector: string): void {
-  if (event.defaultPrevented) return;
+  if (event.defaultPrevented) {
+    return;
+  }
   const move = moveOf(event);
 
-  if (!move) return;
+  if (!move) {
+    return;
+  }
   const rows = [...event.currentTarget.querySelectorAll<HTMLElement>(selector)];
   event.preventDefault();
   const index = rows.findIndex((row) => row === event.target);

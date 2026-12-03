@@ -67,7 +67,9 @@ function useCommits<T>(commits: Commits<T>, value: T): void {
       commits.mounts += 1;
     }
 
-    if (committed.current === render) return;
+    if (committed.current === render) {
+      return;
+    }
     committed.current = render;
     commits.renders.push(value);
   });

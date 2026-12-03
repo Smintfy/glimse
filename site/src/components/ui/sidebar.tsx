@@ -166,10 +166,14 @@ function Sidebar({
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
   React.useEffect(() => {
-    if (!isMobile || !openMobile) return
+    if (!isMobile || !openMobile) {
+      return
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return
+      if (event.key !== "Escape") {
+        return
+      }
 
       setOpenMobile(false)
       document.querySelector<HTMLElement>('[data-sidebar="trigger"]')?.focus()

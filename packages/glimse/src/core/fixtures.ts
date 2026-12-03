@@ -44,10 +44,14 @@ export function createFixtureStore(): FixtureStore {
         .forEach((value, index) => {
           registered.add(value);
 
-          if (!isFixtureSetInput(value, index)) return;
+          if (!isFixtureSetInput(value, index)) {
+            return;
+          }
           const added = fixturesOf(value);
 
-          if (added.length === 0) return;
+          if (added.length === 0) {
+            return;
+          }
           const contexts = new Map([...(byMachine.get(value.machineId)?.contexts ?? []), ...added]);
           byMachine.set(value.machineId, { contexts, leaves: new Set(contexts.keys()) });
           changed = true;
@@ -59,7 +63,9 @@ export function createFixtureStore(): FixtureStore {
     lookup(definitionId, { requested, filled }) {
       const contexts = byMachine.get(definitionId)?.contexts;
 
-      if (!contexts) return undefined;
+      if (!contexts) {
+        return undefined;
+      }
       const leaf = requested.find((id) => contexts.has(id)) ?? filled.find((id) => contexts.has(id));
 
       return leaf === undefined ? undefined : { context: contexts.get(leaf) };
@@ -82,7 +88,9 @@ export async function readFixtures(input: FixturesInput): Promise<FixtureSet[]> 
     return [];
   }
 
-  if (hasDefaultExport(result)) result = result.default;
+  if (hasDefaultExport(result)) {
+    result = result.default;
+  }
 
   if (!Array.isArray(result)) {
     console.warn(

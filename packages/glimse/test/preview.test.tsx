@@ -758,7 +758,9 @@ describe('an actor read outside React', () => {
     await releaseAll();
     const after = value.get();
 
-    for (const subscription of subscriptions) subscription.unsubscribe();
+    for (const subscription of subscriptions) {
+      subscription.unsubscribe();
+    }
     await preview(machine.id, ['paying.declined']);
     expect({ before, during, after, counts, tags }).toEqual({
       before: { paying: 'pending' },
@@ -868,7 +870,9 @@ describe('a machine that Fast Refresh replaces', () => {
   async function clearBlockedEvents() {
     const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 
-    if (clear) fireEvent.click(clear);
+    if (clear) {
+      fireEvent.click(clear);
+    }
     await flush();
   }
 
@@ -1015,7 +1019,9 @@ describeWithActivity('an Activity that hides the component', () => {
         const resolve = onPaint;
 
         // A microtask runs after the synchronous renders that the commit starts, and before the browser paints.
-        if (resolve) queueMicrotask(() => resolve(screen.getByRole('status', { name: 'checkout' }).textContent));
+        if (resolve) {
+          queueMicrotask(() => resolve(screen.getByRole('status', { name: 'checkout' }).textContent));
+        }
       }, [mode]);
 
       return null;

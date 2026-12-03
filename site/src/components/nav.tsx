@@ -68,7 +68,9 @@ function Section({ section }: { section: NavSection }) {
   if (lastPathname !== pathname) {
     setLastPathname(pathname);
 
-    if (hasCurrentPage) setOpen(true);
+    if (hasCurrentPage) {
+      setOpen(true);
+    }
   }
 
   return (

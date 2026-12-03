@@ -23,7 +23,9 @@ type Frame = { state: OrdersState; note: Note };
 function next({ state }: Frame, event: OrdersEvent): Frame {
   const to = transitions[state][event];
 
-  if (to === undefined) return { state, note: { kind: 'ignored', event, state } };
+  if (to === undefined) {
+    return { state, note: { kind: 'ignored', event, state } };
+  }
 
   return { state: to, note: { kind: 'moved', event, from: state, to } };
 }
@@ -206,8 +208,11 @@ async function play(stage: HTMLElement, cursor: HTMLElement, clock: Clock, setBe
     for (const [index, { cue }] of cued.entries()) {
       const beat = index + 1;
 
-      if (cue.by === 'click') await click(find('[data-part="button"]'), seeded(`state-diagram:${beat}`), () => setBeat(beat));
-      else setBeat(beat);
+      if (cue.by === 'click') {
+        await click(find('[data-part="button"]'), seeded(`state-diagram:${beat}`), () => setBeat(beat));
+      } else {
+        setBeat(beat);
+      }
       await pause(READ_MS);
     }
 
@@ -241,13 +246,17 @@ export function StateDiagram() {
     const stageElement = stage.current;
     const cursorElement = cursor.current;
 
-    if (!running || !stageElement || !cursorElement) return;
+    if (!running || !stageElement || !cursorElement) {
+      return;
+    }
 
     const controller = new AbortController();
     const { signal } = controller;
 
     play(stageElement, cursorElement, clock, setBeat, signal).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+      if (!signal.aborted) {
+        console.error(reason);
+      }
     });
 
     return () => {
@@ -259,7 +268,9 @@ export function StateDiagram() {
   // An ignored event shakes its node. An event that the state accepts sends a dot along its arrow.
   // The clock tracks both animations, so a pause freezes them.
   useEffect(() => {
-    if (note.kind === 'start') return;
+    if (note.kind === 'start') {
+      return;
+    }
 
     if (reducedMotion()) {
       setArrived(beat);
@@ -271,7 +282,9 @@ export function StateDiagram() {
       // A shake goes from side to side, so it keeps the soft ease-out. A strong curve would put the first swings in one frame.
       const shaking = nodeRefs.current[note.state]?.animate(shake, { duration: 280, easing: 'ease-out' });
 
-      if (shaking) clock.track(shaking);
+      if (shaking) {
+        clock.track(shaking);
+      }
 
       return;
     }

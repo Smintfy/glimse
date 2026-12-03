@@ -11,6 +11,8 @@ import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect';
 export function useSnapshotCheck<T>(read: () => T, rendered: T): void {
   const [, rerender] = useReducer((count: number) => count + 1, 0);
   useIsomorphicLayoutEffect(() => {
-    if (!Object.is(read(), rendered)) rerender();
+    if (!Object.is(read(), rendered)) {
+      rerender();
+    }
   });
 }

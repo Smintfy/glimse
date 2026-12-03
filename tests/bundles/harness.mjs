@@ -17,17 +17,23 @@ export function run(command, args, cwd, extraEnv = {}) {
   console.log(`\n$ ${command} ${args.join(' ')}   (in ${relative(root, cwd) || '.'})`);
   const result = spawnSync(command, args, { cwd, stdio: 'inherit', env: { ...env, ...extraEnv } });
 
-  if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed with exit code ${result.status}.`);
+  if (result.status !== 0) {
+    throw new Error(`${command} ${args.join(' ')} failed with exit code ${result.status}.`);
+  }
 }
 
 function jsFiles(dir) {
-  if (!existsSync(dir)) return [];
+  if (!existsSync(dir)) {
+    return [];
+  }
   const files = [];
 
   for (const entry of readdirSync(dir, { recursive: true })) {
     const path = join(dir, entry);
 
-    if (/\.(c|m)?js$/.test(entry) && statSync(path).isFile()) files.push(path);
+    if (/\.(c|m)?js$/.test(entry) && statSync(path).isFile()) {
+      files.push(path);
+    }
   }
 
   return files;
@@ -41,7 +47,9 @@ function scan(dir) {
     const code = readFileSync(file, 'utf8');
 
     for (const marker of Object.keys(MARKERS)) {
-      if (code.includes(marker)) hits.push({ file: relative(dir, file), marker });
+      if (code.includes(marker)) {
+        hits.push({ file: relative(dir, file), marker });
+      }
     }
   }
 
@@ -65,7 +73,9 @@ export const rows = [];
 export const failures = [];
 
 export function check(name, output, dir, extra = '') {
-  if (!existsSync(dir)) throw new Error(`${name}: no ${output} output in ${dir}.`);
+  if (!existsSync(dir)) {
+    throw new Error(`${name}: no ${output} output in ${dir}.`);
+  }
   const hits = scan(dir);
   const runtime = output === 'server' && hits.length === 0 && importsAtRuntime(dir);
   rows.push({ name, output, hits, note: runtime ? 'imports glimse at runtime' : extra });

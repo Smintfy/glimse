@@ -49,7 +49,9 @@ export function toInstanceKey(machineId: string, instanceId: string): string {
 /** Atomic and final states in document order, the ones a preview can select. */
 export function leavesOf(nodes: readonly StateNodeInfo[], into: string[] = []): string[] {
   for (const node of nodes) {
-    if (node.type === 'atomic' || node.type === 'final') into.push(node.id);
+    if (node.type === 'atomic' || node.type === 'final') {
+      into.push(node.id);
+    }
     leavesOf(node.children ?? [], into);
   }
 
@@ -104,7 +106,9 @@ export function createRegistry(options: RegistryOptions): Registry {
   function markDirty(part: SnapshotPart): void {
     dirty[part] = true;
 
-    if (flushScheduled) return;
+    if (flushScheduled) {
+      return;
+    }
     flushScheduled = true;
     queueMicrotask(flush);
   }
@@ -113,19 +117,27 @@ export function createRegistry(options: RegistryOptions): Registry {
     flushScheduled = false;
     sweep();
 
-    if (listeners.size === 0) return;
+    if (listeners.size === 0) {
+      return;
+    }
     const current = getSnapshot();
 
-    if (current === notified) return;
+    if (current === notified) {
+      return;
+    }
     notified = current;
 
     for (const listener of Array.from(listeners)) {
-      if (listeners.has(listener)) callLoggingErrors(listener, 'A registry listener threw.');
+      if (listeners.has(listener)) {
+        callLoggingErrors(listener, 'A registry listener threw.');
+      }
     }
   }
 
   function sweep(): void {
-    if (removing.size === 0) return;
+    if (removing.size === 0) {
+      return;
+    }
     const keys = [...removing];
     removing.clear();
 
@@ -136,7 +148,9 @@ export function createRegistry(options: RegistryOptions): Registry {
   }
 
   function getSnapshot(): RegistrySnapshot {
-    if (!dirty.machines && !dirty.overrides && !dirty.log && !dirty.data) return snapshot;
+    if (!dirty.machines && !dirty.overrides && !dirty.log && !dirty.data) {
+      return snapshot;
+    }
     const previous = snapshot;
     const machines = dirty.machines ? registeredHandles(previous.machines) : previous.machines;
     const overridesRecord = dirty.overrides ? freeze(toRecord(overrides)) : previous.overrides;
@@ -160,7 +174,11 @@ export function createRegistry(options: RegistryOptions): Registry {
   function registeredHandles(previous: MachineHandle[]): MachineHandle[] {
     const handles: MachineHandle[] = [];
 
-    for (const [key, { handle }] of registrations) if (!removing.has(key)) handles.push(handle);
+    for (const [key, { handle }] of registrations) {
+      if (!removing.has(key)) {
+        handles.push(handle);
+      }
+    }
     const same = handles.length === previous.length && handles.every((handle, index) => handle === previous[index]);
 
     return same ? previous : freeze(handles);
@@ -177,7 +195,9 @@ export function createRegistry(options: RegistryOptions): Registry {
     for (const handle of handles) {
       const { machineId } = handle;
 
-      if (machineId in data) continue;
+      if (machineId in data) {
+        continue;
+      }
       const recorded = recording.recordedLeaves(machineId);
       const fixture = fixtures.fixtureLeaves(handle.definitionId);
       const before = previous[machineId];
@@ -190,7 +210,9 @@ export function createRegistry(options: RegistryOptions): Registry {
       }
     }
 
-    if (!changed && Object.keys(data).length === Object.keys(previous).length) return previous;
+    if (!changed && Object.keys(data).length === Object.keys(previous).length) {
+      return previous;
+    }
 
     return freeze(data);
   }
@@ -198,10 +220,14 @@ export function createRegistry(options: RegistryOptions): Registry {
   function notifyOverride(instanceKey: string): void {
     const set = overrideListeners.get(instanceKey);
 
-    if (!set) return;
+    if (!set) {
+      return;
+    }
 
     for (const listener of Array.from(set)) {
-      if (set.has(listener)) callLoggingErrors(listener, `An override listener for "${instanceKey}" threw.`);
+      if (set.has(listener)) {
+        callLoggingErrors(listener, `An override listener for "${instanceKey}" threw.`);
+      }
     }
   }
 
@@ -228,14 +254,18 @@ export function createRegistry(options: RegistryOptions): Registry {
       markDirty('machines');
       markDirty('data');
 
-      if (replaced) releaseIfInvalid(key, handle);
+      if (replaced) {
+        releaseIfInvalid(key, handle);
+      }
     }
 
     const current = registration;
 
     return () => {
       // A stale cleanup can run after another registration replaced this one under the same key.
-      if (registrations.get(key) !== current || removing.has(key)) return;
+      if (registrations.get(key) !== current || removing.has(key)) {
+        return;
+      }
       removing.add(key);
       markDirty('machines');
       markDirty('data');
@@ -250,7 +280,9 @@ export function createRegistry(options: RegistryOptions): Registry {
   function releaseIfInvalid(key: string, handle: MachineHandle): void {
     const override = overrides.get(key);
 
-    if (!override) return;
+    if (!override) {
+      return;
+    }
 
     const attempt = <T>(method: string, fn: () => T): T | undefined => {
       try {
@@ -278,11 +310,15 @@ export function createRegistry(options: RegistryOptions): Registry {
       return;
     }
 
-    if (completed.filled.length === 0) return;
+    if (completed.filled.length === 0) {
+      return;
+    }
     const leaves = { requested: override.requested, filled: [...override.filled, ...completed.filled] };
     const updated = toOverride(key, leaves, { source: override.source, context: override.context });
 
-    if (chosenSource.has(override)) chosenSource.add(updated);
+    if (chosenSource.has(override)) {
+      chosenSource.add(updated);
+    }
     overrides.set(key, updated);
     markDirty('overrides');
     notifyOverride(key);
@@ -294,13 +330,17 @@ export function createRegistry(options: RegistryOptions): Registry {
 
   function subscribe(listener: () => void): () => void {
     // Subscribers read the snapshot themselves, so changes made while nobody listened aren't owed a notification.
-    if (listeners.size === 0) notified = getSnapshot();
+    if (listeners.size === 0) {
+      notified = getSnapshot();
+    }
     listeners.add(listener);
     let active = true;
 
     // One-shot, so calling it again can't remove a later subscription of the same function.
     return () => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
       active = false;
       listeners.delete(listener);
     };
@@ -359,7 +399,9 @@ export function createRegistry(options: RegistryOptions): Registry {
       for (const source of order) {
         const found = lookupStored(handle, source, leaves);
 
-        if (found) return found;
+        if (found) {
+          return found;
+        }
       }
     }
 
@@ -403,8 +445,11 @@ export function createRegistry(options: RegistryOptions): Registry {
     const unknown: string[] = [];
 
     for (const leaf of new Set(given)) {
-      if (isLeafId(leaf) && valid.has(leaf)) asked.push(leaf);
-      else unknown.push(`"${String(leaf)}"`);
+      if (isLeafId(leaf) && valid.has(leaf)) {
+        asked.push(leaf);
+      } else {
+        unknown.push(`"${String(leaf)}"`);
+      }
     }
 
     if (unknown.length > 0) {
@@ -473,19 +518,27 @@ export function createRegistry(options: RegistryOptions): Registry {
       const message = `[glimse] No recorded or fixture context for ${shown}, so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 
       // Only a preview on the default order takes the fixtures that register later.
-      if (explicit === undefined && fixtureLoads.size > 0) held = message;
-      else console.warn(message);
+      if (explicit === undefined && fixtureLoads.size > 0) {
+        held = message;
+      } else {
+        console.warn(message);
+      }
     } else if (explicit !== undefined && source !== explicit) {
       console.warn(`[glimse] No ${explicit} context for ${shown}, so the preview uses the ${source} context. ${explicit === 'fixture' ? 'Write a fixture for the state' : 'Visit the state in the app'} to add one.`);
     }
 
     // Before the listeners are notified, because a listener can preview the instance again.
-    if (held === undefined) heldWarnings.delete(instanceKey);
-    else heldWarnings.set(instanceKey, held);
+    if (held === undefined) {
+      heldWarnings.delete(instanceKey);
+    } else {
+      heldWarnings.set(instanceKey, held);
+    }
 
     const override = toOverride(instanceKey, leaves, resolved);
 
-    if (explicit !== undefined) chosenSource.add(override);
+    if (explicit !== undefined) {
+      chosenSource.add(override);
+    }
     overrides.set(instanceKey, override);
     markDirty('overrides');
     notifyOverride(instanceKey);
@@ -499,10 +552,14 @@ export function createRegistry(options: RegistryOptions): Registry {
   function applyFixtures(): void {
     for (const [key, override] of Array.from(overrides)) {
       // A listener notified earlier in this loop can have replaced or released this one.
-      if (overrides.get(key) !== override || chosenSource.has(override) || override.source === 'recorded') continue;
+      if (overrides.get(key) !== override || chosenSource.has(override) || override.source === 'recorded') {
+        continue;
+      }
       const handle = registeredHandle(key);
 
-      if (!handle) continue;
+      if (!handle) {
+        continue;
+      }
       let resolved = lookupStored(handle, 'fixture', override);
 
       if (!resolved && override.source === 'fixture') {
@@ -513,7 +570,9 @@ export function createRegistry(options: RegistryOptions): Registry {
         }
       }
 
-      if (!resolved || (resolved.source === override.source && Object.is(resolved.context, override.context))) continue;
+      if (!resolved || (resolved.source === override.source && Object.is(resolved.context, override.context))) {
+        continue;
+      }
       overrides.set(key, freeze({ ...override, ...resolved }));
       markDirty('overrides');
       notifyOverride(key);
@@ -521,7 +580,9 @@ export function createRegistry(options: RegistryOptions): Registry {
   }
 
   function registerFixtures(sets: readonly FixtureSet[]): void {
-    if (!fixtures.register(sets)) return;
+    if (!fixtures.register(sets)) {
+      return;
+    }
     markDirty('data');
     applyFixtures();
   }
@@ -541,12 +602,16 @@ export function createRegistry(options: RegistryOptions): Registry {
     fixtureLoads.set(input, waiting);
     void readFixtures(input)
       .then((sets) => {
-        if (waiting.size > 0) registerFixtures(sets);
+        if (waiting.size > 0) {
+          registerFixtures(sets);
+        }
       })
       .finally(() => {
         fixtureLoads.delete(input);
 
-        if (fixtureLoads.size === 0) giveHeldWarnings();
+        if (fixtureLoads.size === 0) {
+          giveHeldWarnings();
+        }
       });
 
     return waiting;
@@ -557,7 +622,9 @@ export function createRegistry(options: RegistryOptions): Registry {
     heldWarnings.clear();
 
     for (const [key, message] of held) {
-      if (overrides.get(key)?.source === 'live') console.warn(message);
+      if (overrides.get(key)?.source === 'live') {
+        console.warn(message);
+      }
     }
   }
 
@@ -565,7 +632,9 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (instanceKey !== undefined) {
       heldWarnings.delete(instanceKey);
 
-      if (!overrides.delete(instanceKey)) return;
+      if (!overrides.delete(instanceKey)) {
+        return;
+      }
       markDirty('overrides');
       notifyOverride(instanceKey);
 
@@ -574,12 +643,16 @@ export function createRegistry(options: RegistryOptions): Registry {
 
     heldWarnings.clear();
 
-    if (overrides.size === 0) return;
+    if (overrides.size === 0) {
+      return;
+    }
     const released = [...overrides.keys()];
     overrides.clear();
     markDirty('overrides');
 
-    for (const key of released) notifyOverride(key);
+    for (const key of released) {
+      notifyOverride(key);
+    }
   }
 
   function onOverride(instanceKey: string, listener: () => void): () => void {
@@ -594,22 +667,32 @@ export function createRegistry(options: RegistryOptions): Registry {
     let active = true;
 
     return () => {
-      if (!active) return;
+      if (!active) {
+        return;
+      }
       active = false;
       const current = overrideListeners.get(instanceKey);
 
-      if (!current?.delete(listener)) return;
+      if (!current?.delete(listener)) {
+        return;
+      }
 
-      if (current.size === 0) overrideListeners.delete(instanceKey);
+      if (current.size === 0) {
+        overrideListeners.delete(instanceKey);
+      }
     };
   }
 
-  if (options.fixtures) registerFixtures(options.fixtures);
+  if (options.fixtures) {
+    registerFixtures(options.fixtures);
+  }
 
   if (storage) {
     window.addEventListener('pagehide', () => recording.flush());
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') recording.flush();
+      if (document.visibilityState === 'hidden') {
+        recording.flush();
+      }
     });
   }
 
@@ -626,7 +709,9 @@ export function createRegistry(options: RegistryOptions): Registry {
       const handle = registeredHandle(instanceKey);
 
       // A stale actor can still report after its component unmounted.
-      if (handle) recording.record(handle.machineId, leaves, context);
+      if (handle) {
+        recording.record(handle.machineId, leaves, context);
+      }
     },
     loadFixtures,
     logEvent(entry) {
@@ -634,7 +719,9 @@ export function createRegistry(options: RegistryOptions): Registry {
       markDirty('log');
     },
     clearLog() {
-      if (eventLog.size === 0) return;
+      if (eventLog.size === 0) {
+        return;
+      }
       eventLog.clear();
       markDirty('log');
     },
@@ -750,7 +837,9 @@ function emptyRecord<T>(): Record<string, T> {
 function toRecord<T>(map: Map<string, T>): Record<string, T> {
   const record = emptyRecord<T>();
 
-  for (const [key, value] of map) record[key] = value;
+  for (const [key, value] of map) {
+    record[key] = value;
+  }
 
   return record;
 }

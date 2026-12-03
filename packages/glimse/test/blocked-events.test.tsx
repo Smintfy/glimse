@@ -65,7 +65,9 @@ function times(): string[] {
 async function clear(): Promise<void> {
   const button = clearButton();
 
-  if (button) fireEvent.click(button);
+  if (button) {
+    fireEvent.click(button);
+  }
   await flush();
 }
 
@@ -83,7 +85,9 @@ async function mount(app: ReactNode): Promise<void> {
   await flush();
   const first = overlay().querySelector<HTMLElement>('button[data-machine]')?.dataset.machine;
 
-  if (first === undefined) throw new Error('The app registers no machine.');
+  if (first === undefined) {
+    throw new Error('The app registers no machine.');
+  }
   await show(first);
   await clear();
 }
@@ -212,7 +216,9 @@ describe('the limit', () => {
 
     const failUpTo = async (from: number, to: number) => {
       act(() => {
-        for (let n = from; n <= to; n++) send({ type: 'FAIL', note: `#${n}` });
+        for (let n = from; n <= to; n++) {
+          send({ type: 'FAIL', note: `#${n}` });
+        }
       });
       await flush();
     };

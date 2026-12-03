@@ -83,11 +83,15 @@ function esbuildStartup(dir, outdir) {
   const seen = new Set();
 
   const visit = (path) => {
-    if (seen.has(path)) return;
+    if (seen.has(path)) {
+      return;
+    }
     seen.add(path);
 
     for (const imported of outputs[path].imports) {
-      if (imported.kind === 'import-statement' && outputs[imported.path]) visit(imported.path);
+      if (imported.kind === 'import-statement' && outputs[imported.path]) {
+        visit(imported.path);
+      }
     }
   };
 
@@ -103,10 +107,14 @@ function viteStartup(outdir) {
   const seen = new Set();
 
   const visit = (key) => {
-    if (seen.has(key)) return;
+    if (seen.has(key)) {
+      return;
+    }
     seen.add(key);
 
-    for (const imported of manifest[key].imports ?? []) visit(imported);
+    for (const imported of manifest[key].imports ?? []) {
+      visit(imported);
+    }
   };
 
   visit(Object.keys(manifest).find((key) => manifest[key].isEntry));
@@ -183,7 +191,9 @@ async function request(url, server) {
     try {
       return await fetch(url, { signal: AbortSignal.timeout(10_000) });
     } catch (error) {
-      if (server.exitCode !== null || Date.now() > deadline) throw error;
+      if (server.exitCode !== null || Date.now() > deadline) {
+        throw error;
+      }
       await delay(250);
     }
   }
@@ -215,7 +225,9 @@ async function serve(name, script, args, cwd, extraEnv, requests) {
       const answer = `${response.status} ${ids ? ids.map((id) => textOf(body, id)).join(' | ') : body}`;
       answers.push({ name, path, answer });
 
-      if (answer !== expected) failures.push(`${name}: GET ${path} answered ${answer}, not ${expected}.`);
+      if (answer !== expected) {
+        failures.push(`${name}: GET ${path} answered ${answer}, not ${expected}.`);
+      }
     }
   } catch (error) {
     failures.push(`${name}: no answer from the server (${error.cause?.code ?? error.message}). It wrote:\n${log}`);
@@ -342,7 +354,9 @@ const selected = [];
 for (const fixture of fixtures) {
   const picked = fixture.builds.filter((build) => !values.only || build.name.includes(values.only));
 
-  if (picked.length > 0) selected.push({ ...fixture, builds: picked });
+  if (picked.length > 0) {
+    selected.push({ ...fixture, builds: picked });
+  }
 }
 
 const temporary = [];
@@ -371,19 +385,27 @@ try {
 
   if (!values['skip-examples']) {
     for (const example of examples.filter((item) => !values.only || item.name.includes(values.only))) {
-      if (!existsSync(join(root, example.name))) continue;
+      if (!existsSync(join(root, example.name))) {
+        continue;
+      }
 
       try {
         run('pnpm', ['--filter', example.filter, 'build'], root);
 
-        for (const [output, path] of example.outputs) check(example.name, output, join(root, path));
+        for (const [output, path] of example.outputs) {
+          check(example.name, output, join(root, path));
+        }
       } catch (error) {
         failures.push(`${example.name}: ${error.message}`);
       }
     }
   }
 } finally {
-  if (!values.keep) for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
+  if (!values.keep) {
+    for (const dir of temporary) {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
 }
 
 console.log('\n=== Debug code in production builds\n');
@@ -393,13 +415,21 @@ for (const { name, output, hits, note } of rows) {
   const result = hits.length === 0 ? 'none' : `FOUND ${parts.join(', ')}`;
   console.log(`${name.padEnd(28)} ${output.padEnd(7)} ${result.padEnd(6)} ${note}`);
 
-  for (const hit of hits) console.log(`${''.padEnd(37)}${hit.marker} in ${hit.file}`);
+  for (const hit of hits) {
+    console.log(`${''.padEnd(37)}${hit.marker} in ${hit.file}`);
+  }
 }
 
-if (answers.length > 0) console.log('\n=== Requests to production servers\n');
+if (answers.length > 0) {
+  console.log('\n=== Requests to production servers\n');
+}
 
-for (const { name, path, answer } of answers) console.log(`${name.padEnd(28)} GET ${path.padEnd(13)} ${answer}`);
+for (const { name, path, answer } of answers) {
+  console.log(`${name.padEnd(28)} GET ${path.padEnd(13)} ${answer}`);
+}
 
-for (const failure of failures) console.log(`\nFAILED ${failure}`);
+for (const failure of failures) {
+  console.log(`\nFAILED ${failure}`);
+}
 
 process.exitCode = failures.length === 0 && rows.every((row) => row.hits.length === 0) ? 0 : 1;

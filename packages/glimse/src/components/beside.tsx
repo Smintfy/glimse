@@ -16,7 +16,9 @@ const PANEL_WIDTH = 320;
 export function anchorOf(root: HTMLElement | null, key: string, nodes: () => readonly Element[]): PanelAnchor | undefined {
   const box = boxOf(nodes());
 
-  if (!root || !box) return undefined;
+  if (!root || !box) {
+    return undefined;
+  }
   const panelWidth = Number.parseFloat(getComputedStyle(root).getPropertyValue('--panel-width')) || PANEL_WIDTH;
   const side = besideSide(boxIn(root, box), root.offsetWidth, panelWidth);
 
@@ -83,7 +85,9 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
   const gone = presence.shown === undefined;
 
   useEffect(() => {
-    if (gone) onGone(id);
+    if (gone) {
+      onGone(id);
+    }
   }, [gone, id, onGone]);
 
   useIsomorphicLayoutEffect(() => {
@@ -91,7 +95,9 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
     // `left` and `top` are relative to the offset parent, which is the root of the overlay.
     const root = element?.offsetParent;
 
-    if (!element || !(root instanceof HTMLElement)) return;
+    if (!element || !(root instanceof HTMLElement)) {
+      return;
+    }
     let frame = 0;
     // The place that the style of this element has.
     let placed: Place | undefined;
@@ -99,7 +105,9 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
     const measure = (): Place | undefined => {
       const box = boxOf(anchor.nodes());
 
-      if (!box) return undefined;
+      if (!box) {
+        return undefined;
+      }
       const frameSize = { width: root.offsetWidth, height: root.offsetHeight };
       const panelSize = { width: element.offsetWidth, height: element.offsetHeight };
 
@@ -124,7 +132,9 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
     return () => cancelAnimationFrame(frame);
   }, [anchor]);
 
-  if (presence.shown === undefined) return null;
+  if (presence.shown === undefined) {
+    return null;
+  }
 
   return (
     <div ref={ref} className="beside" data-part="beside" data-side={anchor.side}>

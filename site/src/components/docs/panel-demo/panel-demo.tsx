@@ -22,7 +22,9 @@ const STAGE_WIDTH = 672;
 const APP_WIDTH = STAGE_WIDTH - (320 + 2 * 16) * PANEL_SCALE;
 
 function toPage(start: FigureStart, adapter: Adapter): FigurePage {
-  if (start === 'tile' || start === 'machines') return { kind: start };
+  if (start === 'tile' || start === 'machines') {
+    return { kind: start };
+  }
 
   return { kind: 'machine', machineId: machineIds[start.machine][adapter], tab: start.tab };
 }
@@ -100,11 +102,15 @@ export function PanelDemo({ id }: { id: DemoId }) {
   useEffect(() => {
     const element = figure.current;
 
-    if (!element || mounted) return;
+    if (!element || mounted) {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) dispatch({ type: 'near' });
+        if (entries.some((entry) => entry.isIntersecting)) {
+          dispatch({ type: 'near' });
+        }
       },
       { rootMargin: '100% 0px' },
     );
@@ -118,7 +124,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
   useEffect(() => {
     const element = frame.current;
 
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const observer = new ResizeObserver(() => setScale(Math.min(1, element.clientWidth / STAGE_WIDTH)));
     observer.observe(element);
 
@@ -128,7 +136,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const playable = mounted && state.status !== 'failed' && dock !== null;
 
   useEffect(() => {
-    if (!playable) return;
+    if (!playable) {
+      return;
+    }
     const controller = new AbortController();
     const { signal } = controller;
     const figureElement = figure.current!;
@@ -178,7 +188,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
           while (runRef.current < next || panel() === null || panel() === old) {
             await new Promise((resolve) => setTimeout(resolve, 16));
 
-            if (signal.aborted) throw signal.reason;
+            if (signal.aborted) {
+              throw signal.reason;
+            }
           }
         },
         speed(),
@@ -201,7 +213,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
       onError: setError,
       onFailed: () => dispatch({ type: 'fail' }),
     }).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+      if (!signal.aborted) {
+        console.error(reason);
+      }
     });
 
     return () => {

@@ -50,7 +50,9 @@ function previewed() {
 async function pressEnter(leaf: string): Promise<void> {
   const row = overlay().querySelector(`[data-leaf="${leaf}"]`);
 
-  if (!row) throw new Error(`The tree has no leaf ${leaf}.`);
+  if (!row) {
+    throw new Error(`The tree has no leaf ${leaf}.`);
+  }
   fireEvent.keyDown(row, { key: 'Enter' });
   await flush();
 }

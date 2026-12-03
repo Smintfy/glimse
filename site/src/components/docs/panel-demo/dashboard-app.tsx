@@ -274,7 +274,9 @@ function Invite() {
   // The closed dialog keeps the face of its last open state, so a failed form does not change to a clean form while it fades out.
   const [face, setFace] = useState<InviteFace>('open');
 
-  if (status !== 'closed' && status !== face) setFace(status);
+  if (status !== 'closed' && status !== face) {
+    setFace(status);
+  }
   const open = status !== 'closed' || undefined;
 
   return (

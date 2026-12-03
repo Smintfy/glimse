@@ -311,7 +311,9 @@ test('a drag moves the open toolbar too: the panel goes away during the drag, an
   const [first, ...rest] = stroke(START, { x: 60, y: 60 }, SLOW);
   press(first);
 
-  for (const step of rest.slice(0, -1)) move(step);
+  for (const step of rest.slice(0, -1)) {
+    move(step);
+  }
   await flush();
   const during = { box: rounded(barAt()), page: toolbar().page };
   await release(rest[rest.length - 1]);

@@ -39,7 +39,9 @@ async function renderFigure(props: Omit<GlimseFigureProps, 'position' | 'portalT
   await flush();
   const root = frame.querySelector('[data-glimse-root]')?.shadowRoot;
 
-  if (!root) throw new Error('The figure rendered no overlay.');
+  if (!root) {
+    throw new Error('The figure rendered no overlay.');
+  }
 
   return root;
 }
@@ -48,7 +50,9 @@ async function renderFigure(props: Omit<GlimseFigureProps, 'position' | 'portalT
 function shown(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('section[aria-label="Glimse"]');
 
-  if (!panel) throw new Error('The panel is closed.');
+  if (!panel) {
+    throw new Error('The panel is closed.');
+  }
   const text = (element: Element | null) => element?.textContent ?? '';
 
   return {
@@ -190,7 +194,9 @@ describe('next to the machines of the page', () => {
     const rows = shown(root).rows;
     const row = root.querySelector(`[data-machine="${figureMachine.id}"]`);
 
-    if (!row) throw new Error('The figure has no row for its machine.');
+    if (!row) {
+      throw new Error('The figure has no row for its machine.');
+    }
     fireEvent.click(row);
     await flush();
     window.dispatchEvent(new Event('pagehide'));
@@ -272,7 +278,9 @@ function PayView({ step, reason, retry }: { step: string; reason: string; retry:
 }
 
 async function click(element: Element | null | undefined): Promise<void> {
-  if (!element) throw new Error('The overlay has no such control.');
+  if (!element) {
+    throw new Error('The overlay has no such control.');
+  }
   fireEvent.click(element);
   await flush();
 }

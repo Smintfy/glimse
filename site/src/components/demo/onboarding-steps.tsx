@@ -140,7 +140,9 @@ export function RoleStep({ account, canNext, send }: { account: Account; canNext
           onValueChange={(key) => {
             const role = roles.find((candidate) => candidate.key === key);
 
-            if (role) send({ type: 'SELECT_ROLE', role: role.key });
+            if (role) {
+              send({ type: 'SELECT_ROLE', role: role.key });
+            }
           }}
         >
           {roles.map((role) => (

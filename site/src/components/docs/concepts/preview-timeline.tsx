@@ -95,7 +95,9 @@ async function play(
 function segmentAt(segments: readonly Segment[], at: number): Segment {
   const segment = segments.find(({ from, to }) => from < at && at <= to) ?? segments[0];
 
-  if (!segment) throw new Error('A lane has no segments');
+  if (!segment) {
+    throw new Error('A lane has no segments');
+  }
 
   return segment;
 }
@@ -118,13 +120,17 @@ export function PreviewTimeline() {
   useEffect(() => {
     const lanesElement = lanes.current;
 
-    if (!running || !lanesElement) return;
+    if (!running || !lanesElement) {
+      return;
+    }
 
     const controller = new AbortController();
     const { signal } = controller;
 
     play(lanesElement, setBeat, setAt, clock, signal).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+      if (!signal.aborted) {
+        console.error(reason);
+      }
     });
 
     return () => controller.abort();

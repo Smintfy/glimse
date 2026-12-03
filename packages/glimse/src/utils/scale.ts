@@ -32,5 +32,7 @@ export function scrollIntoArea(area: HTMLElement, item: Element): void {
   const below = box.bottom - frame.bottom;
   const delta = above < 0 ? above : below > 0 ? Math.min(below, above) : 0;
 
-  if (delta !== 0) area.scrollTop += delta / scaleOf(area);
+  if (delta !== 0) {
+    area.scrollTop += delta / scaleOf(area);
+  }
 }

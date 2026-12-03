@@ -39,7 +39,9 @@ export function useRenderStats(name: string) {
 
     const element = ref.current;
 
-    if (element) element.textContent = `mounts ${stats.mounts} · renders ${stats.renders}`;
+    if (element) {
+      element.textContent = `mounts ${stats.mounts} · renders ${stats.renders}`;
+    }
   });
 
   return ref;

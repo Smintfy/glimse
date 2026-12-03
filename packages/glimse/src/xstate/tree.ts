@@ -43,10 +43,14 @@ function describeChildren(node: AnyStateNode, leaves: Map<string, AnyStateNode>)
   const children: StateNodeInfo[] = [];
 
   for (const child of childNodes(node)) {
-    if (child.type === 'history') continue;
+    if (child.type === 'history') {
+      continue;
+    }
     const id = nodeId(child);
 
-    if (child.type === 'atomic' || child.type === 'final') leaves.set(id, child);
+    if (child.type === 'atomic' || child.type === 'final') {
+      leaves.set(id, child);
+    }
 
     children.push(Object.freeze({ id, key: child.key, type: child.type, children: describeChildren(child, leaves) }));
   }
@@ -78,7 +82,9 @@ export function nodeId(node: AnyStateNode): string {
 export function leavesOfValue(machine: AnyStateMachine, value: StateValue | undefined): string[] {
   const leaves: string[] = [];
 
-  if (value !== undefined && value !== null) collectLeaves(machine.root, value, leaves);
+  if (value !== undefined && value !== null) {
+    collectLeaves(machine.root, value, leaves);
+  }
 
   return leaves;
 }
@@ -92,7 +98,9 @@ function collectLeaves(node: AnyStateNode, value: StateValue, into: string[]): v
   if (isChildKey(value)) {
     const child = childNode(node, value);
 
-    if (child) collectLeaves(child, {}, into);
+    if (child) {
+      collectLeaves(child, {}, into);
+    }
 
     return;
   }
@@ -101,7 +109,9 @@ function collectLeaves(node: AnyStateNode, value: StateValue, into: string[]): v
 
   if (keys.length === 0) {
     // An atomic child of a parallel node is `{}` in the value, and so is the root of a machine without states.
-    if (node.path.length > 0 && (node.type === 'atomic' || node.type === 'final')) into.push(nodeId(node));
+    if (node.path.length > 0 && (node.type === 'atomic' || node.type === 'final')) {
+      into.push(nodeId(node));
+    }
 
     return;
   }
@@ -110,7 +120,9 @@ function collectLeaves(node: AnyStateNode, value: StateValue, into: string[]): v
     const child = childNode(node, key);
     const childValue = value[key];
 
-    if (child && childValue !== undefined) collectLeaves(child, childValue, into);
+    if (child && childValue !== undefined) {
+      collectLeaves(child, childValue, into);
+    }
   }
 }
 

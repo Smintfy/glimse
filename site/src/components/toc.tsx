@@ -25,7 +25,9 @@ function useHeadingInView(headings: readonly Heading[]): string | undefined {
       rootMargin: `${everythingAbove} 0px -${100 - readingLinePercent}% 0px`,
     });
 
-    for (const element of elements) observer.observe(element);
+    for (const element of elements) {
+      observer.observe(element);
+    }
 
     return () => observer.disconnect();
   }, [headings]);

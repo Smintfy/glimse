@@ -34,7 +34,9 @@ export function start<TMachine extends AnyStateMachine>(machine: TMachine): Acto
 export function systemActor(actor: AnyActorRef, systemId: string): AnyActorRef {
   const found = actor.system.get(systemId);
 
-  if (found === undefined) throw new Error(`The system has no actor "${systemId}".`);
+  if (found === undefined) {
+    throw new Error(`The system has no actor "${systemId}".`);
+  }
 
   return found;
 }

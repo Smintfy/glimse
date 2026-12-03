@@ -59,7 +59,9 @@ function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
     { where: 'Toolbar and panel', keys: ['Esc'], action: 'Close the tooltip, or release all previews' },
   ];
 
-  if (shortcutLabel === undefined) return rows;
+  if (shortcutLabel === undefined) {
+    return rows;
+  }
 
   return [{ where: 'Anywhere', keys: [shortcutLabel], action: 'Open or close the toolbar' }, ...rows];
 }
@@ -94,7 +96,9 @@ export function SettingsPage({ placement, onPosition, onDock, pick, onPick, them
             value={position}
             choices={position === 'custom' ? [CUSTOM_CHOICE, ...SLOT_CHOICES] : SLOT_CHOICES}
             onSelect={(next) => {
-              if (next !== 'custom') onPosition(next);
+              if (next !== 'custom') {
+                onPosition(next);
+              }
             }}
           />
           <SelectRow label="Pick opens" value={pick} choices={PICK_CHOICES} onSelect={onPick} />

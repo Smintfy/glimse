@@ -84,7 +84,9 @@ function checkedState() {
   const releases = parseReleases(readFileSync(join(root, changelogPath), 'utf8'));
   const found = problems(releases, version);
 
-  if (found.length > 0) fail(`${changelogPath} has problems:\n${found.map((line) => `- ${line}`).join('\n')}`);
+  if (found.length > 0) {
+    fail(`${changelogPath} has problems:\n${found.map((line) => `- ${line}`).join('\n')}`);
+  }
 
   const next = releases[0].version === version ? undefined : releases[0];
 
@@ -99,7 +101,9 @@ function prepare() {
   const { version, next } = checkedState();
   const tag = `v${version}`;
 
-  if (!tagExists(tag)) fail(`No git tag ${tag}. Tag the commit of the ${version} release: git tag -a ${tag} <commit> -m "glimse ${version}"`);
+  if (!tagExists(tag)) {
+    fail(`No git tag ${tag}. Tag the commit of the ${version} release: git tag -a ${tag} <commit> -m "glimse ${version}"`);
+  }
 
   const commits = git('log', '--reverse', '--format=%h', `${tag}..HEAD`, '--', ...packagePaths).split('\n').filter(Boolean);
 
@@ -145,14 +149,18 @@ function release() {
     }
 
     // An earlier run stopped after its commit and before its tag.
-    if (git('log', '-1', '--format=%s') === `Release ${version}`) return tagAndExplain(version);
+    if (git('log', '-1', '--format=%s') === `Release ${version}`) {
+      return tagAndExplain(version);
+    }
 
     fail(`The changelog has no next release. Run pnpm release:prepare.`);
   }
 
   const branch = git('branch', '--show-current');
 
-  if (branch !== 'main') fail(`Release from main. The current branch is ${branch || 'none'}.`);
+  if (branch !== 'main') {
+    fail(`Release from main. The current branch is ${branch || 'none'}.`);
+  }
 
   if (git('status', '--porcelain') !== '') {
     fail(
@@ -161,13 +169,19 @@ function release() {
     );
   }
 
-  if (next.items === 0) fail(`The changelog has no lines for ${next.version}. Run pnpm release:prepare.`);
+  if (next.items === 0) {
+    fail(`The changelog has no lines for ${next.version}. Run pnpm release:prepare.`);
+  }
 
-  if (tagExists(`v${next.version}`)) fail(`The tag v${next.version} exists already. Give the next release a different version.`);
+  if (tagExists(`v${next.version}`)) {
+    fail(`The tag v${next.version} exists already. Give the next release a different version.`);
+  }
 
   const nextPackageJson = packageJson.replace(/"version": "[^"]+"/, `"version": "${next.version}"`);
 
-  if (JSON.parse(nextPackageJson).version !== next.version) fail(`Cannot find the version field in ${packagePath}.`);
+  if (JSON.parse(nextPackageJson).version !== next.version) {
+    fail(`Cannot find the version field in ${packagePath}.`);
+  }
 
   writeFileSync(join(root, packagePath), nextPackageJson);
   git('add', packagePath);
@@ -178,6 +192,8 @@ function release() {
 const commands = { check, prepare, release };
 const command = commands[process.argv[2]];
 
-if (!command) fail('Usage: node scripts/release.mjs check | prepare | release');
+if (!command) {
+  fail('Usage: node scripts/release.mjs check | prepare | release');
+}
 
 command();

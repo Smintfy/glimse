@@ -31,7 +31,9 @@ export function useHost(target: Element | ShadowRoot | undefined): OverlayHost |
   // Fast Refresh renders this again after the style watcher writes new CSS, but the host stays, so its <style> changes.
   const css = overlayStyles();
   useIsomorphicLayoutEffect(() => {
-    if (host && host.style.textContent !== css) host.style.textContent = css;
+    if (host && host.style.textContent !== css) {
+      host.style.textContent = css;
+    }
   }, [host, css]);
 
   return host;

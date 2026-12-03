@@ -77,7 +77,9 @@ function createJobMachine() {
 
 async function send(actor: Checkout, ...events: EventFrom<CheckoutMachine>[]) {
   await act(async () => {
-    for (const event of events) actor.send(event);
+    for (const event of events) {
+      actor.send(event);
+    }
   });
 }
 
@@ -132,7 +134,9 @@ function observeUntilDone(job: AnyActorRef): string[] {
     next: (snapshot) => {
       calls.push(`next ${snapshot.status}`);
 
-      if (snapshot.status === 'done') subscription.unsubscribe();
+      if (snapshot.status === 'done') {
+        subscription.unsubscribe();
+      }
     },
     complete: () => calls.push('complete'),
   });
@@ -172,7 +176,9 @@ const OWNERS: [owner: string, end: string, run: (machine: AnyStateMachine) => Pr
 
       await mount(<Job />);
 
-      if (!job) throw new Error('The job did not render.');
+      if (!job) {
+        throw new Error('The job did not render.');
+      }
 
       return {
         job,

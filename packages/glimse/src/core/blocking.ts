@@ -14,7 +14,9 @@ export function blockIfPreviewing(
   override: Override | undefined,
   event: SentEvent,
 ): boolean {
-  if (!override) return false;
+  if (!override) {
+    return false;
+  }
 
   if (!isLoggableEvent(event)) {
     console.warn(

@@ -24,7 +24,9 @@ const TOOL_PITCH = 34;
  * With the corner button at the left end, the first tool is next to it. At the other ends, the last tool is.
  */
 function toolCenter(id: ToolId, end: Layout['end']): number {
-  if (id === 'corner') return CORNER_CENTER;
+  if (id === 'corner') {
+    return CORNER_CENTER;
+  }
   const index = TOOLS_IN_ORDER.indexOf(id);
 
   return FIRST_TOOL_CENTER + (end === 'left' ? index : TOOLS_IN_ORDER.length - 1 - index) * TOOL_PITCH;
@@ -59,10 +61,14 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
   useIsomorphicLayoutEffect(() => {
     const tools = toolsRef.current;
 
-    if (!tools) return;
+    if (!tools) {
+      return;
+    }
 
     // A tool that turns inert loses its focus to <body>, so the focus goes to the corner button first.
-    if (!open && tools.matches(':focus-within')) cornerRef.current?.focus();
+    if (!open && tools.matches(':focus-within')) {
+      cornerRef.current?.focus();
+    }
     tools.toggleAttribute('inert', !open);
   }, [open]);
 

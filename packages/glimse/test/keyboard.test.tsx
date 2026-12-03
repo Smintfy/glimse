@@ -53,7 +53,9 @@ function Run({ machine }: { machine: AnyStateMachine }) {
 function focusedInOverlay(): HTMLElement {
   const found = overlay().activeElement;
 
-  if (!(found instanceof HTMLElement)) throw new Error('Nothing in the overlay has focus.');
+  if (!(found instanceof HTMLElement)) {
+    throw new Error('Nothing in the overlay has focus.');
+  }
 
   return found;
 }
@@ -75,7 +77,9 @@ function openStates(): string {
 function tabStop(): HTMLElement {
   const stop = overlay().querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]');
 
-  if (!stop) throw new Error('The tree has no tab stop.');
+  if (!stop) {
+    throw new Error('The tree has no tab stop.');
+  }
 
   return stop;
 }
@@ -89,7 +93,9 @@ function tabStops(): string {
 function control(selector: string): HTMLElement {
   const found = overlay().querySelector<HTMLElement>(selector);
 
-  if (!found) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  if (!found) {
+    throw new Error(`Nothing in the overlay matches ${selector}.`);
+  }
 
   return found;
 }
@@ -97,7 +103,9 @@ function control(selector: string): HTMLElement {
 function focusedRow(): string {
   const row = focused(HTMLElement);
 
-  if (!row?.hasAttribute('data-row')) return 'none';
+  if (!row?.hasAttribute('data-row')) {
+    return 'none';
+  }
 
   return row.dataset.machine ?? row.querySelector('[data-part="row-label"]')?.textContent ?? '';
 }

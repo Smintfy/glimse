@@ -94,7 +94,9 @@ function machinePage() {
 function family() {
   const states = overlay().querySelector('[role="tabpanel"][data-tab="states"]');
 
-  if (!states) throw new Error('The panel shows no States tab.');
+  if (!states) {
+    throw new Error('The panel shows no States tab.');
+  }
 
   return {
     hints: [...states.querySelectorAll('p[data-part="hint"]')].map((hint) => hint.textContent),
@@ -108,7 +110,9 @@ function family() {
 async function clickButton(text: string) {
   const found = [...overlay().querySelectorAll('button')].find((button) => button.textContent === text);
 
-  if (!found) throw new Error(`The panel has no ${text} button.`);
+  if (!found) {
+    throw new Error(`The panel has no ${text} button.`);
+  }
   fireEvent.click(found);
   await flush();
 }

@@ -44,8 +44,11 @@ function runsOf(entries: readonly EventLogEntry[]): Run[] {
       last.event.type === entry.event.type &&
       last.leaves.join() === entry.leaves.join();
 
-    if (repeats) run.entries.unshift(entry);
-    else runs.push({ entries: [entry], payload });
+    if (repeats) {
+      run.entries.unshift(entry);
+    } else {
+      runs.push({ entries: [entry], payload });
+    }
   }
 
   return runs.reverse();

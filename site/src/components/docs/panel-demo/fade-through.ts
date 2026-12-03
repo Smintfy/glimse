@@ -34,7 +34,9 @@ export async function fadeThrough(
   const fades: Animation[] = [];
 
   const cancel = () => {
-    for (const fade of fades) fade.cancel();
+    for (const fade of fades) {
+      fade.cancel();
+    }
   };
 
   async function fade(keyframes: Keyframe[], ms: number): Promise<void> {

@@ -14,9 +14,13 @@ import type { DocsPage } from '@/site';
 function changelogComponents(page: DocsPage): MDXComponents | undefined {
   const next = page.headings[0]?.text;
 
-  if (page.slug !== 'changelog') return undefined;
+  if (page.slug !== 'changelog') {
+    return undefined;
+  }
 
-  if (next === undefined || next === glimse.version) return { ReadMore, ReadMoreRest };
+  if (next === undefined || next === glimse.version) {
+    return { ReadMore, ReadMoreRest };
+  }
 
   return {
     ReadMore,

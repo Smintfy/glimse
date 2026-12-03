@@ -50,7 +50,9 @@ function observerInto(heard: string[], { error = true } = {}): Observer<Recorded
     complete: () => heard.push('complete'),
   };
 
-  if (error) observer.error = (cause) => heard.push(`error ${errorMessage(cause)}`);
+  if (error) {
+    observer.error = (cause) => heard.push(`error ${errorMessage(cause)}`);
+  }
 
   return observer;
 }
@@ -263,7 +265,9 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
     next: (snapshot) => {
       heard.push(`next ${entry(snapshot)}`);
 
-      if (snapshot.status === 'done') throw new TypeError('next failed');
+      if (snapshot.status === 'done') {
+        throw new TypeError('next failed');
+      }
     },
     complete: () => heard.push('complete'),
   });

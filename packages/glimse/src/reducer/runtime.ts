@@ -50,13 +50,17 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
   useEffect(() => {
     const effect = effectOf(machine, state);
 
-    if (effect === undefined) return undefined;
+    if (effect === undefined) {
+      return undefined;
+    }
     let entered = true;
 
     const cleanup = effect(
       state,
       (event) => {
-        if (entered) dispatch(event);
+        if (entered) {
+          dispatch(event);
+        }
       },
       input,
     );
@@ -64,7 +68,9 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
     return () => {
       entered = false;
 
-      if (cleanup) cleanup();
+      if (cleanup) {
+        cleanup();
+      }
     };
   }, [machine, entry]);
 }
@@ -97,10 +103,14 @@ export function useMachineReducer<
       // When the step has a result for this object and event, it gives that result and drops the new state.
       const state = machine.reducer(current.state, event);
 
-      if (Object.is(state, current.state)) return current;
+      if (Object.is(state, current.state)) {
+        return current;
+      }
       let known = results.get(current);
 
-      if (!known) results.set(current, (known = new Map()));
+      if (!known) {
+        results.set(current, (known = new Map()));
+      }
       let result = known.get(event);
 
       if (!result) {

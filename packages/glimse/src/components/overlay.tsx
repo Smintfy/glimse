@@ -98,7 +98,9 @@ export function Overlay(props: OverlayProps) {
   const [anchor, setAnchor] = useState<PanelAnchor>();
   const anchored = anchor !== undefined && showsBeside(shell, machinesPage, anchor.key);
 
-  if (anchor !== undefined && !anchored) setAnchor(undefined);
+  if (anchor !== undefined && !anchored) {
+    setAnchor(undefined);
+  }
   // Like the machine page, the shortcuts page stays when the panel closes, until the page of the app reloads.
   const [settingsKind, setSettingsKind] = useState<'settings' | 'shortcuts'>('settings');
   const settingsPage: PanelPage = { kind: settingsKind };
@@ -139,12 +141,18 @@ export function Overlay(props: OverlayProps) {
   function pickInstance(key: string): void {
     const entry = findInstance(groups, key);
 
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
 
     // Another instance moves the panel from the component to the toolbar, so focus goes with it.
-    if (anchored) focusWithPage();
+    if (anchored) {
+      focusWithPage();
+    }
 
-    if (entry.handle.machineId !== settings.machine) update({ machine: entry.handle.machineId });
+    if (entry.handle.machineId !== settings.machine) {
+      update({ machine: entry.handle.machineId });
+    }
     setInstanceKey(key);
   }
 
@@ -156,7 +164,9 @@ export function Overlay(props: OverlayProps) {
 
   // Release all and Clear all leave the page when they act. Focus on one of them goes to the page first, not to <body>.
   function leaveFooter(): void {
-    if (host.shadow.activeElement?.closest('footer')) focusWithPage();
+    if (host.shadow.activeElement?.closest('footer')) {
+      focusWithPage();
+    }
   }
 
   function releaseAll(): void {
@@ -170,7 +180,9 @@ export function Overlay(props: OverlayProps) {
   }
 
   function cycleMachine(step: 1 | -1): void {
-    if (machinesPage.kind !== 'machine' || groups.length < 2) return;
+    if (machinesPage.kind !== 'machine' || groups.length < 2) {
+      return;
+    }
     const index = groups.indexOf(machinesPage.group);
     openMachine(groups[(index + step + groups.length) % groups.length].machineId);
   }
@@ -183,13 +195,18 @@ export function Overlay(props: OverlayProps) {
   function go(next: Shell, from: Origin, patch?: Settings): void {
     const shows = panelOf(next) !== undefined;
 
-    if (shows !== (panel !== undefined)) onPanel(shows, from);
-    else focusWithPage();
+    if (shows !== (panel !== undefined)) {
+      onPanel(shows, from);
+    } else {
+      focusWithPage();
+    }
 
     if (isPick(next)) {
       setUnstored(next);
 
-      if (patch) update(patch);
+      if (patch) {
+        update(patch);
+      }
 
       return;
     }
@@ -203,7 +220,9 @@ export function Overlay(props: OverlayProps) {
     setInstanceKey(entry.key);
 
     // The same instance again keeps its anchor, so its panel does not close and open again.
-    if (!(anchored && anchor.key === entry.key)) setAnchor(pick === 'beside' ? anchorOf(rootRef.current, entry.key, nodes) : undefined);
+    if (!(anchored && anchor.key === entry.key)) {
+      setAnchor(pick === 'beside' ? anchorOf(rootRef.current, entry.key, nodes) : undefined);
+    }
     go('picked', 'pick', { machine: entry.handle.machineId });
     // A click on the pick layer takes focus from the panel, so each pick of a machine moves focus into its page, as when the panel shows.
     onPanel(true, 'pick');
@@ -214,12 +233,18 @@ export function Overlay(props: OverlayProps) {
 
   const toggle = useLatest(() => press('corner', 'shortcut'));
   useEffect(() => {
-    if (!shortcut) return;
+    if (!shortcut) {
+      return;
+    }
 
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented || event.repeat || event.isComposing) return;
+      if (event.defaultPrevented || event.repeat || event.isComposing) {
+        return;
+      }
 
-      if (!matchesShortcut(shortcut.parsed, event) || isTyping(eventOrigin(event))) return;
+      if (!matchesShortcut(shortcut.parsed, event) || isTyping(eventOrigin(event))) {
+        return;
+      }
       event.preventDefault();
       toggle.current();
     };
@@ -230,9 +255,13 @@ export function Overlay(props: OverlayProps) {
   }, [shortcut, toggle]);
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
 
-    if (isTyping(event.target)) return;
+    if (isTyping(event.target)) {
+      return;
+    }
     event.preventDefault();
     releaseAll();
   }
@@ -388,11 +417,17 @@ function freeOffsets({ corner, x, y }: FreeSpot): FreeOffsets {
 type Unstored = 'settings' | PickShell;
 
 function shellOf(open: boolean, settings: Settings, unstored: Unstored | undefined): Shell {
-  if (!open) return 'tile';
+  if (!open) {
+    return 'tile';
+  }
 
-  if (unstored !== undefined && unstored !== 'settings') return unstored;
+  if (unstored !== undefined && unstored !== 'settings') {
+    return unstored;
+  }
 
-  if (settings.panel === false) return 'toolbar';
+  if (settings.panel === false) {
+    return 'toolbar';
+  }
 
   return unstored === 'settings' ? 'settings' : 'panel';
 }
@@ -408,7 +443,9 @@ interface MachineChoice {
 function machinesPageOf(groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
   const group = groups.find((candidate) => candidate.machineId === choice.machineId);
 
-  if (!group) return { kind: 'machines' };
+  if (!group) {
+    return { kind: 'machines' };
+  }
   const instance = group.instances.find((entry) => entry.key === choice.instanceKey) ?? group.instances[0];
 
   return { kind: 'machine', group, instance, tab: choice.tab };
@@ -419,7 +456,9 @@ function useStoredSettings(store: SettingsStore) {
   const [settings, setSettings] = useState(() => store.read());
   const initialSettings = useRef(settings);
   useEffect(() => {
-    if (settings !== initialSettings.current) store.write(settings);
+    if (settings !== initialSettings.current) {
+      store.write(settings);
+    }
   }, [settings, store]);
   const update = (patch: Settings) => setSettings((current) => ({ ...current, ...patch }));
 
@@ -448,7 +487,9 @@ function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
     moveFocus.current = null;
     const panel = request && shownPanel();
 
-    if (panel) focusTarget(panel, page, request.from).focus();
+    if (panel) {
+      focusTarget(panel, page, request.from).focus();
+    }
   });
 
   function onPanel(next: boolean, from: Origin): void {
@@ -465,8 +506,11 @@ function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
       const closes = from === 'corner' || from === 'shortcut';
       const back = closes ? returnFocus.current : null;
 
-      if (back?.isConnected) back.focus();
-      else host.shadow.querySelector<HTMLElement>(`[data-tool="${closes ? 'corner' : from}"]`)?.focus();
+      if (back?.isConnected) {
+        back.focus();
+      } else {
+        host.shadow.querySelector<HTMLElement>(`[data-tool="${closes ? 'corner' : from}"]`)?.focus();
+      }
     }
 
     returnFocus.current = null;
@@ -474,7 +518,9 @@ function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
 
   // Only when focus is in the panel: a page that changes on its own, such as when its machine registers, keeps it.
   function focusWithPage(): void {
-    if (shownPanel()?.contains(host.shadow.activeElement)) moveFocus.current = { from: page };
+    if (shownPanel()?.contains(host.shadow.activeElement)) {
+      moveFocus.current = { from: page };
+    }
   }
 
   return { onPanel, focusWithPage };
@@ -513,7 +559,9 @@ function useShortcut(value: string | false | undefined) {
   const source = value === undefined ? 'alt+s' : value;
 
   return useMemo(() => {
-    if (source === false) return undefined;
+    if (source === false) {
+      return undefined;
+    }
     const parsed = isShortcutText(source) ? parseShortcut(source) : undefined;
 
     if (!parsed) {

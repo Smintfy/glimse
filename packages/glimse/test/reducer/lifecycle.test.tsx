@@ -126,7 +126,9 @@ describe('debug.disabled', () => {
     let turnedOff = false;
 
     const rejectOnce = (dispatch: (event: OrderEvent) => void): void => {
-      if (!turnedOff) return;
+      if (!turnedOff) {
+        return;
+      }
       turnedOff = false;
       dispatch({ type: 'REJECT', message: 'sent in the layout effect' });
     };
@@ -212,7 +214,9 @@ describeWithActivity('an Activity that hides the component', () => {
         const resolve = onPaint;
 
         // A microtask runs after the synchronous renders that the commit starts, and before the browser paints.
-        if (resolve) queueMicrotask(() => resolve(screen.getByRole('status', { name: 'order' }).textContent));
+        if (resolve) {
+          queueMicrotask(() => resolve(screen.getByRole('status', { name: 'order' }).textContent));
+        }
       }, [mode]);
 
       return null;

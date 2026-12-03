@@ -26,7 +26,9 @@ function createUploadMachine(
         realSockets.set(version, sendBack);
 
         return () => {
-          if (realSockets.get(version) === sendBack) realSockets.delete(version);
+          if (realSockets.get(version) === sendBack) {
+            realSockets.delete(version);
+          }
         };
       }),
     },
@@ -93,7 +95,9 @@ async function mountUpload(kind: Kind) {
   const socket = (): Socket => {
     const send = realSockets.get(String(machine.version));
 
-    if (!send) throw new Error(`No socket runs for the ${machine.version} upload.`);
+    if (!send) {
+      throw new Error(`No socket runs for the ${machine.version} upload.`);
+    }
 
     return send;
   };
@@ -122,7 +126,9 @@ async function mountUpload(kind: Kind) {
     replace: async (edit?: Edit, report?: SocketEvent['type']): Promise<void> => {
       const replaced = realSockets.get(String(machine.version));
 
-      if (report) inWindow = () => replaced?.({ type: report });
+      if (report) {
+        inWindow = () => replaced?.({ type: report });
+      }
       machine = createUploadMachine({ id: machine.id, version: 'new', edit }, realSockets);
       await step('[replace]', async () => {
         view.rerender(page(<Upload machine={machine} />));
@@ -235,10 +241,14 @@ describe('the actor is replaced during a preview', () => {
   ] as const)('the replaced upload finishes before @xstate/react stops it: %s', async (_, previewing, heard) => {
     const upload = await mountUpload('inline');
 
-    if (previewing) await upload.preview('failed');
+    if (previewing) {
+      await upload.preview('failed');
+    }
     await upload.replace(undefined, 'FINISH');
 
-    if (previewing) await upload.release();
+    if (previewing) {
+      await upload.release();
+    }
     expect(upload.calls).toEqual(heard);
   });
 
@@ -323,7 +333,9 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
     }
 
     function Files({ loading }: { loading: boolean }) {
-      if (loading) React.use(never);
+      if (loading) {
+        React.use(never);
+      }
 
       return <p>files</p>;
     }

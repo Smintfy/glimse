@@ -49,7 +49,9 @@ const DASHBOARD_HEIGHT = 490;
  * The payment leaves then fit in the panel with no scroll.
  */
 function collapse(adapter: Adapter): Step[] {
-  if (adapter === 'reducer') return [];
+  if (adapter === 'reducer') {
+    return [];
+  }
 
   return ['cart', 'shipping', 'editing'].map((key) => ({
     do: 'click',

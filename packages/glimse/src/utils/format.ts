@@ -13,21 +13,37 @@ type Inspected =
   | { kind: 'branch'; summary: string; entries: () => [string, unknown][]; size: number };
 
 export function inspect(value: unknown): Inspected {
-  if (isObject(value)) return inspectObject(value);
+  if (isObject(value)) {
+    return inspectObject(value);
+  }
 
-  if (isString(value)) return { kind: 'leaf', type: 'string', text: JSON.stringify(value) };
+  if (isString(value)) {
+    return { kind: 'leaf', type: 'string', text: JSON.stringify(value) };
+  }
 
-  if (isNumber(value)) return { kind: 'leaf', type: 'number', text: String(value) };
+  if (isNumber(value)) {
+    return { kind: 'leaf', type: 'number', text: String(value) };
+  }
 
-  if (value === true || value === false) return { kind: 'leaf', type: 'boolean', text: String(value) };
+  if (value === true || value === false) {
+    return { kind: 'leaf', type: 'boolean', text: String(value) };
+  }
 
-  if (value === undefined) return { kind: 'leaf', type: 'undefined', text: 'undefined' };
+  if (value === undefined) {
+    return { kind: 'leaf', type: 'undefined', text: 'undefined' };
+  }
 
-  if (isBigInt(value)) return { kind: 'leaf', type: 'number', text: `${value}n` };
+  if (isBigInt(value)) {
+    return { kind: 'leaf', type: 'number', text: `${value}n` };
+  }
 
-  if (isSymbol(value)) return { kind: 'leaf', type: 'special', text: value.toString() };
+  if (isSymbol(value)) {
+    return { kind: 'leaf', type: 'special', text: value.toString() };
+  }
 
-  if (isFunction(value)) return { kind: 'leaf', type: 'special', text: `ƒ ${value.name || 'anonymous'}()` };
+  if (isFunction(value)) {
+    return { kind: 'leaf', type: 'special', text: `ƒ ${value.name || 'anonymous'}()` };
+  }
 
   // Every other kind of value is handled above, so this one is null.
   return { kind: 'leaf', type: 'null', text: 'null' };
@@ -36,7 +52,9 @@ export function inspect(value: unknown): Inspected {
 function inspectObject(value: ContextObject): Inspected {
   const special = describeSpecial(value);
 
-  if (special !== undefined) return { kind: 'leaf', type: 'special', text: special };
+  if (special !== undefined) {
+    return { kind: 'leaf', type: 'special', text: special };
+  }
 
   if (Array.isArray(value)) {
     return {
@@ -97,26 +115,44 @@ export function toJson(value: unknown, space: number | string = 2): string {
         if (isObject(raw)) {
           const special = describeSpecial(raw);
 
-          if (special !== undefined) return special;
+          if (special !== undefined) {
+            return special;
+          }
         }
 
-        if (isBigInt(item)) return `${item}n`;
+        if (isBigInt(item)) {
+          return `${item}n`;
+        }
 
-        if (isSymbol(item)) return item.toString();
+        if (isSymbol(item)) {
+          return item.toString();
+        }
 
-        if (isFunction(item)) return `[Function ${item.name || 'anonymous'}]`;
+        if (isFunction(item)) {
+          return `[Function ${item.name || 'anonymous'}]`;
+        }
 
-        if (!isObject(item)) return item;
+        if (!isObject(item)) {
+          return item;
+        }
 
         // `this` is the object holding `item`; ancestors above it are done.
-        while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) ancestors.pop();
+        while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+          ancestors.pop();
+        }
 
-        if (ancestors.includes(item)) return '[Circular]';
+        if (ancestors.includes(item)) {
+          return '[Circular]';
+        }
         ancestors.push(item);
 
-        if (item instanceof Map) return Object.fromEntries([...item].map(([key, entry]) => [String(key), entry]));
+        if (item instanceof Map) {
+          return Object.fromEntries([...item].map(([key, entry]) => [String(key), entry]));
+        }
 
-        if (item instanceof Set) return [...item];
+        if (item instanceof Set) {
+          return [...item];
+        }
 
         return item;
       },
@@ -132,7 +168,9 @@ export function toJson(value: unknown, space: number | string = 2): string {
 export function summarizePayload(event: EventLogEntry['event']): string {
   const { type: _type, ...payload } = event;
 
-  if (Object.keys(payload).length === 0) return '';
+  if (Object.keys(payload).length === 0) {
+    return '';
+  }
 
   return toJson(payload, 0);
 }
@@ -143,7 +181,9 @@ const pad = (value: number, length = 2) => String(value).padStart(length, '0');
 export function formatTime(at: number): string {
   const date = new Date(at);
 
-  if (Number.isNaN(date.getTime())) return '';
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
 
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
 }
@@ -157,15 +197,25 @@ function describeSpecial(value: ContextObject): string | undefined {
       return `[Actor ${id}]`;
     }
 
-    if (typeof Node !== 'undefined' && value instanceof Node) return `[${value.nodeName.toLowerCase()}]`;
+    if (typeof Node !== 'undefined' && value instanceof Node) {
+      return `[${value.nodeName.toLowerCase()}]`;
+    }
 
-    if (value instanceof Date) return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString();
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString();
+    }
 
-    if (value instanceof Error) return `${value.name}: ${value.message}`;
+    if (value instanceof Error) {
+      return `${value.name}: ${value.message}`;
+    }
 
-    if (value instanceof RegExp) return String(value);
+    if (value instanceof RegExp) {
+      return String(value);
+    }
 
-    if (typeof Promise !== 'undefined' && value instanceof Promise) return '[Promise]';
+    if (typeof Promise !== 'undefined' && value instanceof Promise) {
+      return '[Promise]';
+    }
 
     if (typeof WeakMap !== 'undefined' && (value instanceof WeakMap || value instanceof WeakSet)) {
       return `[${constructorName(value)}]`;
@@ -185,7 +235,9 @@ function constructorName(value: ContextObject): string | undefined {
   try {
     const prototype: unknown = Object.getPrototypeOf(value);
 
-    if (!isObject(prototype)) return undefined;
+    if (!isObject(prototype)) {
+      return undefined;
+    }
     const { constructor } = prototype;
     const name = isObject(constructor) || isFunction(constructor) ? constructor.name : undefined;
 

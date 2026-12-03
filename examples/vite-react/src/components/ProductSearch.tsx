@@ -58,7 +58,9 @@ function SearchResult({ state, dispatch }: { state: SearchState; dispatch: (even
         </div>
       );
     case 'ready':
-      if (state.hits.length === 0) return <p className="muted">No product matches “{state.query}”.</p>;
+      if (state.hits.length === 0) {
+        return <p className="muted">No product matches “{state.query}”.</p>;
+      }
 
       return (
         <ul className="lines">

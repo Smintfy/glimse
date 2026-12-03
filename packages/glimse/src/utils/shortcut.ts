@@ -52,18 +52,25 @@ export function parseShortcut(value: string): Shortcut | undefined {
 
   const name = parts.pop();
 
-  if (!name) return undefined;
+  if (!name) {
+    return undefined;
+  }
   const shortcut: Shortcut = { key: KEY_NAMES.get(name) ?? name, alt: false, ctrl: false, shift: false, meta: false };
 
   for (const part of parts) {
     const modifier = part === 'mod' ? (isApple() ? 'meta' : 'ctrl') : MODIFIERS.get(part);
 
-    if (!modifier) return undefined;
+    if (!modifier) {
+      return undefined;
+    }
     shortcut[modifier] = true;
   }
 
-  if (/^[a-z]$/.test(shortcut.key)) shortcut.code = `Key${shortcut.key.toUpperCase()}`;
-  else if (/^[0-9]$/.test(shortcut.key)) shortcut.code = `Digit${shortcut.key}`;
+  if (/^[a-z]$/.test(shortcut.key)) {
+    shortcut.code = `Key${shortcut.key.toUpperCase()}`;
+  } else if (/^[0-9]$/.test(shortcut.key)) {
+    shortcut.code = `Digit${shortcut.key}`;
+  }
 
   return shortcut;
 }
@@ -125,11 +132,17 @@ const TEXT_INPUT_TYPES = new Set([
 ]);
 
 export function isTyping(target: EventTarget | null | undefined): boolean {
-  if (!isElement(target)) return false;
+  if (!isElement(target)) {
+    return false;
+  }
 
-  if (target.localName === 'textarea') return true;
+  if (target.localName === 'textarea') {
+    return true;
+  }
 
-  if (isInput(target)) return TEXT_INPUT_TYPES.has(target.type);
+  if (isInput(target)) {
+    return TEXT_INPUT_TYPES.has(target.type);
+  }
 
   // isContentEditable also covers inherited editability; the selector is for DOMs that don't implement it (jsdom).
   return ('isContentEditable' in target && target.isContentEditable === true) || target.closest(EDITABLE) !== null;
@@ -157,11 +170,15 @@ export function eventOrigin(event: Event): EventTarget | null {
 type Platform = 'apple' | 'windows' | 'other';
 
 function platform(): Platform {
-  if (typeof navigator === 'undefined') return 'other';
+  if (typeof navigator === 'undefined') {
+    return 'other';
+  }
   // Some browsers and jsdom give an empty platform. The user agent also names the system.
   const name = navigator.platform || navigator.userAgent;
 
-  if (/Mac|iPhone|iPad|iPod/.test(name)) return 'apple';
+  if (/Mac|iPhone|iPad|iPod/.test(name)) {
+    return 'apple';
+  }
 
   return /Win/.test(name) ? 'windows' : 'other';
 }
@@ -181,11 +198,17 @@ const MOVES = new Map<string, Move>([
 
 /** Apple has no Home and End keys on most keyboards, so ⌘↑ and ⌘↓ also go to the first and last item there. */
 export function moveOf(event: Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>): Move | undefined {
-  if (event.altKey || event.ctrlKey) return undefined;
+  if (event.altKey || event.ctrlKey) {
+    return undefined;
+  }
 
-  if (!event.metaKey) return MOVES.get(event.key);
+  if (!event.metaKey) {
+    return MOVES.get(event.key);
+  }
 
-  if (!isApple()) return undefined;
+  if (!isApple()) {
+    return undefined;
+  }
 
   return event.key === 'ArrowUp' ? 'first' : event.key === 'ArrowDown' ? 'last' : undefined;
 }

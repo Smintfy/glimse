@@ -135,7 +135,9 @@ function resist(over: number): number {
 }
 
 function band(value: number, least: number, most: number): number {
-  if (value < least) return least - resist(least - value);
+  if (value < least) {
+    return least - resist(least - value);
+  }
 
   return value > most ? most + resist(value - most) : value;
 }
@@ -153,7 +155,9 @@ export function within(bounds: Bounds, point: Point): Point {
 export function addSample(samples: readonly Sample[], sample: Sample): readonly Sample[] {
   const last = samples.at(-1);
 
-  if (last && sample.time - last.time < SAMPLE_GAP_MS) return samples;
+  if (last && sample.time - last.time < SAMPLE_GAP_MS) {
+    return samples;
+  }
 
   return [...samples.slice(1 - SAMPLE_COUNT), sample];
 }
@@ -164,7 +168,9 @@ export function velocity(samples: readonly Sample[], time: number): Point {
   const first = recent[0];
   const last = recent.at(-1);
 
-  if (!first || !last || first === last) return { x: 0, y: 0 };
+  if (!first || !last || first === last) {
+    return { x: 0, y: 0 };
+  }
   const seconds = (last.time - first.time) / 1000;
 
   return { x: (last.x - first.x) / seconds, y: (last.y - first.y) / seconds };

@@ -58,7 +58,9 @@ function choose(adapter: Adapter): void {
     // Without storage, the choice stays until the page reloads.
   }
 
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 export function useAdapter(): [Adapter, (adapter: Adapter) => void] {

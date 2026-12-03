@@ -27,7 +27,9 @@ function toStateValue(nodes: readonly AnyStateNode[]): StateValue {
 
     for (const key of node.path) {
       // Own keys only, so a state named `constructor` doesn't reach the prototype.
-      if (!Object.hasOwn(level, key)) level[key] = {};
+      if (!Object.hasOwn(level, key)) {
+        level[key] = {};
+      }
       level = level[key];
     }
   }
@@ -39,7 +41,9 @@ function leafNodes(tree: MachineTree, leaves: readonly string[]): AnyStateNode[]
   return leaves.map((leaf) => {
     const node = tree.leaves.get(leaf);
 
-    if (!node) throw new Error(`"${leaf}" is not a leaf state of this machine.`);
+    if (!node) {
+      throw new Error(`"${leaf}" is not a leaf state of this machine.`);
+    }
 
     return node;
   });
@@ -47,13 +51,19 @@ function leafNodes(tree: MachineTree, leaves: readonly string[]): AnyStateNode[]
 
 /** Two leaves can be active together when their closest common ancestor is a parallel node. */
 function orthogonal(a: AnyStateNode, b: AnyStateNode): boolean {
-  if (a === b) return false;
+  if (a === b) {
+    return false;
+  }
   let depth = 0;
 
-  while (depth < a.path.length && depth < b.path.length && a.path[depth] === b.path[depth]) depth++;
+  while (depth < a.path.length && depth < b.path.length && a.path[depth] === b.path[depth]) {
+    depth++;
+  }
   let ancestor: AnyStateNode | undefined = a;
 
-  while (ancestor && ancestor.path.length > depth) ancestor = ancestor.parent;
+  while (ancestor && ancestor.path.length > depth) {
+    ancestor = ancestor.parent;
+  }
 
   return ancestor?.type === 'parallel';
 }
@@ -70,15 +80,23 @@ export function completeTarget(
   const add = (leaf: string): void => {
     const node = tree.leaves.get(leaf);
 
-    if (node && kept.every((other) => orthogonal(other, node))) kept.push(node);
+    if (node && kept.every((other) => orthogonal(other, node))) {
+      kept.push(node);
+    }
   };
 
-  for (const leaf of requested) add(leaf);
+  for (const leaf of requested) {
+    add(leaf);
+  }
   const keptRequested = kept.map(nodeId);
 
-  if (keptRequested.length === 0) return { requested: [], filled: [] };
+  if (keptRequested.length === 0) {
+    return { requested: [], filled: [] };
+  }
 
-  for (const leaf of current) add(leaf);
+  for (const leaf of current) {
+    add(leaf);
+  }
 
   const resolved = machine.resolveState({ value: toStateValue(kept), context: {} });
   const filled = leavesOfValue(machine, resolved.value).filter((leaf) => !keptRequested.includes(leaf));
@@ -170,7 +188,9 @@ function isOutputMapper(output: StateOutput): output is OutputMapper {
 
 // oxlint-disable-next-line quality/no-unknown-returns -- A machine's output is the app's own value. It has no schema.
 function resolveOutput(output: StateOutput, context: Override['context'], event: EventObject, self: AnyActorRef): unknown {
-  if (!isOutputMapper(output)) return output;
+  if (!isOutputMapper(output)) {
+    return output;
+  }
 
   // SAFETY: A mapper gets the context of its machine, which XState types as an object. The override's context is the
   // app's own value for this machine: a recorded one, a fixture's, or the live one.

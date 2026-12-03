@@ -9,7 +9,9 @@ import type { MachineHandle } from '../types';
 export function useHandleUpdates(handle: MachineHandle | undefined): void {
   const [, update] = useReducer((count: number) => count + 1, 0);
   useEffect(() => {
-    if (!handle) return;
+    if (!handle) {
+      return;
+    }
     let unsubscribe: (() => void) | undefined;
 
     try {

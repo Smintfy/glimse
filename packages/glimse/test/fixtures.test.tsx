@@ -110,7 +110,9 @@ function shown(name = 'app') {
 async function sendToRealActor(event: { type: string; note?: string }, name = 'app') {
   const actor = actors.get(name);
 
-  if (!actor) throw new Error(`No app named ${name} rendered.`);
+  if (!actor) {
+    throw new Error(`No app named ${name} rendered.`);
+  }
   act(() => actor.system.get(ROOT_SYSTEM_ID).send(event));
   await flush();
 }

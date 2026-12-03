@@ -26,7 +26,9 @@ const POINTER_ID = 1;
 function element(selector: string): HTMLElement {
   const found = overlay().querySelector<HTMLElement>(selector);
 
-  if (!found) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  if (!found) {
+    throw new Error(`Nothing in the overlay matches ${selector}.`);
+  }
 
   return found;
 }
@@ -60,7 +62,9 @@ const laidOut = new WeakSet<Element>();
 
 /** The start of the toolbar on one axis of the box: at `inset` from an edge, or in the middle. */
 function along(start: number, length: number, size: number, edge: 'start' | 'center' | 'end', inset: number): number {
-  if (edge === 'start') return start + inset;
+  if (edge === 'start') {
+    return start + inset;
+  }
 
   return edge === 'end' ? start + length - inset - size : start + (length - size) / 2;
 }
@@ -95,7 +99,9 @@ export function layout(box: Box = ROOT, scale = 1): void {
 }
 
 function ensureLayout(): void {
-  if (!laidOut.has(element('[data-position]'))) layout();
+  if (!laidOut.has(element('[data-position]'))) {
+    layout();
+  }
 }
 
 export function barAt(): Point {
@@ -121,7 +127,9 @@ export function dock(): string | undefined {
 
 /** The capture is on the toolbar. Without it, a pointer over the corner end of the toolbar is on the corner button. */
 function targetAt(point: Point): Element {
-  if (bar().hasPointerCapture(POINTER_ID)) return bar();
+  if (bar().hasPointerCapture(POINTER_ID)) {
+    return bar();
+  }
   const { x, y } = barAt();
   const { width, height } = size();
   // The corner button is at the bottom of a vertical toolbar, at the left end in a left corner, and at the right end in the others.
@@ -178,10 +186,14 @@ export async function drag(steps: readonly PointerStep[]): Promise<{ box: Point;
   const [first, ...rest] = steps;
   const last = rest.at(-1);
 
-  if (!first || !last) throw new Error('A drag needs a press and a release.');
+  if (!first || !last) {
+    throw new Error('A drag needs a press and a release.');
+  }
   press(first);
 
-  for (const step of rest.slice(0, -1)) move(step);
+  for (const step of rest.slice(0, -1)) {
+    move(step);
+  }
   const before = { box: barAt(), captured: bar().hasPointerCapture(POINTER_ID) };
   await release(last);
 

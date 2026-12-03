@@ -49,11 +49,17 @@ function XStateCheckout() {
   const [snapshot, send] = useMachine(checkoutMachine);
 
   function viewOf(): SkeletonView {
-    if (snapshot.matches({ payment: 'idle' })) return snapshot.matches({ cart: 'empty' }) ? 'empty' : 'cart';
+    if (snapshot.matches({ payment: 'idle' })) {
+      return snapshot.matches({ cart: 'empty' }) ? 'empty' : 'cart';
+    }
 
-    if (snapshot.matches({ payment: 'success' })) return 'success';
+    if (snapshot.matches({ payment: 'success' })) {
+      return 'success';
+    }
 
-    if (snapshot.hasTag('busy')) return 'processing';
+    if (snapshot.hasTag('busy')) {
+      return 'processing';
+    }
 
     return snapshot.matches({ payment: 'error' }) ? 'error' : 'payment';
   }

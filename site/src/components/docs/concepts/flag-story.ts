@@ -13,7 +13,9 @@ export const noFlags: OrdersFlags = { isLoading: false, error: false, orders: fa
 const code = (text: string) => `\`${text}\``;
 
 function andList(items: readonly string[]): string {
-  if (items.length < 3) return items.join(' and ');
+  if (items.length < 3) {
+    return items.join(' and ');
+  }
 
   return `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`;
 }
@@ -22,7 +24,9 @@ function andList(items: readonly string[]): string {
 function verdict(flags: OrdersFlags): string {
   const states = statesOfFlags(flags);
 
-  if (states.length === 1) return `This is the ${code(states[0] ?? 'idle')} state.`;
+  if (states.length === 1) {
+    return `This is the ${code(states[0] ?? 'idle')} state.`;
+  }
 
   return `Not a state. The page shows parts of ${andList(states.map(code))} at the same time.`;
 }
@@ -31,7 +35,9 @@ function verdict(flags: OrdersFlags): string {
 export function flagsText(flags: OrdersFlags): string {
   const set = orderFlags.filter((flag) => flags[flag]).map(code);
 
-  if (set.length === 0) return 'No flag is set.';
+  if (set.length === 0) {
+    return 'No flag is set.';
+  }
 
   return `${andList(set)} ${set.length === 1 ? 'is' : 'are'} set.`;
 }
@@ -52,7 +58,9 @@ function beatsOfToggles(): FlagBeat[] {
     flags = toggle(flags, flag);
   }
 
-  if (orderFlags.some((flag) => flags[flag])) throw new Error('[flag-story] The last step must go back to no flags.');
+  if (orderFlags.some((flag) => flags[flag])) {
+    throw new Error('[flag-story] The last step must go back to no flags.');
+  }
 
   return beats;
 }

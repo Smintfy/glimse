@@ -60,16 +60,22 @@ export function createInstance<State extends object, Event extends MachineEvent,
     normalizeTarget: (leaves) => ({ requested: leaves.slice(0, 1), filled: [] }),
   };
 
-  if (label !== undefined) handle.label = label;
+  if (label !== undefined) {
+    handle.label = label;
+  }
 
   return {
     handle: Object.freeze(handle),
     publish(state) {
-      if (Object.is(state, committed)) return;
+      if (Object.is(state, committed)) {
+        return;
+      }
       committed = state;
 
       for (const listener of Array.from(listeners)) {
-        if (listeners.has(listener)) callLoggingErrors(listener, `A listener of "${machine.id}" threw.`);
+        if (listeners.has(listener)) {
+          callLoggingErrors(listener, `A listener of "${machine.id}" threw.`);
+        }
       }
     },
   };
@@ -84,7 +90,9 @@ export function previewState<State extends object, Event extends MachineEvent, K
   machine: ReducerMachine<State, Event, Key, Input>,
   override: Override | undefined,
 ): State | undefined {
-  if (override === undefined) return undefined;
+  if (override === undefined) {
+    return undefined;
+  }
   const name = override.requested[0];
   const context = override.context;
 
@@ -99,7 +107,9 @@ function endedPreview<State, Event extends MachineEvent, Key extends keyof State
   const name = String(override.requested[0]);
   const ended = `[glimse] Ended the preview of "${name}" on "${override.instanceKey}"`;
 
-  if (!isDeclared(machine, name)) return `${ended}, because "${machine.id}" has no state "${name}". Make each fixture set with defineFixtures() from glimse/reducer.`;
+  if (!isDeclared(machine, name)) {
+    return `${ended}, because "${machine.id}" has no state "${name}". Make each fixture set with defineFixtures() from glimse/reducer.`;
+  }
 
   return (
     `${ended}, because its ${override.source} context isn't in the "${name}" state. ` +
@@ -163,7 +173,9 @@ export function useDevMachineReducer<
   useEffect(() => (instance === undefined ? undefined : registry.register(instance.handle)), [registry, instance]);
   // After the registration, because the registry drops a recording for a key that it doesn't hold.
   useEffect(() => {
-    if (key === undefined) return;
+    if (key === undefined) {
+      return;
+    }
     const name = real[machine.discriminant];
 
     if (isDeclared(machine, name)) {
@@ -185,10 +197,14 @@ export function useDevMachineReducer<
   // warnOnce() keys on the override object, so the second run of StrictMode doesn't warn again.
   // After the release the key has no override, so the effect can't loop.
   useEffect(() => {
-    if (key === undefined) return;
+    if (key === undefined) {
+      return;
+    }
     const current = registry.getOverride(key);
 
-    if (current === undefined || previewState(machine, current) !== undefined) return;
+    if (current === undefined || previewState(machine, current) !== undefined) {
+      return;
+    }
     warnOnce(current, endedPreview(machine, current));
     registry.release(key);
   }, [registry, key, machine, override]);
@@ -201,7 +217,9 @@ export function useDevMachineReducer<
 
     const previewing = shown !== undefined && previewState(shown.machine, current) !== undefined;
 
-    if (previewing && blockIfPreviewing(registry, current, event)) return;
+    if (previewing && blockIfPreviewing(registry, current, event)) {
+      return;
+    }
 
     dispatchReal(event);
   });

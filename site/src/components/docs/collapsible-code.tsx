@@ -28,7 +28,9 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
   function toggle() {
     const pre = ref.current?.querySelector('pre');
 
-    if (!expanded && pre) ref.current?.style.setProperty('--code-height', `${fullHeight(pre)}px`);
+    if (!expanded && pre) {
+      ref.current?.style.setProperty('--code-height', `${fullHeight(pre)}px`);
+    }
     setExpanded(!expanded);
   }
 

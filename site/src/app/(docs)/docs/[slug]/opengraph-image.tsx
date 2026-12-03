@@ -13,7 +13,9 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const page = findPage((await params).slug);
 
-  if (!page) notFound();
+  if (!page) {
+    notFound();
+  }
 
   return titleCard(page.title);
 }

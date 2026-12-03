@@ -30,7 +30,9 @@ import {
 async function clearBlockedEvents(): Promise<void> {
   const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 
-  if (clear) fireEvent.click(clear);
+  if (clear) {
+    fireEvent.click(clear);
+  }
   await flush();
 }
 
@@ -172,7 +174,9 @@ describe('an override that the app can’t show', () => {
 
     // The layout effect of the commit runs before the passive effect that ends the preview.
     const submitOnce = (dispatch: (event: OrderEvent) => void): void => {
-      if (!previewing) return;
+      if (!previewing) {
+        return;
+      }
       previewing = false;
       dispatch({ type: 'SUBMIT', orderId: 'o2' });
     };

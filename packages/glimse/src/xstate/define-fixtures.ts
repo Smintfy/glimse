@@ -50,7 +50,9 @@ export function defineFixtures<TMachine extends AnyStateMachine>(
     states: states as FixtureSet['states'],
   };
 
-  if (process.env.NODE_ENV !== 'production') warnUnknownLeaves(machine, set);
+  if (process.env.NODE_ENV !== 'production') {
+    warnUnknownLeaves(machine, set);
+  }
 
   return set;
 }
@@ -61,11 +63,15 @@ function isStatesObject(states: FixtureSet['states'] | null | undefined): states
 }
 
 function warnUnknownLeaves(machine: AnyStateMachine, set: FixtureSet): void {
-  if (!isStatesObject(set.states)) return;
+  if (!isStatesObject(set.states)) {
+    return;
+  }
   const { leaves } = getTree(machine);
   const unknown = Object.keys(set.states).filter((leaf) => !leaves.has(leaf));
 
-  if (unknown.length === 0) return;
+  if (unknown.length === 0) {
+    return;
+  }
   const list = unknown.map((leaf) => `"${leaf}"`).join(', ');
   console.warn(
     `[glimse] Fixtures for "${set.machineId}" name ${list}, which ${unknown.length > 1 ? "aren't leaf states" : "isn't a leaf state"} of the machine. ` +

@@ -90,7 +90,9 @@ function shown(name = 'checkout') {
 
 async function send(actor: Checkout, ...events: EventFrom<CheckoutMachine>[]) {
   await act(async () => {
-    for (const event of events) actor.send(event);
+    for (const event of events) {
+      actor.send(event);
+    }
   });
 }
 
@@ -289,7 +291,9 @@ describe('an actor that a hook runs', () => {
 
   /** App code finds the real actor behind the hook's actor through the system. */
   function actorsOf(hook: Hook): Actors {
-    if (!hook.actor) throw new Error('The toggle did not render.');
+    if (!hook.actor) {
+      throw new Error('The toggle did not render.');
+    }
 
     return { hook: hook.actor, real: systemActor(hook.actor, SYSTEM_ID) };
   }

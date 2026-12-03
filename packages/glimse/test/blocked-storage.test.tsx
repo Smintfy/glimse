@@ -56,7 +56,9 @@ async function press(name: string) {
 async function clickOverlay(label: string) {
   const button = overlay().querySelector(`button[aria-label="${label}"]`);
 
-  if (!button) throw new Error(`The overlay has no ${label} button.`);
+  if (!button) {
+    throw new Error(`The overlay has no ${label} button.`);
+  }
   fireEvent.click(button);
   await flush();
 }

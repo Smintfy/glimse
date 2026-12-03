@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: PageProps<'/docs/[slug]'>): P
 export default async function DocsPage({ params }: PageProps<'/docs/[slug]'>) {
   const page = findPage((await params).slug);
 
-  if (!page) notFound();
+  if (!page) {
+    notFound();
+  }
 
   return <DocsArticle page={page} />;
 }

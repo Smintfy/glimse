@@ -14,7 +14,9 @@ export class Boundary extends React.Component<{ children: React.ReactNode }, Cau
   }
 
   override render() {
-    if (this.state.message === null) return this.props.children;
+    if (this.state.message === null) {
+      return this.props.children;
+    }
 
     return <p role="alert">{this.state.message}</p>;
   }

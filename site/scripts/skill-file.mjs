@@ -22,14 +22,18 @@ function fail(message) {
   process.exit(1);
 }
 
-if (!existsSync(input)) fail(`site/.next has no skill.md. ${fix}`);
+if (!existsSync(input)) {
+  fail(`site/.next has no skill.md. ${fix}`);
+}
 
 const skill = readFileSync(input, 'utf8');
 
 if (values.check) {
   const current = existsSync(output) ? readFileSync(output, 'utf8') : '';
 
-  if (current !== skill) fail(`packages/glimse/skills/glimse/SKILL.md is not the same as the skill on the docs site. ${fix}`);
+  if (current !== skill) {
+    fail(`packages/glimse/skills/glimse/SKILL.md is not the same as the skill on the docs site. ${fix}`);
+  }
 } else {
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, skill);

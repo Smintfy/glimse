@@ -34,7 +34,9 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
     const on = onRef.current;
     const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
 
-    if (!list || !on || !selected) return;
+    if (!list || !on || !selected) {
+      return;
+    }
     const right = list.clientWidth - selected.offsetLeft - selected.offsetWidth;
     const bottom = list.clientHeight - selected.offsetTop - selected.offsetHeight;
     // The fill slides only from one tab to the next. Its first place, and a new place for the same tab, have no transition.
@@ -61,18 +63,26 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
     const list = listRef.current;
     const Observer = window.ResizeObserver;
 
-    if (!list || !Observer) return;
+    if (!list || !Observer) {
+      return;
+    }
     const widths = new Map<Element, number>();
 
     const observer = new Observer((entries) => {
       const changed = entries.some((entry) => widths.has(entry.target) && widths.get(entry.target) !== entry.contentRect.width);
 
-      for (const entry of entries) widths.set(entry.target, entry.contentRect.width);
+      for (const entry of entries) {
+        widths.set(entry.target, entry.contentRect.width);
+      }
 
-      if (changed) place(false);
+      if (changed) {
+        place(false);
+      }
     });
 
-    for (const child of list.querySelectorAll('[role="tab"]')) observer.observe(child);
+    for (const child of list.querySelectorAll('[role="tab"]')) {
+      observer.observe(child);
+    }
 
     return () => observer.disconnect();
   }, []);
@@ -80,7 +90,9 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
 
-    if (step === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (step === 0 || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
     event.preventDefault();
     const index = TABS.findIndex((other) => other.tab === tab);
     const next = TABS[(index + step + TABS.length) % TABS.length].tab;

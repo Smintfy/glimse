@@ -65,7 +65,9 @@ function button(label: string): HTMLButtonElement {
     (candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent === label,
   );
 
-  if (!found) throw new Error(`The overlay has no ${label} button.`);
+  if (!found) {
+    throw new Error(`The overlay has no ${label} button.`);
+  }
 
   return found;
 }
@@ -79,7 +81,9 @@ function look() {
 function settingSelect(label: string): HTMLSelectElement {
   const found = overlay().querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`);
 
-  if (!found) throw new Error(`The settings page has no ${label} select.`);
+  if (!found) {
+    throw new Error(`The settings page has no ${label} select.`);
+  }
 
   return found;
 }

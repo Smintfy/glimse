@@ -129,11 +129,15 @@ function createScene({ machines = [], reducers = [], fixtures, page, pick }: Gli
     if (page.kind === 'machine' && page.preview) {
       const shown = started.find((entry) => entry.machineId === page.machineId);
 
-      if (shown) registry.preview(shown.key, page.preview);
+      if (shown) {
+        registry.preview(shown.key, page.preview);
+      }
     }
 
     return () => {
-      for (const entry of started) entry.stop();
+      for (const entry of started) {
+        entry.stop();
+      }
     };
   }
 
@@ -145,7 +149,9 @@ function startMachine(registry: Registry, machine: AnyStateMachine): StartedMach
   // An actor ref rather than XState's Actor, whose private _error keeps it from narrowing to a MachineActor.
   const actor: AnyActorRef = createActor(machine).start();
 
-  if (!isMachineActor(actor)) throw new Error('[glimse] GlimseFigure takes only machines.');
+  if (!isMachineActor(actor)) {
+    throw new Error('[glimse] GlimseFigure takes only machines.');
+  }
   const identity = { machineId: resolveMachineId(machine), instanceId: actor.sessionId };
   const key = toInstanceKey(identity.machineId, identity.instanceId);
   const { handle, notify, record } = createHandle(actor, machine, identity, undefined, true, registry);

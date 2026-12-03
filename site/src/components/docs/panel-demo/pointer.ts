@@ -88,9 +88,13 @@ export function createPointer(scene: Scene) {
   function find(target: Target): Element | null {
     const root = rootOf(target);
 
-    if (!root) return null;
+    if (!root) {
+      return null;
+    }
 
-    if (target.text === undefined) return root.querySelector(target.selector);
+    if (target.text === undefined) {
+      return root.querySelector(target.selector);
+    }
 
     return Array.from(root.querySelectorAll(target.selector)).find((element) => element.textContent?.trim() === target.text) ?? null;
   }
@@ -103,14 +107,18 @@ export function createPointer(scene: Scene) {
     for (let node = element.parentElement; node && node !== scene.app; node = node.parentElement) {
       const overflow = getComputedStyle(node).overflowY;
 
-      if ((overflow !== 'auto' && overflow !== 'scroll') || node.scrollHeight <= node.clientHeight) continue;
+      if ((overflow !== 'auto' && overflow !== 'scroll') || node.scrollHeight <= node.clientHeight) {
+        continue;
+      }
       const area = node.getBoundingClientRect();
       // The overlay is drawn at a different scale than the stage, so the area gives its own.
       const ratio = area.height / node.offsetHeight || 1;
       const margin = 8 * ratio;
       const delta = box.top < area.top ? box.top - area.top - margin : box.bottom > area.bottom ? box.bottom - area.bottom + margin : 0;
 
-      if (delta === 0) return false;
+      if (delta === 0) {
+        return false;
+      }
       node.scrollBy({ top: delta / ratio, behavior: scene.motion() ? 'smooth' : 'instant' });
 
       return true;
@@ -123,7 +131,9 @@ export function createPointer(scene: Scene) {
   async function resolve(target: Target): Promise<{ element: Element; box: DOMRect }> {
     const panel = scene.panel();
 
-    if (target.in === 'panel' && panel) mirrorHoverStyles(panel);
+    if (target.in === 'panel' && panel) {
+      mirrorHoverStyles(panel);
+    }
     const deadline = performance.now() + STABLE_TIMEOUT_MS;
     let previous: DOMRect | undefined;
 
@@ -132,13 +142,17 @@ export function createPointer(scene: Scene) {
       const box = element?.getBoundingClientRect();
 
       if (element && box && box.width > 0 && previous && sameBox(box, previous)) {
-        if (!reveal(element, box)) return { element, box };
+        if (!reveal(element, box)) {
+          return { element, box };
+        }
         previous = undefined;
       } else {
         previous = box && box.width > 0 ? box : undefined;
       }
 
-      if (performance.now() > deadline) throw new MissingTargetError(`No stable ${describeTarget(target)}`);
+      if (performance.now() > deadline) {
+        throw new MissingTargetError(`No stable ${describeTarget(target)}`);
+      }
       await nextFrame(signal);
     }
   }
@@ -222,7 +236,9 @@ export function createPointer(scene: Scene) {
 
   /** The `relatedTarget` is the stage, outside the root of the overlay, so a tooltip never stays open. */
   function unhover(): void {
-    if (!hovered) return;
+    if (!hovered) {
+      return;
+    }
     const { element, root } = hovered;
     hovered = undefined;
     setOnPath(element, root, HOVER_ATTRIBUTE, false);
@@ -239,7 +255,9 @@ export function createPointer(scene: Scene) {
     const { element, box } = await resolve(target);
     unhover();
 
-    if (target.in === 'panel') leaveLayer();
+    if (target.in === 'panel') {
+      leaveLayer();
+    }
     const spot = landing(box, random);
     await travel(toStage(spot.x, spot.y), Math.min(box.width, box.height) / scale(), random);
     hover(element, here());
@@ -321,18 +339,24 @@ export function createPointer(scene: Scene) {
 
       window.dispatchEvent(pointerEvent('pointerup', to));
     } finally {
-      for (const name of Object.keys(capture)) Reflect.deleteProperty(bar, name);
+      for (const name of Object.keys(capture)) {
+        Reflect.deleteProperty(bar, name);
+      }
     }
   }
 
   async function choose(step: Extract<Step, { do: 'choose' }>, random: Random): Promise<void> {
     const element = await arrive(step.on, random);
 
-    if (!(element instanceof HTMLSelectElement)) throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
+    if (!(element instanceof HTMLSelectElement)) {
+      throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
+    }
     const { option } = step;
     const value = 'value' in option ? option.value : element.options[option.index]?.value;
 
-    if (value === undefined) throw new MissingTargetError(`${describeTarget(step.on)} has no such option`);
+    if (value === undefined) {
+      throw new MissingTargetError(`${describeTarget(step.on)} has no such option`);
+    }
     // A native menu cannot open from a script, so the press sets the value at once.
     await press(element, () => {
       element.value = value;
@@ -387,7 +411,9 @@ export function createPointer(scene: Scene) {
     },
     /** Runs a step of the setup: the same events, with no travel and no waits. */
     async apply(step: Step): Promise<void> {
-      if (step.do === 'wait') return;
+      if (step.do === 'wait') {
+        return;
+      }
 
       if (step.do === 'click') {
         const { element, box } = await resolve(step.on);

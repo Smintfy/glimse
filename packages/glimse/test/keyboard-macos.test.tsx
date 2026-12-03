@@ -16,7 +16,9 @@ async function press(init: KeyboardEventInit, target: Window | Element = window)
 function control(selector: string): HTMLElement {
   const found = overlay().querySelector<HTMLElement>(selector);
 
-  if (!found) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  if (!found) {
+    throw new Error(`Nothing in the overlay matches ${selector}.`);
+  }
 
   return found;
 }
@@ -32,7 +34,9 @@ async function settingsShortcuts(): Promise<string[]> {
   await pressTool('Settings');
   const row = overlay().querySelector<HTMLElement>('[data-part="shortcuts"]');
 
-  if (!row) throw new Error('The settings page has no Keyboard shortcuts row.');
+  if (!row) {
+    throw new Error('The settings page has no Keyboard shortcuts row.');
+  }
   fireEvent.click(row);
   await flush();
 
