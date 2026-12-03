@@ -61,7 +61,6 @@ export default defineConfig({
     'react/no-unescaped-entities': 'off',
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',
-    'typescript/no-floating-promises': 'off',
     'typescript/no-meaningless-void-operator': 'off',
     'typescript/no-misused-promises': 'off',
     'typescript/no-non-null-assertion': 'off',
@@ -292,14 +291,6 @@ export default defineConfig({
     {
       files: ['packages/glimse/bench/**'],
       rules: { 'vitest/expect-expect': 'off' }
-    }
-,
-    {
-      // MIGRATION: the preset enables these two again for TypeScript files in an override.
-      files: ['**/*.{ts,tsx,mts,cts}'],
-      rules: {
-        'typescript/no-floating-promises': 'off',
-      },
     },
   ],
 });

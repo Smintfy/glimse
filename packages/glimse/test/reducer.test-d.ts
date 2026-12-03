@@ -261,7 +261,7 @@ describe('defineFixtures', () => {
   } as const;
 
   test('a set can list any of the states, CompleteFixtures asks for all of them, and <Glimse fixtures> takes the set', () => {
-    Glimse({
+    expectTypeOf(Glimse).toBeCallableWith({
       fixtures: [
         defineFixtures(uploadMachine, { failed: fixtures.failed }),
         defineFixtures(uploadMachine, fixtures satisfies CompleteFixtures<typeof uploadMachine>),

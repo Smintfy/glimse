@@ -115,7 +115,9 @@ async function sendToRealActor(event: { type: string; note?: string }, name = 'a
   if (!actor) {
     throw new Error(`No app named ${name} rendered.`);
   }
-  act(() => actor.system.get(ROOT_SYSTEM_ID).send(event));
+  act(() => {
+    actor.system.get(ROOT_SYSTEM_ID).send(event);
+  });
   await flush();
 }
 
