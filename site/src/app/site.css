@@ -88,7 +88,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --chip: oklch(0.985 0 0);
-  --hover: oklch(0 0 0 / 0.04);
+  /* The hover fill of the outline button. It must be opaque. Chrome paints the edge shadow 1px under an opaque background,
+     and a transparent fill shows that 1px as a thicker ring while the color changes. The mix is the same color as 4% black on the background. */
+  --hover: color-mix(in srgb, var(--background), black 4%);
   --overlay: oklch(0 0 0 / 0.1);
   --shadow-drop: oklch(0 0 0 / 0.05);
   --code-foreground: oklch(0.337 0.016 270.896);
@@ -119,7 +121,7 @@
   --input-hover: oklch(1 0 0 / 0.34);
   --ring: oklch(0.623 0.188 259.815);
   --chip: oklch(0.2 0 0);
-  --hover: oklch(1 0 0 / 0.06);
+  --hover: color-mix(in srgb, var(--background), white 6%);
   --overlay: oklch(0 0 0 / 0.6);
   --shadow-drop: oklch(0 0 0 / 0.5);
   --code-foreground: oklch(0.876 0.008 271.318);
