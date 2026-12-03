@@ -44,7 +44,6 @@ export default defineConfig({
     // The roles are deliberate. The tree of the overlay nests its rows in <ul role="group">, as the ARIA tree pattern does.
     // The suggested tags also render differently: <output> is inline, <fieldset> has a border, and <progress> draws its own bar.
     'jsx-a11y/prefer-tag-over-role': 'off',
-    // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
   },
   overrides: [
     {
