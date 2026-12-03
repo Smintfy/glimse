@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /** Splits a caption on its backticks. The parts at odd indexes were in backticks, so they are code. */
-function splitCode(caption: string): readonly string[] {
+export function splitCode(caption: string): readonly string[] {
   return caption.split('`');
 }
 
