@@ -36,7 +36,9 @@ function createToggleMachine() {
 }
 
 function settle(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 50));
+  return new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
 }
 
 test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or storage', async () => {

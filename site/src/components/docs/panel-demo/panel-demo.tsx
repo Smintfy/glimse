@@ -188,7 +188,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
           dispatch({ type: 'remount' });
 
           while (runRef.current < next || panel() === null || panel() === old) {
-            await new Promise((resolve) => setTimeout(resolve, 16));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 16);
+            });
 
             if (signal.aborted) {
               throw signal.reason;

@@ -52,7 +52,6 @@ export default defineConfig({
     'jsx-a11y/no-static-element-interactions': 'off',
     'jsx-a11y/prefer-tag-over-role': 'off',
     'no-console': 'off',
-    'no-promise-executor-return': 'off',
     'react/button-has-type': 'off',
     'react/exhaustive-deps': 'off',
     'react/globals': 'off',

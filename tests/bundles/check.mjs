@@ -213,7 +213,9 @@ async function serve(name, script, args, cwd, extraEnv, requests) {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 
-  const exited = new Promise((resolve) => server.once('exit', resolve));
+  const exited = new Promise((resolve) => {
+    server.once('exit', resolve);
+  });
   let log = '';
   server.stdout.on('data', (chunk) => (log += chunk));
   server.stderr.on('data', (chunk) => (log += chunk));

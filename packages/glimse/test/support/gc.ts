@@ -16,7 +16,9 @@ function collectGarbage(): void {
  */
 export async function collected(refs: Array<WeakRef<object>>): Promise<Array<boolean>> {
   for (let round = 0; round < 3; round += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
     collectGarbage();
   }
 

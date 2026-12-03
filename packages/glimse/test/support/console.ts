@@ -54,7 +54,9 @@ export async function uncaught(run: () => unknown): Promise<Array<unknown>> {
     await act(async () => {
       await run();
     });
-    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    await act(() => new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    }));
   } finally {
     process.off('uncaughtException', record);
   }

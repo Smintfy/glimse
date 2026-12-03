@@ -743,7 +743,9 @@ describe('Copy JSON', () => {
     await preview(machine.id, ['payment.error']);
     const previewing = await copy();
     const labels = copyButtons();
-    await new Promise((resolve) => setTimeout(resolve, 2100));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 2100);
+    });
     await flush();
     // jsdom has no clipboard, so the status always says the copy failed.
     expect({ live, previewing, labels, later: copyButtons() }).toEqual({

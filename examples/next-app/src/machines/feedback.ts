@@ -24,7 +24,9 @@ export function ratingOf(value: string | Array<string> | undefined): Rating | un
 }
 
 /** The example has no server, so the request only waits. */
-const submit = () => new Promise((resolve) => setTimeout(resolve, 800));
+const submit = () => new Promise((resolve) => {
+  setTimeout(resolve, 800);
+});
 
 export const feedbackMachine = defineReducerMachine<FeedbackState, FeedbackEvent>()({
   id: 'feedback',

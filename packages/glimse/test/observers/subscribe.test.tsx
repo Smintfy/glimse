@@ -74,7 +74,9 @@ async function send(actor: Checkout, ...events: Array<EventFrom<CheckoutMachine>
 }
 
 async function tick(): Promise<void> {
-  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  await act(() => new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  }));
 }
 
 function summary(snapshot: SnapshotFrom<CheckoutMachine>): string {

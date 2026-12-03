@@ -76,7 +76,9 @@ export const isCardComplete = (card: Card) =>
 
 /** The payment service declines each card that ends in 0002. */
 export async function chargeCard(card: Card): Promise<{ receiptId: string }> {
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 800);
+  });
 
   if (digitsOf(card.number).endsWith('0002')) {
     throw new Error('Card declined');

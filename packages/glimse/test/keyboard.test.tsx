@@ -508,7 +508,9 @@ describe('in the panel', () => {
     const tool = control('[data-tool="settings"]');
     // The tooltip shows after the pointer rests on the tool for 400 ms.
     fireEvent.pointerOver(tool, { pointerType: 'mouse' });
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 450);
+    });
     await flush();
 
     const seen = () => ({
