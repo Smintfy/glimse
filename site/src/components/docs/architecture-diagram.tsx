@@ -1,3 +1,5 @@
+import { Figure } from '@/components/docs/figure';
+
 type Point = readonly [x: number, y: number];
 
 const head = 7;
@@ -70,42 +72,39 @@ const middleY = (top + boxHeight + bottom) / 2;
 
 export function ArchitectureDiagram({ caption }: { caption: string }) {
   return (
-    <figure className="my-6">
-      <div className="overflow-x-auto rounded-2xl bg-card px-4 py-10 shadow-edge">
-        <svg viewBox="0 20 640 200" className="mx-auto block w-full min-w-[440px] max-w-[560px]" aria-hidden>
-          <Node {...component} />
-          <Node {...proxy} />
-          <Node {...actor} />
-          <Node {...registry} />
-          <Node {...overlay} />
+    <Figure caption={caption} className="overflow-x-auto px-4 py-10">
+      <svg viewBox="0 20 640 200" className="mx-auto block w-full min-w-[440px] max-w-[560px]" aria-hidden>
+        <Node {...component} />
+        <Node {...proxy} />
+        <Node {...actor} />
+        <Node {...registry} />
+        <Node {...overlay} />
 
-          <Arrow from={[component.x + component.width, topMid]} to={[proxy.x, topMid]} />
-          <EdgeLabel x={(component.x + component.width + proxy.x) / 2} y={topMid - 14}>
-            useMachine()
-          </EdgeLabel>
+        <Arrow from={[component.x + component.width, topMid]} to={[proxy.x, topMid]} />
+        <EdgeLabel x={(component.x + component.width + proxy.x) / 2} y={topMid - 14}>
+          useMachine()
+        </EdgeLabel>
 
-          <Arrow from={[proxy.x + proxy.width, topMid]} to={[actor.x, topMid]} />
-          <EdgeLabel x={(proxy.x + proxy.width + actor.x) / 2} y={topMid - 14}>
-            calls
-          </EdgeLabel>
+        <Arrow from={[proxy.x + proxy.width, topMid]} to={[actor.x, topMid]} />
+        <EdgeLabel x={(proxy.x + proxy.width + actor.x) / 2} y={topMid - 14}>
+          calls
+        </EdgeLabel>
 
-          <Arrow from={[downX, top + boxHeight]} to={[downX, bottom]} />
-          <EdgeLabel x={downX - 10} y={middleY} anchor="end">
-            register
-          </EdgeLabel>
+        <Arrow from={[downX, top + boxHeight]} to={[downX, bottom]} />
+        <EdgeLabel x={downX - 10} y={middleY} anchor="end">
+          register
+        </EdgeLabel>
 
-          <Arrow from={[upX, bottom]} to={[upX, top + boxHeight]} />
-          <EdgeLabel x={upX + 10} y={middleY} anchor="start">
-            preview: leaves + context
-          </EdgeLabel>
+        <Arrow from={[upX, bottom]} to={[upX, top + boxHeight]} />
+        <EdgeLabel x={upX + 10} y={middleY} anchor="start">
+          preview: leaves + context
+        </EdgeLabel>
 
-          <Arrow from={[overlay.x, bottomMid]} to={[registry.x + registry.width, bottomMid]} />
-          <EdgeLabel x={(registry.x + registry.width + overlay.x) / 2} y={bottomMid - 14}>
-            select
-          </EdgeLabel>
-        </svg>
-      </div>
-      <figcaption className="mt-3 text-center text-xs text-muted-foreground">{caption}</figcaption>
-    </figure>
+        <Arrow from={[overlay.x, bottomMid]} to={[registry.x + registry.width, bottomMid]} />
+        <EdgeLabel x={(registry.x + registry.width + overlay.x) / 2} y={bottomMid - 14}>
+          select
+        </EdgeLabel>
+      </svg>
+    </Figure>
   );
 }
