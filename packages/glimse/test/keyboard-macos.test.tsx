@@ -89,6 +89,10 @@ describe('the shortcut prop', () => {
   });
 });
 
+const focusedRow = () => focused(HTMLElement)?.dataset.machine ?? 'none';
+
+const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
+
 test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to the first and last state of a machine', async () => {
   const machine = createMachine({
     id: freshId('checkout'),
@@ -106,12 +110,10 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
   control('[data-row]').focus();
 
   const seen: Array<string> = [];
-  const row = () => focused(HTMLElement)?.dataset.machine ?? 'none';
-  const leaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
 
   for (const key of ['ArrowDown', 'ArrowUp']) {
     await press({ key, metaKey: true }, focused(HTMLElement) ?? window);
-    seen.push(`list ⌘${key}: ${row()}`);
+    seen.push(`list ⌘${key}: ${focusedRow()}`);
   }
 
   await show(machine.id);
@@ -119,7 +121,7 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
 
   for (const key of ['ArrowDown', 'ArrowUp']) {
     await press({ key, metaKey: true }, focused(HTMLElement) ?? window);
-    seen.push(`page ⌘${key}: ${leaf()}`);
+    seen.push(`page ⌘${key}: ${focusedLeaf()}`);
   }
 
   expect(seen).toEqual([

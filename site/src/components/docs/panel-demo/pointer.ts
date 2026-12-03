@@ -67,6 +67,16 @@ const DRAG_TARGET = 40;
  */
 let lastPointerId = 1000;
 
+function mouseEvent(type: string, point: { clientX: number; clientY: number }): MouseEvent {
+  return new MouseEvent(type, { bubbles: true, composed: true, cancelable: true, button: 0, ...point });
+}
+
+function setOnPath(element: Element, root: Node, attribute: string, on: boolean): void {
+  for (let node: Element | null = element; node && node !== root; node = node.parentElement) {
+    node.toggleAttribute(attribute, on);
+  }
+}
+
 export function createPointer(scene: Scene) {
   const { signal } = scene;
   const pointerId = ++lastPointerId;
@@ -217,16 +227,6 @@ export function createPointer(scene: Scene) {
       ...point,
       ...init,
     });
-  }
-
-  function mouseEvent(type: string, point: { clientX: number; clientY: number }): MouseEvent {
-    return new MouseEvent(type, { bubbles: true, composed: true, cancelable: true, button: 0, ...point });
-  }
-
-  function setOnPath(element: Element, root: Node, attribute: string, on: boolean): void {
-    for (let node: Element | null = element; node && node !== root; node = node.parentElement) {
-      node.toggleAttribute(attribute, on);
-    }
   }
 
   function hover(element: Element, point: { clientX: number; clientY: number }): void {

@@ -286,29 +286,29 @@ describe('subscribing to the actor that connect() returns', () => {
   });
 });
 
-describe('an error in the actor', () => {
-  function startFaulty() {
-    const machine = createMachine({
-      id: freshId('faulty'),
-      initial: 'idle',
-      states: {
-        idle: {
-          on: {
-            BOOM: {
-              actions: () => {
-                throw new Error('boom');
-              },
+function startFaulty() {
+  const machine = createMachine({
+    id: freshId('faulty'),
+    initial: 'idle',
+    states: {
+      idle: {
+        on: {
+          BOOM: {
+            actions: () => {
+              throw new Error('boom');
             },
           },
         },
       },
-    });
+    },
+  });
 
-    return start(machine);
-  }
+  return start(machine);
+}
 
-  const messages = (errors: Array<unknown>) => errors.map(errorMessage);
+const messages = (errors: Array<unknown>) => errors.map(errorMessage);
 
+describe('an error in the actor', () => {
   // XState reports an error as uncaught unless each observer of the actor has an error callback.
   // connect() adds no observer, so the observers of the app decide, as without connect().
   test('reaches the page uncaught when the subscriber of the returned actor has only a next callback', async () => {

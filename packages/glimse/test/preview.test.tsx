@@ -317,6 +317,14 @@ describe('instances', () => {
   });
 });
 
+const seenMachines = async () => ({
+  first: shown('first').value,
+  second: shown('second').value,
+  previewing: previewCount(),
+  machines: await machines(),
+  actions: listActions(),
+});
+
 describe('releasing', () => {
   test('Release ends the shown instance’s preview, and Release all ends every one', async () => {
     const first = createCheckoutMachine();
@@ -332,18 +340,10 @@ describe('releasing', () => {
     await preview(first.id, ['done']);
     await preview(second.id, ['done']);
 
-    const seen = async () => ({
-      first: shown('first').value,
-      second: shown('second').value,
-      previewing: previewCount(),
-      machines: await machines(),
-      actions: listActions(),
-    });
-
     await release(first.id);
-    const one = await seen();
+    const one = await seenMachines();
     await releaseAll();
-    expect({ one, all: await seen() }).toEqual({
+    expect({ one, all: await seenMachines() }).toEqual({
       one: {
         first: 'idle',
         second: 'done',
@@ -354,6 +354,23 @@ describe('releasing', () => {
       all: { first: 'idle', second: 'idle', previewing: '', machines: [first.id, second.id], actions: [] },
     });
   });
+});
+
+/** A select with its options, where a source with no data is off, or the text of the control. */
+const sourceControl = () => {
+  const source = overlay().querySelector('[data-part="source"]');
+  const select = source?.querySelector('select');
+
+  return select
+    ? { select: [...select.options].map((option) => `${option.textContent}${option.disabled ? ', off' : ''}`), chosen: select.value }
+    : { text: source?.textContent };
+};
+
+const seenSources = () => ({
+  sources: sources(),
+  previewed: panel().previewed,
+  context: shown().context,
+  warning: panel().warning,
 });
 
 describe('context', () => {
@@ -403,21 +420,11 @@ describe('context', () => {
     await press('Start');
     await show(machine.id);
 
-    /** A select with its options, where a source with no data is off, or the text of the control. */
-    const control = () => {
-      const source = overlay().querySelector('[data-part="source"]');
-      const select = source?.querySelector('select');
-
-      return select
-        ? { select: [...select.options].map((option) => `${option.textContent}${option.disabled ? ', off' : ''}`), chosen: select.value }
-        : { text: source?.textContent };
-    };
-
-    const live = control();
+    const live = sourceControl();
     await preview(machine.id, ['paying.shipping.standard']);
-    const choice = control();
+    const choice = sourceControl();
     await preview(machine.id, ['done']);
-    expect({ live, choice, oneSource: control() }).toEqual({
+    expect({ live, choice, oneSource: sourceControl() }).toEqual({
       live: { text: 'Context source: Live' },
       choice: { select: ['Recorded', 'Fixture', 'Live'], chosen: 'recorded' },
       oneSource: { text: 'Context source: Live' },
@@ -433,24 +440,17 @@ describe('context', () => {
     await press('Start');
     await press('Express');
 
-    const seen = () => ({
-      sources: sources(),
-      previewed: panel().previewed,
-      context: shown().context,
-      warning: panel().warning,
-    });
-
     await preview(machine.id, ['paying.shipping.standard']);
-    const steps = [seen()];
+    const steps = [seenSources()];
 
     // A picked Live source is not a fallback, so it gives no warning.
     for (const source of ['fixture', 'live', 'recorded'] as const) {
       await pickSource(source);
-      steps.push(seen());
+      steps.push(seenSources());
     }
 
     await preview(machine.id, ['done']);
-    steps.push(seen());
+    steps.push(seenSources());
     const standard = ['paying.shipping.standard'];
     expect({ steps, warnings: output.warn }).toEqual({
       steps: [
@@ -832,43 +832,43 @@ describe('an actor read outside React', () => {
   });
 });
 
+function App({
+  machine,
+  fixtures,
+  rendered,
+}: {
+  machine: AnyStateMachine;
+  fixtures?: FixturesInput;
+  rendered?: Array<string>;
+}) {
+  return (
+    <>
+      <MachineView machine={machine} events={['PAY', 'CONFIRM']} rendered={rendered} />
+      <Glimse defaultOpen fixtures={fixtures} />
+    </>
+  );
+}
+
+function note() {
+  return screen.getByLabelText<HTMLInputElement>('note').value;
+}
+
+/**
+ * Each machine page lists all the blocked events of the page.
+ * Earlier tests in the file leave theirs, so a test that reads the list clears it first.
+ * The panel shows Clear only while the list has events.
+ */
+async function clearBlockedEvents() {
+  const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
+
+  if (clear) {
+    fireEvent.click(clear);
+  }
+  await flush();
+}
+
+// @xstate/react starts a new actor for the new config, from the old actor's persisted snapshot.
 describe('a machine that Fast Refresh replaces', () => {
-  // @xstate/react starts a new actor for the new config, from the old actor's persisted snapshot.
-  function App({
-    machine,
-    fixtures,
-    rendered,
-  }: {
-    machine: AnyStateMachine;
-    fixtures?: FixturesInput;
-    rendered?: Array<string>;
-  }) {
-    return (
-      <>
-        <MachineView machine={machine} events={['PAY', 'CONFIRM']} rendered={rendered} />
-        <Glimse defaultOpen fixtures={fixtures} />
-      </>
-    );
-  }
-
-  function note() {
-    return screen.getByLabelText<HTMLInputElement>('note').value;
-  }
-
-  /**
-   * Each machine page lists all the blocked events of the page.
-   * Earlier tests in the file leave theirs, so a test that reads the list clears it first.
-   * The panel shows Clear only while the list has events.
-   */
-  async function clearBlockedEvents() {
-    const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
-
-    if (clear) {
-      fireEvent.click(clear);
-    }
-    await flush();
-  }
-
   test('the preview shows through the swap, under the same instance key, and the app then drives the new actor', async () => {
     const id = freshId('checkout');
     const rendered: Array<string> = [];

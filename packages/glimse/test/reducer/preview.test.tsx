@@ -127,19 +127,19 @@ test('an event that an effect sends during a preview reaches the real machine, a
   });
 });
 
+function ended(source: string): string {
+  return (
+    `[glimse] Ended the preview of "success" on "${shownKey()}", because its ${source} context isn't in the ` +
+    `"success" state. An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this. Install one version of glimse, and make each fixture set with defineFixtures().`
+  );
+}
+
 describe('an override that the app can’t show', () => {
   const WRONG: OrderState = { status: 'error', orderId: 'o9', message: 'a fixture of another state' };
 
   /** A set as an older copy of glimse or a hand-written file gives it. defineFixtures() leaves such a fixture out. */
   function wrongSuccess(machineId: string): Array<FixtureSet> {
     return [{ machineId, states: { success: { context: WRONG } } }];
-  }
-
-  function ended(source: string): string {
-    return (
-      `[glimse] Ended the preview of "success" on "${shownKey()}", because its ${source} context isn't in the ` +
-      `"success" state. An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this. Install one version of glimse, and make each fixture set with defineFixtures().`
-    );
   }
 
   test('a fixture of another state, from a set that defineFixtures() didn’t make, shows the real state, ends with one warning, and blocks no event', async () => {

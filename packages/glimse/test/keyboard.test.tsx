@@ -192,6 +192,8 @@ describe('the shortcut prop', () => {
   });
 });
 
+const focusLabel = () => focusedInOverlay().getAttribute('aria-label') ?? focusedRow();
+
 describe('focus', () => {
   test('opening with the shortcut puts focus on the tree, and closing gives it back where the shortcut was pressed', async () => {
     const machine = createCheckoutMachine();
@@ -268,12 +270,11 @@ describe('focus', () => {
     await mount(<Run machine={toggle} />);
     control('[data-row]').focus();
 
-    const focus = () => focusedInOverlay().getAttribute('aria-label') ?? focusedRow();
-    const seen = [focus()];
+    const seen = [focusLabel()];
 
     for (const tool of ['Machines', 'Machines', 'Settings', 'Settings'] as const) {
       await pressTool(tool);
-      seen.push(`${tool}: ${focusedInOverlay().dataset.page ?? focus()}`);
+      seen.push(`${tool}: ${focusedInOverlay().dataset.page ?? focusLabel()}`);
     }
 
     expect(seen).toEqual([toggle.id, 'Machines: Machines', `Machines: ${toggle.id}`, 'Settings: settings', 'Settings: Settings']);
@@ -313,6 +314,14 @@ describe('focus', () => {
       focus: 'Pay',
     });
   });
+});
+
+const tabStep = (key: string) =>
+  `${key}: ${tabs().selected.join(',')} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}]`;
+
+const tipAndPreviews = () => ({
+  tip: overlay().querySelector('[role="tooltip"][data-open]')?.getAttribute('data-for') ?? 'none',
+  previews: previewCount(),
 });
 
 describe('in the panel', () => {
@@ -465,9 +474,6 @@ describe('in the panel', () => {
     await show(checkout.id);
     control('[role="tab"][aria-selected="true"]').focus();
 
-    const step = (key: string) =>
-      `${key}: ${tabs().selected.join(',')} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}]`;
-
     const steps = [];
 
     // Enter on a tab is a click on it, so the page gets this Enter.
@@ -483,13 +489,13 @@ describe('in the panel', () => {
 
     for (const [key, target] of keys) {
       await press({ key }, target?.() ?? focusedInOverlay());
-      steps.push(step(key));
+      steps.push(tabStep(key));
     }
 
     // The tree is hidden, so the selected tab takes the focus when the panel opens.
     await press(ALT_S);
     await press(ALT_S);
-    steps.push(step('reopened'));
+    steps.push(tabStep('reopened'));
     expect(steps).toEqual([
       `ArrowRight: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
       `ArrowDown: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
@@ -513,17 +519,12 @@ describe('in the panel', () => {
     });
     await flush();
 
-    const seen = () => ({
-      tip: overlay().querySelector('[role="tooltip"][data-open]')?.getAttribute('data-for') ?? 'none',
-      previews: previewCount(),
-    });
-
-    const shown = seen();
+    const shown = tipAndPreviews();
     await press({ key: 'Escape' }, tool);
-    const first = seen();
+    const first = tipAndPreviews();
     await press({ key: 'Escape' }, tool);
 
-    expect({ shown, first, second: seen() }).toEqual({
+    expect({ shown, first, second: tipAndPreviews() }).toEqual({
       shown: { tip: 'settings', previews: '1' },
       first: { tip: 'none', previews: '1' },
       second: { tip: 'none', previews: '' },

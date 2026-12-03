@@ -443,54 +443,54 @@ describe('a transition update that React applies again from an older state', () 
   });
 });
 
-describe('a transition update that stays pending before an entry', () => {
-  const Never = lazy(() => new Promise<never>(() => {}));
+const Never = lazy(() => new Promise<never>(() => {}));
 
-  /** A search with transitions that suspend and never commit, so React computes each later update again on each render. */
-  function Held({ machine }: { machine: SearchMachine }) {
-    const [state, dispatch] = useMachineReducer(machine, IDLE, { input: { tag: 't1' } });
-    const [suspended, setSuspended] = useState(false);
-    const [, setRenders] = useState(0);
+/** A search with transitions that suspend and never commit, so React computes each later update again on each render. */
+function Held({ machine }: { machine: SearchMachine }) {
+  const [state, dispatch] = useMachineReducer(machine, IDLE, { input: { tag: 't1' } });
+  const [suspended, setSuspended] = useState(false);
+  const [, setRenders] = useState(0);
 
-    function hold(event: SearchEvent): void {
-      startTransition(() => {
-        setSuspended(true);
-        dispatch(event);
-      });
-    }
-
-    return (
-      <>
-        <output aria-label="search">{JSON.stringify(state)}</output>
-        <Suspense>{suspended ? <Never /> : null}</Suspense>
-        <button type="button" onClick={() => hold({ type: 'SEARCH', query: 'a' })}>
-          hold search a
-        </button>
-        <button type="button" onClick={() => hold({ type: 'PROGRESS', progress: 10 })}>
-          hold progress
-        </button>
-        <button type="button" onClick={() => dispatch({ type: 'SEARCH', query: 'b' })}>
-          search b
-        </button>
-        <button type="button" onClick={() => dispatch({ type: 'PROGRESS', progress: 50 })}>
-          progress
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            dispatch({ type: 'CANCEL' });
-            dispatch({ type: 'SEARCH', query: 'c' });
-          }}
-        >
-          cancel and search c
-        </button>
-        <button type="button" onClick={() => setRenders((renders) => renders + 1)}>
-          render
-        </button>
-      </>
-    );
+  function hold(event: SearchEvent): void {
+    startTransition(() => {
+      setSuspended(true);
+      dispatch(event);
+    });
   }
 
+  return (
+    <>
+      <output aria-label="search">{JSON.stringify(state)}</output>
+      <Suspense>{suspended ? <Never /> : null}</Suspense>
+      <button type="button" onClick={() => hold({ type: 'SEARCH', query: 'a' })}>
+        hold search a
+      </button>
+      <button type="button" onClick={() => hold({ type: 'PROGRESS', progress: 10 })}>
+        hold progress
+      </button>
+      <button type="button" onClick={() => dispatch({ type: 'SEARCH', query: 'b' })}>
+        search b
+      </button>
+      <button type="button" onClick={() => dispatch({ type: 'PROGRESS', progress: 50 })}>
+        progress
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          dispatch({ type: 'CANCEL' });
+          dispatch({ type: 'SEARCH', query: 'c' });
+        }}
+      >
+        cancel and search c
+      </button>
+      <button type="button" onClick={() => setRenders((renders) => renders + 1)}>
+        render
+      </button>
+    </>
+  );
+}
+
+describe('a transition update that stays pending before an entry', () => {
   test('the effect keeps running through renders and through an event that keeps the state name', async () => {
     const server = createServer();
     render(<Held machine={createSearchMachine(server)} />);

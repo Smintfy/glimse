@@ -188,6 +188,8 @@ test('lists each machine once, in registration order, and its instances as "mach
   });
 });
 
+const seenInstances = () => ({ previewing: previewCount(), instances: instances() });
+
 test('rows come and go as their components mount and unmount, and keep the order they registered in', async () => {
   const machine = createToggleMachine('row');
 
@@ -197,20 +199,18 @@ test('rows come and go as their components mount and unmount, and keep the order
   const view = render(rows(['B', 'C']));
   await flush();
   await show(machine.id);
-  const seen = () => ({ previewing: previewCount(), instances: instances() });
-
-  const steps = [seen()];
+  const steps = [seenInstances()];
   view.rerender(rows(['A', 'B', 'C']));
   await flush();
-  steps.push(seen());
+  steps.push(seenInstances());
   await preview(machine.id, ['on']);
-  steps.push(seen());
+  steps.push(seenInstances());
   view.rerender(rows(['A', 'C']));
   await flush();
-  steps.push(seen());
+  steps.push(seenInstances());
   view.rerender(rows([]));
   await flush();
-  steps.push(seen());
+  steps.push(seenInstances());
   expect(steps).toEqual([
     { previewing: '', instances: ['B 1', 'C 2'] },
     { previewing: '', instances: ['B 1', 'C 2', 'A 3'] },
@@ -354,6 +354,8 @@ describe('editing a machine, as Fast Refresh does', () => {
   });
 });
 
+const idOf = (config: MachineConfig) => defineFixtures(createMachine(config), {}).machineId;
+
 describe('machine ids', () => {
   test('a machine is listed under debug.id, else under its own id, else under an id made from its states, which warns once', async () => {
     const output = watchConsole();
@@ -383,7 +385,6 @@ describe('machine ids', () => {
 
   test('a made id stays through edits of context values, transitions and state order, and changes with the states or the context keys', () => {
     const state = freshId('open');
-    const idOf = (config: MachineConfig) => defineFixtures(createMachine(config), {}).machineId;
     const original = idOf(createFetchConfig(state));
 
     const edits = {
@@ -525,7 +526,7 @@ test('content that Suspense hides stays listed in its place, previewed and recor
   await preview(machine.id, ['on']);
   const before = marks();
 
-  let load = () => {};
+  let load!: () => void;
 
   const code = new Promise<{ default: ComponentType }>((resolve) => {
     load = () => resolve({ default: () => <p>Dialog</p> });

@@ -50,7 +50,7 @@ function mountOverlay(overlay: boolean): void {
 
 test('a transition that re-renders a useMachine component', async ({ bench }) => {
   const runs = IMPLEMENTATIONS.map(([name, hooks, overlay]) => {
-    let send: (event: { type: 'INC' }) => void = () => {};
+    let send!: (event: { type: 'INC' }) => void;
 
     function Counter() {
       const [snapshot, sendEvent] = hooks.useMachine(counterMachine);
@@ -81,6 +81,7 @@ test('mounting and unmounting 50 rows, each with useMachine', async ({ bench }) 
       return <li>{String(snapshot.value)}</li>;
     }
 
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- List renders Row, which reads the hooks of this run. The rule doesn't see the JSX.
     function List() {
       return (
         <ul>
@@ -97,7 +98,7 @@ test('mounting and unmounting 50 rows, each with useMachine', async ({ bench }) 
     };
 
     return bench(name, { beforeAll: mount, afterAll: reset }, async () => {
-      let unmount: () => void = () => {};
+      let unmount!: () => void;
 
       await act(async () => {
         unmount = render(<List />).unmount;

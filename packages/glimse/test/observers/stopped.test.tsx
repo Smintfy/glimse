@@ -137,45 +137,45 @@ test('after the app stopped a hook actor during a preview, nothing previews the 
   });
 });
 
+function FastRefreshed({ machine }: { machine: UploadMachine }) {
+  const [snapshot, , actorRef] = useMachine(machine);
+
+  return (
+    <>
+      <output aria-label="upload">{label(snapshot)}</output>
+      <button type="button" onClick={() => actorRef.stop()}>
+        Cancel
+      </button>
+    </>
+  );
+}
+
+async function fastRefreshAfterStop(): Promise<{ id: string; consumer: string }> {
+  const id = freshId('upload');
+
+  const view = render(page(<FastRefreshed machine={createUploadMachine(id)} />));
+  await flush();
+  await preview(id, ['failed']);
+  await cancel();
+  view.rerender(page(<FastRefreshed machine={createUploadMachine(id)} />));
+  await flush();
+
+  return { id, consumer: 'upload' };
+}
+
+async function mountReaderAfterStop(): Promise<{ id: string; consumer: string }> {
+  const machine = createUploadMachine();
+  const view = render(page(<Cancellable machine={machine} readers={[]} />));
+  await flush();
+  await preview(machine.id, ['failed']);
+  await cancel();
+  view.rerender(page(<Cancellable machine={machine} readers={['cancelled']} />));
+  await flush();
+
+  return { id: machine.id, consumer: 'cancelled' };
+}
+
 describe('a consumer that subscribes after a stop during a preview', () => {
-  async function fastRefreshAfterStop(): Promise<{ id: string; consumer: string }> {
-    const id = freshId('upload');
-
-    function FastRefreshed({ machine }: { machine: UploadMachine }) {
-      const [snapshot, , actorRef] = useMachine(machine);
-
-      return (
-        <>
-          <output aria-label="upload">{label(snapshot)}</output>
-          <button type="button" onClick={() => actorRef.stop()}>
-            Cancel
-          </button>
-        </>
-      );
-    }
-
-    const view = render(page(<FastRefreshed machine={createUploadMachine(id)} />));
-    await flush();
-    await preview(id, ['failed']);
-    await cancel();
-    view.rerender(page(<FastRefreshed machine={createUploadMachine(id)} />));
-    await flush();
-
-    return { id, consumer: 'upload' };
-  }
-
-  async function mountReaderAfterStop(): Promise<{ id: string; consumer: string }> {
-    const machine = createUploadMachine();
-    const view = render(page(<Cancellable machine={machine} readers={[]} />));
-    await flush();
-    await preview(machine.id, ['failed']);
-    await cancel();
-    view.rerender(page(<Cancellable machine={machine} readers={['cancelled']} />));
-    await flush();
-
-    return { id: machine.id, consumer: 'cancelled' };
-  }
-
   test.each([
     ['useMachine, given a new actor by Fast Refresh,', fastRefreshAfterStop],
     ['a useSelector consumer that mounts', mountReaderAfterStop],

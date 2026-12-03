@@ -1,12 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Glimse } from 'glimse';
 import type { FixturesInput } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { assign, createMachine, setup } from 'xstate';
 import type { AnyActorRef, AnyStateMachine } from 'xstate';
-import { lazyFixtures } from './support/app';
+import { lazyFixtures, page } from './support/app';
 import { watchConsole } from './support/console';
 import { flush, freshId, marks, panel, preview, show, shownKey } from './support/panel';
 
@@ -123,19 +122,12 @@ async function sendToRealActor(event: { type: string; note?: string }, name = 'a
 
 /** Renders the app next to an open <Glimse />. A rerender with a new machine object is what HMR does. */
 async function renderPage(app: ReactNode, fixtures?: FixturesInput) {
-  const page = (nextApp: ReactNode, nextFixtures: FixturesInput | undefined) => (
-    <>
-      {nextApp}
-      <Glimse defaultOpen fixtures={nextFixtures} />
-    </>
-  );
-
-  const view = render(page(app, fixtures));
+  const view = render(page(app, { fixtures }));
   await flush();
 
   return {
     async rerender(nextApp: ReactNode, nextFixtures = fixtures) {
-      view.rerender(page(nextApp, nextFixtures));
+      view.rerender(page(nextApp, { fixtures: nextFixtures }));
       await flush();
     },
   };
@@ -614,6 +606,13 @@ describe('defineFixtures', () => {
   });
 });
 
+const twoApps = (first: AnyStateMachine, second: AnyStateMachine) => (
+  <>
+    <App key="first" machine={first} name="first" />
+    <App key="second" machine={second} name="second" />
+  </>
+);
+
 describe('after HMR', () => {
   test.each([
     ['registered before the machine mounted', 'before'],
@@ -653,20 +652,13 @@ describe('after HMR', () => {
     const state = freshId('open');
 
     // The same states, but other context keys, so each one gets an id of its own.
-    const apps = (first: AnyStateMachine, second: AnyStateMachine) => (
-      <>
-        <App key="first" machine={first} name="first" />
-        <App key="second" machine={second} name="second" />
-      </>
-    );
-
     const first = createAnonymousMachine(state, 'label');
     const second = createAnonymousMachine(state, 'title');
     const firstSet = defineFixtures(first, { [state]: { context: { label: 'first' } } });
     const secondSet = defineFixtures(second, { [state]: { context: { title: 'second' } } });
-    const page = await renderPage(apps(first, second), [firstSet, secondSet]);
+    const page = await renderPage(twoApps(first, second), [firstSet, secondSet]);
 
-    await page.rerender(apps(createAnonymousMachine(state, 'label'), createAnonymousMachine(state, 'title')));
+    await page.rerender(twoApps(createAnonymousMachine(state, 'label'), createAnonymousMachine(state, 'title')));
     await preview(firstSet.machineId, [state]);
     const firstShown = shown('first');
     await preview(secondSet.machineId, [state]);

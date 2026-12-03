@@ -208,44 +208,44 @@ test('an observer passed only after the upload finished hears complete at once, 
   expect(heard).toEqual(['[preview failed]', '[panel opens]', 'complete', '[click paused]', '[release]']);
 });
 
-describe('a waitFor on the actor of a hook whose component unmounts while a preview holds back the ending', () => {
-  async function closeDuringPreview(answer?: UploadEvent['type']) {
-    const machine = createUploadMachine();
-    const log: Array<string> = [];
-    let actorRef: AnyActorRef | undefined;
+async function closeDuringPreview(answer?: UploadEvent['type']) {
+  const machine = createUploadMachine();
+  const log: Array<string> = [];
+  let actorRef: AnyActorRef | undefined;
 
-    function Dialog() {
-      const dialogActor = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
-      useLayoutEffect(() => {
-        actorRef = dialogActor;
-      });
+  function Dialog() {
+    const dialogActor = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
+    useLayoutEffect(() => {
+      actorRef = dialogActor;
+    });
 
-      return null;
-    }
-
-    const view = render(page(<Dialog />));
-    await flush();
-    waitFor(actorRef!, (snapshot) => snapshot.status === 'done').then(
-      (snapshot) => log.push(`resolved ${entry(snapshot)}`),
-      (error: unknown) => log.push(`rejected ${errorMessage(error)}`),
-    );
-    await preview(machine.id, ['failed']);
-
-    if (answer) {
-      log.push('answer');
-      await act(async () => {
-        systemActor(actorRef!, UPLOAD_SYSTEM_ID).send({ type: answer });
-      });
-    }
-
-    log.push('close');
-    view.rerender(page(null));
-    await flush();
-    await flush();
-
-    return { log, previewing: previewCount(), machines: await machines() };
+    return null;
   }
 
+  const view = render(page(<Dialog />));
+  await flush();
+  waitFor(actorRef!, (snapshot) => snapshot.status === 'done').then(
+    (snapshot) => log.push(`resolved ${entry(snapshot)}`),
+    (error: unknown) => log.push(`rejected ${errorMessage(error)}`),
+  );
+  await preview(machine.id, ['failed']);
+
+  if (answer) {
+    log.push('answer');
+    await act(async () => {
+      systemActor(actorRef!, UPLOAD_SYSTEM_ID).send({ type: answer });
+    });
+  }
+
+  log.push('close');
+  view.rerender(page(null));
+  await flush();
+  await flush();
+
+  return { log, previewing: previewCount(), machines: await machines() };
+}
+
+describe('a waitFor on the actor of a hook whose component unmounts while a preview holds back the ending', () => {
   test.each([
     ['finishes', 'UPLOADED', 'resolved done uploaded'],
     ['fails', 'BREAK', `rejected ${BROKEN}`],
@@ -295,26 +295,30 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
   });
 });
 
+function shownUpload(): string | null {
+  return screen.queryByRole('status', { name: 'upload' })?.textContent ?? alerts()[0] ?? null;
+}
+
+async function breakDuringPreview(machineId: string, app: ReactNode) {
+  const view = render(page(<Boundary>{app}</Boundary>));
+  await flush();
+  await preview(machineId, ['failed']);
+  const errors = await uncaught(() => fireEvent.click(screen.getByRole('button', { name: 'Break upload' })));
+
+  return {
+    uncaught: messages(errors),
+    rerender: async (next: ReactNode) => {
+      view.rerender(page(<Boundary>{next}</Boundary>));
+      await flush();
+    },
+  };
+}
+
+function Reader({ actorRef }: { actorRef: AnyActorRef }) {
+  return <output aria-label="upload">{useSelector(actorRef, (snapshot) => String(snapshot.value))}</output>;
+}
+
 describe('an actor that fails while a preview hides the failure', () => {
-  function shownUpload(): string | null {
-    return screen.queryByRole('status', { name: 'upload' })?.textContent ?? alerts()[0] ?? null;
-  }
-
-  async function breakDuringPreview(machineId: string, app: ReactNode) {
-    const view = render(page(<Boundary>{app}</Boundary>));
-    await flush();
-    await preview(machineId, ['failed']);
-    const errors = await uncaught(() => fireEvent.click(screen.getByRole('button', { name: 'Break upload' })));
-
-    return {
-      uncaught: messages(errors),
-      rerender: async (next: ReactNode) => {
-        view.rerender(page(<Boundary>{next}</Boundary>));
-        await flush();
-      },
-    };
-  }
-
   test('useMachine follows later previews of the failed actor, and the release throws the failure to the boundary', async () => {
     const machine = createUploadMachine();
 
@@ -340,10 +344,6 @@ describe('an actor that fails while a preview hides the failure', () => {
 
   test('a useSelector consumer that mounts while the failed actor is previewed follows previews, then throws on release', async () => {
     const machine = createUploadMachine();
-
-    function Reader({ actorRef }: { actorRef: AnyActorRef }) {
-      return <output aria-label="upload">{useSelector(actorRef, (snapshot) => String(snapshot.value))}</output>;
-    }
 
     function SelectorApp({ showStatus }: { showStatus: boolean }) {
       const actorRef = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });

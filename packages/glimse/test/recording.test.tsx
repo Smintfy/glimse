@@ -571,19 +571,19 @@ describe('with a context that JSON cannot hold as it is', () => {
   });
 });
 
-describe('after a reload', () => {
-  /** Steps 1 to 3: idle + standard, error + standard, idle + standard again. */
-  async function storeEarlierLoad(machineId: string) {
-    const earlier = createCheckoutMachine();
-    const view = await mount(<Checkout machine={earlier} />, { overlay: false });
-    await press('Start');
-    await press('Fail');
-    await press('Retry');
-    view.unmount();
-    hidePage();
-    sessionStorage.setItem(recordedKey(machineId), sessionStorage.getItem(recordedKey(earlier.id)) ?? '');
-  }
+/** Steps 1 to 3: idle + standard, error + standard, idle + standard again. */
+async function storeEarlierLoad(machineId: string) {
+  const earlier = createCheckoutMachine();
+  const view = await mount(<Checkout machine={earlier} />, { overlay: false });
+  await press('Start');
+  await press('Fail');
+  await press('Retry');
+  view.unmount();
+  hidePage();
+  sessionStorage.setItem(recordedKey(machineId), sessionStorage.getItem(recordedKey(earlier.id)) ?? '');
+}
 
+describe('after a reload', () => {
   test("the recordings of an earlier page load mark the leaves and feed the previews, and this page's visits win", async () => {
     const machine = createCheckoutMachine();
     await storeEarlierLoad(machine.id);

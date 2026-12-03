@@ -121,6 +121,10 @@ export interface ViewMemory {
 
 const noop = (): void => {};
 
+function hides(source: ViewSource | undefined): boolean {
+  return !!source && source.isPreviewing() && source.getSnapshot() !== source.getLiveSnapshot();
+}
+
 export function createViewMemory(identify?: () => AnyActorRef | undefined): ViewMemory {
   return { identify, last: NOTHING_SHOWN, heard: { kind: 'nothing' }, owed: [] };
 }
@@ -193,9 +197,6 @@ export function createView(
     state = 'closed';
     onClose();
   };
-
-  const hides = (source: ViewSource | undefined): boolean =>
-    !!source && source.isPreviewing() && source.getSnapshot() !== source.getLiveSnapshot();
 
   const hidden = (): boolean => hides(current());
 

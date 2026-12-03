@@ -160,7 +160,7 @@ test('content that Suspense hides stays listed and previewed, and shows its prev
   await flush();
   await press('order: submit');
   await preview(machine.id, ['idle']);
-  let load = () => {};
+  let load!: () => void;
 
   const code = new Promise<{ default: React.ComponentType }>((resolve) => {
     load = () => resolve({ default: () => <p>Dialog</p> });

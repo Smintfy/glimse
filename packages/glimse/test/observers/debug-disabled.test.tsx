@@ -127,29 +127,29 @@ test('turning debug.disabled on, with nothing previewed, sends an observer that 
   });
 });
 
-describe('debug.disabled turns on while a preview shows', () => {
-  async function mountAndPreview() {
-    const upload = createUpload();
-    const heard: Array<string> = [];
+async function mountAndPreview() {
+  const upload = createUpload();
+  const heard: Array<string> = [];
 
-    function Upload({ disabled }: { disabled: boolean }) {
-      useActorRef(upload.machine, { debug: { disabled } }, recorder(heard));
+  function Upload({ disabled }: { disabled: boolean }) {
+    useActorRef(upload.machine, { debug: { disabled } }, recorder(heard));
 
-      return null;
-    }
-
-    const view = render(page(<Upload disabled={false} />));
-    await flush();
-    await preview(upload.machine.id, ['failed']);
-
-    const disable = async (): Promise<void> => {
-      view.rerender(page(<Upload disabled />));
-      await flush();
-    };
-
-    return { heard, finish: upload.finish, disable };
+    return null;
   }
 
+  const view = render(page(<Upload disabled={false} />));
+  await flush();
+  await preview(upload.machine.id, ['failed']);
+
+  const disable = async (): Promise<void> => {
+    view.rerender(page(<Upload disabled />));
+    await flush();
+  };
+
+  return { heard, finish: upload.finish, disable };
+}
+
+describe('debug.disabled turns on while a preview shows', () => {
   /** What the observer hears as the actor starts, under StrictMode twice, and as the preview shows. */
   const PREVIEWING = ['active:uploading', 'active:uploading', 'active:failed'];
 

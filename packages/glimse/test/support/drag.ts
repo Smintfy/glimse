@@ -69,6 +69,8 @@ function along(start: number, length: number, size: number, edge: 'start' | 'cen
   return edge === 'end' ? start + length - inset - size : start + (length - size) / 2;
 }
 
+const edgeOf = (side: string | undefined, start: string, end: string) => (side === start ? 'start' : side === end ? 'end' : 'center');
+
 /**
  * Gives the root and the toolbar their client boxes, as the browser does. jsdom has no layout.
  * Under a `scale`, as in a scaled container, the root has a layout width of `box.width / scale`,
@@ -86,13 +88,12 @@ export function layout(box: Box = ROOT, scale = 1): void {
   target.getBoundingClientRect = () => {
     const [x = 0, y = 0] = target.style.translate.split(' ').map((part) => Number.parseFloat(part) || 0);
     const [edgeY, edgeX] = position().split('-');
-    const edge = (side: string | undefined, start: string, end: string) => (side === start ? 'start' : side === end ? 'end' : 'center');
     const { width, height } = size();
     const free = root.dataset.dock === 'free';
     const offset = (name: string) => root.style.getPropertyValue(name);
     const inset = (value: string) => (free ? Number.parseFloat(value) * scale : INSET);
-    const left = along(box.x, box.width, width, edge(edgeX, 'left', 'right'), inset(offset('--free-x')));
-    const top = along(box.y, box.height, height, edge(edgeY, 'top', 'bottom'), inset(offset('--free-top') || offset('--free-bottom')));
+    const left = along(box.x, box.width, width, edgeOf(edgeX, 'left', 'right'), inset(offset('--free-x')));
+    const top = along(box.y, box.height, height, edgeOf(edgeY, 'top', 'bottom'), inset(offset('--free-top') || offset('--free-bottom')));
 
     return new DOMRect(left + x * scale, top + y * scale, width, height);
   };

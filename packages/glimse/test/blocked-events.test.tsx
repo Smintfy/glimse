@@ -97,6 +97,8 @@ async function press(name: string): Promise<void> {
   await flush();
 }
 
+const pad = (value: number, length = 2) => String(value).padStart(length, '0');
+
 /**
  * Presses a button, and returns each local time from a Date.now() read before the click to one after it.
  * The times are HH:MM:SS.mmm, as the details of a row of the log show them.
@@ -106,8 +108,6 @@ async function pressTimed(name: string): Promise<Array<string>> {
   fireEvent.click(screen.getByRole('button', { name }));
   const after = Date.now();
   await flush();
-  const pad = (value: number, length = 2) => String(value).padStart(length, '0');
-
   return Array.from({ length: after - before + 1 }, (_, offset) => {
     const date = new Date(before + offset);
 

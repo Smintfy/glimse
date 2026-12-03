@@ -72,6 +72,8 @@ function shown(name = 'toggle') {
   return JSON.parse(screen.getByRole('status', { name }).textContent ?? 'null');
 }
 
+const seen = () => ({ hooked: shown('hooked'), provided: shown('provided') });
+
 describe('a preview', () => {
   test('useMachine shows a preview in place as a real snapshot, and the real state on release, without a remount', async () => {
     const machine = createToggleMachine();
@@ -131,7 +133,6 @@ describe('a preview', () => {
       </>,
     );
 
-    const seen = () => ({ hooked: shown('hooked'), provided: shown('provided') });
     await preview(hooked.id, ['on']);
     await preview(provided.id, ['on']);
     const previewed = seen();
@@ -281,7 +282,7 @@ describe('what the hooks return', () => {
       return event.type === 'INCREMENT' ? count + 1 : count;
     }, 0);
 
-    let resolve: (value: string) => void = () => {};
+    let resolve!: (value: string) => void;
 
     const loaded = new Promise<string>((done) => {
       resolve = done;
@@ -319,16 +320,26 @@ describe('what the hooks return', () => {
   });
 });
 
+function Misused({ actorRef }: { actorRef: AnyActorRef }) {
+  // @ts-expect-error useActor takes actor logic, and this test gives it an actor ref.
+  useActor(actorRef);
+
+  return null;
+}
+
+function Run({ machine }: { machine: AnyStateMachine }) {
+  const [, send] = useActor(machine);
+
+  return (
+    <button type="button" onClick={() => send({ type: 'BREAK' })}>
+      Break
+    </button>
+  );
+}
+
 describe('errors', () => {
   test('useActor throws when given an actor ref in place of actor logic', () => {
     const machine = createToggleMachine();
-
-    function Misused({ actorRef }: { actorRef: AnyActorRef }) {
-      // @ts-expect-error useActor takes actor logic, and this test gives it an actor ref.
-      useActor(actorRef);
-
-      return null;
-    }
 
     function FromHook() {
       const actorRef = useActorRef(machine);
@@ -364,16 +375,6 @@ describe('errors', () => {
         },
       },
     });
-
-    function Run({ machine }: { machine: AnyStateMachine }) {
-      const [, send] = useActor(machine);
-
-      return (
-        <button type="button" onClick={() => send({ type: 'BREAK' })}>
-          Break
-        </button>
-      );
-    }
 
     const errors = await uncaught(() =>
       render(

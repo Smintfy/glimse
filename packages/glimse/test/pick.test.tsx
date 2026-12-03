@@ -292,6 +292,8 @@ test.each([
   });
 });
 
+const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
+
 describe('the end of a pick after a machine', () => {
   test.each([
     {
@@ -375,7 +377,6 @@ describe('the end of a pick after a machine', () => {
         <Door machine={door} name="Front" />
       </>,
     );
-    const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
 
     await pressTool('Pick a machine');
     await pickAt(button('Hall'));
@@ -388,6 +389,8 @@ describe('the end of a pick after a machine', () => {
     });
   });
 });
+
+const closeButtons = () => overlay().querySelectorAll('[data-part="close"]').length;
 
 describe('with room beside the picked component', () => {
   test.each([
@@ -436,7 +439,6 @@ describe('with room beside the picked component', () => {
     await mount(<Light machine={light} name="Hall" />);
     widen();
     place(region('Hall'), new DOMRect(600, 200, 300, 80));
-    const closeButtons = () => overlay().querySelectorAll('[data-part="close"]').length;
 
     await pressTool('Pick a machine');
     await pickAt(button('Hall'));

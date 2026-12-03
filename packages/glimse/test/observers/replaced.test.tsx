@@ -171,6 +171,8 @@ test.each([
   expect(upload.calls).toEqual(heard);
 });
 
+const shownStatus = () => screen.getByRole('status', { name: 'upload' }).textContent;
+
 describe('the actor is replaced during a preview', () => {
   test('an inline observer follows the preview onto the new actor, and leaves it on the release', async () => {
     const upload = await mountUpload('inline');
@@ -201,18 +203,17 @@ describe('the actor is replaced during a preview', () => {
       return <output aria-label="upload">{status}</output>;
     }
 
-    const status = () => screen.getByRole('status', { name: 'upload' }).textContent;
     const view = render(page(<Upload version="old" />));
     await flush();
 
-    const mounted = status();
+    const mounted = shownStatus();
     await preview(id, ['failed']);
-    const previewed = status();
+    const previewed = shownStatus();
     view.rerender(page(<Upload version="new" />));
     await flush();
-    const replaced = status();
+    const replaced = shownStatus();
     await release(id);
-    expect({ mounted, previewed, replaced, released: status() }).toEqual({
+    expect({ mounted, previewed, replaced, released: shownStatus() }).toEqual({
       mounted: 'uploading',
       previewed: 'failed',
       replaced: 'failed',
@@ -311,6 +312,14 @@ describe('the actor ends during a preview, and a new machine replaces it', () =>
 
 const never = new Promise<never>(() => {});
 
+function Files({ loading }: { loading: boolean }) {
+  if (loading) {
+    React.use(never);
+  }
+
+  return <p>files</p>;
+}
+
 // The files list suspends with use(), which React 18 doesn't have.
 describeWithActivity('a render React throws away gives the hook a new machine', () => {
   // A transition stays pending while the files list suspends. A plain update shows the fallback.
@@ -326,7 +335,7 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
 
     const committed: AppState = { machine: createUploadMachine({ id, version: 'old' }, realSockets), loading: false };
 
-    let setState: React.Dispatch<React.SetStateAction<AppState>> = () => {};
+    let setState!: React.Dispatch<React.SetStateAction<AppState>>;
 
     function Upload({ machine }: { machine: UploadMachine }) {
       useActorRef(machine, undefined, observe(calls));
@@ -334,17 +343,11 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
       return null;
     }
 
-    function Files({ loading }: { loading: boolean }) {
-      if (loading) {
-        React.use(never);
-      }
-
-      return <p>files</p>;
-    }
-
     function App() {
       const [state, set] = React.useState(committed);
-      setState = set;
+      React.useLayoutEffect(() => {
+        setState = set;
+      }, [set]);
 
       return (
         <React.Suspense fallback={<p>loading</p>}>

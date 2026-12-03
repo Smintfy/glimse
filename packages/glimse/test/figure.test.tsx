@@ -48,6 +48,8 @@ async function renderFigure(props: Omit<GlimseFigureProps, 'position' | 'portalT
   return root;
 }
 
+const textOf = (element: Element | null) => element?.textContent ?? '';
+
 /** What the open panel shows, read from the header, the machine rows, the selected tab, the leaves, the source, the context and Release all. */
 function shown(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('section[aria-label="Glimse"]');
@@ -55,13 +57,11 @@ function shown(root: ShadowRoot) {
   if (!panel) {
     throw new Error('The panel is closed.');
   }
-  const text = (element: Element | null) => element?.textContent ?? '';
-
   return {
     page: panel.dataset.page,
-    title: text(panel.querySelector('h2')),
-    header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(text),
-    rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(text),
+    title: textOf(panel.querySelector('h2')),
+    header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(textOf),
+    rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(textOf),
     tab: panel.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.dataset.tab ?? 'none',
     leaves: Object.fromEntries(
       [...panel.querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
@@ -73,8 +73,8 @@ function shown(root: ShadowRoot) {
       ]),
     ),
     source: panel.querySelector<HTMLElement>('[data-part="source"]')?.dataset.source ?? 'none',
-    context: [...panel.querySelectorAll('[data-part="json-row"]')].map(text),
-    release: text(panel.querySelector('[data-row="release"] [data-part="count"]')),
+    context: [...panel.querySelectorAll('[data-part="json-row"]')].map(textOf),
+    release: textOf(panel.querySelector('[data-row="release"] [data-part="count"]')),
   };
 }
 

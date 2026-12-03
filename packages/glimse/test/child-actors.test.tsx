@@ -275,6 +275,10 @@ type TickerEvent = { type: 'TICK' };
 
 type SupervisorEvent = { type: 'POKE' } | { type: 'RETRY' } | { type: 'START_BROKEN' };
 
+const explode = () => {
+  throw new Error('boom');
+};
+
 function createSupervisorMachines() {
   // XState takes the children of a failed actor out of its tree and its system, so they put themselves here.
   const tickers: Array<AnyActorRef> = [];
@@ -288,10 +292,6 @@ function createSupervisorMachines() {
     initial: 'tick',
     states: { tick: { on: { TICK: 'tock' } }, tock: { on: { TICK: 'tick' } } },
   });
-
-  const explode = () => {
-    throw new Error('boom');
-  };
 
   const flaky = setup({ actors: { ticker } }).createMachine({
     id: freshId('flaky'),

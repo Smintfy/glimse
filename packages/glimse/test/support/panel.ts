@@ -100,14 +100,15 @@ export async function pressTool(name: Tool): Promise<void> {
  * `page` is `none` while the panel is hidden.
  */
 export function toolbar() {
-	const names = (selector: string) =>
-		all(selector).map((control) => control.getAttribute("aria-label") ?? "");
-
 	return {
-		on: names('[data-part="toolbar"] [aria-pressed="true"]'),
-		dots: names('[data-part="toolbar"] :is(button, a):has([data-part="dot"])'),
+		on: controlLabels('[data-part="toolbar"] [aria-pressed="true"]'),
+		dots: controlLabels('[data-part="toolbar"] :is(button, a):has([data-part="dot"])'),
 		page: shownPage(),
 	};
+}
+
+function controlLabels(selector: string): Array<string> {
+	return all(selector).map((control) => control.getAttribute("aria-label") ?? "");
 }
 
 /** The page that the panel shows: `machines`, `machine` or `settings`, or `none` while the panel is hidden. */
