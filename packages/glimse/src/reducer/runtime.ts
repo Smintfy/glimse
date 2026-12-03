@@ -140,7 +140,6 @@ export function useMachineReducer<
 
   // An effect calls `input()` when it needs the value, so a callback that runs later reads the newest input.
   // SAFETY: The options type requires `input` when the machine declares an input type. Without one, Input is undefined.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
   const [input] = useState(() => (): Input => latest.current as Input);
   useStateEffect(machine, entered, dispatch, input);
 

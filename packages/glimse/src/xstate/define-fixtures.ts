@@ -47,7 +47,6 @@ export function defineFixtures<TMachine extends AnyStateMachine>(
     machineId: resolveMachineId(machine),
     // SAFETY: The states are keyed by leaf id, as the registry's record is. TypeScript can't relate the mapped type of
     // a generic machine to that record.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
     states: states as FixtureSet['states'],
   };
 

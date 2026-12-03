@@ -28,6 +28,9 @@ export default defineConfig({
   rules: {
     'anti-slop/require-readable-spacing': 'error',
     'anti-slop/require-safety-comment-for-type-assertion': 'error',
+    // anti-slop/require-safety-comment-for-type-assertion asks for a SAFETY comment on every assertion, in every file.
+    // This rule asks again for each assertion from any, and a second comment there would only repeat the SAFETY comment.
+    'typescript/no-unsafe-type-assertion': 'off',
     'import/no-cycle': 'error',
     // A comment states its reason itself. It does not cite the MVP plan, because the plan will be deleted.
     // The terms are the term of the preset, the section sign, the file name of the plan, and the ids of its goals, requirements and decisions.
@@ -337,19 +340,6 @@ export default defineConfig({
         'typescript/no-unsafe-member-access': 'off',
         'typescript/no-unsafe-return': 'off',
       },
-    },
-    {
-      // XState takes the types of a machine from setup({ types: { context: {} as Context } }), as its docs show, and never reads these values.
-      // The rule reports each such assertion. The tests, the bench and the machine files of the examples, the docs demos and the bundle check define their machines that way.
-      files: [
-        'packages/glimse/test/**',
-        'packages/glimse/bench/**',
-        'examples/*/src/machines/**',
-        'examples/hostile-css/src/player.ts',
-        'site/src/demo/*/xstate/**',
-        'tests/bundles/src/toggle.ts',
-      ],
-      rules: { 'typescript/no-unsafe-type-assertion': 'off' },
     },
     {
       // The package tells a developer about a problem with a console message that starts with [glimse].

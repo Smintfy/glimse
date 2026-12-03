@@ -299,7 +299,6 @@ export function useActorRef<TLogic extends AnyActorLogic>(
 ): Actor<TLogic> {
   // SAFETY: The actor @xstate/react makes from `machine` has the logic's types, and so does the proxy that stands in
   // for it. The observer takes that actor's snapshots, which the hook hands it as it gets them.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
   return useProxiedActorRef(machine, options, observerOrListener as ObserverOrListener<unknown>) as Actor<TLogic>;
 }
 
@@ -342,7 +341,6 @@ export function useActor<TLogic extends AnyActorLogic>(
 
   // SAFETY: The proxy stands in for the actor @xstate/react made from `logic`, so it and its snapshots have the logic's
   // types.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
   return [snapshot, actorRef.send, actorRef] as [SnapshotFrom<TLogic>, Actor<TLogic>['send'], Actor<TLogic>];
 }
 
@@ -399,7 +397,6 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     }
 
     // SAFETY: The proxy stands in for the actor @xstate/react made from the logic, so it has the logic's types.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
     const actor = useProxiedActorRef(providedLogic, { ...actorOptions, ...providedOptions }) as Actor<TLogic>;
 
     // oxlint-disable-next-line react/no-children-prop -- The Provider makes its element as @xstate/react does, with the children in the props.

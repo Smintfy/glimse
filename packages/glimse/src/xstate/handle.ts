@@ -209,7 +209,6 @@ export function inspect(
       if (event.type === '@xstate.snapshot') {
         // SAFETY: The system reports its own actors, which have every member of an actor ref. XState's event types
         // name only the members an inspector needs.
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
         const ref = event.actorRef as UnknownActorRef;
 
         if (ref === root) {
@@ -237,7 +236,6 @@ export function inspect(
         entry.child.notify();
       } else if (event.type === '@xstate.event' && event.sourceRef) {
         // SAFETY: As for the snapshot event's ref above: the source is one of the system's own actors.
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
         const source = event.sourceRef as UnknownActorRef;
 
         // A child that fails sends its parent an error event, and no last snapshot.

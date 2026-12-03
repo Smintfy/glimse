@@ -62,7 +62,6 @@ export function isProxy(actor: AnyActorRef): boolean {
 
 export function findBinding<TActor extends AnyActorRef>(actor: TActor): Binding<TActor> | undefined {
   // SAFETY: The map holds each binding under its own actor, so the one found here has a proxy of `actor`.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
   return bindings.get(actor) as Binding<TActor> | undefined;
 }
 
@@ -76,7 +75,6 @@ export function getBinding<TActor extends MachineActor>(actor: TActor, registry:
   }
 
   // SAFETY: The map holds each binding under its own actor, so this one has a proxy of `actor`.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
   return binding as Binding<TActor>;
 }
 
@@ -337,7 +335,6 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
 
       // SAFETY: The trap forwards every key a consumer reads. A key the actor's type doesn't declare, such as a private
       // field of XState's Actor, reads what the actor holds. The trap passes it on, or binds it when it is a function.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
       const value: unknown = target[property as keyof MachineActor];
 
       // Unbound: a bound constructor isn't the class, and test snapshots print it as "bound Actor".
