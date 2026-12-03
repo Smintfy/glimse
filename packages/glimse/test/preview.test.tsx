@@ -767,8 +767,8 @@ describe('an actor read outside React', () => {
     const machine = createCartMachine();
     const { actor, proxy } = await connectCart(machine);
     const added: Array<unknown> = [];
-    // An app can take on() off the actor.
-    const { on } = proxy;
+    // An app can take on() and send() off the actor.
+    const { on, send } = proxy;
 
     const listener = on('added', (event) => {
       added.push(event);
@@ -808,7 +808,7 @@ describe('an actor read outside React', () => {
       system: proxy.system === actor.system,
       logic: proxy.logic === machine,
       // An app lists send and on in the dependencies of its hooks, so each stays the same function.
-      stable: { send: proxy.send === proxy.send, on: proxy.on === on },
+      stable: { send: proxy.send === send, on: proxy.on === on },
       added,
       during,
       chain: { observable: observable === proxy, started: started === proxy, stopped: stopped === proxy },
