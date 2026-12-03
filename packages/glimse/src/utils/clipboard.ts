@@ -1,4 +1,4 @@
-export async function copyText(text: string, container: Node): Promise<boolean> {
+export async function copyText(text: string, container: ParentNode): Promise<boolean> {
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -22,7 +22,7 @@ export async function copyText(text: string, container: Node): Promise<boolean> 
   const root = container.getRootNode();
   const focused = hasActiveElement(root) ? root.activeElement : null;
   // Inside the overlay's shadow root, so the page's focus and selection listeners don't see it.
-  container.appendChild(textarea);
+  container.append(textarea);
 
   try {
     textarea.select();

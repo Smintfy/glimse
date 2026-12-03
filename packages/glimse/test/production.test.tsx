@@ -54,7 +54,8 @@ test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or stor
     );
   }
 
-  const container = document.body.appendChild(document.createElement('div'));
+  const container = document.createElement('div');
+  document.body.append(container);
   const root = createRoot(container);
   onTestFinished(() => {
     root.unmount();
@@ -129,7 +130,8 @@ test('a reducer machine runs its transitions and effects: no overlay, globals or
     );
   }
 
-  const container = document.body.appendChild(document.createElement('div'));
+  const container = document.createElement('div');
+  document.body.append(container);
   const root = createRoot(container);
   onTestFinished(() => {
     root.unmount();

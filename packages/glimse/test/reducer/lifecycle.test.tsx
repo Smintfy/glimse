@@ -194,7 +194,8 @@ describeWithActivity('an Activity that hides the component', () => {
     const machine = createOrderMachine(createBank());
     // The same element on each render, as children from a parent are, so React shows it again without a new render.
     const order = <Order machine={machine} />;
-    const container = document.body.appendChild(document.createElement('div'));
+    const container = document.createElement('div');
+    document.body.append(container);
     const root = createRoot(container);
     onTestFinished(() => {
       act(() => root.unmount());

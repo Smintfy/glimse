@@ -997,7 +997,8 @@ describeWithActivity('an Activity that hides the component', () => {
     const machine = createCheckoutMachine();
     // The same element on each render, as children from a parent are, so React shows it again without a new render.
     const checkout = element(machine);
-    const container = document.body.appendChild(document.createElement('div'));
+    const container = document.createElement('div');
+    document.body.append(container);
     const root = createRoot(container);
     onTestFinished(() => {
       act(() => root.unmount());
