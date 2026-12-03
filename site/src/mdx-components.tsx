@@ -30,6 +30,15 @@ export function AnchorHeading({ as: Tag, id, children }: ComponentProps<'h2'> & 
   );
 }
 
+/** Each `###` heading in the children starts a step. The step number shows in a circle on the line at the left. */
+function Steps({ children }: { children: ReactNode }) {
+  return (
+    <div className="ml-3 border-l pl-(--steps-indent) [--steps-indent:20px] [counter-reset:step] sm:[--steps-indent:28px] [&>h3]:step">
+      {children}
+    </div>
+  );
+}
+
 function installCommands(packages: string): InstallCommand[] {
   return packageManagers.map(({ manager, add }) => {
     const text = `${add} ${packages}`;
@@ -40,9 +49,16 @@ function installCommands(packages: string): InstallCommand[] {
 
 /**
  * Give `packages` for one command, or an attribute for each adapter, such as `xstate="..." reducer="..."`. With an
- * attribute for each adapter, an `<AdapterTab>` child adds a note below the command of that adapter.
+ * attribute for each adapter, an `<AdapterTab>` child adds a note below the command of that adapter. Give `command`
+ * for one command with no package manager tabs, such as an `npx` command.
  */
-function Install(props: { packages: string } | (Record<Adapter, string> & { children?: ReactNode })) {
+function Install(props: { packages: string } | { command: string } | (Record<Adapter, string> & { children?: ReactNode })) {
+  if ('command' in props) {
+    const code = <HighlightedCode text={props.command} lang="bash" />;
+
+    return <InstallTabs commands={[{ manager: 'command', text: props.command, code }]} />;
+  }
+
   if ('packages' in props) return <InstallTabs commands={installCommands(props.packages)} />;
 
   const commands: Record<Adapter, InstallCommand[]> = {
@@ -91,6 +107,7 @@ const components = {
   CheckoutDemo,
   PropsTable,
   Prop,
+  Steps,
 } satisfies MDXComponents;
 
 export function useMDXComponents(): MDXComponents {

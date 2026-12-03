@@ -14,16 +14,20 @@ function InstallBlock({ commands, aside }: { commands: readonly InstallCommand[]
 
   return (
     <Tabs value={selected} onValueChange={setSelected} className="my-6 gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <TabsList aria-label="Package manager" activateOnFocus>
-          {commands.map(({ manager }) => (
-            <TabsTrigger key={manager} value={manager}>
-              {manager}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {aside}
-      </div>
+      {(commands.length > 1 || aside) && (
+        <div className="flex items-center justify-between gap-2">
+          {commands.length > 1 && (
+            <TabsList aria-label="Package manager" activateOnFocus>
+              {commands.map(({ manager }) => (
+                <TabsTrigger key={manager} value={manager}>
+                  {manager}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          )}
+          {aside}
+        </div>
+      )}
       <div className="flex items-center gap-2 rounded-xl py-2 pr-2 pl-4 shadow-edge">
         {commands.map(({ manager, code }) => (
           <TabsContent key={manager} value={manager} className="min-w-0 overflow-x-auto">
