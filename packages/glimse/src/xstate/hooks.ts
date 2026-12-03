@@ -364,6 +364,7 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     /** @deprecated Use `logic` instead. */
     machine?: never;
     logic?: TLogic;
+    // oxlint-disable-next-line typescript/no-explicit-any -- The return type is public, as @xstate/react has it.
   }) => ReactElement<any, any>;
 } {
   const ReactContext = createContext<Actor<TLogic> | null>(null);
