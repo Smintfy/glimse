@@ -15,7 +15,7 @@ export function readStored(machineId: string): Payload | null {
     return null;
   }
 
-  const stored: Json = JSON.parse(raw);
+  const stored: unknown = JSON.parse(raw);
 
   if (!isPayload(stored)) {
     throw new Error(`The recordings of ${machineId} are not a payload: ${raw.slice(0, 200)}`);
@@ -24,11 +24,11 @@ export function readStored(machineId: string): Payload | null {
   return stored;
 }
 
-function isPayload(value: Json): value is Payload {
+function isPayload(value: unknown): value is Payload {
   return isRecord(value) && typeof value.v === 'number' && Array.isArray(value.entries) && value.entries.every(isEntry);
 }
 
-function isEntry(value: Json): value is Entry {
+function isEntry(value: unknown): value is Entry {
   return (
     isRecord(value) &&
     Array.isArray(value.leaves) &&
@@ -42,6 +42,6 @@ function isLeafId(value: Json): value is string {
   return typeof value === 'string';
 }
 
-function isRecord(value: Json): value is { [key: string]: Json } {
+function isRecord(value: unknown): value is { [key: string]: Json } {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

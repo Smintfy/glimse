@@ -77,7 +77,7 @@ function isContextObject(context: unknown): context is MachineContext {
 
 /** A context factory contributes nothing. It makes the context only when the actor starts. */
 function contextKeys(machine: AnyStateMachine): string {
-  const { context } = machine.config;
+  const context: unknown = machine.config.context;
 
   return isContextObject(context) ? JSON.stringify(Object.keys(context).sort()) : '';
 }

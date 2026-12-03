@@ -34,6 +34,7 @@ export function start<TMachine extends AnyStateMachine>(machine: TMachine): Acto
 
 /** If the system has no such actor, the test fails here, not at a later call on `undefined`. */
 export function systemActor(actor: AnyActorRef, systemId: string): AnyActorRef {
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- The system of an AnyActorRef types its actors as any.
   const found = actor.system.get(systemId);
 
   if (found === undefined) {

@@ -141,6 +141,7 @@ export function resolveSnapshot(
   if (snapshot.status === 'done' && machine.root.output !== undefined) {
     // resolveState leaves out the output a machine has once done, which components read alongside status.
     const output = machineOutput(machine, nodes, context, self);
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- resolveState() made this value. XState types the value of an AnyStateMachine snapshot as any.
     snapshot = machine.resolveState({ value: snapshot.value, context, output });
   }
 
