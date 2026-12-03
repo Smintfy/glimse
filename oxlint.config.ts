@@ -47,7 +47,6 @@ export default defineConfig({
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     'typescript/no-unsafe-assignment': 'off',
     'typescript/no-unsafe-call': 'off',
-    'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
   },
   overrides: [
@@ -272,8 +271,12 @@ export default defineConfig({
     },
     {
       // A type test asserts with @ts-expect-error, which expect-expect can't see.
+      // Such a line can read a member that the type lacks, and TypeScript gives that member the error type.
       files: ['packages/glimse/test/**/*.test-d.ts'],
-      rules: { 'vitest/expect-expect': 'off' }
+      rules: {
+        'vitest/expect-expect': 'off',
+        'typescript/no-unsafe-member-access': 'off',
+      }
     },
     {
       files: ['packages/glimse/bench/**'],
@@ -321,6 +324,7 @@ export default defineConfig({
       files: ['tests/bundles/**', 'tests/no-xstate/**'],
       rules: {
         'typescript/no-unsafe-argument': 'off',
+        'typescript/no-unsafe-member-access': 'off',
       },
     },
     {

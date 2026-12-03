@@ -3,6 +3,7 @@ import { nextInstanceId } from '../core/instance-id';
 import { getPageRegistry } from '../core/registry';
 import { warnOnce } from '../core/warn-once';
 import { isMachineActor } from './actor';
+import type { MachineActor } from './actor';
 import { resolveMachineId } from './identity';
 import type { DebugOptions } from './options';
 import { findBinding, getBinding, isProxy } from './proxy';
@@ -29,8 +30,7 @@ export function connect<TActor extends AnyActorRef>(actor: TActor, options?: Deb
     return existing(binding.proxy, options);
   }
 
-  // XState's production build gives no snapshot while the actor starts.
-  if (actor.getSnapshot()?.status !== 'active') {
+  if (!isActive(actor)) {
     return actor;
   }
 
@@ -41,6 +41,11 @@ export function connect<TActor extends AnyActorRef>(actor: TActor, options?: Deb
     .connect({ untilStopped: true });
 
   return created.proxy;
+}
+
+/** XState's production build gives no snapshot while the actor starts. */
+function isActive(actor: MachineActor): boolean {
+  return actor.getSnapshot()?.status === 'active';
 }
 
 /** A hook's proxy keeps the id and label of the hook. A proxy that connect() made needs no warning. */
