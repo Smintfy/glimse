@@ -1,16 +1,8 @@
 import { act, screen } from '@testing-library/react';
 import { connect, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import {
-  Actor,
-  assign,
-  createActor,
-  createMachine,
-  fromPromise,
-  setup,
-  type AnyActorRef,
-  type EventFrom,
-} from 'xstate';
+import { Actor, assign, createActor, createMachine, fromPromise, setup } from 'xstate';
+import type { AnyActorRef, EventFrom } from 'xstate';
 import { mount, start, systemActor } from './support/app';
 import { errorMessage, uncaught, watchConsole } from './support/console';
 import {

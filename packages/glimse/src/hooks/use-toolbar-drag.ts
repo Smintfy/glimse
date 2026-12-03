@@ -1,19 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent, PointerEvent as ReactPointerEvent, RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { prefersReducedMotion } from '../utils/motion';
-import { dockOf, type Dock, type Placement } from '../utils/position';
+import { dockOf } from '../utils/position';
+import type { Dock, Placement } from '../utils/position';
 import { scaleOf } from '../utils/scale';
-import {
-  addSample,
-  freeSpotOf,
-  measureBounds,
-  snapPosition,
-  velocity,
-  within,
-  type Bounds,
-  type Point,
-  type Sample,
-} from '../utils/snap';
+import { addSample, freeSpotOf, measureBounds, snapPosition, velocity, within } from '../utils/snap';
+import type { Bounds, Point, Sample } from '../utils/snap';
 import { useLatest } from './use-latest';
 
 /** The pointer moves this far before a press becomes a drag, so that a click on a tool stays a click. */

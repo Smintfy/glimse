@@ -1,6 +1,7 @@
 'use client';
 
-import { type FigurePage, GlimseFigure } from 'glimse/figure';
+import { GlimseFigure } from 'glimse/figure';
+import type { FigurePage } from 'glimse/figure';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { BeatCaption } from '@/components/docs/beat-caption';
@@ -8,7 +9,8 @@ import { PlaybackButton } from '@/components/docs/playback';
 import type { Adapter } from '@/content/adapters';
 import { createClock } from './clock';
 import { DemoCursor } from './cursor';
-import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
+import { demos, machineIds, PANEL_SCALE } from './demos';
+import type { DemoId } from './demos';
 import { fadeThrough } from './fade-through';
 import { createGate, inBand, play } from './player';
 import { createPointer } from './pointer';

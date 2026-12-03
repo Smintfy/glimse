@@ -1,6 +1,7 @@
 // The story of the flags figure of the Concepts page. Pure data, so the Markdown copy of the page can read it on the server.
 
-import { type OrdersFlag, type OrdersFlags, orderFlags, statesOfFlags } from './orders';
+import { orderFlags, statesOfFlags } from './orders';
+import type { OrdersFlag, OrdersFlags } from './orders';
 
 /**
  * The flag that the cursor turns on or off in each step. Each step changes one flag, and the order is a Gray code:

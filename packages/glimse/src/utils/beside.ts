@@ -1,4 +1,5 @@
-import { clamp, type Box, type Size } from './snap';
+import { clamp } from './snap';
+import type { Box, Size } from './snap';
 
 export const PICK_PLACES = ['beside', 'toolbar'] as const;
 

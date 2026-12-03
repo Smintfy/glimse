@@ -1,7 +1,8 @@
 import type { AnyStateMachine, MachineContext } from 'xstate';
 import { isId } from '../core/ids';
 import { warnOnce } from '../core/warn-once';
-import { childNodes, type AnyStateNode } from './tree';
+import { childNodes } from './tree';
+import type { AnyStateNode } from './tree';
 
 export interface Identity {
   machineId: string;

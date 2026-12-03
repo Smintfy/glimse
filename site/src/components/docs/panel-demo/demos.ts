@@ -2,7 +2,8 @@
 // A new demo is a new entry here and nothing else.
 
 import type { Adapter } from '@/content/adapters';
-import { app, type CaptionedBeat, type Demo, panel, type Step } from './script';
+import { app, panel } from './script';
+import type { CaptionedBeat, Demo, Step } from './script';
 
 /** The machine ids of the checkout and onboarding demos. The scene uses them too, so a wrong id fails the demo. */
 export const machineIds = {

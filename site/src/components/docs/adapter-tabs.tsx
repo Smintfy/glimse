@@ -1,6 +1,7 @@
 'use client';
 
-import { type ComponentType, createContext, type ReactNode, use, useSyncExternalStore } from 'react';
+import { createContext, use, useSyncExternalStore } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { ChevronDownIcon } from '@/components/icons';
 import { ReactLogo } from '@/components/logo/react';
 import { StatelyLogo } from '@/components/logo/stately';
@@ -13,7 +14,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { type Adapter, adapters } from '@/content/adapters';
+import { adapters } from '@/content/adapters';
+import type { Adapter } from '@/content/adapters';
 
 const logos: Record<Adapter, ComponentType<{ className?: string }>> = {
   xstate: StatelyLogo,

@@ -1,4 +1,5 @@
-import { fireEvent, render, type RenderResult } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { barAt, cancelPress, corner, cornerCenter, dock, drag, layout, move, press, release, SLOW, stroke } from './support/drag';

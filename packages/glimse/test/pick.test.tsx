@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useState, type ReactNode } from 'react';
-import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'glimse/reducer';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { ReducerMachine } from 'glimse/reducer';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createMachine, type AnyStateMachine } from 'xstate';
+import { createMachine } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount, page } from './support/app';
 import {
   flush,

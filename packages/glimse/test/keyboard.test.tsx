@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createMachine, setup, type AnyStateMachine } from 'xstate';
+import { createMachine, setup } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
 import { watchConsole } from './support/console';
 import {

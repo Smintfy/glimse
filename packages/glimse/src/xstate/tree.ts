@@ -1,4 +1,5 @@
-import { isMachineSnapshot, type AnyStateMachine, type Snapshot, type StateValue } from 'xstate';
+import { isMachineSnapshot } from 'xstate';
+import type { AnyStateMachine, Snapshot, StateValue } from 'xstate';
 import type { StateNodeInfo } from '../types';
 
 export type AnyStateNode = AnyStateMachine['root'];

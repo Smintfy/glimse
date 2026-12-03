@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { RadioCard } from '@/components/demo/radio-card';
-import { CheckIcon, CodeIcon, CubeIcon, type IconComponent, PenToolIcon, PlusIcon, PuzzleIcon, UserRoundIcon, XIcon } from '@/components/icons';
+import { CheckIcon, CodeIcon, CubeIcon, PenToolIcon, PlusIcon, PuzzleIcon, UserRoundIcon, XIcon } from '@/components/icons';
+import type { IconComponent } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup } from '@/components/ui/radio-group';
-import { type Account, type OnboardingEvent, type Role, takenWorkspace } from '@/demo/onboarding/account';
+import { takenWorkspace } from '@/demo/onboarding/account';
+import type { Account, OnboardingEvent, Role } from '@/demo/onboarding/account';
 
 type Send = (event: OnboardingEvent) => void;
 

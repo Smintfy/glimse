@@ -1,5 +1,6 @@
 import { FeedbackForm } from '@/components/feedback-form';
-import { type FeedbackState, feedbackMachine, ratingOf } from '@/machines/feedback';
+import { feedbackMachine, ratingOf } from '@/machines/feedback';
+import type { FeedbackState } from '@/machines/feedback';
 
 const start: FeedbackState = { status: 'rating' };
 

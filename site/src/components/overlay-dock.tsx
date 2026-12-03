@@ -1,7 +1,8 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type ComponentProps, type ReactNode, useState } from 'react';
+import { useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 type OverlayDockProps = Omit<ComponentProps<'div'>, 'ref'> & { overlay: (dock: HTMLDivElement) => ReactNode };
 

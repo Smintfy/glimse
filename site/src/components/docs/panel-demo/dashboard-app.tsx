@@ -4,24 +4,12 @@
 // so the Pick tool frames each of them, and a preview changes only that part of the sketch.
 
 import { useMachineReducer } from 'glimse/reducer';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';
 import { CheckIcon, CircleAlertIcon } from '@/components/icons';
-import {
-  type Activity,
-  activityMachine,
-  type Bar as ChartBar,
-  type CardState,
-  initialActivity,
-  initialInvite,
-  initialOrders,
-  initialRevenue,
-  inviteMachine,
-  type InviteState,
-  type Order,
-  ordersMachine,
-  revenueMachine,
-} from './dashboard-machines';
+import { activityMachine, initialActivity, initialInvite, initialOrders, initialRevenue, inviteMachine, ordersMachine, revenueMachine } from './dashboard-machines';
+import type { Activity, Bar as ChartBar, CardState, InviteState, Order } from './dashboard-machines';
 
 /**
  * The columns of the dashboard below the stat tiles.

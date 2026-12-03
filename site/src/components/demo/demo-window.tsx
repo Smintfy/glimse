@@ -1,8 +1,10 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type ComponentProps, type ReactNode, useState } from 'react';
-import { type FixturesInput, Glimse } from 'glimse';
+import { useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { Glimse } from 'glimse';
+import type { FixturesInput } from 'glimse';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';

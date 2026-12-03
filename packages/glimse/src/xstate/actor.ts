@@ -1,11 +1,5 @@
-import {
-  isMachineSnapshot,
-  type ActorRef,
-  type AnyActorRef,
-  type AnyEventObject,
-  type AnyStateMachine,
-  type Snapshot,
-} from 'xstate';
+import { isMachineSnapshot } from 'xstate';
+import type { ActorRef, AnyActorRef, AnyEventObject, AnyStateMachine, Snapshot } from 'xstate';
 import { isMachine } from './tree';
 
 /**

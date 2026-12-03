@@ -1,4 +1,5 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useFullText } from '../hooks/use-full-text';
 import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';

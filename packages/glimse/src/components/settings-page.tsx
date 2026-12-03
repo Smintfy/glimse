@@ -1,11 +1,15 @@
 import { Fragment } from 'react';
 import type { Position } from '../types';
-import { PICK_PLACES, type PickPlace } from '../utils/beside';
-import { dockOf, DOCKS, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
+import { PICK_PLACES } from '../utils/beside';
+import type { PickPlace } from '../utils/beside';
+import { dockOf, DOCKS, isSlot, POSITIONS } from '../utils/position';
+import type { Dock, Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
-import { THEMES, type Theme } from '../utils/theme';
+import { THEMES } from '../utils/theme';
+import type { Theme } from '../utils/theme';
 import { ChevronIcon, ForwardIcon } from './icons';
-import { ChoiceSelect, Scroller, type Choice } from './kit';
+import { ChoiceSelect, Scroller } from './kit';
+import type { Choice } from './kit';
 
 const POSITION_LABELS: Record<Position, string> = {
   'top-left': 'Top left',

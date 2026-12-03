@@ -3,17 +3,11 @@
 
 import * as xstateReact from '@xstate/react';
 import * as glimse from 'glimse/xstate';
-import { connect, defineFixtures, type FixtureStates, type LeafIdFrom } from 'glimse/xstate';
+import { connect, defineFixtures } from 'glimse/xstate';
+import type { FixtureStates, LeafIdFrom } from 'glimse/xstate';
 import { describe, expectTypeOf, test } from 'vitest';
-import {
-  createActor,
-  createMachine,
-  fromPromise,
-  setup,
-  type Actor,
-  type AnyStateMachine,
-  type SnapshotFrom,
-} from 'xstate';
+import { createActor, createMachine, fromPromise, setup } from 'xstate';
+import type { Actor, AnyStateMachine, SnapshotFrom } from 'xstate';
 
 type CheckoutContext = { items: Array<string>; total: number; error?: string; receiptId?: string };
 

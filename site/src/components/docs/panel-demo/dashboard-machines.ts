@@ -1,6 +1,7 @@
 // The machines of the dashboard sketch: one for each card that loads data, and one for the invite dialog.
 
-import { type CompleteFixtures, defineFixtures, defineReducerMachine } from 'glimse/reducer';
+import { defineFixtures, defineReducerMachine } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
 import { dashboardIds } from './demos';
 
 export type CardState<Item> =

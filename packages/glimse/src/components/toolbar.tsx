@@ -1,9 +1,12 @@
-import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { Position } from '../types';
 import { DOCS_URL } from '../utils/docs';
-import { isPick, panelOf, type Control, type Shell } from '../utils/model';
-import { layoutOf, type Layout } from '../utils/position';
+import { isPick, panelOf } from '../utils/model';
+import type { Control, Shell } from '../utils/model';
+import { layoutOf } from '../utils/position';
+import type { Layout } from '../utils/position';
 import { CloseIcon, CursorIcon, GearIcon, GlimseIcon, GlobeIcon, SwitchIcon } from './icons';
 import { Tip } from './tip';
 

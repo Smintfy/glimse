@@ -2,7 +2,8 @@ import { act, render } from '@testing-library/react';
 import * as React from 'react';
 import { useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { createMachine, fromCallback, setup, type Observer } from 'xstate';
+import { createMachine, fromCallback, setup } from 'xstate';
+import type { Observer } from 'xstate';
 import { page, press } from '../support/app';
 import { flush, freshId, machines, preview, release } from '../support/panel';
 

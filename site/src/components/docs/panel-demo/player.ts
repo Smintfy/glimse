@@ -1,8 +1,10 @@
 // Runs a panel demo: one async loop that a gate holds and an AbortSignal stops.
 
 import type { Clock } from './clock';
-import { MissingTargetError, type Pointer } from './pointer';
-import { type Demo, describeStep, type Step, type Target } from './script';
+import { MissingTargetError } from './pointer';
+import type { Pointer } from './pointer';
+import { describeStep } from './script';
+import type { Demo, Step, Target } from './script';
 
 /** Where the cursor fades in and out, as fractions of the stage. */
 const REST = { x: 0.62, y: 0.42 };

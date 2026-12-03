@@ -4,7 +4,8 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import { cn } from "@/lib/utils"
 
 import { SidebarIcon } from "@/components/icons"

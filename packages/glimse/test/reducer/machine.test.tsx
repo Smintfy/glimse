@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { lazy, startTransition, Suspense, useReducer, useState } from 'react';
-import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'glimse/reducer';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { ReducerMachine } from 'glimse/reducer';
 import { describe, expect, test } from 'vitest';
 import { press } from '../support/app';
 import { freshId } from '../support/panel';

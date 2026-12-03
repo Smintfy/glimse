@@ -1,5 +1,7 @@
-import { type RefObject, useEffect, useState } from 'react';
-import { dwell, landing, plan, type Point, type Random, type Rect } from '@/components/docs/panel-demo/motion';
+import { useEffect, useState } from 'react';
+import type { RefObject } from 'react';
+import { dwell, landing, plan } from '@/components/docs/panel-demo/motion';
+import type { Point, Random, Rect } from '@/components/docs/panel-demo/motion';
 import type { Clock } from '@/components/docs/panel-demo/clock';
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

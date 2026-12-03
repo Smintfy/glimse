@@ -1,8 +1,11 @@
 import { isId } from '../core/ids';
 import type { Position } from '../types';
-import { isPickPlace, type PickPlace } from './beside';
-import { isFreeSpot, isPosition, type Placement } from './position';
-import { isTheme, type Theme } from './theme';
+import { isPickPlace } from './beside';
+import type { PickPlace } from './beside';
+import { isFreeSpot, isPosition } from './position';
+import type { Placement } from './position';
+import { isTheme } from './theme';
+import type { Theme } from './theme';
 
 const SETTINGS_KEY = 'glimse:ui';
 

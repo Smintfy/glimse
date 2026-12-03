@@ -11,7 +11,8 @@ import { PlaybackButton, usePlayback } from '@/components/docs/playback';
 import { reducedMotion, useActive } from './cursor-script';
 import { stateViews } from './orders';
 import { OrdersSketch } from './orders-sketch';
-import { type Lane, type Marker, previewStory, type Segment } from './preview-story';
+import { previewStory } from './preview-story';
+import type { Lane, Marker, Segment } from './preview-story';
 
 const captions = previewStory.beats.map((beat) => beat.caption);
 

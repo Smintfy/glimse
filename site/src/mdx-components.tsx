@@ -7,8 +7,10 @@ import { AgentPromptBlock } from '@/components/docs/agent-prompt';
 import { CodeBlock, HighlightedCode } from '@/components/docs/code-block';
 import { Agent, AgentSetup } from '@/components/docs/get-started';
 import { Hero } from '@/components/docs/hero';
-import { AppWindowIcon, BanIcon, DatabaseIcon, EyeOffIcon, type IconComponent } from '@/components/icons';
-import { AdapterInstallTabs, type InstallCommand, InstallTabs } from '@/components/docs/install-tabs';
+import { AppWindowIcon, BanIcon, DatabaseIcon, EyeOffIcon } from '@/components/icons';
+import type { IconComponent } from '@/components/icons';
+import { AdapterInstallTabs, InstallTabs } from '@/components/docs/install-tabs';
+import type { InstallCommand } from '@/components/docs/install-tabs';
 import { Prop, PropsTable } from '@/components/docs/props-table';
 import { Shortcut } from '@/components/docs/shortcut';
 import { Kbd } from '@/components/ui/kbd';
@@ -19,7 +21,8 @@ import { currentOrigin } from '@/content/current-origin';
 import { CheckoutExample, CheckoutWindow } from '@/demo/checkout/example';
 import { OnboardingWindow } from '@/demo/onboarding/example';
 import { demoSources } from '@/components/demo/source';
-import { checkedHref, type DemoId, demoHref } from '@/site';
+import { checkedHref, demoHref } from '@/site';
+import type { DemoId } from '@/site';
 
 function DocLink({ href = '', children }: ComponentProps<'a'>) {
   return href.startsWith('/') ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>;

@@ -8,7 +8,8 @@ import type {
   StateValue,
 } from 'xstate';
 import type { Override, PreviewLeaves } from '../types';
-import { getTree, leavesOfValue, nodeId, type AnyStateNode, type MachineTree } from './tree';
+import { getTree, leavesOfValue, nodeId } from './tree';
+import type { AnyStateNode, MachineTree } from './tree';
 
 interface NestedStateValue {
   [key: string]: NestedStateValue;

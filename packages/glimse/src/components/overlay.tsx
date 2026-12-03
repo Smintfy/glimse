@@ -1,13 +1,5 @@
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { warnOnce } from '../core/warn-once';
 import { useInputKind } from '../hooks/use-input-kind';
 import { useLatest } from '../hooks/use-latest';
@@ -21,24 +13,12 @@ import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout
 import type { GlimseProps, Registry } from '../types';
 import type { PanelAnchor } from '../utils/beside';
 import type { OverlayHost } from '../utils/host';
-import {
-  findInstance,
-  groupMachines,
-  isPick,
-  NEXT_SHELL,
-  panelOf,
-  pickToolShell,
-  showsBeside,
-  type Control,
-  type InstanceEntry,
-  type MachineGroup,
-  type PanelPage,
-  type PickShell,
-  type Shell,
-  type Tab,
-} from '../utils/model';
-import { isPosition, isSlot, layoutOf, type FreeSpot, type Placement } from '../utils/position';
-import { resolvePlacement, type Settings, type SettingsStore } from '../utils/settings';
+import { findInstance, groupMachines, isPick, NEXT_SHELL, panelOf, pickToolShell, showsBeside } from '../utils/model';
+import type { Control, InstanceEntry, MachineGroup, PanelPage, PickShell, Shell, Tab } from '../utils/model';
+import { isPosition, isSlot, layoutOf } from '../utils/position';
+import type { FreeSpot, Placement } from '../utils/position';
+import { resolvePlacement } from '../utils/settings';
+import type { Settings, SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { anchorOf, Beside } from './beside';
 import { MachineList } from './machine-list';

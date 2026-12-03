@@ -1,7 +1,8 @@
 'use client';
 
 import type { FixtureSet } from 'glimse';
-import { figureReducer, type GlimseFigureProps } from 'glimse/figure';
+import { figureReducer } from 'glimse/figure';
+import type { GlimseFigureProps } from 'glimse/figure';
 import type { ReactNode } from 'react';
 import type { Adapter } from '@/content/adapters';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';

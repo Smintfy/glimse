@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Glimse } from 'glimse';
-import { figureReducer, GlimseFigure, type FigurePage, type GlimseFigureProps } from 'glimse/figure';
+import { figureReducer, GlimseFigure } from 'glimse/figure';
+import type { FigurePage, GlimseFigureProps } from 'glimse/figure';
 import { defineFixtures as defineReducerFixtures, defineReducerMachine, useMachineReducer } from 'glimse/reducer';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';

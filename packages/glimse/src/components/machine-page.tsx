@@ -1,23 +1,16 @@
-import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { FocusEvent, KeyboardEvent, ReactNode } from 'react';
 import { liveContextFits } from '../core/live-context';
 import { useHandleUpdates } from '../hooks/use-handle-updates';
 import type { DataAvailability, DataSource, Registry, RegistrySnapshot, StateNodeInfo } from '../types';
 import { copyText } from '../utils/clipboard';
 import { toJson } from '../utils/format';
-import {
-  attempt,
-  canPreviewLeaf,
-  findInstance,
-  shownRows,
-  stateWarnings,
-  toggleLeaf,
-  type InstanceEntry,
-  type MachineGroup,
-  type Tab,
-  type TreeRow,
-} from '../utils/model';
-import { isElement, isTyping, moveIndex, moveOf, type Move } from '../utils/shortcut';
-import { ContextTab, type CopyAction, type CopyStatus } from './context-tab';
+import { attempt, canPreviewLeaf, findInstance, shownRows, stateWarnings, toggleLeaf } from '../utils/model';
+import type { InstanceEntry, MachineGroup, Tab, TreeRow } from '../utils/model';
+import { isElement, isTyping, moveIndex, moveOf } from '../utils/shortcut';
+import type { Move } from '../utils/shortcut';
+import { ContextTab } from './context-tab';
+import type { CopyAction, CopyStatus } from './context-tab';
 import { EventsTab } from './events-tab';
 import { StatesTab } from './states-tab';
 import { Tabs } from './tabs';

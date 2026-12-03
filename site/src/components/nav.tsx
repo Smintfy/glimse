@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { IconSwap } from '@/components/icon-swap';
 import { MenuIcon, XIcon } from '@/components/icons';

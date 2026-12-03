@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { usePresence } from '../hooks/use-presence';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
-import { besidePlace, besideSide, type PanelAnchor, type Place } from '../utils/beside';
+import { besidePlace, besideSide } from '../utils/beside';
+import type { PanelAnchor, Place } from '../utils/beside';
 import type { PanelPage } from '../utils/model';
 import { boxOf } from '../utils/owner';
 import { boxIn } from '../utils/scale';

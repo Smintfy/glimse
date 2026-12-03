@@ -1,7 +1,9 @@
-import { useState, type RefObject } from 'react';
+import { useState } from 'react';
+import type { RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { Position } from '../types';
-import { isSlot, type Placement } from '../utils/position';
+import { isSlot } from '../utils/position';
+import type { Placement } from '../utils/position';
 import { cornerIn } from '../utils/snap';
 
 /**

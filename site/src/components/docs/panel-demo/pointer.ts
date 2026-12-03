@@ -2,8 +2,10 @@
 
 import type { Clock } from './clock';
 import { ACTIVE_ATTRIBUTE, HOVER_ATTRIBUTE, mirrorHoverStyles } from './hover-styles';
-import { dwell, landing, type Motion, plan, type Point, type Random, seeded } from './motion';
-import { describeTarget, type StagePoint, type Step, type Target } from './script';
+import { dwell, landing, plan, seeded } from './motion';
+import type { Motion, Point, Random } from './motion';
+import { describeTarget } from './script';
+import type { StagePoint, Step, Target } from './script';
 
 /** The parts of the stage that the pointer works on. */
 export interface Scene {

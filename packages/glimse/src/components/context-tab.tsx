@@ -1,8 +1,10 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { DataSource, Override } from '../types';
 import { inspect } from '../utils/format';
 import { AlertIcon, BracesIcon, CheckIcon, ChevronIcon, CopyIcon, PickerIcon, WarnIcon } from './icons';
-import { ChoiceSelect, Note, Scroller, type Choice } from './kit';
+import { ChoiceSelect, Note, Scroller } from './kit';
+import type { Choice } from './kit';
 import { Hinted } from './tip';
 
 const SOURCES: ReadonlyArray<Choice<DataSource>> = [

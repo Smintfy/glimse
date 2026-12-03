@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Glimse, type FixtureSet, type FixturesResult, type GlimseProps } from 'glimse';
+import { Glimse } from 'glimse';
+import type { FixtureSet, FixturesResult, GlimseProps } from 'glimse';
 import { onTestFinished } from 'vitest';
-import { createActor, type Actor, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { createActor } from 'xstate';
+import type { Actor, AnyActorRef, AnyStateMachine } from 'xstate';
 import { flush } from './panel';
 
 export function page(app: ReactNode, props?: GlimseProps) {

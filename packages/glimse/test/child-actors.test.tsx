@@ -1,17 +1,8 @@
 import { act, screen, within } from '@testing-library/react';
 import { connect, useActorRef, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import {
-  assign,
-  forwardTo,
-  fromCallback,
-  sendTo,
-  setup,
-  type AnyActorRef,
-  type AnyEventObject,
-  type AnyMachineSnapshot,
-  type AnyStateMachine,
-} from 'xstate';
+import { assign, forwardTo, fromCallback, sendTo, setup } from 'xstate';
+import type { AnyActorRef, AnyEventObject, AnyMachineSnapshot, AnyStateMachine } from 'xstate';
 import { mount, start, systemActor } from './support/app';
 import { flush, freshId, instances, machines, overlay, panel, preview, show, shownMachine } from './support/panel';
 import { readStored } from './support/recordings';

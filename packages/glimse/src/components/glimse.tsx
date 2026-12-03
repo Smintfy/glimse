@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getPageRegistry } from '../core/registry';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { overlayStyles } from '../styles.generated';
 import type { GlimseProps } from '../types';
-import { createHost, type OverlayHost } from '../utils/host';
+import { createHost } from '../utils/host';
+import type { OverlayHost } from '../utils/host';
 import { storedSettings } from '../utils/settings';
 import { Overlay } from './overlay';
 

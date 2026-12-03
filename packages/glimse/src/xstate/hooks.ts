@@ -1,39 +1,33 @@
 import { useActorRef as useXStateActorRef, useSelector as useXStateSelector } from '@xstate/react';
-import {
-  createContext,
-  createElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
-import {
-  toObserver,
-  type Actor,
-  type ActorOptions,
-  type AnyActorLogic,
-  type AnyActorRef,
-  type AnyStateMachine,
-  type ConditionalRequired,
-  type IsNotNever,
-  type Observer,
-  type RequiredActorOptionsKeys,
-  type Snapshot,
-  type SnapshotFrom,
-  type StateFrom,
+import { createContext, createElement, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { toObserver } from 'xstate';
+import type {
+  Actor,
+  ActorOptions,
+  AnyActorLogic,
+  AnyActorRef,
+  AnyStateMachine,
+  ConditionalRequired,
+  IsNotNever,
+  Observer,
+  RequiredActorOptionsKeys,
+  Snapshot,
+  SnapshotFrom,
+  StateFrom,
 } from 'xstate';
-import { createOwnerMark, OWNER, type OwnerMark } from '../core/owner-mark';
+import { createOwnerMark, OWNER } from '../core/owner-mark';
+import type { OwnerMark } from '../core/owner-mark';
 import { useScopedRegistry } from '../shared-hooks/registry-scope';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { useSnapshotCheck } from '../shared-hooks/use-snapshot-check';
 import { isMachineActor } from './actor';
 import { resolveMachineId } from './identity';
 import type { HookActorOptions, WithDebug } from './options';
-import { findBinding, getBinding, isProxy, type Binding, type Registration } from './proxy';
-import { createView, createViewMemory, type View, type ViewLifetime, type ViewMemory } from './view';
+import { findBinding, getBinding, isProxy } from './proxy';
+import type { Binding, Registration } from './proxy';
+import { createView, createViewMemory } from './view';
+import type { View, ViewLifetime, ViewMemory } from './view';
 
 type ObserverOrListener<T> = Observer<T> | ((value: T) => void);
 

@@ -1,4 +1,5 @@
-import { products, type Product } from '@/lib/products.ts';
+import { products } from '@/lib/products.ts';
+import type { Product } from '@/lib/products.ts';
 
 /**
  * A product search for the example app. It answers after 600 ms, and it stops when `signal` aborts.

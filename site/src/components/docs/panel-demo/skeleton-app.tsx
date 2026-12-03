@@ -10,7 +10,8 @@ import { Crossfade } from '@/components/docs/crossfade';
 import { CheckIcon } from '@/components/icons';
 import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
-import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
+import { checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
+import type { CheckoutState } from '@/demo/checkout/reducer/machine';
 import { checkoutMachine } from '@/demo/checkout/xstate/machine';
 
 export type SkeletonView = 'cart' | 'empty' | 'payment' | 'processing' | 'error' | 'success';

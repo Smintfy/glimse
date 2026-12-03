@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { type ComponentType, useState } from 'react';
-import { type FixturesInput, Glimse } from 'glimse';
+import { useState } from 'react';
+import type { ComponentType } from 'react';
+import { Glimse } from 'glimse';
+import type { FixturesInput } from 'glimse';
 import { useAdapter } from '@/components/docs/adapter-tabs';
 import { ArrowLeftIcon, RotateCcwIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';

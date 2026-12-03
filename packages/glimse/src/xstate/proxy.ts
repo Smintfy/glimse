@@ -1,19 +1,16 @@
-import {
-  toObserver,
-  type AnyActorRef,
-  type AnyEventObject,
-  type AnyMachineSnapshot,
-  type Observer,
-  type Snapshot,
-} from 'xstate';
+import { toObserver } from 'xstate';
+import type { AnyActorRef, AnyEventObject, AnyMachineSnapshot, Observer, Snapshot } from 'xstate';
 import { blockIfPreviewing } from '../core/blocking';
 import { callLoggingErrors, toInstanceKey } from '../core/registry';
 import type { MachineHandle, Override, Registry } from '../types';
-import { EMPTY_CHILDREN, liveChildren, type ChildActors, type MachineActor } from './actor';
+import { EMPTY_CHILDREN, liveChildren } from './actor';
+import type { ChildActors, MachineActor } from './actor';
 import { createHandle, inspect } from './handle';
-import { isFallbackId, warnFallbackId, type Identity } from './identity';
+import { isFallbackId, warnFallbackId } from './identity';
+import type { Identity } from './identity';
 import { resolveSnapshot } from './preview-snapshot';
-import { createView, type View, type ViewSource } from './view';
+import { createView } from './view';
+import type { View, ViewSource } from './view';
 
 export interface Registration {
   readonly key: string;

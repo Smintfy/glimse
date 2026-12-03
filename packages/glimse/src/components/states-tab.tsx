@@ -1,4 +1,5 @@
-import { Fragment, type CSSProperties, type RefObject } from 'react';
+import { Fragment } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { DataAvailability, Override, RegistrySnapshot, StateNodeInfo } from '../types';
 import type { InstanceEntry, StateWarnings } from '../utils/model';

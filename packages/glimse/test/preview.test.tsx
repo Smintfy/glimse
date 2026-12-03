@@ -1,20 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Glimse, type FixturesInput } from 'glimse';
+import { Glimse } from 'glimse';
+import type { FixturesInput } from 'glimse';
 import { connect, createActorContext, defineFixtures, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import {
-  assign,
-  createActor,
-  createMachine,
-  emit,
-  setup,
-  type Actor,
-  type AnyStateMachine,
-  type AnyStateNodeConfig,
-  type EventFrom,
-} from 'xstate';
+import { assign, createActor, createMachine, emit, setup } from 'xstate';
+import type { Actor, AnyStateMachine, AnyStateNodeConfig, EventFrom } from 'xstate';
 import { watchConsole } from './support/console';
 import { describeWithActivity, REACT_MAJOR } from './support/react';
 import {

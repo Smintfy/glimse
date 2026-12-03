@@ -1,5 +1,6 @@
 import type { Position } from '../types';
-import { layoutOf, POSITIONS, type Corner, type FreeSpot, type Horizontal, type Vertical } from './position';
+import { layoutOf, POSITIONS } from './position';
+import type { Corner, FreeSpot, Horizontal, Vertical } from './position';
 
 export interface Point {
   x: number;

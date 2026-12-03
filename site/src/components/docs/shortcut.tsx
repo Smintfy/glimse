@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
+import type { ReactNode } from 'react';
 import { Kbd } from '@/components/ui/kbd';
 
 /** Shows `apple` on Apple devices and `other` elsewhere. The `data-platform` attribute is set before the first paint. */

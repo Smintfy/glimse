@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons';
-import { nav, type NavItem } from '@/site';
+import { nav } from '@/site';
+import type { NavItem } from '@/site';
 
 function PagerLink({ item, direction }: { item: NavItem; direction: 'previous' | 'next' }) {
   const next = direction === 'next';

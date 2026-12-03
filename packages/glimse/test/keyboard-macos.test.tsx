@@ -4,7 +4,8 @@ import { fireEvent, render } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { createMachine, type AnyStateMachine } from 'xstate';
+import { createMachine } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
 import { flush, focused, freshId, isOpen, overlay, pressTool, show, tooltip } from './support/panel';
 

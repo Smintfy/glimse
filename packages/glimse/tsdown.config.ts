@@ -1,4 +1,5 @@
-import { defineConfig, type UserConfig } from 'tsdown';
+import { defineConfig } from 'tsdown';
+import type { UserConfig } from 'tsdown';
 import { devFunction } from './scripts/dev-function.ts';
 
 // glimse/reducer is three files, and no package export names the two inner files.

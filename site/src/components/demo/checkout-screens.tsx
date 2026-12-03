@@ -1,22 +1,15 @@
 import type { ChangeEvent } from 'react';
 import { RadioCard } from '@/components/demo/radio-card';
 import { IconSwap } from '@/components/icon-swap';
-import { ArrowLeftIcon, CheckIcon, type IconComponent, MinusIcon, PlusIcon, ShoppingBagIcon, StoreIcon, TrashIcon, TruckIcon, ZapIcon } from '@/components/icons';
+import { ArrowLeftIcon, CheckIcon, MinusIcon, PlusIcon, ShoppingBagIcon, StoreIcon, TrashIcon, TruckIcon, ZapIcon } from '@/components/icons';
+import type { IconComponent } from '@/components/icons';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup } from '@/components/ui/radio-group';
-import {
-  type Card,
-  type CheckoutEvent,
-  digitsOf,
-  expiryProblem,
-  type LineItem,
-  maxQty,
-  type Shipping,
-  subtotalOf,
-} from '@/demo/checkout/order';
+import { digitsOf, expiryProblem, maxQty, subtotalOf } from '@/demo/checkout/order';
+import type { Card, CheckoutEvent, LineItem, Shipping } from '@/demo/checkout/order';
 
 type Send = (event: CheckoutEvent) => void;
 

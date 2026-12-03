@@ -3,7 +3,8 @@ import { useMachineReducer } from 'glimse/reducer';
 import { formatPrice } from '@/lib/format.ts';
 import { useRenderStats } from '@/lib/renderStats.ts';
 import { searchProducts } from '@/lib/searchProducts.ts';
-import { searchMachine, type SearchEvent, type SearchState } from '@/machines/search.ts';
+import { searchMachine } from '@/machines/search.ts';
+import type { SearchEvent, SearchState } from '@/machines/search.ts';
 
 export function ProductSearch() {
   const [text, setText] = useState('');

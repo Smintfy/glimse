@@ -10,7 +10,8 @@
 // The search machine is a reducer machine, and each of its fixtures is a whole state object.
 // Both entries export defineFixtures, so this file imports the one of glimse/reducer with another name.
 
-import { defineFixtures as defineReducerFixtures, type CompleteFixtures } from 'glimse/reducer';
+import { defineFixtures as defineReducerFixtures } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
 import { defineFixtures } from 'glimse/xstate';
 import { products } from '@/lib/products.ts';
 import { cartMachine } from '@/machines/cart.ts';

@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import * as React from 'react';
-import { connect, defineFixtures, useActorRef, useMachine, type DebugOptions } from 'glimse/xstate';
+import { connect, defineFixtures, useActorRef, useMachine } from 'glimse/xstate';
+import type { DebugOptions } from 'glimse/xstate';
 import { describe, expect, test, vi } from 'vitest';
-import { createMachine, setup, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { createMachine, setup } from 'xstate';
+import type { AnyActorRef, AnyStateMachine } from 'xstate';
 import { mount, page, start } from './support/app';
 import { watchConsole } from './support/console';
 import {

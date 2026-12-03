@@ -2,7 +2,8 @@
 
 import { connect } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createActor, createMachine, type AnyActorRef } from 'xstate';
+import { createActor, createMachine } from 'xstate';
+import type { AnyActorRef } from 'xstate';
 import { mount } from './support/app';
 import { flush, freshId, machines } from './support/panel';
 

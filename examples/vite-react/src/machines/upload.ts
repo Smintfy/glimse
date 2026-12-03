@@ -1,4 +1,5 @@
-import { assign, fromCallback, setup, type EventObject } from 'xstate';
+import { assign, fromCallback, setup } from 'xstate';
+import type { EventObject } from 'xstate';
 
 export type UploadInput = {
   fileName: string;

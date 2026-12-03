@@ -1,6 +1,8 @@
-import { codeToTokens, isSupportedLanguage, type Lang, type ThemedToken } from '@pierre/highlights';
+import { codeToTokens, isSupportedLanguage } from '@pierre/highlights';
+import type { Lang, ThemedToken } from '@pierre/highlights';
 import { cn } from '@/lib/utils';
-import { type ComponentProps, Fragment, isValidElement, type ReactNode } from 'react';
+import { Fragment, isValidElement } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { CopyButton, CopyCodeButton } from '@/components/copy-button';
 import { codeTheme } from '@/components/docs/code-theme';
 import { codeSurface } from '@/components/docs/code-surface';

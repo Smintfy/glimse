@@ -3,7 +3,8 @@ import type { ActorRefFrom } from 'xstate';
 import { useActor, useSelector } from 'glimse/xstate';
 import { formatSize } from '@/lib/format.ts';
 import { useRenderStats } from '@/lib/renderStats.ts';
-import { uploadMachine, type UploadInput } from '@/machines/upload.ts';
+import { uploadMachine } from '@/machines/upload.ts';
+import type { UploadInput } from '@/machines/upload.ts';
 
 type FileEntry = UploadInput & { id: number };
 

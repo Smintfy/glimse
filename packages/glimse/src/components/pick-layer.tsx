@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
 import { useLatest } from '../hooks/use-latest';
 import type { OverlayHost } from '../utils/host';
 import type { InstanceEntry, PickEnd } from '../utils/model';
-import { boxOf, findOwner, type Owner } from '../utils/owner';
+import { boxOf, findOwner } from '../utils/owner';
+import type { Owner } from '../utils/owner';
 import { scaleOf } from '../utils/scale';
 import { eventOrigin, isElement, isTyping } from '../utils/shortcut';
 

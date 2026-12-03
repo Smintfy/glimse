@@ -2,7 +2,8 @@
 // It imports nothing from glimse except the definition module.
 
 import { useEffect, useInsertionEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { effectOf, type MachineEvent, type MachineReducerArgs, type ReducerMachine } from './machine';
+import { effectOf } from './machine';
+import type { MachineEvent, MachineReducerArgs, ReducerMachine } from './machine';
 
 /**
  * What useReducer holds: the state of the app, and a token for the entry into that state.

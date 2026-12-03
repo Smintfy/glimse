@@ -1,8 +1,11 @@
-import { isMachineSnapshot, type AnyActorRef, type AnyEventObject, type AnyStateMachine, type Snapshot } from 'xstate';
+import { isMachineSnapshot } from 'xstate';
+import type { AnyActorRef, AnyEventObject, AnyStateMachine, Snapshot } from 'xstate';
 import { callLoggingErrors, toInstanceKey } from '../core/registry';
 import type { Capabilities, MachineHandle, Registry } from '../types';
-import { isMachineActor, liveChildren, type MachineActor } from './actor';
-import { isFallbackId, resolveMachineId, warnFallbackId, type Identity } from './identity';
+import { isMachineActor, liveChildren } from './actor';
+import type { MachineActor } from './actor';
+import { isFallbackId, resolveMachineId, warnFallbackId } from './identity';
+import type { Identity } from './identity';
 import { completeTarget } from './preview-snapshot';
 import { getTree, leavesOfSnapshot } from './tree';
 

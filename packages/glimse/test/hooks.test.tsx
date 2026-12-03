@@ -2,16 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import * as React from 'react';
 import { createActorContext, useActor, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import {
-  assign,
-  createMachine,
-  fromPromise,
-  fromTransition,
-  setup,
-  type AnyActorRef,
-  type AnyMachineSnapshot,
-  type AnyStateMachine,
-} from 'xstate';
+import { assign, createMachine, fromPromise, fromTransition, setup } from 'xstate';
+import type { AnyActorRef, AnyMachineSnapshot, AnyStateMachine } from 'xstate';
 import { mount, page, press } from './support/app';
 import { alerts, Boundary } from './support/boundary';
 import { uncaught } from './support/console';

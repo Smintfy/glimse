@@ -5,14 +5,8 @@ import { Glimse } from 'glimse';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { mount, page, press } from '../support/app';
 import { watchConsole } from '../support/console';
-import {
-  answer,
-  createBank,
-  createOrderMachine,
-  Order,
-  shownOrder,
-  type OrderEvent,
-} from '../support/order';
+import { answer, createBank, createOrderMachine, Order, shownOrder } from '../support/order';
+import type { OrderEvent } from '../support/order';
 import { flush, instances, machines, marks, panel, preview, show, shownKey } from '../support/panel';
 import { describeWithActivity } from '../support/react';
 

@@ -11,7 +11,8 @@ import { useScopedRegistry } from '../shared-hooks/registry-scope';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { useSnapshotCheck } from '../shared-hooks/use-snapshot-check';
 import type { Capabilities, MachineHandle, Override, StateNodeInfo } from '../types';
-import { isDeclared, isStateOf, type MachineEvent, type MachineReducerArgs, type ReducerMachine } from './machine';
+import { isDeclared, isStateOf } from './machine';
+import type { MachineEvent, MachineReducerArgs, ReducerMachine } from './machine';
 import { useMachineReducer as useRuntime } from './runtime';
 
 // The states of a union share no context, so the live context fits only the state that the machine is in.

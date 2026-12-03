@@ -3,15 +3,8 @@ import type { FixtureSet } from 'glimse';
 import { describe, expect, test } from 'vitest';
 import { mount, press } from '../support/app';
 import { watchConsole } from '../support/console';
-import {
-  answer,
-  createBank,
-  createOrderMachine,
-  Order,
-  shownOrder,
-  type OrderEvent,
-  type OrderState,
-} from '../support/order';
+import { answer, createBank, createOrderMachine, Order, shownOrder } from '../support/order';
+import type { OrderEvent, OrderState } from '../support/order';
 import {
   previewCount,
   blockedEvents,

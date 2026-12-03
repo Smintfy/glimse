@@ -1,5 +1,6 @@
 import { defineReducerMachine } from 'glimse/reducer';
-import { type Account, canInvite, emptyAccount, type OnboardingEvent, saveWorkspace } from '@/demo/onboarding/account';
+import { canInvite, emptyAccount, saveWorkspace } from '@/demo/onboarding/account';
+import type { Account, OnboardingEvent } from '@/demo/onboarding/account';
 
 export type OnboardingState =
   | { step: 'profile'; account: Account }

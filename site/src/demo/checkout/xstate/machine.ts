@@ -1,14 +1,6 @@
 import { and, assign, fromPromise, setup, stateIn } from 'xstate';
-import {
-  type Card,
-  type CheckoutEvent,
-  chargeCard,
-  emptyCard,
-  isCardComplete,
-  type LineItem,
-  startItems,
-  withQty,
-} from '@/demo/checkout/order';
+import { chargeCard, emptyCard, isCardComplete, startItems, withQty } from '@/demo/checkout/order';
+import type { Card, CheckoutEvent, LineItem } from '@/demo/checkout/order';
 
 export type CheckoutContext = {
   items: Array<LineItem>;

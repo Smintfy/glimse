@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FocusEvent, PointerEvent } from 'react';
 import { hasKeyboardFocus } from '../utils/focus';
 import { scaleOf } from '../utils/scale';
 import { isElement } from '../utils/shortcut';

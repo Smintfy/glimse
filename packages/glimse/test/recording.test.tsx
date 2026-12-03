@@ -3,18 +3,8 @@ import type { ReactElement } from 'react';
 import { Glimse } from 'glimse';
 import { connect, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import {
-  assign,
-  createActor,
-  createMachine,
-  fromCallback,
-  setup,
-  type Actor,
-  type AnyEventObject,
-  type AnyStateMachine,
-  type EventFrom,
-  type SnapshotFrom,
-} from 'xstate';
+import { assign, createActor, createMachine, fromCallback, setup } from 'xstate';
+import type { Actor, AnyEventObject, AnyStateMachine, EventFrom, SnapshotFrom } from 'xstate';
 import { watchConsole } from './support/console';
 import { flush, freshId, marks, panel, preview, release, show } from './support/panel';
 import { readStored, recordedKey } from './support/recordings';

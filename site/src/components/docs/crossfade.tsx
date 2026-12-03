@@ -1,6 +1,7 @@
 'use client';
 
-import { type ComponentProps, type ReactNode, type TransitionEvent, useState } from 'react';
+import { useState } from 'react';
+import type { ComponentProps, ReactNode, TransitionEvent } from 'react';
 
 type Item<T> = { key: string; value: T };
 

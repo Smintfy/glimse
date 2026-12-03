@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { createActor, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { createActor } from 'xstate';
+import type { AnyActorRef, AnyStateMachine } from 'xstate';
 import { useHost } from './components/glimse';
 import { Overlay } from './components/overlay';
 import { nextInstanceId } from './core/instance-id';

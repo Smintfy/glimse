@@ -2,7 +2,8 @@
 
 import { act, screen } from '@testing-library/react';
 import { useLayoutEffect } from 'react';
-import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'glimse/reducer';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { ReducerMachine } from 'glimse/reducer';
 import { freshId } from './panel';
 
 export type OrderState =

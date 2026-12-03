@@ -5,10 +5,12 @@ import { BeatCaption } from '@/components/docs/beat-caption';
 import { Figure } from '@/components/docs/figure';
 import type { Clock } from '@/components/docs/panel-demo/clock';
 import { DemoCursor } from '@/components/docs/panel-demo/cursor';
-import { type Point, seeded } from '@/components/docs/panel-demo/motion';
+import { seeded } from '@/components/docs/panel-demo/motion';
+import type { Point } from '@/components/docs/panel-demo/motion';
 import { PlaybackButton, usePlayback } from '@/components/docs/playback';
 import { cursorScript, reducedMotion, useActive } from './cursor-script';
-import { type OrdersEvent, type OrdersState, orderStates, stateViews, transitions } from './orders';
+import { orderStates, stateViews, transitions } from './orders';
+import type { OrdersEvent, OrdersState } from './orders';
 import { ButtonFace, OrdersSketch } from './orders-sketch';
 import { stateStory } from './state-story';
 

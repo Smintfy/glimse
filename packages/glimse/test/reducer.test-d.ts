@@ -3,7 +3,8 @@
 // Each @ts-expect-error marks one mistake that the types reject.
 
 import { Glimse } from 'glimse';
-import { defineFixtures, defineReducerMachine, useMachineReducer, type CompleteFixtures } from 'glimse/reducer';
+import { defineFixtures, defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
 import { describe, expectTypeOf, test } from 'vitest';
 
 type UploadState =

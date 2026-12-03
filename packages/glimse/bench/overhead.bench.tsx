@@ -4,7 +4,8 @@
 import { act, cleanup, render } from '@testing-library/react';
 import * as xstateReact from '@xstate/react';
 import { test } from 'vitest';
-import { assign, createActor, setup, type Actor } from 'xstate';
+import { assign, createActor, setup } from 'xstate';
+import type { Actor } from 'xstate';
 import { Glimse } from '../src';
 import { REGISTRY_KEY } from '../src/core/registry';
 import * as glimse from '../src/xstate';

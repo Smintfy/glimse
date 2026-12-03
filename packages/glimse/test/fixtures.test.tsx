@@ -1,9 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
 import * as React from 'react';
-import { Glimse, type FixturesInput } from 'glimse';
+import { Glimse } from 'glimse';
+import type { FixturesInput } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { assign, createMachine, setup, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { assign, createMachine, setup } from 'xstate';
+import type { AnyActorRef, AnyStateMachine } from 'xstate';
 import { lazyFixtures } from './support/app';
 import { watchConsole } from './support/console';
 import { flush, freshId, marks, panel, preview, show, shownKey } from './support/panel';

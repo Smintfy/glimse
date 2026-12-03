@@ -1,5 +1,6 @@
 import { act } from '@testing-library/react';
-import { subscribe, unsubscribe, type ChannelListener } from 'node:diagnostics_channel';
+import { subscribe, unsubscribe } from 'node:diagnostics_channel';
+import type { ChannelListener } from 'node:diagnostics_channel';
 import { format } from 'node:util';
 import { onTestFinished } from 'vitest';
 
