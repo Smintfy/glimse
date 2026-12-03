@@ -79,7 +79,6 @@ export default defineConfig({
     'typescript/only-throw-error': 'off',
     'typescript/restrict-template-expressions': 'off',
     'typescript/unbound-method': 'off',
-    'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/consistent-function-scoping': 'off',
   },
   overrides: [

@@ -223,7 +223,7 @@ describe('a waitFor on the actor of a hook whose component unmounts while a prev
     await flush();
     waitFor(actorRef!, (snapshot) => snapshot.status === 'done').then(
       (snapshot) => log.push(`resolved ${entry(snapshot)}`),
-      (error: Error) => log.push(`rejected ${error.message}`),
+      (error: unknown) => log.push(`rejected ${errorMessage(error)}`),
     );
     await preview(machine.id, ['failed']);
 

@@ -62,7 +62,7 @@ export const checkoutReducerMachine = defineReducerMachine<CheckoutState, Checko
       effect: (state, send) => {
         void chargeCard(state.order.card).then(
           ({ receiptId }) => send({ type: 'CHARGED', receiptId }),
-          (error: Error) => send({ type: 'DECLINED', error: error.message }),
+          (error: unknown) => send({ type: 'DECLINED', error: error instanceof Error ? error.message : String(error) }),
         );
       },
     },

@@ -95,8 +95,8 @@ function outcome(promise: Promise<unknown>): () => string {
     (value) => {
       settled = `resolved ${String(value)}`;
     },
-    (error: Error) => {
-      settled = `rejected ${error.message}`;
+    (error: unknown) => {
+      settled = `rejected ${errorMessage(error)}`;
     },
   );
 

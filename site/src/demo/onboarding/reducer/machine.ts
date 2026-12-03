@@ -50,7 +50,7 @@ export const onboardingReducerMachine = defineReducerMachine<OnboardingState, On
       effect: (state, send) => {
         void saveWorkspace(state.account.workspace).then(
           () => send({ type: 'CREATED' }),
-          (error: Error) => send({ type: 'FAILED', error: error.message }),
+          (error: unknown) => send({ type: 'FAILED', error: error instanceof Error ? error.message : String(error) }),
         );
       },
     },

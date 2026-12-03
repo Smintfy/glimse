@@ -39,7 +39,7 @@ export const searchMachine = defineReducerMachine<SearchState, SearchEvent, Sear
           .search(state.query, controller.signal)
           .then(
             (hits) => send({ type: 'RESOLVE', hits }),
-            (error: Error) => send({ type: 'REJECT', error: error.message }),
+            (error: unknown) => send({ type: 'REJECT', error: error instanceof Error ? error.message : String(error) }),
           );
 
         return () => controller.abort();
