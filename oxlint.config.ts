@@ -87,7 +87,6 @@ export default defineConfig({
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-typeof-undefined': 'off',
-    'unicorn/numeric-separators-style': 'off',
     'unicorn/prefer-array-index-of': 'off',
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-dom-node-append': 'off',

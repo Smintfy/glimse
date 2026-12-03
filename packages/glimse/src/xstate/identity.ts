@@ -84,11 +84,11 @@ function contextKeys(machine: AnyStateMachine): string {
 
 /** FNV-1a, 32 bits, as 7 base-36 digits. Only needs to tell apart the anonymous machines on one page. */
 function hash(text: string): string {
-  let value = 0x811c9dc5;
+  let value = 0x81_1c_9d_c5;
 
   for (let i = 0; i < text.length; i++) {
     value ^= text.charCodeAt(i);
-    value = Math.imul(value, 0x01000193);
+    value = Math.imul(value, 0x01_00_01_93);
   }
 
   return (value >>> 0).toString(36).padStart(7, '0');

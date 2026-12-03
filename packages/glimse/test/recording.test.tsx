@@ -826,7 +826,7 @@ describe('at the storage limits', () => {
       id: freshId('full'),
       context: { pad: 'x'.repeat(200) },
       initial: 's0',
-      on: { GROW: { target: '.grown', actions: assign({ pad: 'x'.repeat(1_000) }) } },
+      on: { GROW: { target: '.grown', actions: assign({ pad: 'x'.repeat(1000) }) } },
       states: { ...steps(8), grown: {} },
     });
 
