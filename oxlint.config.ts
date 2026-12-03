@@ -55,7 +55,6 @@ export default defineConfig({
     'react/exhaustive-deps': 'off',
     'react/globals': 'off',
     'react/immutability': 'off',
-    'react/no-unescaped-entities': 'off',
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',

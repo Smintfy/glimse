@@ -11,7 +11,7 @@ export function Home() {
           to preview any state. The counters show mounts and committed renders; a preview should never add a mount.
         </p>
         <p className="muted">
-          The session in the header is a module-level actor wired with <code>connect()</code>, so it's on every page.
+          The session in the header is a module-level actor wired with <code>connect()</code>, so it is on every page.
         </p>
       </header>
 
