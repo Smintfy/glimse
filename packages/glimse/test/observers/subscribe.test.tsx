@@ -2,8 +2,8 @@ import { act } from '@testing-library/react';
 import { connect, defineFixtures, useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { assign, createMachine, setup, toPromise, waitFor } from 'xstate';
-import type { Actor, AnyActorRef, AnyStateMachine, EventFrom, SnapshotFrom } from 'xstate';
-import { mount, start } from '../support/app';
+import type { Actor, AnyActorRef, AnyMachineSnapshot, AnyStateMachine, EventFrom, SnapshotFrom } from 'xstate';
+import { mount, start, systemActor } from '../support/app';
 import { errorMessage, uncaught } from '../support/console';
 import { clickLeaf, flush, freshId, preview, release } from '../support/panel';
 
@@ -104,7 +104,7 @@ function outcome(promise: Promise<unknown>): () => string {
 }
 
 function waitForFinished(job: AnyActorRef): () => string {
-  const finished = waitFor(job, (snapshot) => snapshot.matches('finished'));
+  const finished = waitFor(job, (snapshot: AnyMachineSnapshot) => snapshot.matches('finished'));
 
   return outcome(finished.then((snapshot) => `${snapshot.status} ${snapshot.output}`));
 }
@@ -174,7 +174,7 @@ const OWNERS: Array<[owner: string, end: string, run: (machine: AnyStateMachine)
 
       return {
         job,
-        finishReal: () => job!.system.get('job')?.send({ type: 'FINISH' }),
+        finishReal: () => systemActor(job!, 'job').send({ type: 'FINISH' }),
         end: () => release(machine.id),
       };
     },

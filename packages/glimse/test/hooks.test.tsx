@@ -4,7 +4,7 @@ import { createActorContext, useActor, useActorRef, useMachine, useSelector } fr
 import { describe, expect, test } from 'vitest';
 import { assign, createMachine, fromPromise, fromTransition, setup } from 'xstate';
 import type { AnyActorRef, AnyMachineSnapshot, AnyStateMachine } from 'xstate';
-import { mount, page, press } from './support/app';
+import { mount, page, press, systemActor } from './support/app';
 import { alerts, Boundary } from './support/boundary';
 import { uncaught } from './support/console';
 import { REACT_MAJOR } from './support/react';
@@ -161,7 +161,7 @@ describe('a preview', () => {
       });
 
       return (
-        <button type="button" onClick={() => actorRef.system.get(LOADER)?.send({ type: 'LOADED' })}>
+        <button type="button" onClick={() => systemActor(actorRef, LOADER).send({ type: 'LOADED' })}>
           Finish loading
         </button>
       );

@@ -5,7 +5,7 @@ import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { assign, createMachine, setup } from 'xstate';
 import type { AnyActorRef, AnyStateMachine } from 'xstate';
-import { lazyFixtures, page } from './support/app';
+import { lazyFixtures, page, systemActor } from './support/app';
 import { watchConsole } from './support/console';
 import { flush, freshId, marks, panel, preview, show, shownKey } from './support/panel';
 
@@ -115,7 +115,7 @@ async function sendToRealActor(event: { type: string; note?: string }, name = 'a
     throw new Error(`No app named ${name} rendered.`);
   }
   act(() => {
-    actor.system.get(ROOT_SYSTEM_ID).send(event);
+    systemActor(actor, ROOT_SYSTEM_ID).send(event);
   });
   await flush();
 }
