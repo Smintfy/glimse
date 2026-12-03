@@ -60,10 +60,12 @@ type ContextHolder = Record<string, unknown>;
 /** What JSON holds without loss: a string, a finite number, a boolean, or null. */
 type JsonScalar = string | number | boolean | null;
 
+type AnyFunction = (...args: Array<never>) => void;
+
 interface ActorRefLike {
-  send: Function;
-  getSnapshot: Function;
-  subscribe: Function;
+  send: AnyFunction;
+  getSnapshot: AnyFunction;
+  subscribe: AnyFunction;
 }
 
 /**
@@ -126,7 +128,7 @@ function isJsonScalar(value: unknown): value is JsonScalar {
   return value === null || typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value);
 }
 
-function isDroppedByJson(value: unknown): value is Function | undefined {
+function isDroppedByJson(value: unknown): value is AnyFunction | undefined {
   return typeof value === 'function' || value === undefined;
 }
 

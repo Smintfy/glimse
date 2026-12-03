@@ -6,7 +6,9 @@ import type { EventLogEntry } from '../types';
 // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- A context or an event is the app's own data, with no schema.
 type ContextObject = Record<string, unknown>;
 
-type ActorRefLike = { sessionId: string; send: Function; getSnapshot: Function };
+type AnyFunction = (...args: Array<never>) => void;
+
+type ActorRefLike = { sessionId: string; send: AnyFunction; getSnapshot: AnyFunction };
 
 type Inspected =
   | { kind: 'leaf'; type: 'string' | 'number' | 'boolean' | 'null' | 'undefined' | 'special'; text: string }
@@ -276,6 +278,6 @@ function isSymbol(value: unknown): value is symbol {
   return typeof value === 'symbol';
 }
 
-function isFunction(value: unknown): value is Function {
+function isFunction(value: unknown): value is AnyFunction {
   return typeof value === 'function';
 }
