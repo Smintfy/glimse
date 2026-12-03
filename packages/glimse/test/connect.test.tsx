@@ -153,6 +153,7 @@ describe('the same actor connected again', () => {
 
     await show(machine.id);
     expect({
+      // oxlint-disable-next-line @nkzw/no-instanceof -- An app can check its actor with instanceof Actor, so the test asserts that the proxy passes it.
       isActor: checkout instanceof Actor,
       again: connect(actor) === checkout,
       returned: connect(checkout, { id: freshId('other') }) === checkout,

@@ -45,7 +45,6 @@ export default defineConfig({
     // The suggested tags also render differently: <output> is inline, <fieldset> has a border, and <progress> draws its own bar.
     'jsx-a11y/prefer-tag-over-role': 'off',
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
-    '@nkzw/no-instanceof': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
@@ -306,6 +305,13 @@ export default defineConfig({
       rules: {
         'import/no-namespace': ['error', { ignore: ['react'] }],
       },
+    },
+    {
+      // The context formatter and the hover styles of the docs demo tell built-in types apart: the values of a context, and CSS rules.
+      // instanceof is the exact test for them.
+      // Object.prototype.toString trusts Symbol.toStringTag, which an app's object can set. No single property tells the CSS rule types apart.
+      files: ['packages/glimse/src/utils/format.ts', 'site/src/components/docs/panel-demo/hover-styles.ts'],
+      rules: { '@nkzw/no-instanceof': 'off' },
     },
     {
       // The package tells a developer about a problem with a console message that starts with [glimse].

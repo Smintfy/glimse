@@ -19,7 +19,7 @@ import { isPosition, isSlot, layoutOf } from '../utils/position';
 import type { FreeSpot, Placement } from '../utils/position';
 import { resolvePlacement } from '../utils/settings';
 import type { Settings, SettingsStore } from '../utils/settings';
-import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
+import { eventOrigin, formatShortcut, isHTMLElement, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { anchorOf, Beside } from './beside';
 import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
@@ -475,7 +475,7 @@ function usePanelFocus(panelId: string, host: OverlayHost, page: PanelPage) {
   function onPanel(next: boolean, from: Origin): void {
     if (next) {
       const active = document.activeElement;
-      const outside = active instanceof HTMLElement && active !== host.host;
+      const outside = isHTMLElement(active) && active !== host.host;
       returnFocus.current = from === 'shortcut' && outside ? active : null;
       moveFocus.current = { from: undefined };
 

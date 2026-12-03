@@ -156,6 +156,11 @@ export function isElement(target: EventTarget | null | undefined): target is Ele
   return target !== null && target !== undefined && 'nodeType' in target && target.nodeType === Node.ELEMENT_NODE;
 }
 
+/** Every element of the HTML namespace is an HTMLElement. Like isElement(), the check holds for another window. */
+export function isHTMLElement(element: Element | null): element is HTMLElement {
+  return element?.namespaceURI === 'http://www.w3.org/1999/xhtml';
+}
+
 function isInput(element: Element): element is HTMLInputElement {
   return element.localName === 'input';
 }

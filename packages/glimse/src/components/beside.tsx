@@ -7,6 +7,7 @@ import type { PanelAnchor, Place } from '../utils/beside';
 import type { PanelPage } from '../utils/model';
 import { boxOf } from '../utils/owner';
 import { boxIn } from '../utils/scale';
+import { isHTMLElement } from '../utils/shortcut';
 
 /** The width of a panel in styles.css, for a root whose style gives no `--panel-width`. */
 const PANEL_WIDTH = 320;
@@ -95,9 +96,9 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
   useIsomorphicLayoutEffect(() => {
     const element = ref.current;
     // `left` and `top` are relative to the offset parent, which is the root of the overlay.
-    const root = element?.offsetParent;
+    const root = element?.offsetParent ?? null;
 
-    if (!element || !(root instanceof HTMLElement)) {
+    if (!element || !isHTMLElement(root)) {
       return;
     }
     let frame = 0;

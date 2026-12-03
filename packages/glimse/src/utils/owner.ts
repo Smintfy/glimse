@@ -120,10 +120,15 @@ function nodesOf(fiber: Fiber): Array<Element> {
   return nodes;
 }
 
+/** The check reads nodeType, not instanceof, so it holds for an element of another window, as isElement() does. */
+function isElementNode(value: unknown): value is Element {
+  return typeof value === 'object' && value !== null && 'nodeType' in value && value.nodeType === Node.ELEMENT_NODE;
+}
+
 /** The first DOM element down each branch from `fiber` and its siblings. */
 function hostNodes(first: Fiber | undefined, into: Array<Element>): Array<Element> {
   for (let node = first; node; node = isFiber(node.sibling) ? node.sibling : undefined) {
-    if (HOST_TAGS.has(node.tag) && node.stateNode instanceof Element) {
+    if (HOST_TAGS.has(node.tag) && isElementNode(node.stateNode)) {
       into.push(node.stateNode);
     } else {
       hostNodes(isFiber(node.child) ? node.child : undefined, into);

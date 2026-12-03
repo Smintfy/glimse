@@ -69,6 +69,7 @@ export function focused<T extends Element>(kind: new () => T): T | null {
 	  return null;
 	}
 
+	// oxlint-disable-next-line @nkzw/no-instanceof -- The test names the class of the element that it expects, and jsdom has one window.
 	if (!(element instanceof kind)) {
 	  throw new Error(
  			`The focus is on <${element.localName}>, not on a ${kind.name}.`,
@@ -404,6 +405,7 @@ export async function copy(
 	const read = (records: Array<MutationRecord>) => {
 		for (const record of records) {
 			for (const node of record.addedNodes) {
+			  // oxlint-disable-next-line @nkzw/no-instanceof -- jsdom has one window, so the class tells the textarea apart.
 			  if (node instanceof HTMLTextAreaElement) {
  				  copied.push(node.value);
  				}

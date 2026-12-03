@@ -4,6 +4,7 @@ import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout
 import type { DataAvailability, Override, RegistrySnapshot, StateNodeInfo } from '../types';
 import type { InstanceEntry, StateWarnings } from '../utils/model';
 import { scrollIntoArea } from '../utils/scale';
+import { isHTMLElement } from '../utils/shortcut';
 import { ChevronIcon, ChildIcon, LockIcon, WarnIcon } from './icons';
 import { InstanceLabel, Note, Scroller, useScrollerRef } from './kit';
 import { ReleaseFooter } from './release';
@@ -142,7 +143,7 @@ const ROW_INSET = 8;
 function topIn(scroller: HTMLElement, row: HTMLElement): number {
   let top = 0;
 
-  for (let node: Element | null = row; node instanceof HTMLElement && node !== scroller; node = node.offsetParent) {
+  for (let node: Element | null = row; isHTMLElement(node) && node !== scroller; node = node.offsetParent) {
     top += node.offsetTop;
   }
 

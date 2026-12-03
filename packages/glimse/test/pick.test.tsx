@@ -176,6 +176,7 @@ function seen() {
 function widen(): void {
   const root = overlay().querySelector('[data-position]');
 
+  // oxlint-disable-next-line @nkzw/no-instanceof -- jsdom has one window, so the class check is exact.
   if (!(root instanceof HTMLElement)) {
     throw new Error('The overlay has no root.');
   }

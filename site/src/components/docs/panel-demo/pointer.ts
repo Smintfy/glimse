@@ -67,6 +67,10 @@ const DRAG_TARGET = 40;
  */
 let lastPointerId = 1000;
 
+function isSelect(element: Element): element is HTMLSelectElement {
+  return element.localName === 'select';
+}
+
 function mouseEvent(type: string, point: { clientX: number; clientY: number }): MouseEvent {
   return new MouseEvent(type, { bubbles: true, composed: true, cancelable: true, button: 0, ...point });
 }
@@ -350,7 +354,7 @@ export function createPointer(scene: Scene) {
   async function choose(step: Extract<Step, { do: 'choose' }>, random: Random): Promise<void> {
     const element = await arrive(step.on, random);
 
-    if (!(element instanceof HTMLSelectElement)) {
+    if (!isSelect(element)) {
       throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
     }
     const { option } = step;

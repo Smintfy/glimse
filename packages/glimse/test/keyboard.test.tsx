@@ -54,6 +54,7 @@ function Run({ machine }: { machine: AnyStateMachine }) {
 function focusedInOverlay(): HTMLElement {
   const found = overlay().activeElement;
 
+  // oxlint-disable-next-line @nkzw/no-instanceof -- jsdom has one window, so the class check is exact.
   if (!(found instanceof HTMLElement)) {
     throw new Error('Nothing in the overlay has focus.');
   }
