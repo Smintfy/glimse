@@ -91,7 +91,6 @@ export default defineConfig({
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-set-has': 'off',
     'unicorn/prefer-string-raw': 'off',
-    'unicorn/prefer-string-replace-all': 'off',
     'unicorn/prefer-structured-clone': 'off',
   },
   overrides: [

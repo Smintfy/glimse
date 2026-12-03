@@ -65,18 +65,18 @@ function childrenMarkdown(element: JsxElement, source: string): string {
   // The slice starts at the first child. The lines after it keep the indentation of the JSX, which Markdown reads as code.
   const indentation = new RegExp(`^ {0,${first.column - 1}}`, 'gm');
 
-  return mdxToMarkdown(source.slice(first.offset, end).replace(indentation, ''));
+  return mdxToMarkdown(source.slice(first.offset, end).replaceAll(indentation, ''));
 }
 
 // A replacement starts at the column of its element. Its next lines need the same indentation, for example in a list item.
 function atColumn(text: string, node: Nodes): string {
   const column = node.position?.start.column ?? 1;
 
-  return text.replace(/\n(?=.)/g, `\n${' '.repeat(column - 1)}`);
+  return text.replaceAll(/\n(?=.)/g, `\n${' '.repeat(column - 1)}`);
 }
 
 function tableCell(text: string): string {
-  return text.replace(/\s*\n\s*/g, ' ').replaceAll('|', '\\|');
+  return text.replaceAll(/\s*\n\s*/g, ' ').replaceAll('|', '\\|');
 }
 
 function propsTable(element: JsxElement, source: string): string {
@@ -162,7 +162,7 @@ function installMarkdown(packages: string): string {
 function steps(element: JsxElement, source: string): string {
   const count = element.children.filter((child) => child.type === 'heading' && child.depth === 3).length;
   let step = 0;
-  const text = childrenMarkdown(element, source).replace(/^### /gm, () => `### ${++step}. `);
+  const text = childrenMarkdown(element, source).replaceAll(/^### /gm, () => `### ${++step}. `);
 
   if (step !== count) {
     throw new Error(`<Steps> has ${count} ### headings, but its Markdown has ${step} lines that start with ###.`);

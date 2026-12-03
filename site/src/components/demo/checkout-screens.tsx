@@ -33,7 +33,7 @@ const cardFormats: Record<keyof Card, (value: string) => string> = {
   number: (value) =>
     digitsOf(value)
       .slice(0, 16)
-      .replace(/(\d{4})(?=\d)/g, '$1 '),
+      .replaceAll(/(\d{4})(?=\d)/g, '$1 '),
   expiry: (value) => {
     const digits = digitsOf(value).slice(0, 4);
 

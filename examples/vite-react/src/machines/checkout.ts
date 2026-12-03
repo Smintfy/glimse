@@ -18,7 +18,7 @@ export type CheckoutEvent =
   | { type: 'RETRY' }
   | { type: 'EDIT_CARD' };
 
-const digitsOf = (cardNumber: string) => cardNumber.replace(/\D/g, '');
+const digitsOf = (cardNumber: string) => cardNumber.replaceAll(/\D/g, '');
 
 // A payment provider for the example app.
 // The charge completes for all 16-digit card numbers, but not for numbers that end in 0002.

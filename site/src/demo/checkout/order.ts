@@ -38,7 +38,7 @@ export const startItems: Array<LineItem> = [
 
 export const emptyCard: Card = { number: '', expiry: '', cvc: '' };
 
-export const digitsOf = (value: string) => value.replace(/\D/g, '');
+export const digitsOf = (value: string) => value.replaceAll(/\D/g, '');
 
 export const subtotalOf = (items: Array<LineItem>): Cents => items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
