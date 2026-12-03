@@ -4,11 +4,11 @@
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as esbuild from 'esbuild';
+import { build } from 'esbuild';
 
 const [entry, outdir] = process.argv.slice(2);
 
-const result = await esbuild.build({
+const result = await build({
   entryPoints: { main: entry },
   outdir,
   bundle: true,

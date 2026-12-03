@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createActorContext, useActor, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { assign, createMachine, fromPromise, fromTransition, setup } from 'xstate';
@@ -50,10 +50,10 @@ function commitsOf<T>(): Commits<T> {
  * A remount makes new refs, so it counts as a mount.
  */
 function useCommits<T>(commits: Commits<T>, value: T): void {
-  const mounted = React.useRef(false);
-  const committed = React.useRef<object | null>(null);
+  const mounted = useRef(false);
+  const committed = useRef<object | null>(null);
   const render = {};
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       // oxlint-disable-next-line react/immutability -- useCommits counts the commits into the object that the test reads.
@@ -155,7 +155,7 @@ describe('a preview', () => {
 
     function Loader() {
       const actorRef = useActorRef(machine, { systemId: LOADER }, listener);
-      React.useLayoutEffect(() => {
+      useLayoutEffect(() => {
         current = actorRef;
       });
 
@@ -203,7 +203,7 @@ describe('what the hooks return', () => {
     function Inbox({ debug }: { debug: { label?: string; id?: string } }) {
       const [snapshot, send, actorRef] = useMachine(machine, { debug });
       useCommits(commits, { send, actorRef, loads: snapshot.context.loads });
-      React.useEffect(() => {
+      useEffect(() => {
         send({ type: 'LOAD' });
       }, [send]);
 

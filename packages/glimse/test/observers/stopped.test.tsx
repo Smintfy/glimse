@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { memo } from 'react';
 import { connect, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { createActor, createMachine } from 'xstate';
@@ -38,7 +38,7 @@ async function cancel(): Promise<void> {
 }
 
 // Memoized, as context consumers and list rows often are, so it renders again only when its own subscription says so.
-const Reader = React.memo(function Reader({ upload, name }: { upload: AnyActorRef; name: string }) {
+const Reader = memo(function Reader({ upload, name }: { upload: AnyActorRef; name: string }) {
   return <output aria-label={name}>{useSelector(upload, label)}</output>;
 });
 

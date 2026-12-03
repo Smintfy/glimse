@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react';
-import * as React from 'react';
+import { useState } from 'react';
 import { useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { createMachine, fromCallback, setup } from 'xstate';
@@ -196,7 +196,7 @@ test('debug.disabled from the mount, then turned off: a stable listener of the r
   const heard: Array<string> = [];
 
   function Upload({ disabled }: { disabled: boolean }) {
-    const [listener] = React.useState(() => (snapshot: Snapshot) => {
+    const [listener] = useState(() => (snapshot: Snapshot) => {
       heard.push(label(snapshot));
     });
 

@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import type { ReactNode } from 'react';
 import { Glimse } from 'glimse';
 import type { FixturesInput } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
@@ -122,8 +122,8 @@ async function sendToRealActor(event: { type: string; note?: string }, name = 'a
 }
 
 /** Renders the app next to an open <Glimse />. A rerender with a new machine object is what HMR does. */
-async function renderPage(app: React.ReactNode, fixtures?: FixturesInput) {
-  const page = (nextApp: React.ReactNode, nextFixtures: FixturesInput | undefined) => (
+async function renderPage(app: ReactNode, fixtures?: FixturesInput) {
+  const page = (nextApp: ReactNode, nextFixtures: FixturesInput | undefined) => (
     <>
       {nextApp}
       <Glimse defaultOpen fixtures={nextFixtures} />
@@ -134,7 +134,7 @@ async function renderPage(app: React.ReactNode, fixtures?: FixturesInput) {
   await flush();
 
   return {
-    async rerender(nextApp: React.ReactNode, nextFixtures = fixtures) {
+    async rerender(nextApp: ReactNode, nextFixtures = fixtures) {
       view.rerender(page(nextApp, nextFixtures));
       await flush();
     },

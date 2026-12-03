@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+// oxlint-disable-next-line import/no-namespace -- React 18 has no use(). A property read keeps the file loading there.
 import * as React from 'react';
 import { useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';

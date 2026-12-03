@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { useLayoutEffect } from 'react';
+import type { ReactNode } from 'react';
 import { connect, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { createActor, setup, waitFor } from 'xstate';
@@ -215,7 +216,7 @@ describe('a waitFor on the actor of a hook whose component unmounts while a prev
 
     function Dialog() {
       const dialogActor = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
-      React.useLayoutEffect(() => {
+      useLayoutEffect(() => {
         actorRef = dialogActor;
       });
 
@@ -299,7 +300,7 @@ describe('an actor that fails while a preview hides the failure', () => {
     return screen.queryByRole('status', { name: 'upload' })?.textContent ?? alerts()[0] ?? null;
   }
 
-  async function breakDuringPreview(machineId: string, app: React.ReactNode) {
+  async function breakDuringPreview(machineId: string, app: ReactNode) {
     const view = render(page(<Boundary>{app}</Boundary>));
     await flush();
     await preview(machineId, ['failed']);
@@ -307,7 +308,7 @@ describe('an actor that fails while a preview hides the failure', () => {
 
     return {
       uncaught: messages(errors),
-      rerender: async (next: React.ReactNode) => {
+      rerender: async (next: ReactNode) => {
         view.rerender(page(<Boundary>{next}</Boundary>));
         await flush();
       },

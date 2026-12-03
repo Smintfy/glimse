@@ -46,7 +46,6 @@ export default defineConfig({
     'jsx-a11y/prefer-tag-over-role': 'off',
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     '@nkzw/no-instanceof': 'off',
-    'import/no-namespace': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
@@ -285,6 +284,29 @@ export default defineConfig({
     {
       files: ['packages/glimse/bench/**'],
       rules: { 'vitest/expect-expect': 'off' }
+    },
+    {
+      // The type tests, the production test and the bench compare glimse/xstate with @xstate/react export by export.
+      // So they read both modules as namespaces, as xstate.ts in src does.
+      files: ['packages/glimse/test/**', 'packages/glimse/bench/**'],
+      rules: {
+        'import/no-namespace': ['error', { ignore: ['@xstate/react', 'glimse/xstate', '../src/xstate'] }],
+      },
+    },
+    {
+      // Each docs page is an MDX module that docsPage() reads whole: its content, its metadata and its headings.
+      files: ['site/src/site.tsx'],
+      rules: {
+        'import/no-namespace': ['error', { ignore: ['@/content/docs/*.mdx'] }],
+      },
+    },
+    {
+      // The shadcn components are copied from the registry, which imports React as a namespace.
+      // They keep that form, so an update from the registry stays a small diff.
+      files: ['site/src/components/ui/**'],
+      rules: {
+        'import/no-namespace': ['error', { ignore: ['react'] }],
+      },
     },
     {
       // The package tells a developer about a problem with a console message that starts with [glimse].

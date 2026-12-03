@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { useInsertionEffect } from 'react';
 import { Glimse } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
@@ -83,7 +83,7 @@ function Run({ machine }: { machine: AnyStateMachine }) {
  * Chrome tells the listeners of the Navigation API during that call.
  */
 function Router({ path }: { path: string }) {
-  React.useInsertionEffect(() => {
+  useInsertionEffect(() => {
     if (window.location.pathname === path) {
       return;
     }

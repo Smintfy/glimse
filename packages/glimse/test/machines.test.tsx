@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { Suspense, lazy, useLayoutEffect } from 'react';
+import type { ComponentType } from 'react';
 import { connect, defineFixtures, useActorRef, useMachine } from 'glimse/xstate';
 import type { DebugOptions } from 'glimse/xstate';
 import { describe, expect, test, vi } from 'vitest';
@@ -435,7 +436,7 @@ describe('machine ids', () => {
     function Lamp({ label }: { label: string }) {
       const [snapshot, , actorRef] = useMachine(machine, { debug: { label } });
       // Committed renders only: React 18's StrictMode throws away the first render, and the actor that it made.
-      React.useLayoutEffect(() => {
+      useLayoutEffect(() => {
         actorRefs.add(actorRef);
       });
 
@@ -499,21 +500,21 @@ test('content that Suspense hides stays listed in its place, previewed and recor
       observed.push(snapshot.value);
     });
 
-    React.useLayoutEffect(() => {
+    useLayoutEffect(() => {
       observedActor = actorRef;
     }, [actorRef]);
 
     return null;
   }
 
-  function Page({ dialog: Dialog }: { dialog?: React.ComponentType }) {
+  function Page({ dialog: Dialog }: { dialog?: ComponentType }) {
     return page(
       <>
-        <React.Suspense fallback={<p>Loading the dialog</p>}>
+        <Suspense fallback={<p>Loading the dialog</p>}>
           <Instance machine={machine} label="Hidden" />
           <ObservedLamp />
           {Dialog ? <Dialog /> : null}
-        </React.Suspense>
+        </Suspense>
         <Instance machine={machine} label="Outside" />
       </>,
     );
@@ -526,11 +527,11 @@ test('content that Suspense hides stays listed in its place, previewed and recor
 
   let load = () => {};
 
-  const code = new Promise<{ default: React.ComponentType }>((resolve) => {
+  const code = new Promise<{ default: ComponentType }>((resolve) => {
     load = () => resolve({ default: () => <p>Dialog</p> });
   });
 
-  const Dialog = React.lazy(() => code);
+  const Dialog = lazy(() => code);
   await act(async () => {
     view.rerender(<Page dialog={Dialog} />);
   });

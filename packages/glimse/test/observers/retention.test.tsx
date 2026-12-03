@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+// oxlint-disable-next-line import/no-namespace -- React 18 has no Activity. A property read keeps the file loading there.
 import * as React from 'react';
 import { Glimse } from 'glimse';
 import { connect, useActorRef, useSelector } from 'glimse/xstate';
