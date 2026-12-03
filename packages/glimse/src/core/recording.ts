@@ -51,7 +51,7 @@ interface MachineRecordings {
 
 const EMPTY_LEAVES: ReadonlySet<string> = new Set();
 
-const UNSERIALIZABLE = Symbol('unserializable');
+const UNSERIALIZABLE = new Error('The context has a value that JSON does not keep.');
 
 /** The object of a context that JSON.stringify is walking, or its root wrapper. */
 // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- A context is the app's own data, and it has no schema.

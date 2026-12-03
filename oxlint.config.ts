@@ -74,7 +74,6 @@ export default defineConfig({
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
-    'typescript/only-throw-error': 'off',
     'typescript/unbound-method': 'off',
     'unicorn/consistent-function-scoping': 'off',
   },
@@ -301,7 +300,6 @@ export default defineConfig({
       files: ['**/*.{ts,tsx,mts,cts}'],
       rules: {
         'typescript/no-floating-promises': 'off',
-        'typescript/only-throw-error': 'off',
       },
     },
   ],
