@@ -2,7 +2,7 @@
 
 import { GlimseFigure } from 'glimse/figure';
 import type { FigurePage } from 'glimse/figure';
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { BeatCaption } from '@/components/docs/beat-caption';
 import { PlaybackButton } from '@/components/docs/playback';
@@ -95,7 +95,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const playing = state.status === 'playing';
   const run = state.status === 'idle' ? -1 : state.run;
   const runRef = useRef(run);
-  runRef.current = run;
+  useLayoutEffect(() => {
+    runRef.current = run;
+  }, [run]);
 
   useEffect(() => gate.setWish(playing), [gate, playing]);
   useEffect(() => clock.setPaused(state.status === 'paused'), [clock, state.status]);
