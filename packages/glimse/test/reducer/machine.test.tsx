@@ -126,6 +126,7 @@ async function respond(request: SearchRequest | undefined): Promise<void> {
   if (request === undefined) {
     throw new Error('The effect of loading started no such request.');
   }
+
   await act(async () => request.respond());
 }
 
@@ -211,6 +212,7 @@ describe('the reducer of a machine', () => {
     if (hasOwn === undefined) {
       throw new Error('This runtime has no Object.hasOwn to remove.');
     }
+
     Reflect.deleteProperty(Object, 'hasOwn');
     let seen;
 

@@ -71,6 +71,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
       if (isActive(current)) {
         end(current, 'idle');
       }
+
       cancelAnimationFrame(frame.current);
     },
     [],
@@ -88,12 +89,14 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     if (current.kind === 'pressed') {
       end(current, 'idle');
     }
+
     gesture.current = { kind: 'idle' };
     const root = rootRef.current;
 
     if (event.button !== 0 || !root) {
       return;
     }
+
     const listeners = new AbortController();
     const options = { signal: listeners.signal };
     window.addEventListener('pointermove', onPointerMove, options);
@@ -121,11 +124,13 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     if (!isTracked(current, event)) {
       return;
     }
+
     const pointer = pointOf(event);
 
     if (current.kind === 'pressed' && distance(pointer, current.start) < DRAG_THRESHOLD) {
       return;
     }
+
     const drag = current.kind === 'pressed' ? startDrag(current) : current;
     const moved = { x: drag.origin.x + pointer.x - drag.start.x, y: drag.origin.y + pointer.y - drag.start.y };
     const at = within(drag.bounds, moved);
@@ -167,6 +172,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     if (event.key !== 'Escape' || gesture.current.kind !== 'dragging') {
       return;
     }
+
     event.preventDefault();
     event.stopPropagation();
     cancel();
@@ -210,6 +216,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
       if (placement !== latest.current.placement) {
         latest.current.onMove(placement);
       }
+
       setPhase('settling');
     });
     // The CSS gives the toolbar its place and its shape, so the place where the spring ends is measured, as at the grab.
@@ -232,6 +239,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     if (!root || !bar || dockOf(latest.current.placement) === dock) {
       return;
     }
+
     const box = bar.getBoundingClientRect();
     const bounds = measureBounds(root.getBoundingClientRect(), box, scaleOf(root));
     // No spring, as for a slot from the Position select.
@@ -299,6 +307,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     if (gesture.current.kind !== 'swallowing-click') {
       return;
     }
+
     gesture.current = { kind: 'idle' };
     event.preventDefault();
     event.stopPropagation();

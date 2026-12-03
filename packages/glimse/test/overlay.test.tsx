@@ -87,6 +87,7 @@ function Router({ path }: { path: string }) {
     if (window.location.pathname === path) {
       return;
     }
+
     window.history.pushState(null, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, [path]);
@@ -480,6 +481,7 @@ describe('the tabs of a machine page', () => {
     if (clear) {
       await click(clear);
     }
+
     fireEvent.click(screen.getByRole('button', { name: 'Express' }));
     await flush();
     const blocked = tabs();

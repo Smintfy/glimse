@@ -78,11 +78,13 @@ export function boxOf(nodes: ReadonlyArray<Element>): DOMRect | undefined {
     if (!node.isConnected) {
       continue;
     }
+
     const box = node.getBoundingClientRect();
 
     if (box.width === 0 && box.height === 0) {
       continue;
     }
+
     left = Math.min(left, box.left);
     top = Math.min(top, box.top);
     right = Math.max(right, box.right);

@@ -131,6 +131,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     if (!element) {
       return;
     }
+
     const observer = new ResizeObserver(() => setScale(Math.min(1, element.clientWidth / STAGE_WIDTH)));
     observer.observe(element);
 
@@ -149,6 +150,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     if (!playable || !figureElement || !frameElement || !stageElement || !appElement || !cursorElement) {
       return;
     }
+
     const controller = new AbortController();
     const { signal } = controller;
     const panel = () => dock.querySelector('[data-glimse-root]')?.shadowRoot ?? null;

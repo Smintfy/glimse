@@ -171,6 +171,7 @@ export function toggleLeaf(requested: ReadonlyArray<string> | undefined, leaf: s
   if (!requested.includes(leaf)) {
     return { action: 'preview', leaves: [leaf, ...requested] };
   }
+
   const kept = requested.filter((other) => other !== leaf);
 
   return kept.length === 0 ? { action: 'release' } : { action: 'preview', leaves: kept };

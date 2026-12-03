@@ -215,6 +215,7 @@ async function play(stage: HTMLElement, cursor: HTMLElement, clock: Clock, setBe
       } else {
         setBeat(beat);
       }
+
       await pause(READ_MS);
     }
 

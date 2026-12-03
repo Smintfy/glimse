@@ -14,6 +14,7 @@ export async function copyText(text: string, container: ParentNode): Promise<boo
   if (!document) {
     return false;
   }
+
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.setAttribute('readonly', '');

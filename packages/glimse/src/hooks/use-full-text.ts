@@ -32,6 +32,7 @@ function markOf(target: EventTarget | null): HTMLElement | undefined {
   if (!isElement(target)) {
     return undefined;
   }
+
   const holder = target.closest<HTMLElement>(HOLDER);
 
   return (holder?.matches('[data-full]') ? holder : holder?.querySelector<HTMLElement>('[data-full]')) ?? undefined;
@@ -60,6 +61,7 @@ export function useFullText() {
       if (event.key !== 'Escape' || event.defaultPrevented) {
         return;
       }
+
       event.preventDefault();
       hovered.current = undefined;
       setFull(undefined);
@@ -117,6 +119,7 @@ export function useFullText() {
       if (mark === hovered.current || event.pointerType === 'touch') {
         return;
       }
+
       hovered.current = mark;
       setFull(undefined);
       show(event.currentTarget, mark, REST_MS);

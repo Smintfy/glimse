@@ -23,6 +23,7 @@ export function useLayoutPosition(rootRef: RefObject<HTMLElement | null>, placem
     if (!free || !root || !Observer) {
       return;
     }
+
     const read = (): void => setFrameHeight(root.offsetHeight);
     // Before the first paint, so a spot from a larger window never shows its panel on the side with no room.
     read();

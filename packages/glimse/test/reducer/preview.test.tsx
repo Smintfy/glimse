@@ -26,6 +26,7 @@ async function clearBlockedEvents(): Promise<void> {
   if (clear) {
     fireEvent.click(clear);
   }
+
   await flush();
 }
 
@@ -170,6 +171,7 @@ describe('an override that the app can’t show', () => {
       if (!previewing) {
         return;
       }
+
       previewing = false;
       dispatch({ type: 'SUBMIT', orderId: 'o2' });
     };

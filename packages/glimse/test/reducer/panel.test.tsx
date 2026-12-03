@@ -53,6 +53,7 @@ async function pressEnter(leaf: string): Promise<void> {
   if (!row) {
     throw new Error(`The tree has no leaf ${leaf}.`);
   }
+
   fireEvent.keyDown(row, { key: 'Enter' });
   await flush();
 }

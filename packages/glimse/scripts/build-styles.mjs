@@ -64,6 +64,7 @@ function write() {
   if (next === current()) {
     return false;
   }
+
   writeFileSync(output, next);
 
   return true;

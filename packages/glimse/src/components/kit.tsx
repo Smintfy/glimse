@@ -160,6 +160,7 @@ export function Scroller({ scrollerRef, children }: ScrollerProps) {
       if (!scroller || !thumb) {
         return;
       }
+
       const { scrollTop, scrollHeight, clientHeight } = scroller;
       const over = scrollHeight - clientHeight;
 
@@ -206,11 +207,13 @@ export function moveRowFocus(event: KeyboardEvent<HTMLElement>, selector: string
   if (event.defaultPrevented) {
     return;
   }
+
   const move = moveOf(event);
 
   if (!move) {
     return;
   }
+
   const rows = [...event.currentTarget.querySelectorAll<HTMLElement>(selector)];
   event.preventDefault();
   // oxlint-disable-next-line unicorn/prefer-array-index-of -- indexOf() on these rows takes an HTMLElement, and the event target is an EventTarget.

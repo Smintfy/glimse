@@ -154,6 +154,7 @@ function startMachine(registry: Registry, machine: AnyStateMachine): StartedMach
   if (!isMachineActor(actor)) {
     throw new Error('[glimse] GlimseFigure takes only machines.');
   }
+
   const identity = { machineId: resolveMachineId(machine), instanceId: actor.sessionId };
   const key = toInstanceKey(identity.machineId, identity.instanceId);
   const { handle, notify, record } = createHandle(actor, machine, identity, undefined, true, registry);

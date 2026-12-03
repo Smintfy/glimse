@@ -265,6 +265,7 @@ const events = (adapter: Adapter): Demo => {
 
 const dashboardRow = (machine: keyof typeof dashboardIds) =>
   panel(`button[data-row="machine"][data-machine="${dashboardIds[machine]}"]`);
+
 const dashboardLeaf = (name: string) => panel(`li[role="treeitem"][data-leaf="${name}"]`);
 
 const dashboard = (): Demo => {

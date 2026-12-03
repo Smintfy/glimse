@@ -59,6 +59,7 @@ async function clickOverlay(label: string) {
   if (!button) {
     throw new Error(`The overlay has no ${label} button.`);
   }
+
   fireEvent.click(button);
   await flush();
 }

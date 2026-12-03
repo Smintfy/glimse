@@ -16,12 +16,14 @@ export function usePresence<T extends object | string>(open: boolean, value: T) 
   if (open && kept !== value) {
     setKept(value);
   }
+
   const closing = !open && kept !== undefined;
 
   useIsomorphicLayoutEffect(() => {
     if (!closing) {
       return;
     }
+
     const element = ref.current;
     let cancelled = false;
     // React 18 and React 19 read the inert prop differently, so the hook sets the attribute.

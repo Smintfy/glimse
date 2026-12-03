@@ -10,6 +10,7 @@ function recordPointerCapture(): void {
   if (typeof Element === 'undefined') {
     return;
   }
+
   const captured = new WeakMap<Element, Set<number>>();
 
   const idsOf = (element: Element): Set<number> => {
@@ -37,6 +38,7 @@ beforeEach(() => {
   if (typeof window === 'undefined') {
     return;
   }
+
   localStorage.clear();
   sessionStorage.clear();
   window.history.replaceState(null, '', '/');

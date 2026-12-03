@@ -86,6 +86,7 @@ function esbuildStartup(dir, outdir) {
     if (seen.has(path)) {
       return;
     }
+
     seen.add(path);
 
     for (const imported of outputs[path].imports) {
@@ -110,6 +111,7 @@ function viteStartup(outdir) {
     if (seen.has(key)) {
       return;
     }
+
     seen.add(key);
 
     for (const imported of manifest[key].imports ?? []) {
@@ -194,6 +196,7 @@ async function request(url, server) {
       if (server.exitCode !== null || Date.now() > deadline) {
         throw error;
       }
+
       await delay(250);
     }
   }
@@ -216,6 +219,7 @@ async function serve(name, script, args, cwd, extraEnv, requests) {
   const exited = new Promise((resolve) => {
     server.once('exit', resolve);
   });
+
   let log = '';
   server.stdout.on('data', (chunk) => (log += chunk));
   server.stderr.on('data', (chunk) => (log += chunk));

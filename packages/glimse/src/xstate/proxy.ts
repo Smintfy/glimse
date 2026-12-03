@@ -131,6 +131,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     if (emitting > 0 || !stopWatching || shouldWatch()) {
       return;
     }
+
     stopWatching();
     stopWatching = undefined;
   }
@@ -143,12 +144,14 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     if (!stopWatching) {
       watch();
     }
+
     let active = true;
 
     return () => {
       if (!active) {
         return;
       }
+
       active = false;
       previewListeners.delete(entry);
       unwatchIfIdle();
@@ -159,6 +162,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     if (key === next) {
       return;
     }
+
     key = next;
     watch();
     emitPreviewChange();
@@ -186,6 +190,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
     if (!forced.base) {
       return undefined;
     }
+
     // Children don't survive resolveState, so the live ones are carried over for components reading them.
     const children = liveChildren(live);
 
@@ -329,6 +334,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       if (property === observable) {
         return observe;
       }
+
       // SAFETY: The trap forwards every key a consumer reads. A key the actor's type doesn't declare, such as a private
       // field of XState's Actor, reads what the actor holds. The trap passes it on, or binds it when it is a function.
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
@@ -338,6 +344,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       if (!isActorMethod(value) || property === 'constructor') {
         return value;
       }
+
       bound ??= new Map();
       let entry = bound.get(property);
 
@@ -349,6 +356,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       return entry.bound;
     },
   });
+
   proxies.add(proxy);
 
   // When an actor stops before it starts, or fails, XState sends nothing that the adapter can observe.
@@ -391,12 +399,14 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
         if (isFallbackId(machine, identity.machineId)) {
           warnFallbackId(identity.machineId);
         }
+
         connections++;
         setKey(registrationKey);
 
         if (!stopWatching) {
           watch();
         }
+
         const unregister = registry.register(handle);
         record(actor.getSnapshot());
         let connected = true;
@@ -406,6 +416,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
           if (!connected) {
             return;
           }
+
           connected = false;
           endListeners?.delete(disconnect);
           stopInspecting();
@@ -471,6 +482,7 @@ function sameChildren(a: ChildActors, b: ChildActors): boolean {
   if (a === b) {
     return true;
   }
+
   const keysA = Object.keys(a);
 
   if (keysA.length !== Object.keys(b).length) {

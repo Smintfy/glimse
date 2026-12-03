@@ -35,6 +35,7 @@ function finishJob(subscriber: Observer<JobSnapshot>, subscribe: 'before' | 'aft
   if (subscribe === 'before') {
     job.subscribe(subscriber);
   }
+
   job.send({ type: 'FINISH' });
 
   if (subscribe === 'after') {
@@ -147,12 +148,14 @@ async function navigateAway(when: 'while mounted' | 'after unmount'): Promise<We
   if (when === 'while mounted') {
     awaitSaved(actorRef);
   }
+
   unmount();
   await flush();
 
   if (when === 'after unmount') {
     awaitSaved(actorRef);
   }
+
   const system = new WeakRef(actorRef.system);
   await flush();
 

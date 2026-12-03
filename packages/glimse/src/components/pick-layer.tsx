@@ -70,6 +70,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       if (host.shadow.querySelector('[data-part="full-text"]')) {
         return;
       }
+
       // Before the overlay's own Esc, which releases the previews.
       event.preventDefault();
       onEnd('escape');
@@ -89,6 +90,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       if (!hit) {
         return;
       }
+
       event.preventDefault();
       onPick(hit.entry, hit.nodes);
 
@@ -126,6 +128,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
     if (!framed) {
       return;
     }
+
     const follow = (): void => setHit((current) => current && { ...current, frame: frameOf(current.nodes(), layerRef.current) });
     window.addEventListener('scroll', follow, { capture: true, passive: true });
     window.addEventListener('resize', follow);
@@ -144,6 +147,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       if (host.host.contains(element)) {
         continue;
       }
+
       const found = findOwner(element, find);
 
       if (found) {
@@ -205,11 +209,13 @@ function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string
     if (overlayHost.contains(element)) {
       continue;
     }
+
     const found = findOwner(element, find);
 
     if (!found || seen.has(found.owner.key)) {
       continue;
     }
+
     seen.add(found.owner.key);
 
     if (boxOf(found.nodes())) {
@@ -226,6 +232,7 @@ function frameOf(nodes: ReadonlyArray<Element>, layer: HTMLElement | null): Fram
   if (!box || !layer) {
     return undefined;
   }
+
   const area = layer.getBoundingClientRect();
   const scale = scaleOf(layer);
   const gap = FRAME_GAP * scale;
@@ -237,6 +244,7 @@ function frameOf(nodes: ReadonlyArray<Element>, layer: HTMLElement | null): Fram
   if (width <= 0 || height <= 0) {
     return undefined;
   }
+
   const room = area.height / scale - top - height;
   const side = top >= NAME_SPACE ? 'above' : room >= NAME_SPACE ? 'below' : 'inside';
 

@@ -141,6 +141,7 @@ async function toList(): Promise<void> {
 	if (shownPage() === "none" || shownPage() === "settings") {
 	  await pressTool("Machines");
 	}
+
 	const back = backButton();
 
 	if (back) {
@@ -169,6 +170,7 @@ export async function show(machineId: string, nth = 1): Promise<void> {
 		if (!row) {
 		  throw new Error(`The machine list has no ${machineId}.`);
 		}
+
 		await click(row);
 	}
 
@@ -191,6 +193,7 @@ export async function show(machineId: string, nth = 1): Promise<void> {
 	if (!option) {
 	  throw new Error(`${machineId} has no instance ${nth}.`);
 	}
+
 	await choose(instances, option.value);
 }
 
@@ -203,6 +206,7 @@ export async function toggleState(key: string): Promise<void> {
 	if (!row) {
 	  throw new Error(`The tree has no state ${key} with states in it.`);
 	}
+
 	await click(row);
 }
 
@@ -223,6 +227,7 @@ export async function selectTab(name: TabName): Promise<void> {
 	if (!tab) {
 	  throw new Error(`The panel has no ${name} tab.`);
 	}
+
 	await click(tab);
 }
 
@@ -300,6 +305,7 @@ export function sources(): Record<Source, string> {
 		if (source === selected) {
 		  return "selected";
 		}
+
 		const option = [...(select?.options ?? [])].find((found) => found.value === source);
 
 		return option && !option.disabled ? "enabled" : "disabled";
@@ -344,6 +350,7 @@ export async function releaseAll(): Promise<void> {
 	if (!found) {
 	  throw new Error("The machine list has no Release all button.");
 	}
+
 	await click(found);
 }
 
@@ -400,6 +407,7 @@ export async function copy(
 	if (!found) {
 	  throw new Error(`The panel has no ${name} button.`);
 	}
+
 	const copied: Array<string> = [];
 
 	const read = (records: Array<MutationRecord>) => {
@@ -485,6 +493,7 @@ export async function machines(): Promise<Array<string>> {
 		if (tag) {
 		  parts.push(tag);
 		}
+
 		const count = row.querySelector('[data-part="times"]')?.textContent;
 
 		if (count) {

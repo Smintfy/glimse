@@ -71,6 +71,7 @@ export function createInstance<State extends object, Event extends MachineEvent,
       if (Object.is(state, committed)) {
         return;
       }
+
       committed = state;
 
       for (const listener of Array.from(listeners)) {
@@ -94,6 +95,7 @@ export function previewState<State extends object, Event extends MachineEvent, K
   if (override === undefined) {
     return undefined;
   }
+
   const name = override.requested[0];
   const context = override.context;
 
@@ -177,6 +179,7 @@ export function useDevMachineReducer<
     if (key === undefined) {
       return;
     }
+
     const name = real[machine.discriminant];
 
     if (isDeclared(machine, name)) {
@@ -201,11 +204,13 @@ export function useDevMachineReducer<
     if (key === undefined) {
       return;
     }
+
     const current = registry.getOverride(key);
 
     if (current === undefined || previewState(machine, current) !== undefined) {
       return;
     }
+
     warnOnce(current, endedPreview(machine, current));
     registry.release(key);
   }, [registry, key, machine, override]);

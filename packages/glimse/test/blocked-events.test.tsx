@@ -68,6 +68,7 @@ async function clear(): Promise<void> {
   if (button) {
     fireEvent.click(button);
   }
+
   await flush();
 }
 
@@ -88,6 +89,7 @@ async function mount(app: ReactNode): Promise<void> {
   if (first === undefined) {
     throw new Error('The app registers no machine.');
   }
+
   await show(first);
   await clear();
 }
@@ -108,6 +110,7 @@ async function pressTimed(name: string): Promise<Array<string>> {
   fireEvent.click(screen.getByRole('button', { name }));
   const after = Date.now();
   await flush();
+
   return Array.from({ length: after - before + 1 }, (_, offset) => {
     const date = new Date(before + offset);
 

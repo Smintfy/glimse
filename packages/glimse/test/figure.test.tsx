@@ -57,6 +57,7 @@ function shown(root: ShadowRoot) {
   if (!panel) {
     throw new Error('The panel is closed.');
   }
+
   return {
     page: panel.dataset.page,
     title: textOf(panel.querySelector('h2')),
@@ -199,6 +200,7 @@ describe('next to the machines of the page', () => {
     if (!row) {
       throw new Error('The figure has no row for its machine.');
     }
+
     fireEvent.click(row);
     await flush();
     window.dispatchEvent(new Event('pagehide'));
@@ -283,6 +285,7 @@ async function click(element: Element | null | undefined): Promise<void> {
   if (!element) {
     throw new Error('The overlay has no such control.');
   }
+
   fireEvent.click(element);
   await flush();
 }

@@ -440,6 +440,7 @@ describe('with more than 50 configurations', () => {
     for (let index = 0; index < nexts; index++) {
       clickInSameTask('Next');
     }
+
     await flush();
     await show(machine.id);
     const marked = marks();
@@ -687,6 +688,7 @@ describe('at the storage limits', () => {
     for (let index = 0; index < 5; index++) {
       clickInSameTask('Next', 'second');
     }
+
     hidePage();
     const shared = { first: storedLeaves(first.id), second: storedLeaves(second.id) };
 
@@ -696,6 +698,7 @@ describe('at the storage limits', () => {
     for (let index = 0; index < 5; index++) {
       await press('Next', 'first');
     }
+
     await press('First', 'second');
     hidePage();
     expect({
@@ -721,6 +724,7 @@ describe('at the storage limits', () => {
     for (let index = 0; index < 5; index++) {
       clickInSameTask('Next', 'first');
     }
+
     hidePage();
     const stored = storedLeaves(first.id);
     sessionStorage.clear();
@@ -728,6 +732,7 @@ describe('at the storage limits', () => {
     for (let index = 0; index < 5; index++) {
       clickInSameTask('Next', 'second');
     }
+
     hidePage();
     expect({
       stored,
@@ -841,6 +846,7 @@ describe('at the storage limits', () => {
     for (let index = 0; index < 7; index++) {
       clickInSameTask('Next');
     }
+
     hidePage();
     const full = storedLeaves(machine.id);
 

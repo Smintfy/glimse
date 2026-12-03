@@ -47,11 +47,13 @@ export function createFixtureStore(): FixtureStore {
           if (!isFixtureSetInput(value, index)) {
             return;
           }
+
           const added = fixturesOf(value);
 
           if (added.length === 0) {
             return;
           }
+
           const contexts = new Map([...(byMachine.get(value.machineId)?.contexts ?? []), ...added]);
           byMachine.set(value.machineId, { contexts, leaves: new Set(contexts.keys()) });
           changed = true;
@@ -66,6 +68,7 @@ export function createFixtureStore(): FixtureStore {
       if (!contexts) {
         return undefined;
       }
+
       const leaf = requested.find((id) => contexts.has(id)) ?? filled.find((id) => contexts.has(id));
 
       return leaf === undefined ? undefined : { context: contexts.get(leaf) };

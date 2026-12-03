@@ -97,6 +97,7 @@ function ensureConnection<T extends object>(
   if (slot.current?.key === key) {
     return;
   }
+
   slot.current?.disconnect();
   slot.current = key === undefined ? undefined : { key, disconnect: connect(key) };
 }
@@ -122,6 +123,7 @@ function useConnection<T extends object>(
       if (slot.current === undefined || slot.current.key !== key) {
         return;
       }
+
       slot.current.disconnect();
       slot.current = undefined;
     };
@@ -170,6 +172,7 @@ function useProxiedActorRef(
     if (!observer) {
       return undefined;
     }
+
     // Each view has its own subscription, so a render that React throws away can't move the committed one.
     const subscription: ObserverSubscription = {};
 
@@ -195,6 +198,7 @@ function useProxiedActorRef(
     if (!observed) {
       return;
     }
+
     const actor = committed.actor;
     // oxlint-disable-next-line react/immutability -- The subscription belongs to the hook. Its effect points it at the actor that the last commit used.
     observed.subscription.actor = actor;
@@ -238,6 +242,7 @@ function useProxiedActorRef(
     if (!listening) {
       view?.settle();
     }
+
     // @xstate/react starts the actor in a passive effect, after this layout effect.
     // So the registry records the first rendered snapshot and every snapshot that start() goes through.
     ensureConnection(hook.registration, registration, connectRegistration);

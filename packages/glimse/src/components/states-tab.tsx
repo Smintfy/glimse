@@ -162,11 +162,13 @@ function useReveal(scrollerRef: RefObject<HTMLDivElement | null>, instanceKey: s
     if (!scroller || !target) {
       return;
     }
+
     const least = topIn(scroller, target) + target.offsetHeight + ROW_INSET - scroller.clientHeight;
 
     if (least <= 0) {
       return;
     }
+
     // The area starts at the edge of a row, so that it does not open on a row that is cut.
     const rows = [...scroller.querySelectorAll<HTMLElement>('[data-part="node"], [data-leaf]')];
     const first = rows.find((row) => topIn(scroller, row) >= least);

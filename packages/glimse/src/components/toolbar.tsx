@@ -30,6 +30,7 @@ function toolCenter(id: ToolId, end: Layout['end']): number {
   if (id === 'corner') {
     return CORNER_CENTER;
   }
+
   const index = TOOLS_IN_ORDER.indexOf(id);
 
   return FIRST_TOOL_CENTER + (end === 'left' ? index : TOOLS_IN_ORDER.length - 1 - index) * TOOL_PITCH;
@@ -72,6 +73,7 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
     if (!open && tools.matches(':focus-within')) {
       cornerRef.current?.focus();
     }
+
     tools.toggleAttribute('inert', !open);
   }, [open]);
 

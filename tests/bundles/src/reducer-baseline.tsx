@@ -25,6 +25,7 @@ export function ReducerDemo() {
     if (state.status !== 'on') {
       return undefined;
     }
+
     const timer = setTimeout(() => dispatch({ type: 'TOGGLE' }), 1000);
 
     return () => clearTimeout(timer);

@@ -116,6 +116,7 @@ async function clickButton(text: string) {
   if (!found) {
     throw new Error(`The panel has no ${text} button.`);
   }
+
   fireEvent.click(found);
   await flush();
 }

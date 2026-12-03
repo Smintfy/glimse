@@ -131,6 +131,7 @@ function targetAt(point: Point): Element {
   if (bar().hasPointerCapture(POINTER_ID)) {
     return bar();
   }
+
   const { x, y } = barAt();
   const { width, height } = size();
   // The corner button is at the bottom of a vertical toolbar, at the left end in a left corner, and at the right end in the others.
@@ -190,11 +191,13 @@ export async function drag(steps: ReadonlyArray<PointerStep>): Promise<{ box: Po
   if (!first || !last) {
     throw new Error('A drag needs a press and a release.');
   }
+
   press(first);
 
   for (const step of rest.slice(0, -1)) {
     move(step);
   }
+
   const before = { box: barAt(), captured: bar().hasPointerCapture(POINTER_ID) };
   await release(last);
 

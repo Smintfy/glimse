@@ -127,6 +127,7 @@ async function runLoop(host: PlayerHost): Promise<void> {
       if (signal.aborted) {
         throw error;
       }
+
       throw new StepError(`setup, step ${index + 1} (${describeStep(step)}): ${String(error)}`);
     }
   }
@@ -150,6 +151,7 @@ async function runLoop(host: PlayerHost): Promise<void> {
           if (!inside(frame.getBoundingClientRect(), box)) {
             throw new MissingTargetError('The target is outside the frame');
           }
+
           await gate.wait(() => {
             const element = pointer.find(target);
 
@@ -164,6 +166,7 @@ async function runLoop(host: PlayerHost): Promise<void> {
         if (signal.aborted) {
           throw error;
         }
+
         throw new StepError(`beat ${beatIndex + 1}, step ${stepIndex + 1} (${describeStep(step)}): ${String(error)}`);
       }
     }
@@ -194,6 +197,7 @@ export async function play(host: PlayerHost): Promise<void> {
       if (!(error instanceof StepError || error instanceof MissingTargetError)) {
         throw error;
       }
+
       const message = `[panel-demo] ${host.id}: ${error.message}`;
       // oxlint-disable-next-line no-console -- A failed step also logs its message, so a browser check of the docs sees it in the console.
       console.error(message);

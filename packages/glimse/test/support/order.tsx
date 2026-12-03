@@ -75,6 +75,7 @@ export function createOrderMachine(
   if (without === undefined) {
     return machine({ id, discriminant: 'status', states });
   }
+
   const { [without]: _removed, ...kept } = states;
 
   // SAFETY: An edit removes the state from the union and from the definition, and the types then agree again.
@@ -126,5 +127,6 @@ export async function answer(bank: Bank, answer: 'resolve' | 'reject', nth = 1):
   if (charge === undefined) {
     throw new Error(`The effect of loading started no charge ${nth}.`);
   }
+
   await act(async () => charge[answer]());
 }

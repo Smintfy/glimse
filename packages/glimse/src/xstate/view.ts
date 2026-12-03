@@ -176,6 +176,7 @@ export function createView(
     if (memory.owed.some((owed) => !owed.ending)) {
       memory.owed = memory.owed.filter((owed) => owed.ending);
     }
+
     isolate(() => target.next?.(snapshot));
   };
 
@@ -194,6 +195,7 @@ export function createView(
     if (state === 'closed') {
       return;
     }
+
     state = 'closed';
     onClose();
   };
@@ -256,6 +258,7 @@ export function createView(
     if (live !== currentMemory().last && releaseShows(live.status, true)) {
       deliver(live);
     }
+
     const { heard } = memory;
 
     if (state !== 'closed' && heard.kind === 'held') {
@@ -267,6 +270,7 @@ export function createView(
     if (state === 'closed' || hearsOnlyXState()) {
       return;
     }
+
     const { last, heard } = currentMemory();
     const shown = isHidden ? source.getSnapshot() : source.getLiveSnapshot();
     const status = source.getLiveSnapshot().status;
@@ -288,6 +292,7 @@ export function createView(
       if (wakes && shown !== last) {
         deliver(shown);
       }
+
       memory.heard = { kind: 'told' };
 
       if (status === 'stopped') {
@@ -309,6 +314,7 @@ export function createView(
       if (index < 0 || hides(getSource())) {
         continue;
       }
+
       memory.owed.splice(index, 1);
       const { source, last, ending } = owed;
 
@@ -316,6 +322,7 @@ export function createView(
       if (!ending && !attachment?.replaced()) {
         continue;
       }
+
       const live = source.getLiveSnapshot();
 
       if (live !== last && releaseShows(live.status, !!ending)) {
@@ -343,6 +350,7 @@ export function createView(
     if (getSource()) {
       return;
     }
+
     // What the target is owed about replaced actors comes first, as on a release.
     settleOwed();
 
@@ -355,6 +363,7 @@ export function createView(
     if (getSource()) {
       return;
     }
+
     settleOwed();
     const { source, heard } = currentMemory();
 
@@ -404,6 +413,7 @@ export function createView(
     if (state === 'closed') {
       return;
     }
+
     const replaced = attachment?.replaced();
 
     if (replaced) {

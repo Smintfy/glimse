@@ -32,6 +32,7 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
     if (!expanded && pre) {
       ref.current?.style.setProperty('--code-height', `${fullHeight(pre)}px`);
     }
+
     setExpanded(!expanded);
   }
 

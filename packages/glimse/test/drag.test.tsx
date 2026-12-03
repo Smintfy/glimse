@@ -315,11 +315,13 @@ test('a drag moves the open toolbar too: the panel goes away during the drag, an
   if (!last) {
     throw new Error('A drag needs a press and a release.');
   }
+
   press(first);
 
   for (const step of rest.slice(0, -1)) {
     move(step);
   }
+
   await flush();
   const during = { box: rounded(barAt()), page: toolbar().page };
   await release(last);

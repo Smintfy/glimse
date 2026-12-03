@@ -136,6 +136,7 @@ function isJsonContainer(value: unknown): value is object {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
+
   const prototype: unknown = Object.getPrototypeOf(value);
 
   return Array.isArray(value) || prototype === Object.prototype || prototype === null;
@@ -203,6 +204,7 @@ function readStored(storage: Storage, key: string): Array<RecordedEntry> | undef
     if (raw === null) {
       return undefined;
     }
+
     payload = JSON.parse(raw);
   } catch {
     return undefined;
@@ -211,12 +213,14 @@ function readStored(storage: Storage, key: string): Array<RecordedEntry> | undef
   if (!isStoredPayload(payload)) {
     return undefined;
   }
+
   const entries: Array<RecordedEntry> = [];
 
   for (const item of payload.entries) {
     if (!isStoredEntry(item)) {
       return undefined;
     }
+
     entries.push({ leaves: [...item.leaves].sort(), context: item.context, at: item.at });
   }
 
@@ -234,6 +238,7 @@ function otherRecordingsSize(storage: Storage, ownKey: string): number {
       if (key === null || key === ownKey || !key.startsWith(STORAGE_PREFIX)) {
         continue;
       }
+
       size += key.length + (storage.getItem(key)?.length ?? 0);
     }
   } catch {
@@ -328,6 +333,7 @@ export function createRecordingStore(
     if (previous && previous !== machine.newest) {
       machine.entries.delete(key);
     }
+
     machine.entries.set(key, entry);
     machine.newest = entry;
 
@@ -339,6 +345,7 @@ export function createRecordingStore(
           if (machine.entries.size <= MAX_CONFIGURATIONS) {
             break;
           }
+
           machine.entries.delete(oldestKey);
           changed = removeLeaves(machine, oldest.leaves) || changed;
         }
@@ -366,6 +373,7 @@ export function createRecordingStore(
     if (!machine) {
       return undefined;
     }
+
     const sorted = [...normalized].sort();
     const exact = machine.entries.get(sorted.join('|'));
 
@@ -379,6 +387,7 @@ export function createRecordingStore(
       if (!machine.leafCounts.has(leaf)) {
         continue;
       }
+
       newestFirst ??= [...machine.entries.values()].reverse();
       const match = newestFirst.find((entry) => entry.leaves.includes(leaf));
 
@@ -396,6 +405,7 @@ export function createRecordingStore(
     if (!machine || machine.leafCounts.size === 0) {
       return EMPTY_LEAVES;
     }
+
     machine.leaves ??= new Set(machine.leafCounts.keys());
 
     return machine.leaves;
@@ -407,11 +417,13 @@ export function createRecordingStore(
     if (machine.hydrated) {
       return;
     }
+
     machine.hydrated = true;
 
     if (!storage) {
       return;
     }
+
     const stored = readStored(storage, STORAGE_PREFIX + machineId);
 
     if (!stored) {
@@ -426,6 +438,7 @@ export function createRecordingStore(
       if (machine.entries.has(key)) {
         continue;
       }
+
       restored.delete(key);
       restored.set(key, entry);
     }
@@ -448,6 +461,7 @@ export function createRecordingStore(
     for (const [key, entry] of machine.entries) {
       entries.set(key, entry);
     }
+
     machine.entries = entries;
 
     if (changed) {
@@ -485,6 +499,7 @@ export function createRecordingStore(
       if (length > budget) {
         break;
       }
+
       count++;
     }
 
@@ -538,6 +553,7 @@ export function createRecordingStore(
       if (!machine.dirty) {
         continue;
       }
+
       machine.dirty = false;
       // A write replaces what's stored, so recordings from an earlier page load are merged in first.
       hydrate(machineId);

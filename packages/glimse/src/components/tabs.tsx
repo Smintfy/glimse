@@ -38,6 +38,7 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
     if (!list || !on || !selected) {
       return;
     }
+
     const right = list.clientWidth - selected.offsetLeft - selected.offsetWidth;
     const bottom = list.clientHeight - selected.offsetTop - selected.offsetHeight;
     // The fill slides only from one tab to the next. Its first place, and a new place for the same tab, have no transition.
@@ -68,6 +69,7 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
     if (!list || !Observer) {
       return;
     }
+
     const widths = new Map<Element, number>();
 
     const observer = new Observer((entries) => {
@@ -95,6 +97,7 @@ export function Tabs({ tab, baseId, events, onSelect }: TabsProps) {
     if (step === 0 || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
+
     event.preventDefault();
     const index = TABS.findIndex((other) => other.tab === tab);
     const next = TABS[(index + step + TABS.length) % TABS.length].tab;

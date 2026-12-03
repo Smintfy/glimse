@@ -26,6 +26,7 @@ function jsFiles(dir) {
   if (!existsSync(dir)) {
     return [];
   }
+
   const files = [];
 
   for (const entry of readdirSync(dir, { recursive: true })) {
@@ -76,6 +77,7 @@ export function check(name, output, dir, extra = '') {
   if (!existsSync(dir)) {
     throw new Error(`${name}: no ${output} output in ${dir}.`);
   }
+
   const hits = scan(dir);
   const runtime = output === 'server' && hits.length === 0 && importsAtRuntime(dir);
   rows.push({ name, output, hits, note: runtime ? 'imports glimse at runtime' : extra });

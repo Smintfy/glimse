@@ -79,6 +79,7 @@ export function createClock() {
         if (!paused) {
           sleeper.timer = setTimeout(sleeper.fire, ms);
         }
+
         signal.addEventListener('abort', abort, { once: true });
       });
     },

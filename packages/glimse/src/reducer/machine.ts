@@ -149,6 +149,7 @@ export function effectOf<State extends object, Event extends MachineEvent, Key e
   if (!isDeclared(definition, name)) {
     return undefined;
   }
+
   const effect = definition.states[name].effect;
 
   return isEffect<State, Event, Input>(effect) ? effect : undefined;
@@ -164,12 +165,14 @@ function compile<State extends object, Event extends MachineEvent, Key extends k
     if (!isDeclared(definition, name) || !isEventObject(event)) {
       return state;
     }
+
     const on = definition.states[name].on;
 
     // An inherited property, such as `constructor`, is no handler.
     if (!isHandlers<State, Event>(on) || !Object.prototype.hasOwnProperty.call(on, event.type)) {
       return state;
     }
+
     const transition = on[event.type];
 
     return transition === undefined ? state : transition(state, event);

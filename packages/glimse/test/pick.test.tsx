@@ -124,6 +124,7 @@ function pointAt(target: Element): HTMLElement {
   for (let element: Element | null = target; element; element = element.parentElement) {
     stack.push(element);
   }
+
   document.elementsFromPoint = () => stack;
   onTestFinished(() => {
     Reflect.deleteProperty(document, 'elementsFromPoint');
@@ -133,6 +134,7 @@ function pointAt(target: Element): HTMLElement {
   if (!found) {
     throw new Error('The Pick tool is off.');
   }
+
   place(found, VIEWPORT);
 
   return found;
@@ -158,6 +160,7 @@ function frame() {
   if (!found) {
     return 'none';
   }
+
   const { left, top, width, height } = found.style;
 
   return {
@@ -180,6 +183,7 @@ function widen(): void {
   if (!(root instanceof HTMLElement)) {
     throw new Error('The overlay has no root.');
   }
+
   Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => 1200 });
 }
 
@@ -211,6 +215,7 @@ async function pressWithFocus(selector: string): Promise<void> {
   if (!control) {
     throw new Error(`Nothing in the overlay matches ${selector}.`);
   }
+
   control.focus();
   fireEvent.click(control);
   await flush();
@@ -223,6 +228,7 @@ async function escape(): Promise<void> {
   if (!tool) {
     throw new Error('The toolbar has no Pick tool.');
   }
+
   fireEvent.keyDown(tool, { key: 'Escape' });
   await flush();
 }
@@ -628,6 +634,7 @@ describe('with the keyboard', () => {
     if (!found || !tool) {
       throw new Error('The Pick tool is off.');
     }
+
     place(found, VIEWPORT);
     const status = () => found.querySelector('[role="status"]')?.textContent;
     const steps = [{ key: 'start', frame: frame(), status: status() }];
@@ -679,6 +686,7 @@ describe('with the keyboard', () => {
     if (!found || !tool) {
       throw new Error('The Pick tool is off.');
     }
+
     place(found, VIEWPORT);
     fireEvent.keyDown(screen.getByLabelText('Search'), { key: 'ArrowDown' });
     await flush();
@@ -693,6 +701,7 @@ describe('with the keyboard', () => {
     if (!state) {
       throw new Error('The machine page shows no state.');
     }
+
     fireEvent.keyDown(state, { key: 'ArrowDown' });
     await flush();
 

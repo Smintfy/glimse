@@ -126,6 +126,7 @@ export function createPointer(scene: Scene) {
       if ((overflow !== 'auto' && overflow !== 'scroll') || node.scrollHeight <= node.clientHeight) {
         continue;
       }
+
       const area = node.getBoundingClientRect();
       // The overlay is drawn at a different scale than the stage, so the area gives its own.
       const ratio = area.height / node.offsetHeight || 1;
@@ -135,6 +136,7 @@ export function createPointer(scene: Scene) {
       if (delta === 0) {
         return false;
       }
+
       node.scrollBy({ top: delta / ratio, behavior: scene.motion() ? 'smooth' : 'instant' });
 
       return true;
@@ -150,6 +152,7 @@ export function createPointer(scene: Scene) {
     if (target.in === 'panel' && panel) {
       mirrorHoverStyles(panel);
     }
+
     const deadline = performance.now() + STABLE_TIMEOUT_MS;
     let previous: DOMRect | undefined;
 
@@ -161,6 +164,7 @@ export function createPointer(scene: Scene) {
         if (!reveal(element, box)) {
           return { element, box };
         }
+
         previous = undefined;
       } else {
         previous = box && box.width > 0 ? box : undefined;
@@ -169,6 +173,7 @@ export function createPointer(scene: Scene) {
       if (performance.now() > deadline) {
         throw new MissingTargetError(`No stable ${describeTarget(target)}`);
       }
+
       await nextFrame(signal);
     }
   }
@@ -245,6 +250,7 @@ export function createPointer(scene: Scene) {
     if (!hovered) {
       return;
     }
+
     const { element, root } = hovered;
     hovered = undefined;
     setOnPath(element, root, HOVER_ATTRIBUTE, false);
@@ -264,6 +270,7 @@ export function createPointer(scene: Scene) {
     if (target.in === 'panel') {
       leaveLayer();
     }
+
     const spot = landing(box, random);
     await travel(toStage(spot.x, spot.y), Math.min(box.width, box.height) / scale(), random);
     hover(element, here());
@@ -357,12 +364,14 @@ export function createPointer(scene: Scene) {
     if (!isSelect(element)) {
       throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
     }
+
     const { option } = step;
     const value = 'value' in option ? option.value : element.options[option.index]?.value;
 
     if (value === undefined) {
       throw new MissingTargetError(`${describeTarget(step.on)} has no such option`);
     }
+
     // A native menu cannot open from a script, so the press sets the value at once.
     await press(element, () => {
       element.value = value;

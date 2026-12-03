@@ -20,6 +20,7 @@ export function watchConsole(): ConsoleOutput {
       if (!Array.isArray(message)) {
         throw new TypeError(`${channel} published no list of arguments.`);
       }
+
       const args: Array<unknown> = message;
       output[level].push(format(...args));
     };

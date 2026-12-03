@@ -62,6 +62,7 @@ function childrenMarkdown(element: JsxElement, source: string): string {
   if (first?.offset === undefined || end === undefined) {
     return '';
   }
+
   // The slice starts at the first child. The lines after it keep the indentation of the JSX, which Markdown reads as code.
   const indentation = new RegExp(`^ {0,${first.column - 1}}`, 'gm');
 
@@ -84,6 +85,7 @@ function propsTable(element: JsxElement, source: string): string {
     if (child.type !== 'mdxJsxFlowElement' || child.name !== 'Prop') {
       return [];
     }
+
     const name = stringAttribute(child, 'name');
     const type = optionalStringAttribute(child, 'detailedType') ?? stringAttribute(child, 'type');
     const value = optionalStringAttribute(child, 'default');
@@ -118,6 +120,7 @@ function adapterTabMarkdown(element: JsxElement, source: string): Map<string, st
     if (child.type !== 'mdxJsxFlowElement' || child.name !== 'AdapterTab') {
       continue;
     }
+
     const id = stringAttribute(child, 'adapter');
 
     if (!adapters.some((adapter) => adapter.id === id)) {

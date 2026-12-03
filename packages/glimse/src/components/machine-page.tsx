@@ -49,6 +49,7 @@ export function MachinePage(props: MachinePageProps) {
   if (collapse.key !== key) {
     setCollapse({ key, groups: NONE_COLLAPSED });
   }
+
   const collapsed = collapse.groups;
   const rows = useMemo(() => shownRows(nodes, collapsed), [nodes, collapsed]);
   const leaves = useMemo(() => rows.filter((row) => !row.group).map((row) => row.id), [rows]);
@@ -79,6 +80,7 @@ export function MachinePage(props: MachinePageProps) {
     if (copyStatus === undefined) {
       return;
     }
+
     const timer = setTimeout(() => setCopyStatus(undefined), 2000);
 
     return () => clearTimeout(timer);
@@ -94,6 +96,7 @@ export function MachinePage(props: MachinePageProps) {
     if (override?.requested.includes(leaf) !== true && !canPreviewLeaf(handle, data, leaf)) {
       return;
     }
+
     const toggle = toggleLeaf(override?.requested, leaf);
 
     if (toggle.action === 'release') {
@@ -114,6 +117,7 @@ export function MachinePage(props: MachinePageProps) {
     if (!next.delete(id)) {
       next.add(id);
     }
+
     setCollapse({ key, groups: next });
   }
 
@@ -142,6 +146,7 @@ export function MachinePage(props: MachinePageProps) {
     if (rows.length === 0) {
       return;
     }
+
     focusRow(rows[moveIndex(rows.findIndex((row) => row.id === cursor), rows.length, move)].id);
   }
 
@@ -189,11 +194,13 @@ export function MachinePage(props: MachinePageProps) {
     if (event.defaultPrevented) {
       return;
     }
+
     const { target } = event;
 
     if (!isElement(target) || isTyping(target)) {
       return;
     }
+
     // Form controls and buttons keep their own keys: arrows change a select or radio, Enter clicks a button.
     const control = target.closest('select, input, textarea');
     const move = moveOf(event);
@@ -203,6 +210,7 @@ export function MachinePage(props: MachinePageProps) {
       if (control || tab !== 'states') {
         return;
       }
+
       event.preventDefault();
       moveCursor(move);
 
@@ -219,6 +227,7 @@ export function MachinePage(props: MachinePageProps) {
         if (control || tab !== 'states' || !target.closest('[role="tree"]') || !cursorRow) {
           return;
         }
+
         event.preventDefault();
         stepInto(cursorRow, event.key === 'ArrowRight');
 
@@ -231,6 +240,7 @@ export function MachinePage(props: MachinePageProps) {
         if (!cursorRow) {
           return;
         }
+
         event.preventDefault();
 
         if (cursorRow.group) {
@@ -245,6 +255,7 @@ export function MachinePage(props: MachinePageProps) {
         if (control) {
           return;
         }
+
         event.preventDefault();
         props.onCycleMachine(event.key === ']' ? 1 : -1);
 

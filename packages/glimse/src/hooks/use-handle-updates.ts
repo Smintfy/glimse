@@ -12,6 +12,7 @@ export function useHandleUpdates(handle: MachineHandle | undefined): void {
     if (!handle) {
       return;
     }
+
     let unsubscribe: (() => void) | undefined;
 
     try {

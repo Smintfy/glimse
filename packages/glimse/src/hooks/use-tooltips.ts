@@ -37,6 +37,7 @@ export function useTooltips() {
       if (event.key !== 'Escape' || event.defaultPrevented || visible.current === undefined) {
         return;
       }
+
       event.preventDefault();
       hide.current();
     };
@@ -56,6 +57,7 @@ export function useTooltips() {
     if (target === visible.current) {
       return;
     }
+
     visible.current = target;
     setState({ shown: target, instant });
   }
@@ -67,6 +69,7 @@ export function useTooltips() {
       if (target === hovered.current || event.pointerType === 'touch') {
         return;
       }
+
       hovered.current = target;
       clearTimeout(timer.current);
       const warm = visible.current !== undefined || performance.now() < warmUntil.current;

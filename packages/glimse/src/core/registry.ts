@@ -52,6 +52,7 @@ export function leavesOf(nodes: ReadonlyArray<StateNodeInfo>, into: Array<string
     if (node.type === 'atomic' || node.type === 'final') {
       into.push(node.id);
     }
+
     leavesOf(node.children ?? [], into);
   }
 
@@ -109,6 +110,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (flushScheduled) {
       return;
     }
+
     flushScheduled = true;
     queueMicrotask(flush);
   }
@@ -120,11 +122,13 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (listeners.size === 0) {
       return;
     }
+
     const current = getSnapshot();
 
     if (current === notified) {
       return;
     }
+
     notified = current;
 
     for (const listener of Array.from(listeners)) {
@@ -138,6 +142,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (removing.size === 0) {
       return;
     }
+
     const keys = [...removing];
     removing.clear();
 
@@ -151,6 +156,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (!dirty.machines && !dirty.overrides && !dirty.log && !dirty.data) {
       return snapshot;
     }
+
     const previous = snapshot;
     const machines = dirty.machines ? registeredHandles(previous.machines) : previous.machines;
     const overridesRecord = dirty.overrides ? freeze(toRecord(overrides)) : previous.overrides;
@@ -179,6 +185,7 @@ export function createRegistry(options: RegistryOptions): Registry {
         handles.push(handle);
       }
     }
+
     const same = handles.length === previous.length && handles.every((handle, index) => handle === previous[index]);
 
     return same ? previous : freeze(handles);
@@ -198,6 +205,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (machineId in data) {
         continue;
       }
+
       const recorded = recording.recordedLeaves(machineId);
       const fixture = fixtures.fixtureLeaves(handle.definitionId);
       const before = previous[machineId];
@@ -266,6 +274,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (registrations.get(key) !== current || removing.has(key)) {
         return;
       }
+
       removing.add(key);
       markDirty('machines');
       markDirty('data');
@@ -313,12 +322,14 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (completed.filled.length === 0) {
       return;
     }
+
     const leaves = { requested: override.requested, filled: [...override.filled, ...completed.filled] };
     const updated = toOverride(key, leaves, { source: override.source, context: override.context });
 
     if (chosenSource.has(override)) {
       chosenSource.add(updated);
     }
+
     overrides.set(key, updated);
     markDirty('overrides');
     notifyOverride(key);
@@ -333,6 +344,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (listeners.size === 0) {
       notified = getSnapshot();
     }
+
     listeners.add(listener);
     let active = true;
 
@@ -341,6 +353,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (!active) {
         return;
       }
+
       active = false;
       listeners.delete(listener);
     };
@@ -539,6 +552,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (explicit !== undefined) {
       chosenSource.add(override);
     }
+
     overrides.set(instanceKey, override);
     markDirty('overrides');
     notifyOverride(instanceKey);
@@ -555,11 +569,13 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (overrides.get(key) !== override || chosenSource.has(override) || override.source === 'recorded') {
         continue;
       }
+
       const handle = registeredHandle(key);
 
       if (!handle) {
         continue;
       }
+
       let resolved = lookupStored(handle, 'fixture', override);
 
       if (!resolved && override.source === 'fixture') {
@@ -573,6 +589,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (!resolved || (resolved.source === override.source && Object.is(resolved.context, override.context))) {
         continue;
       }
+
       overrides.set(key, freeze({ ...override, ...resolved }));
       markDirty('overrides');
       notifyOverride(key);
@@ -583,6 +600,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (!fixtures.register(sets)) {
       return;
     }
+
     markDirty('data');
     applyFixtures();
   }
@@ -635,6 +653,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (!overrides.delete(instanceKey)) {
         return;
       }
+
       markDirty('overrides');
       notifyOverride(instanceKey);
 
@@ -646,6 +665,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     if (overrides.size === 0) {
       return;
     }
+
     const released = [...overrides.keys()];
     overrides.clear();
     markDirty('overrides');
@@ -670,6 +690,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (!active) {
         return;
       }
+
       active = false;
       const current = overrideListeners.get(instanceKey);
 
@@ -722,6 +743,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       if (eventLog.size === 0) {
         return;
       }
+
       eventLog.clear();
       markDirty('log');
     },

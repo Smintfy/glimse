@@ -81,6 +81,7 @@ export function Overlay(props: OverlayProps) {
   if (anchor !== undefined && !anchored) {
     setAnchor(undefined);
   }
+
   // Like the machine page, the shortcuts page stays when the panel closes, until the page of the app reloads.
   const [settingsKind, setSettingsKind] = useState<'settings' | 'shortcuts'>('settings');
   const settingsPage: PanelPage = { kind: settingsKind };
@@ -133,6 +134,7 @@ export function Overlay(props: OverlayProps) {
     if (entry.handle.machineId !== settings.machine) {
       update({ machine: entry.handle.machineId });
     }
+
     setInstanceKey(key);
   }
 
@@ -163,6 +165,7 @@ export function Overlay(props: OverlayProps) {
     if (machinesPage.kind !== 'machine' || groups.length < 2) {
       return;
     }
+
     const index = groups.indexOf(machinesPage.group);
     openMachine(groups[(index + step + groups.length) % groups.length].machineId);
   }
@@ -203,6 +206,7 @@ export function Overlay(props: OverlayProps) {
     if (!(anchored && anchor.key === entry.key)) {
       setAnchor(pick === 'beside' ? anchorOf(rootRef.current, entry.key, nodes) : undefined);
     }
+
     go('picked', 'pick', { machine: entry.handle.machineId });
     // A click on the pick layer takes focus from the panel, so each pick of a machine moves focus into its page, as when the panel shows.
     onPanel(true, 'pick');
@@ -225,6 +229,7 @@ export function Overlay(props: OverlayProps) {
       if (!matchesShortcut(shortcut.parsed, event) || isTyping(eventOrigin(event))) {
         return;
       }
+
       event.preventDefault();
       toggle.current();
     };
@@ -242,6 +247,7 @@ export function Overlay(props: OverlayProps) {
     if (isTyping(event.target)) {
       return;
     }
+
     event.preventDefault();
     releaseAll();
   }
@@ -426,6 +432,7 @@ function machinesPageOf(groups: ReadonlyArray<MachineGroup>, choice: MachineChoi
   if (!group) {
     return { kind: 'machines' };
   }
+
   const instance = group.instances.find((entry) => entry.key === choice.instanceKey) ?? group.instances[0];
 
   return { kind: 'machine', group, instance, tab: choice.tab };
@@ -542,6 +549,7 @@ function useShortcut(value: string | false | undefined) {
     if (source === false) {
       return undefined;
     }
+
     const parsed = isShortcutText(source) ? parseShortcut(source) : undefined;
 
     if (!parsed) {

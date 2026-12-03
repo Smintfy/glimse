@@ -22,6 +22,7 @@ export function anchorOf(root: HTMLElement | null, key: string, nodes: () => Rea
   if (!root || !box) {
     return undefined;
   }
+
   const panelWidth = Number.parseFloat(getComputedStyle(root).getPropertyValue('--panel-width')) || PANEL_WIDTH;
   const side = besideSide(boxIn(root, box), root.offsetWidth, panelWidth);
 
@@ -101,6 +102,7 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
     if (!element || !isHTMLElement(root)) {
       return;
     }
+
     let frame = 0;
     // The place that the style of this element has.
     let placed: Place | undefined;
@@ -111,6 +113,7 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
       if (!box) {
         return undefined;
       }
+
       const frameSize = { width: root.offsetWidth, height: root.offsetHeight };
       const panelSize = { width: element.offsetWidth, height: element.offsetHeight };
 

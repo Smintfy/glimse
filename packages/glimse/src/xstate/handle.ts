@@ -66,6 +66,7 @@ export function createHandle(
   if (parentKey !== undefined) {
     handle.parentKey = parentKey;
   }
+
   Object.freeze(handle);
 
   return {
@@ -118,6 +119,7 @@ export function inspect(
     if (ref === root) {
       return rootKey;
     }
+
     const handle = connected?.get(ref)?.child.handle;
 
     return handle && toInstanceKey(handle.machineId, handle.instanceId);
@@ -127,6 +129,7 @@ export function inspect(
     if (connected?.has(ref) || !isMachineActor(ref)) {
       return;
     }
+
     // The system reports all its actors, including the ancestors and siblings of an actor connect()ed below its root.
     // XState also leaves the children of a failed actor running.
     const parentKey = ref._parent && keyOf(ref._parent);
@@ -138,6 +141,7 @@ export function inspect(
     if (ref.getSnapshot().status !== 'active') {
       return;
     }
+
     let child = childHandles.get(ref);
 
     if (child?.handle.parentKey !== parentKey) {
@@ -146,6 +150,7 @@ export function inspect(
       if (isFallbackId(ref.logic, machineId)) {
         warnFallbackId(machineId);
       }
+
       const identity = { machineId, instanceId: ref.sessionId, label: childLabel(ref) };
       child = createHandle(ref, ref.logic, identity, parentKey, false, registry);
       childHandles.set(ref, child);
@@ -163,6 +168,7 @@ export function inspect(
     if (!connected || !entry) {
       return;
     }
+
     // A final configuration can still be unseen here.
     // For example, a grandchild that finishes can end its parent before the grandchild's own snapshot comes in.
     entry.child.record(ref.getSnapshot());
@@ -248,6 +254,7 @@ export function inspect(
     if (!active) {
       return;
     }
+
     active = false;
     subscription.unsubscribe();
 

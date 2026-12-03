@@ -54,6 +54,7 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
     if (effect === undefined) {
       return undefined;
     }
+
     let entered = true;
 
     const cleanup = effect(
@@ -108,12 +109,14 @@ export function useMachineReducer<
       if (Object.is(state, current.state)) {
         return current;
       }
+
       let known = results.get(current);
 
       if (!known) {
         // oxlint-disable-next-line react/immutability -- The step keeps its results in a cache that its memo owns, as the comment above it says.
         results.set(current, (known = new Map<Event, Entered<State>>()));
       }
+
       let result = known.get(event);
 
       if (!result) {

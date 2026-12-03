@@ -47,6 +47,7 @@ function describeChildren(node: AnyStateNode, leaves: Map<string, AnyStateNode>)
     if (child.type === 'history') {
       continue;
     }
+
     const id = nodeId(child);
 
     if (child.type === 'atomic' || child.type === 'final') {

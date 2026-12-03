@@ -131,6 +131,7 @@ async function mountUpload(kind: Kind) {
       if (report) {
         inWindow = () => replaced?.({ type: report });
       }
+
       machine = createUploadMachine({ id: machine.id, version: 'new', edit }, realSockets);
       await step('[replace]', async () => {
         view.rerender(page(<Upload machine={machine} />));
@@ -247,11 +248,13 @@ describe('the actor is replaced during a preview', () => {
     if (previewing) {
       await upload.preview('failed');
     }
+
     await upload.replace(undefined, 'FINISH');
 
     if (previewing) {
       await upload.release();
     }
+
     expect(upload.calls).toEqual(heard);
   });
 

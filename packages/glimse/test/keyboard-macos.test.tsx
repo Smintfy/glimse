@@ -38,6 +38,7 @@ async function settingsShortcuts(): Promise<Array<string>> {
   if (!row) {
     throw new Error('The settings page has no Keyboard shortcuts row.');
   }
+
   fireEvent.click(row);
   await flush();
 

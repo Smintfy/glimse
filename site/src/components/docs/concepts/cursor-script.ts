@@ -135,6 +135,7 @@ export function useActive(target: RefObject<HTMLElement | null>): boolean {
         } else if (!entry.isIntersecting) {
           near = false;
         }
+
         update();
       },
       { threshold: [0, 0.5] },

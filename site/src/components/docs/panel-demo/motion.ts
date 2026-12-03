@@ -104,6 +104,7 @@ export function plan(from: Point, to: Point, size: number, random: Random, optio
   if (distance < 1) {
     return { duration: 0, at: () => to };
   }
+
   const normal = { x: -dy / distance, y: dx / distance };
   const side = random() < 0.5 ? -1 : 1;
   const bend = side * between(random, 0.1, 0.2) * distance * Math.min(1, distance / 160);
@@ -122,6 +123,7 @@ export function plan(from: Point, to: Point, size: number, random: Random, optio
       if (time <= reach) {
         return bezier(from, p1, p2, end, progress(time / reach));
       }
+
       const back = progress((time - reach) / CORRECTION_MS);
 
       return { x: end.x + (to.x - end.x) * back, y: end.y + (to.y - end.y) * back };

@@ -754,6 +754,7 @@ describe('an actor read outside React', () => {
     for (const subscription of subscriptions) {
       subscription.unsubscribe();
     }
+
     await preview(machine.id, ['paying.declined']);
     expect({ before, during, after, counts, tags }).toEqual({
       before: { paying: 'pending' },
@@ -864,6 +865,7 @@ async function clearBlockedEvents() {
   if (clear) {
     fireEvent.click(clear);
   }
+
   await flush();
 }
 

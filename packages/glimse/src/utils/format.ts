@@ -146,6 +146,7 @@ export function toJson(value: unknown, space: number | string = 2): string {
         if (ancestors.includes(item)) {
           return '[Circular]';
         }
+
         ancestors.push(item);
 
         if (item instanceof Map) {
@@ -240,6 +241,7 @@ function constructorName(value: ContextObject): string | undefined {
     if (!isObject(prototype)) {
       return undefined;
     }
+
     const { constructor } = prototype;
     const name = isObject(constructor) || isFunction(constructor) ? constructor.name : undefined;
 

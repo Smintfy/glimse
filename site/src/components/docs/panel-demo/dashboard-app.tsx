@@ -265,6 +265,7 @@ function Invite() {
   if (status !== 'closed' && status !== face) {
     setFace(status);
   }
+
   const open = status !== 'closed' || undefined;
 
   return (

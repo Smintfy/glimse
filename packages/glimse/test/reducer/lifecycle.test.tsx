@@ -124,6 +124,7 @@ describe('debug.disabled', () => {
       if (!turnedOff) {
         return;
       }
+
       turnedOff = false;
       dispatch({ type: 'REJECT', message: 'sent in the layout effect' });
     };

@@ -32,6 +32,7 @@ function copiesOf(rule: CSSRule): Array<string> {
   if (!isStyleRule(rule) || !/:hover|:active/.test(rule.selectorText)) {
     return [];
   }
+
   const selector = rule.selectorText.replaceAll(':hover', `[${HOVER_ATTRIBUTE}]`).replaceAll(':active', `[${ACTIVE_ATTRIBUTE}]`);
 
   return [`${selector}{${rule.style.cssText}}`];
@@ -47,6 +48,7 @@ export function mirrorHoverStyles(root: ShadowRoot): void {
   if (!sheet || mirrored.has(sheet)) {
     return;
   }
+
   mirrored.add(sheet);
 
   for (let index = sheet.cssRules.length - 1; index >= 0; index--) {

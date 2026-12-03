@@ -55,6 +55,7 @@ export function parseShortcut(value: string): Shortcut | undefined {
   if (!name) {
     return undefined;
   }
+
   const shortcut: Shortcut = { key: KEY_NAMES.get(name) ?? name, alt: false, ctrl: false, shift: false, meta: false };
 
   for (const part of parts) {
@@ -63,6 +64,7 @@ export function parseShortcut(value: string): Shortcut | undefined {
     if (!modifier) {
       return undefined;
     }
+
     shortcut[modifier] = true;
   }
 
@@ -178,6 +180,7 @@ function platform(): Platform {
   if (typeof navigator === 'undefined') {
     return 'other';
   }
+
   // Some browsers and jsdom give an empty platform. The user agent also names the system.
   const name = navigator.platform || navigator.userAgent;
 

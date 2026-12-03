@@ -62,6 +62,7 @@ function readSettings(): Settings {
   if (!storage) {
     return {};
   }
+
   let payload: unknown;
 
   try {
@@ -70,6 +71,7 @@ function readSettings(): Settings {
     if (raw === null) {
       return {};
     }
+
     payload = JSON.parse(raw);
   } catch {
     return {};
@@ -78,6 +80,7 @@ function readSettings(): Settings {
   if (!isStoredSettings(payload)) {
     return {};
   }
+
   const { open, panel, position, positionDefault, pick, theme, machine } = payload;
   const settings: Settings = {};
 

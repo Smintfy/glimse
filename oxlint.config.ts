@@ -26,6 +26,7 @@ export default defineConfig({
   ],
   jsPlugins: [{ name: 'anti-slop', specifier: './lint/anti-slop/index.ts' }],
   rules: {
+    'anti-slop/require-readable-spacing': 'error',
     'anti-slop/require-safety-comment-for-type-assertion': 'error',
     'import/no-cycle': 'error',
     // A comment states its reason itself. It does not cite the MVP plan, because the plan will be deleted.

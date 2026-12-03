@@ -172,6 +172,7 @@ export function velocity(samples: ReadonlyArray<Sample>, time: number): Point {
   if (!first || !last || first === last) {
     return { x: 0, y: 0 };
   }
+
   const seconds = (last.time - first.time) / 1000;
 
   return { x: (last.x - first.x) / seconds, y: (last.y - first.y) / seconds };

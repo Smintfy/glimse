@@ -351,6 +351,7 @@ describe('a child that fails', () => {
     for (const orphan of orphans) {
       await send(orphan, { type: 'TICK' });
     }
+
     const ticked = { values: orphans.map((orphan) => orphan.getSnapshot().value), machines: await machines() };
     expect({ running, failed, retried, failedOnStart, ticked }).toEqual({
       running: listed,

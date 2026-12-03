@@ -19,6 +19,7 @@ export function useCopy() {
     if (!copied) {
       return;
     }
+
     const timer = setTimeout(() => setCopied(false), 1500);
 
     return () => clearTimeout(timer);

@@ -13,11 +13,13 @@ export function warnOnce(key: string | WeakKey, message: string): void {
     if (warnedObjects.has(key)) {
       return;
     }
+
     warnedObjects.add(key);
   } else {
     if (warnedKeys.has(key)) {
       return;
     }
+
     warnedKeys.add(key);
   }
 

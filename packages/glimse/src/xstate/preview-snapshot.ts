@@ -31,6 +31,7 @@ function toStateValue(nodes: ReadonlyArray<AnyStateNode>): StateValue {
       if (!Object.hasOwn(level, key)) {
         level[key] = {};
       }
+
       level = level[key];
     }
   }
@@ -55,11 +56,13 @@ function orthogonal(a: AnyStateNode, b: AnyStateNode): boolean {
   if (a === b) {
     return false;
   }
+
   let depth = 0;
 
   while (depth < a.path.length && depth < b.path.length && a.path[depth] === b.path[depth]) {
     depth++;
   }
+
   let ancestor: AnyStateNode | undefined = a;
 
   while (ancestor && ancestor.path.length > depth) {
@@ -89,6 +92,7 @@ export function completeTarget(
   for (const leaf of requested) {
     add(leaf);
   }
+
   const keptRequested = kept.map(nodeId);
 
   if (keptRequested.length === 0) {

@@ -67,12 +67,14 @@ function warnUnknownLeaves(machine: AnyStateMachine, set: FixtureSet): void {
   if (!isStatesObject(set.states)) {
     return;
   }
+
   const { leaves } = getTree(machine);
   const unknown = Object.keys(set.states).filter((leaf) => !leaves.has(leaf));
 
   if (unknown.length === 0) {
     return;
   }
+
   const list = unknown.map((leaf) => `"${leaf}"`).join(', ');
   console.warn(
     `[glimse] Fixtures for "${set.machineId}" name ${list}, which ${unknown.length > 1 ? "aren't leaf states" : "isn't a leaf state"} of the machine. ` +
