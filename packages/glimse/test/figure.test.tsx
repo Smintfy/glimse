@@ -7,6 +7,7 @@ import { defineFixtures as defineReducerFixtures, defineReducerMachine, useMachi
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { createMachine } from 'xstate';
+import { stateText } from './support/app';
 import { flush, freshId } from './support/panel';
 
 function createCheckoutMachine(id: string) {
@@ -187,7 +188,7 @@ describe('next to the machines of the page', () => {
     function App() {
       const [snapshot] = useMachine(pageMachine);
 
-      return <p>{String(snapshot.value)}</p>;
+      return <p>{stateText(snapshot.value)}</p>;
     }
 
     render(<App />);
@@ -259,7 +260,7 @@ const adapters = [
       function App(): ReactNode {
         const [snapshot, send] = useMachine(machine);
 
-        return <PayView step={String(snapshot.value)} reason={snapshot.context.reason} retry={() => send({ type: 'RETRY' })} />;
+        return <PayView step={stateText(snapshot.value)} reason={snapshot.context.reason} retry={() => send({ type: 'RETRY' })} />;
       }
 
       return { app: <App />, fixtures: defineFixtures(machine, { declined: { context: { reason: 'Card declined' } } }) };

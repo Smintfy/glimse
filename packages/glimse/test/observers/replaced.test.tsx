@@ -4,7 +4,7 @@ import { useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { fromCallback, setup } from 'xstate';
 import type { Observer, SnapshotFrom } from 'xstate';
-import { page } from '../support/app';
+import { page, stateText } from '../support/app';
 import { errorMessage, uncaught } from '../support/console';
 import { describeWithActivity } from '../support/react';
 import { previewCount, flush, freshId, preview, release, show } from '../support/panel';
@@ -60,7 +60,7 @@ type UploadSnapshot = SnapshotFrom<UploadMachine>;
 type Kind = 'inline' | 'stable';
 
 const label = (snapshot: UploadSnapshot): string =>
-  `${snapshot.status}:${String(snapshot.value)} (${snapshot.machine.version})`;
+  `${snapshot.status}:${stateText(snapshot.value)} (${snapshot.machine.version})`;
 
 function observe(calls: Array<string>): Observer<UploadSnapshot> {
   return {
@@ -194,7 +194,7 @@ describe('the actor is replaced during a preview', () => {
     function Upload({ version }: { version: string }) {
       const machine = React.useMemo(() => createUploadMachine({ id, version }, realSockets), [version]);
       const [status, setStatus] = React.useState('?');
-      const [observer] = React.useState(() => (snapshot: UploadSnapshot) => setStatus(String(snapshot.value)));
+      const [observer] = React.useState(() => (snapshot: UploadSnapshot) => setStatus(stateText(snapshot.value)));
       useActorRef(machine, undefined, observer);
 
       return <output aria-label="upload">{status}</output>;

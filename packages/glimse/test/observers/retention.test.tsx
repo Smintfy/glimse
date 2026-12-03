@@ -5,6 +5,7 @@ import { connect, useActorRef, useSelector } from 'glimse/xstate';
 import { expect, test } from 'vitest';
 import { createActor, createMachine, waitFor } from 'xstate';
 import type { AnyActorRef, Observer, SnapshotFrom } from 'xstate';
+import { stateText } from '../support/app';
 import { collected } from '../support/gc';
 import { describeWithActivity } from '../support/react';
 import type { Json } from '../support/json';
@@ -70,7 +71,7 @@ test('a connect()ed job that finishes while a preview shows gets the held-back d
   const finishDuringPreview = async (): Promise<WeakRef<object>> => {
     const machine = createJobMachine();
     const real = createActor(machine).start();
-    connect(real).subscribe((snapshot) => heard.push(`${snapshot.status} ${String(snapshot.value)}`));
+    connect(real).subscribe((snapshot) => heard.push(`${snapshot.status} ${stateText(snapshot.value)}`));
     await flush();
     await preview(machine.id, ['running']);
     await act(async () => {

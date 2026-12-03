@@ -4,7 +4,7 @@ import { Glimse } from 'glimse';
 import type { FixtureSet, FixturesResult, GlimseProps } from 'glimse';
 import { onTestFinished } from 'vitest';
 import { createActor } from 'xstate';
-import type { Actor, AnyActorRef, AnyStateMachine } from 'xstate';
+import type { Actor, AnyActorRef, AnyStateMachine, StateValue } from 'xstate';
 import { flush } from './panel';
 
 export function page(app: ReactNode, props?: GlimseProps) {
@@ -69,4 +69,9 @@ export function lazyFixtures() {
       await flush();
     },
   };
+}
+
+/** The name of a flat machine's state, or the JSON of a nested state value. */
+export function stateText(value: StateValue): string {
+  return typeof value === 'string' ? value : JSON.stringify(value);
 }
