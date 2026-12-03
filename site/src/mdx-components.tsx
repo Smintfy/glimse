@@ -44,7 +44,7 @@ function Steps({ children }: { children: ReactNode }) {
   );
 }
 
-function installCommands(packages: string): InstallCommand[] {
+function installCommands(packages: string): Array<InstallCommand> {
   return packageManagers.map(({ manager, add }) => {
     const text = `${add} ${packages}`;
 
@@ -68,7 +68,7 @@ function Install(props: { packages: string } | { command: string } | (Record<Ada
     return <InstallTabs commands={installCommands(props.packages)} />;
   }
 
-  const commands: Record<Adapter, InstallCommand[]> = {
+  const commands: Record<Adapter, Array<InstallCommand>> = {
     xstate: installCommands(props.xstate),
     reducer: installCommands(props.reducer),
   };

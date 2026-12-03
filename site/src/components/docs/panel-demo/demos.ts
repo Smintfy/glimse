@@ -48,7 +48,7 @@ const DASHBOARD_HEIGHT = 490;
  * The clicks that collapse the compound states of the XState checkout that the States demo does not use.
  * The payment leaves then fit in the panel with no scroll.
  */
-function collapse(adapter: Adapter): Step[] {
+function collapse(adapter: Adapter): Array<Step> {
   if (adapter === 'reducer') {
     return [];
   }
@@ -171,7 +171,7 @@ const machines = (adapter: Adapter): Demo => {
 const states = (adapter: Adapter): Demo => {
   const { leaf, mark } = on(adapter);
 
-  const greyed: CaptionedBeat[] =
+  const greyed: Array<CaptionedBeat> =
     adapter === 'reducer'
       ? [
           {
@@ -205,7 +205,7 @@ const context = (adapter: Adapter): Demo => {
   const { leaf } = on(adapter);
 
   // For a reducer machine, Live is available only for the state that the machine is in, so the menu does not show.
-  const menu: CaptionedBeat[] =
+  const menu: Array<CaptionedBeat> =
     adapter === 'xstate'
       ? [
           {

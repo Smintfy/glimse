@@ -42,7 +42,7 @@ interface ForcedSnapshot {
   snapshot: AnyMachineSnapshot | undefined;
 }
 
-type ActorMethod = (this: MachineActor, ...args: never[]) => void;
+type ActorMethod = (this: MachineActor, ...args: Array<never>) => void;
 
 interface BoundMethod {
   source: ActorMethod;

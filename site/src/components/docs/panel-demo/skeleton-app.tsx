@@ -79,7 +79,7 @@ export function SkeletonApp({ adapter }: { adapter: Adapter }) {
   );
 }
 
-const shippingOrder: readonly Shipping[] = ['standard', 'express', 'pickup'];
+const shippingOrder: ReadonlyArray<Shipping> = ['standard', 'express', 'pickup'];
 
 /**
  * The card crossfades when the group of its view changes.

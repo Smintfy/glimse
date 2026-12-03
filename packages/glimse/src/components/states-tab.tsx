@@ -10,7 +10,7 @@ import { Tip } from './tip';
 
 interface StatesTabProps {
   instance: InstanceEntry;
-  nodes: readonly StateNodeInfo[];
+  nodes: ReadonlyArray<StateNodeInfo>;
   /** The compound and parallel states whose children the tree hides, by node id. */
   collapsed: ReadonlySet<string>;
   /** The leaves that the machine is in. */
@@ -18,7 +18,7 @@ interface StatesTabProps {
   cursor: string | undefined;
   canPreview: boolean;
   parent: InstanceEntry | undefined;
-  childInstances: InstanceEntry[];
+  childInstances: Array<InstanceEntry>;
   snapshot: RegistrySnapshot;
   data: DataAvailability;
   /** The leaves whose preview can't get data. Their rows are disabled, unless the leaf is previewed. */
@@ -118,7 +118,7 @@ export function StatesTab(props: StatesTabProps) {
 /** The most names that a warning lists. A machine can have a hundred states with no data. */
 const NAME_LIMIT = 3;
 
-function Codes({ names }: { names: readonly string[] }) {
+function Codes({ names }: { names: ReadonlyArray<string> }) {
   const more = names.length - NAME_LIMIT;
 
   return (
@@ -173,7 +173,7 @@ function useReveal(scrollerRef: RefObject<HTMLDivElement | null>, instanceKey: s
 }
 
 interface StateTreeProps {
-  nodes: readonly StateNodeInfo[];
+  nodes: ReadonlyArray<StateNodeInfo>;
   label: string;
   override: Override | undefined;
   data: DataAvailability;

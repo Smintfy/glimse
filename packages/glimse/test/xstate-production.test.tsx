@@ -22,7 +22,7 @@ test('a connected actor is listed, as on the development build', async () => {
 describe('an actor that connects itself while XState creates it', () => {
   test('comes back unchanged, is not listed, and starts', async () => {
     await mount(null);
-    const returned: AnyActorRef[] = [];
+    const returned: Array<AnyActorRef> = [];
 
     const machine = createMachine({
       id: freshId('self-connected'),

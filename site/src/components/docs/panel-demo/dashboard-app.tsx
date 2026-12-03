@@ -112,7 +112,7 @@ function Card<Item>({
   name: 'revenue' | 'orders' | 'activity';
   state: CardState<Item>;
   className?: string;
-  ready(items: readonly Item[]): ReactNode;
+  ready(items: ReadonlyArray<Item>): ReactNode;
   loading: ReactNode;
   onRetry(): void;
 }) {
@@ -169,7 +169,7 @@ function Revenue() {
       state={state}
       className="h-36 shrink-0"
       onRetry={() => dispatch({ type: 'RETRY' })}
-      ready={(bars: readonly ChartBar[]) => (
+      ready={(bars: ReadonlyArray<ChartBar>) => (
         <div className="flex flex-1 items-end gap-1.5 border-b border-foreground/10">
           {bars.map((height, index) => (
             // The bars of the chart never change order.
@@ -197,7 +197,7 @@ function Orders() {
       state={state}
       className="min-h-0 flex-1"
       onRetry={() => dispatch({ type: 'RETRY' })}
-      ready={(orders: readonly Order[]) => (
+      ready={(orders: ReadonlyArray<Order>) => (
         <div className="grid gap-2.5">
           {orders.map((order) => (
             <div key={order.id} className="flex items-center gap-2">
@@ -238,7 +238,7 @@ function Feed() {
       state={state}
       className="min-h-0 flex-1"
       onRetry={() => dispatch({ type: 'RETRY' })}
-      ready={(items: readonly Activity[]) => (
+      ready={(items: ReadonlyArray<Activity>) => (
         <div className="grid gap-2">
           {items.map((item) => (
             <div key={item.id} className="flex items-start gap-2">

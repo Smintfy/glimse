@@ -7,7 +7,7 @@ import { uploadMachine, type UploadInput } from '@/machines/upload.ts';
 
 type FileEntry = UploadInput & { id: number };
 
-const initialFiles: FileEntry[] = [
+const initialFiles: Array<FileEntry> = [
   { id: 1, fileName: 'hero.png', sizeBytes: 2_400_000 },
   { id: 2, fileName: 'specs.pdf', sizeBytes: 860_000 },
   { id: 3, fileName: 'walkthrough.mov', sizeBytes: 48_000_000, firstAttemptFailsAtPercent: 60 },

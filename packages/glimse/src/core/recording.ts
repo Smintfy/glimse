@@ -18,16 +18,16 @@ const PERSIST_INTERVAL_MS = 500;
 
 interface RecordedEntry {
   /** Sorted leaf ids. */
-  leaves: string[];
+  leaves: Array<string>;
   context: unknown;
   at: number;
 }
 
 interface RecordingStore {
   /** Hot path: keeps a reference to `context` and schedules a write. */
-  record(machineId: string, leaves: string[], context: unknown): void;
+  record(machineId: string, leaves: Array<string>, context: unknown): void;
   /** The exact configuration first, then the most recent configuration containing a requested leaf. */
-  lookup(machineId: string, requested: string[], normalized: string[]): RecordedEntry | undefined;
+  lookup(machineId: string, requested: Array<string>, normalized: Array<string>): RecordedEntry | undefined;
   /** Leaf ids contained in at least one recording; the same Set until it changes. */
   recordedLeaves(machineId: string): ReadonlySet<string>;
   /** Loads persisted recordings for a machine, once. Recordings already in memory win. */
@@ -161,14 +161,14 @@ export function defaultStorage(): Storage | null {
   }
 }
 
-function sameLeaves(a: string[], b: string[]): boolean {
+function sameLeaves(a: Array<string>, b: Array<string>): boolean {
   return a.length === b.length && a.every((leaf, index) => leaf === b[index]);
 }
 
 /** What a `glimse:recorded:` key holds: a version and the entries, oldest first. */
 interface StoredPayload {
   v: 1;
-  entries: unknown[];
+  entries: Array<unknown>;
 }
 
 function isObject(value: unknown): value is object {
@@ -192,7 +192,7 @@ function isStoredEntry(value: unknown): value is RecordedEntry {
   );
 }
 
-function readStored(storage: Storage, key: string): RecordedEntry[] | undefined {
+function readStored(storage: Storage, key: string): Array<RecordedEntry> | undefined {
   let payload: unknown;
 
   try {
@@ -209,7 +209,7 @@ function readStored(storage: Storage, key: string): RecordedEntry[] | undefined 
   if (!isStoredPayload(payload)) {
     return undefined;
   }
-  const entries: RecordedEntry[] = [];
+  const entries: Array<RecordedEntry> = [];
 
   for (const item of payload.entries) {
     if (!isStoredEntry(item)) {
@@ -274,7 +274,7 @@ export function createRecordingStore(
   }
 
   /** Returns true when a leaf gained its first entry. */
-  function addLeaves(machine: MachineRecordings, leaves: string[]): boolean {
+  function addLeaves(machine: MachineRecordings, leaves: Array<string>): boolean {
     let changed = false;
 
     for (const leaf of leaves) {
@@ -290,7 +290,7 @@ export function createRecordingStore(
   }
 
   /** Returns true when a leaf lost its last entry. */
-  function removeLeaves(machine: MachineRecordings, leaves: string[]): boolean {
+  function removeLeaves(machine: MachineRecordings, leaves: Array<string>): boolean {
     let changed = false;
 
     for (const leaf of leaves) {
@@ -358,7 +358,7 @@ export function createRecordingStore(
     }
   };
 
-  function lookup(machineId: string, requested: string[], normalized: string[]): RecordedEntry | undefined {
+  function lookup(machineId: string, requested: Array<string>, normalized: Array<string>): RecordedEntry | undefined {
     const machine = machines.get(machineId);
 
     if (!machine) {
@@ -371,7 +371,7 @@ export function createRecordingStore(
       return exact;
     }
 
-    let newestFirst: RecordedEntry[] | undefined;
+    let newestFirst: Array<RecordedEntry> | undefined;
 
     for (const leaf of requested) {
       if (!machine.leafCounts.has(leaf)) {
@@ -454,7 +454,7 @@ export function createRecordingStore(
   }
 
   function persist(machineId: string, machine: MachineRecordings, target: Storage): void {
-    const items: string[] = [];
+    const items: Array<string> = [];
 
     for (const entry of machine.entries.values()) {
       let item = serialized.get(entry);

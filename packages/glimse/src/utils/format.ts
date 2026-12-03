@@ -10,7 +10,7 @@ type ActorRefLike = { sessionId: string; send: Function; getSnapshot: Function }
 
 type Inspected =
   | { kind: 'leaf'; type: 'string' | 'number' | 'boolean' | 'null' | 'undefined' | 'special'; text: string }
-  | { kind: 'branch'; summary: string; entries: () => [string, unknown][]; size: number };
+  | { kind: 'branch'; summary: string; entries: () => Array<[string, unknown]>; size: number };
 
 export function inspect(value: unknown): Inspected {
   if (isObject(value)) {
@@ -83,7 +83,7 @@ function inspectObject(value: ContextObject): Inspected {
     };
   }
 
-  let keys: string[];
+  let keys: Array<string>;
 
   try {
     keys = Object.keys(value);
@@ -102,7 +102,7 @@ function inspectObject(value: ContextObject): Inspected {
 }
 
 export function toJson(value: unknown, space: number | string = 2): string {
-  const ancestors: unknown[] = [];
+  const ancestors: Array<unknown> = [];
 
   try {
     const text = JSON.stringify(

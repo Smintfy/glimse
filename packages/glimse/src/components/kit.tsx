@@ -56,7 +56,7 @@ interface ChoiceSelectProps<T extends string> {
   /** The name of the select for a screen reader. The text that shows is beside the select, in its control. */
   label: string;
   value: T;
-  choices: readonly Choice<T>[];
+  choices: ReadonlyArray<Choice<T>>;
   /** The id of the text that describes the select. */
   describedBy?: string;
   onSelect(value: T): void;

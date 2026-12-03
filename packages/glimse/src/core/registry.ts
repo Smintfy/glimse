@@ -38,7 +38,7 @@ interface ResolvedContext {
 
 type StoredSource = Exclude<DataSource, 'live'>;
 
-const STORED_SOURCES: readonly StoredSource[] = ['recorded', 'fixture'];
+const STORED_SOURCES: ReadonlyArray<StoredSource> = ['recorded', 'fixture'];
 
 const noop = (): void => {};
 
@@ -47,7 +47,7 @@ export function toInstanceKey(machineId: string, instanceId: string): string {
 }
 
 /** Atomic and final states in document order, the ones a preview can select. */
-export function leavesOf(nodes: readonly StateNodeInfo[], into: string[] = []): string[] {
+export function leavesOf(nodes: ReadonlyArray<StateNodeInfo>, into: Array<string> = []): Array<string> {
   for (const node of nodes) {
     if (node.type === 'atomic' || node.type === 'final') {
       into.push(node.id);
@@ -65,7 +65,7 @@ export interface RegistryOptions {
    */
   recordings: 'session' | 'memory';
   /** Sets that the registry has from the start, so a preview can use them at once. loadFixtures() adds sets later. */
-  fixtures?: readonly FixtureSet[];
+  fixtures?: ReadonlyArray<FixtureSet>;
 }
 
 export function createRegistry(options: RegistryOptions): Registry {
@@ -171,8 +171,8 @@ export function createRegistry(options: RegistryOptions): Registry {
   }
 
   /** Handles in registration order, or `previous` when they're the same, so a same-tick re-register stays quiet. */
-  function registeredHandles(previous: MachineHandle[]): MachineHandle[] {
-    const handles: MachineHandle[] = [];
+  function registeredHandles(previous: Array<MachineHandle>): Array<MachineHandle> {
+    const handles: Array<MachineHandle> = [];
 
     for (const [key, { handle }] of registrations) {
       if (!removing.has(key)) {
@@ -187,7 +187,7 @@ export function createRegistry(options: RegistryOptions): Registry {
   /** Keeps every DataAvailability whose Sets didn't change, and the whole record when none did. */
   function buildData(
     previous: Record<string, DataAvailability>,
-    handles: MachineHandle[],
+    handles: Array<MachineHandle>,
   ): Record<string, DataAvailability> {
     const data = emptyRecord<DataAvailability>();
     let changed = false;
@@ -423,7 +423,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       return;
     }
 
-    const given: unknown[] = Array.isArray(target?.leaves) ? target.leaves : [];
+    const given: Array<unknown> = Array.isArray(target?.leaves) ? target.leaves : [];
 
     if (given.length === 0) {
       console.warn(`[glimse] Can't preview "${instanceKey}": no leaves were given. ${REPORT}`);
@@ -441,8 +441,8 @@ export function createRegistry(options: RegistryOptions): Registry {
       return;
     }
 
-    const asked: string[] = [];
-    const unknown: string[] = [];
+    const asked: Array<string> = [];
+    const unknown: Array<string> = [];
 
     for (const leaf of new Set(given)) {
       if (isLeafId(leaf) && valid.has(leaf)) {
@@ -579,7 +579,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     }
   }
 
-  function registerFixtures(sets: readonly FixtureSet[]): void {
+  function registerFixtures(sets: ReadonlyArray<FixtureSet>): void {
     if (!fixtures.register(sets)) {
       return;
     }

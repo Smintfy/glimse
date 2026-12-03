@@ -5,7 +5,7 @@ import { AlertIcon, BracesIcon, CheckIcon, ChevronIcon, CopyIcon, PickerIcon, Wa
 import { ChoiceSelect, Note, Scroller, type Choice } from './kit';
 import { Hinted } from './tip';
 
-const SOURCES: readonly Choice<DataSource>[] = [
+const SOURCES: ReadonlyArray<Choice<DataSource>> = [
   { value: 'recorded', label: 'Recorded' },
   { value: 'fixture', label: 'Fixture' },
   { value: 'live', label: 'Live' },
@@ -152,7 +152,7 @@ function JsonView({ value }: { value: unknown }) {
   );
 }
 
-function Entries(props: { value: unknown; entries: [string, unknown][]; depth: number; ancestors: unknown[] }) {
+function Entries(props: { value: unknown; entries: Array<[string, unknown]>; depth: number; ancestors: Array<unknown> }) {
   const { entries, depth } = props;
   const ancestors = [...props.ancestors, props.value];
 
@@ -187,7 +187,7 @@ interface JsonEntryProps {
   name?: string;
   value: unknown;
   depth: number;
-  ancestors: unknown[];
+  ancestors: Array<unknown>;
 }
 
 function JsonEntry({ name, value, depth, ancestors }: JsonEntryProps) {

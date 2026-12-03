@@ -92,7 +92,7 @@ async function play(
 }
 
 /** The segment of a lane at the time `at`. A segment holds the time at its end, so the playhead at 1 is in the last one. */
-function segmentAt(segments: readonly Segment[], at: number): Segment {
+function segmentAt(segments: ReadonlyArray<Segment>, at: number): Segment {
   const segment = segments.find(({ from, to }) => from < at && at <= to) ?? segments[0];
 
   if (!segment) {
@@ -197,7 +197,7 @@ function LaneLabel({ children }: { children: string }) {
  * The segment at the playhead grows with it, so its rounded end stays clear of the playhead and its ring.
  * The segment at the playhead has a ring, as the current state has in the State machines figure. A preview is blue.
  */
-function LaneBar({ segments, at }: { segments: readonly Segment[]; at: number }) {
+function LaneBar({ segments, at }: { segments: ReadonlyArray<Segment>; at: number }) {
   const current = segmentAt(segments, at);
 
   return (

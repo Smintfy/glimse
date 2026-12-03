@@ -58,7 +58,7 @@ function eventLog() {
   };
 }
 
-function times(): string[] {
+function times(): Array<string> {
   return [...overlay().querySelectorAll('[data-part="log-entry"] [data-part="log-time"]')].map((time) => time.textContent ?? '');
 }
 
@@ -101,7 +101,7 @@ async function press(name: string): Promise<void> {
  * Presses a button, and returns each local time from a Date.now() read before the click to one after it.
  * The times are HH:MM:SS.mmm, as the details of a row of the log show them.
  */
-async function pressTimed(name: string): Promise<string[]> {
+async function pressTimed(name: string): Promise<Array<string>> {
   const before = Date.now();
   fireEvent.click(screen.getByRole('button', { name }));
   const after = Date.now();

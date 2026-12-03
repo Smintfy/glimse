@@ -22,6 +22,6 @@ export class Boundary extends React.Component<{ children: React.ReactNode }, Cau
   }
 }
 
-export function alerts(): (string | null)[] {
+export function alerts(): Array<string | null> {
   return screen.queryAllByRole('alert').map((alert) => alert.textContent);
 }

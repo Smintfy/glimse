@@ -110,7 +110,7 @@ function button(label: string): HTMLButtonElement {
   return found;
 }
 
-function treeRows(): string[] {
+function treeRows(): Array<string> {
   return [...overlay().querySelectorAll<HTMLElement>('[role="treeitem"]')].map((item) => {
     const row = item.hasAttribute('data-leaf') ? item : item.firstElementChild;
     const indent = '  '.repeat(Number(item.getAttribute('aria-level')) - 1);
@@ -119,7 +119,7 @@ function treeRows(): string[] {
   });
 }
 
-function leaves(): string[] {
+function leaves(): Array<string> {
   return [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => leaf.dataset.leaf ?? '');
 }
 

@@ -11,7 +11,7 @@ export function ForPlatform({ apple, other }: { apple: ReactNode; other: ReactNo
   );
 }
 
-export function Shortcut({ mac, other }: { mac: string; other: string[] }) {
+export function Shortcut({ mac, other }: { mac: string; other: Array<string> }) {
   return (
     <ForPlatform
       apple={<Kbd>{mac}</Kbd>}

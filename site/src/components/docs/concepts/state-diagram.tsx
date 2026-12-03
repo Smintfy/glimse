@@ -35,7 +35,7 @@ const [, ...cued] = stateStory.beats;
 const start: Frame = { state: 'idle', note: { kind: 'start' } };
 
 /** The frame of each beat, from the events of the story and the rules of the machine. */
-function framesOfStory(): Frame[] {
+function framesOfStory(): Array<Frame> {
   const list = [start];
   let frame = start;
 
@@ -47,7 +47,7 @@ function framesOfStory(): Frame[] {
   return list;
 }
 
-const frames: readonly Frame[] = framesOfStory();
+const frames: ReadonlyArray<Frame> = framesOfStory();
 
 const captions = stateStory.beats.map((beat) => beat.caption);
 
@@ -99,7 +99,7 @@ const across = (index: number) => ({
   end: { x: column(index + 1), y: rowY },
 });
 
-const edges: readonly Edge[] = [
+const edges: ReadonlyArray<Edge> = [
   {
     from: 'idle',
     event: 'LOAD',
@@ -178,7 +178,7 @@ function Arrow({ edge, lit }: { edge: Edge; lit: boolean }) {
   );
 }
 
-const shake: Keyframe[] = [0, -shakeDistance, shakeDistance, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }));
+const shake: Array<Keyframe> = [0, -shakeDistance, shakeDistance, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
 /** The time to read a caption before the next cue starts, in ms. A click cue adds the travel of the cursor to it. */
 const READ_MS = 2400;

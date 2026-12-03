@@ -61,7 +61,7 @@ type Kind = 'inline' | 'stable';
 const label = (snapshot: UploadSnapshot): string =>
   `${snapshot.status}:${String(snapshot.value)} (${snapshot.machine.version})`;
 
-function observe(calls: string[]): Observer<UploadSnapshot> {
+function observe(calls: Array<string>): Observer<UploadSnapshot> {
   return {
     next: (snapshot) => calls.push(label(snapshot)),
     error: (error) => calls.push(`error:${errorMessage(error)}`),
@@ -70,7 +70,7 @@ function observe(calls: string[]): Observer<UploadSnapshot> {
 }
 
 async function mountUpload(kind: Kind) {
-  const calls: string[] = [];
+  const calls: Array<string> = [];
   const realSockets = new Map<string, Socket>();
   let machine = createUploadMachine({ id: freshId('upload'), version: 'old' }, realSockets);
   let inWindow: (() => void) | undefined;
@@ -316,7 +316,7 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
     ['transition', 'the committed view'],
     ['plain update', 'the fallback'],
   ])("a suspended %s: an inline observer follows the committed actor's previews and real updates", async (update, shows) => {
-    const calls: string[] = [];
+    const calls: Array<string> = [];
     const realSockets = new Map<string, Socket>();
     const id = freshId('upload');
 

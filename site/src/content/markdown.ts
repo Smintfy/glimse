@@ -95,7 +95,7 @@ function propsTable(element: JsxElement, source: string): string {
   return ['| Prop | Type | Default | Description |', '|---|---|---|---|', ...rows].join('\n');
 }
 
-function stringArrayAttribute(element: JsxElement, name: string): string[] {
+function stringArrayAttribute(element: JsxElement, name: string): Array<string> {
   const value = element.attributes.find((attribute) => 'name' in attribute && attribute.name === name)?.value;
   const program = isString(value) ? undefined : value?.data?.estree;
   const statement = program?.body[0];
@@ -209,7 +209,7 @@ function figure(element: JsxElement): string {
 }
 
 /** The title and the captions of a figure that plays its beats by itself. */
-function storyFigure({ title, beats }: { title: string; beats: readonly { caption: string }[] }): string {
+function storyFigure({ title, beats }: { title: string; beats: ReadonlyArray<{ caption: string }> }): string {
   const list = beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n');
 
   return `*Figure: ${title}*\n\n${list}`;

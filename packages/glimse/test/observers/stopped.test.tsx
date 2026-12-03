@@ -59,7 +59,7 @@ function both() {
   return { upload: shown('upload'), reader: shown('reader') };
 }
 
-function Cancellable({ machine, readers }: { machine: UploadMachine; readers: string[] }) {
+function Cancellable({ machine, readers }: { machine: UploadMachine; readers: Array<string> }) {
   const actorRef = useActorRef(machine);
 
   return (
@@ -74,7 +74,7 @@ function Cancellable({ machine, readers }: { machine: UploadMachine; readers: st
   );
 }
 
-function logTo(calls: string[], tag: () => string): Observer<UploadSnapshot> {
+function logTo(calls: Array<string>, tag: () => string): Observer<UploadSnapshot> {
   return {
     next: (snapshot) => calls.push(`${tag()}: next ${label(snapshot)}`),
     complete: () => calls.push(`${tag()}: complete`),
@@ -188,7 +188,7 @@ describe('a consumer that subscribes after a stop during a preview', () => {
 
 test('an inline observer given to useActorRef hears complete once, on the release, when the app stops the actor during a preview, and nothing of a later preview', async () => {
   const machine = createUploadMachine();
-  const calls: string[] = [];
+  const calls: Array<string> = [];
 
   function Hinted({ hint }: { hint: string }) {
     const actorRef = useActorRef(machine, undefined, logTo(calls, () => hint));

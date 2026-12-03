@@ -195,7 +195,7 @@ const CHECKOUT_LEAVES = [
   'done',
 ];
 
-function recordedMarks(leaves: string[], all = CHECKOUT_LEAVES) {
+function recordedMarks(leaves: Array<string>, all = CHECKOUT_LEAVES) {
   return Object.fromEntries(all.map((leaf) => [leaf, [leaves.includes(leaf) ? 'recorded' : 'none']]));
 }
 

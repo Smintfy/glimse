@@ -20,7 +20,7 @@ function createJobMachine() {
 type JobSnapshot = SnapshotFrom<ReturnType<typeof createJobMachine>>;
 
 const listener =
-  (heard: string[]) =>
+  (heard: Array<string>) =>
   (snapshot: JobSnapshot): void => {
     heard.push(`next ${snapshot.status}`);
   };
@@ -42,19 +42,19 @@ function finishJob(subscriber: Observer<JobSnapshot>, subscribe: 'before' | 'aft
 }
 
 test('a finished actor that a subscriber never unsubscribed from can be garbage-collected', async () => {
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const job = finishJob({ next: listener(heard) }, 'before');
 
   expect({ heard, collected: await collected([job]) }).toEqual({ heard: ['next done'], collected: [true] });
 });
 
 test.each([
-  ['an observer with next and error, as useSelector subscribes', (heard: string[]) => ({ error: () => heard.push('error') }), []],
-  ['an observer with next and complete', (heard: string[]) => ({ complete: () => heard.push('complete') }), ['complete']],
+  ['an observer with next and error, as useSelector subscribes', (heard: Array<string>) => ({ error: () => heard.push('error') }), []],
+  ['an observer with next and complete', (heard: Array<string>) => ({ complete: () => heard.push('complete') }), ['complete']],
 ])(
   'a connect()ed actor that %s subscribed to after it finished can be garbage-collected',
-  async (_, ending: (heard: string[]) => Observer<JobSnapshot>, expected) => {
-    const heard: string[] = [];
+  async (_, ending: (heard: Array<string>) => Observer<JobSnapshot>, expected) => {
+    const heard: Array<string> = [];
     const job = finishJob({ next: listener(heard), ...ending(heard) }, 'after');
 
     expect({ heard, collected: await collected([job]) }).toEqual({ heard: expected, collected: [true] });
@@ -64,7 +64,7 @@ test.each([
 test('a connect()ed job that finishes while a preview shows gets the held-back done snapshot when the overlay drops it, then can be garbage-collected', async () => {
   const overlay = render(<Glimse defaultOpen />);
   await flush();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   const finishDuringPreview = async (): Promise<WeakRef<object>> => {
     const machine = createJobMachine();
@@ -164,7 +164,7 @@ test.each(['while mounted', 'after unmount'] as const)(
 
 test('under StrictMode, a preview reaches only the second run of an effect without cleanup that subscribes to the hook actor', async () => {
   const machine = createFormMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   let runs = 0;
 
   function FollowingForm() {
@@ -194,7 +194,7 @@ describeWithActivity('an Activity hiding and revealing the component', () => {
   test('ends a subscription made before hiding, which hears no preview either', async () => {
     const machine = createFormMachine();
     const hand: Hand = {};
-    const heard: string[] = [];
+    const heard: Array<string> = [];
 
     const app = (mode: 'visible' | 'hidden') => (
       <>

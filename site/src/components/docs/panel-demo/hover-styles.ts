@@ -19,7 +19,7 @@ function isGroupingRule(rule: CSSRule): rule is CSSGroupingRule {
   return rule instanceof CSSGroupingRule;
 }
 
-function copiesOf(rule: CSSRule): string[] {
+function copiesOf(rule: CSSRule): Array<string> {
   if (isGroupingRule(rule)) {
     const copies = Array.from(rule.cssRules).flatMap(copiesOf);
 

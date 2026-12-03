@@ -6,7 +6,7 @@ import { Empty, moveRowFocus, Scroller } from './kit';
 import { ReleaseFooter } from './release';
 
 interface MachineListProps {
-  groups: readonly MachineGroup[];
+  groups: ReadonlyArray<MachineGroup>;
   snapshot: RegistrySnapshot;
   onOpen(machineId: string): void;
   onReleaseAll(): void;

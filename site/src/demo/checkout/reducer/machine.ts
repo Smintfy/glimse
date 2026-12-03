@@ -11,7 +11,7 @@ import {
   withQty,
 } from '@/demo/checkout/order';
 
-export type Order = { items: LineItem[]; shipping: Shipping; card: Card };
+export type Order = { items: Array<LineItem>; shipping: Shipping; card: Card };
 
 export type CheckoutState =
   | { step: 'cart'; order: Order }

@@ -6,13 +6,13 @@ import { type OrdersFlag, type OrdersFlags, orderFlags, statesOfFlags } from './
  * The flag that the cursor turns on or off in each step. Each step changes one flag, and the order is a Gray code:
  * the eight steps show each combination one time, and the last step goes back to no flags.
  */
-const toggles: readonly OrdersFlag[] = ['isLoading', 'error', 'isLoading', 'orders', 'isLoading', 'error', 'isLoading', 'orders'];
+const toggles: ReadonlyArray<OrdersFlag> = ['isLoading', 'error', 'isLoading', 'orders', 'isLoading', 'error', 'isLoading', 'orders'];
 
 export const noFlags: OrdersFlags = { isLoading: false, error: false, orders: false };
 
 const code = (text: string) => `\`${text}\``;
 
-function andList(items: readonly string[]): string {
+function andList(items: ReadonlyArray<string>): string {
   if (items.length < 3) {
     return items.join(' and ');
   }
@@ -49,8 +49,8 @@ function toggle(flags: OrdersFlags, flag: OrdersFlag): OrdersFlags {
 }
 
 /** The combination before each step. Step `index` goes from beat `index` to the next beat, and the last step goes to beat 0. */
-function beatsOfToggles(): FlagBeat[] {
-  const beats: FlagBeat[] = [];
+function beatsOfToggles(): Array<FlagBeat> {
+  const beats: Array<FlagBeat> = [];
   let flags = noFlags;
 
   for (const flag of toggles) {

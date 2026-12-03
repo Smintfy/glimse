@@ -23,7 +23,7 @@ const KEYS_HINT = 'Press the down or up arrow to frame each component with a mac
 
 interface Hit {
   entry: InstanceEntry;
-  nodes(): readonly Element[];
+  nodes(): ReadonlyArray<Element>;
   frame: Frame | undefined;
 }
 
@@ -41,7 +41,7 @@ interface PickLayerProps {
   /** The instance with this id, if the registry has it. */
   find(instanceId: string): InstanceEntry | undefined;
   /** `nodes` gives the elements of the component that owns the instance, found again on each call. */
-  onPick(entry: InstanceEntry, nodes: () => readonly Element[]): void;
+  onPick(entry: InstanceEntry, nodes: () => ReadonlyArray<Element>): void;
   /** Ends the pick with no new machine: Esc, or a click that hits no machine. */
   onEnd(end: PickEnd): void;
 }
@@ -195,9 +195,9 @@ function keepsKeys(event: KeyboardEvent): boolean {
 }
 
 /** Each component of the page that shows a machine, once, in the order of the document. A component that shows nothing is left out. */
-function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string) => InstanceEntry | undefined): Owner<InstanceEntry>[] {
+function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string) => InstanceEntry | undefined): Array<Owner<InstanceEntry>> {
   const seen = new Set<string>();
-  const owners: Owner<InstanceEntry>[] = [];
+  const owners: Array<Owner<InstanceEntry>> = [];
 
   for (const element of doc.body.querySelectorAll('*')) {
     if (overlayHost.contains(element)) {
@@ -218,7 +218,7 @@ function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string
   return owners;
 }
 
-function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | undefined {
+function frameOf(nodes: ReadonlyArray<Element>, layer: HTMLElement | null): Frame | undefined {
   const box = boxOf(nodes);
 
   if (!box || !layer) {

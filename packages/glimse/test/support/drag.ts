@@ -182,7 +182,7 @@ export async function cancelPress(step: PointerStep): Promise<void> {
   await flush();
 }
 
-export async function drag(steps: readonly PointerStep[]): Promise<{ box: Point; captured: boolean }> {
+export async function drag(steps: ReadonlyArray<PointerStep>): Promise<{ box: Point; captured: boolean }> {
   const [first, ...rest] = steps;
   const last = rest.at(-1);
 
@@ -200,7 +200,7 @@ export async function drag(steps: readonly PointerStep[]): Promise<{ box: Point;
   return before;
 }
 
-export function stroke(from: Point, to: Point, timing: { moves: number; every: number; hold: number }): PointerStep[] {
+export function stroke(from: Point, to: Point, timing: { moves: number; every: number; hold: number }): Array<PointerStep> {
   const moves = Array.from({ length: timing.moves }, (_, index) => {
     const part = (index + 1) / timing.moves;
 

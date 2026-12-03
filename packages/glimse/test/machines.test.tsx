@@ -51,7 +51,7 @@ type MachineConfig = Parameters<typeof createMachine>[0];
 
 /** A fresh state name gives a fresh generated id, and so a fresh warning. */
 function createFetchConfig(state: string) {
-  const items: string[] = [];
+  const items: Array<string> = [];
 
   return {
     context: { items, error: '' },
@@ -121,7 +121,7 @@ async function clickButton(text: string) {
 function keyNames() {
   const names = new Map<string, string>();
 
-  return (keys: string[]) =>
+  return (keys: Array<string>) =>
     keys.map((key) => {
       const name = names.get(key) ?? `key ${names.size + 1}`;
       names.set(key, name);
@@ -188,7 +188,7 @@ test('lists each machine once, in registration order, and its instances as "mach
 test('rows come and go as their components mount and unmount, and keep the order they registered in', async () => {
   const machine = createToggleMachine('row');
 
-  const rows = (labels: string[]) =>
+  const rows = (labels: Array<string>) =>
     page(labels.map((label) => <Instance key={label} machine={machine} label={label} />));
 
   const view = render(rows(['B', 'C']));
@@ -219,7 +219,7 @@ test('rows come and go as their components mount and unmount, and keep the order
 
 test('islands that hydrate as roots of their own get keys of their own, so each previews and unmounts alone', async () => {
   const machine = createToggleMachine('island');
-  const recoverable: unknown[] = [];
+  const recoverable: Array<unknown> = [];
 
   // React's useId gives the same ids in each hydrated root, so a key made from it would be the same in each.
   function hydrateIsland(label: string) {
@@ -489,7 +489,7 @@ test('content that Suspense hides stays listed in its place, previewed and recor
   // A lazy dialog can cause this.
   // The content stays mounted, and the actors that @xstate/react started keep running.
   const machine = createToggleMachine('lamp');
-  const observed: unknown[] = [];
+  const observed: Array<unknown> = [];
   let observedActor: AnyActorRef | undefined;
 
   function ObservedLamp() {

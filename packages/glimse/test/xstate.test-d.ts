@@ -15,7 +15,7 @@ import {
   type SnapshotFrom,
 } from 'xstate';
 
-type CheckoutContext = { items: string[]; total: number; error?: string; receiptId?: string };
+type CheckoutContext = { items: Array<string>; total: number; error?: string; receiptId?: string };
 
 type CheckoutEvent = { type: 'PAY' } | { type: 'RETRY' } | { type: 'UPDATE_CARD'; cardNumber: string };
 

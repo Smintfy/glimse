@@ -58,7 +58,7 @@ export function lazyFixtures() {
 
   return {
     loader: () => loaded,
-    async resolve(sets: FixtureSet[]) {
+    async resolve(sets: Array<FixtureSet>) {
       await act(async () => settle.resolve({ default: sets }));
       await flush();
     },

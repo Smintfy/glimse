@@ -20,33 +20,33 @@ const POSITION_LABELS: Record<Position, string> = {
 
 const DOCK_LABELS: Record<Dock, string> = { snap: 'Snap', free: 'Free' };
 
-const DOCK_CHOICES: readonly Choice<Dock>[] = DOCKS.map((value) => ({ value, label: DOCK_LABELS[value] }));
+const DOCK_CHOICES: ReadonlyArray<Choice<Dock>> = DOCKS.map((value) => ({ value, label: DOCK_LABELS[value] }));
 
-const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
+const SLOT_CHOICES: ReadonlyArray<Choice<Position>> = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
 
 /** A free toolbar is at no slot. The Position select shows that state, and the user cannot select it. */
 const CUSTOM_CHOICE: Choice<'custom'> = { value: 'custom', label: 'Custom', disabled: true };
 
 const PICK_LABELS: Record<PickPlace, string> = { beside: 'Beside', toolbar: 'Toolbar' };
 
-const PICK_CHOICES: readonly Choice<PickPlace>[] = PICK_PLACES.map((value) => ({ value, label: PICK_LABELS[value] }));
+const PICK_CHOICES: ReadonlyArray<Choice<PickPlace>> = PICK_PLACES.map((value) => ({ value, label: PICK_LABELS[value] }));
 
 const THEME_LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
 
-const THEME_CHOICES: readonly Choice<Theme>[] = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }));
+const THEME_CHOICES: ReadonlyArray<Choice<Theme>> = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }));
 
 interface ShortcutRow {
   /** The place where the keys work. */
   where: string;
-  keys: string[];
+  keys: Array<string>;
   action: string;
 }
 
 /** A function, so the module reads the platform in the browser, not when a server imports it. */
-function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
+function shortcutRows(shortcutLabel: string | undefined): Array<ShortcutRow> {
   const ends = isApple() ? ['⌘↑', '⌘↓'] : ['Home', 'End'];
 
-  const rows: ShortcutRow[] = [
+  const rows: Array<ShortcutRow> = [
     { where: 'Machine list', keys: ['↑', '↓'], action: 'Previous or next row' },
     { where: 'Machine list', keys: ends, action: 'First or last row' },
     { where: 'Machine page', keys: ['↑', '↓'], action: 'Previous or next state' },
@@ -117,7 +117,7 @@ export function SettingsPage({ placement, onPosition, onDock, pick, onPick, them
 interface SelectRowProps<T extends string> {
   label: string;
   value: T;
-  choices: readonly Choice<T>[];
+  choices: ReadonlyArray<Choice<T>>;
   onSelect(value: T): void;
 }
 

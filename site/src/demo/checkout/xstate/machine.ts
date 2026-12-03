@@ -11,7 +11,7 @@ import {
 } from '@/demo/checkout/order';
 
 export type CheckoutContext = {
-  items: LineItem[];
+  items: Array<LineItem>;
   card: Card;
   error?: string;
   receiptId?: string;

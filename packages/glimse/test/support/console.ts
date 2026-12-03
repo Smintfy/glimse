@@ -3,7 +3,7 @@ import { subscribe, unsubscribe, type ChannelListener } from 'node:diagnostics_c
 import { format } from 'node:util';
 import { onTestFinished } from 'vitest';
 
-type ConsoleOutput = { warn: string[]; error: string[] };
+type ConsoleOutput = { warn: Array<string>; error: Array<string> };
 
 /**
  * Node publishes each console.warn and console.error call on a diagnostics channel.
@@ -40,8 +40,8 @@ export function errorMessage(cause: unknown): string {
  * React runs the effects of a render in `run` when its act() ends, so the tick comes after that act().
  */
 // oxlint-disable-next-line quality/no-unknown-returns -- run can return any value, and uncaught() only waits for it.
-export async function uncaught(run: () => unknown): Promise<unknown[]> {
-  const errors: unknown[] = [];
+export async function uncaught(run: () => unknown): Promise<Array<unknown>> {
+  const errors: Array<unknown> = [];
 
   const record = (error: Error) => {
     errors.push(error);

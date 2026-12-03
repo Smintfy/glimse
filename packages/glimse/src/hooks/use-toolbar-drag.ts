@@ -47,7 +47,7 @@ interface Drag extends Omit<Press, 'kind'> {
   slot: Point;
   origin: Point;
   at: Point;
-  samples: readonly Sample[];
+  samples: ReadonlyArray<Sample>;
 }
 
 type Gesture = { kind: 'idle' } | Press | Drag | { kind: 'swallowing-click' };

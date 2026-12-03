@@ -119,7 +119,7 @@ test('Alt+S opens the panel and closes it again, by its physical key too, as Alt
   render(<Glimse />);
   await flush();
 
-  const open: boolean[] = [];
+  const open: Array<boolean> = [];
 
   for (const init of [
     ALT_S,
@@ -339,7 +339,7 @@ describe('in the panel', () => {
 
     // A control keeps the keys that it handles itself.
     // Arrows change a select, and Enter clicks a button.
-    const keys: [string, HTMLElement?][] = [
+    const keys: Array<[string, HTMLElement?]> = [
       ['ArrowDown'],
       ['ArrowDown'],
       ['ArrowUp'],
@@ -471,7 +471,7 @@ describe('in the panel', () => {
 
     // Enter on a tab is a click on it, so the page gets this Enter.
     // ] goes to the next machine and keeps the tab.
-    const keys: [string, (() => HTMLElement)?][] = [
+    const keys: Array<[string, (() => HTMLElement)?]> = [
       ['ArrowRight'],
       ['ArrowDown'],
       ['Enter', () => control('[data-instance]')],

@@ -2,11 +2,11 @@ import { assign, setup } from 'xstate';
 import { createActorContext } from 'glimse/xstate';
 import type { LineItem, Product } from '@/lib/products.ts';
 
-type CartContents = { items: LineItem[] };
+type CartContents = { items: Array<LineItem> };
 
 type CartEvent = { type: 'ADD'; product: Product } | { type: 'REMOVE'; id: string } | { type: 'CLEAR' };
 
-function addItem(items: LineItem[], product: Product): LineItem[] {
+function addItem(items: Array<LineItem>, product: Product): Array<LineItem> {
   return items.some((item) => item.id === product.id)
     ? items.map((item) => (item.id === product.id ? { ...item, qty: item.qty + 1 } : item))
     : [...items, { ...product, qty: 1 }];

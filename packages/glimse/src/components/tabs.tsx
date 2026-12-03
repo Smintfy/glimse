@@ -3,7 +3,7 @@ import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout
 import type { Tab } from '../utils/model';
 import { Count } from './kit';
 
-const TABS: readonly { tab: Tab; label: string }[] = [
+const TABS: ReadonlyArray<{ tab: Tab; label: string }> = [
   { tab: 'states', label: 'States' },
   { tab: 'context', label: 'Context' },
   { tab: 'events', label: 'Events' },

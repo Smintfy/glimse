@@ -215,7 +215,7 @@ export function Overlay(props: OverlayProps) {
     update({ open: next !== 'tile', panel: next === 'toolbar' ? false : undefined, ...patch });
   }
 
-  function pickMachine(entry: InstanceEntry, nodes: () => readonly Element[]): void {
+  function pickMachine(entry: InstanceEntry, nodes: () => ReadonlyArray<Element>): void {
     setTab('states');
     setInstanceKey(entry.key);
 
@@ -440,7 +440,7 @@ interface MachineChoice {
 }
 
 /** The page of the machines panel: the page of the chosen machine while it is registered, or else the machine list. */
-function machinesPageOf(groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
+function machinesPageOf(groups: ReadonlyArray<MachineGroup>, choice: MachineChoice): PanelPage {
   const group = groups.find((candidate) => candidate.machineId === choice.machineId);
 
   if (!group) {

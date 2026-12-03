@@ -20,7 +20,7 @@ import {
 
 type Send = (event: CheckoutEvent) => void;
 
-type OrderProps = { items: LineItem[]; shipping: Shipping };
+type OrderProps = { items: Array<LineItem>; shipping: Shipping };
 
 const shippingOptions = [
   { key: 'standard', label: 'Standard', fee: 0, Icon: TruckIcon, event: { type: 'SHIP_STANDARD' } },

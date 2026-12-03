@@ -14,7 +14,7 @@ function collectGarbage(): void {
  * Hold each target only in a WeakRef, and never call deref() before this.
  * A WeakRef keeps the target it gave back alive until the task ends.
  */
-export async function collected(refs: WeakRef<object>[]): Promise<boolean[]> {
+export async function collected(refs: Array<WeakRef<object>>): Promise<Array<boolean>> {
   for (let round = 0; round < 3; round += 1) {
     await new Promise((resolve) => setTimeout(resolve, 0));
     collectGarbage();

@@ -17,7 +17,7 @@ const DEV_CONDITION = 'process.env.NODE_ENV !== "production"';
 interface Statement {
   readonly node: ts.Statement;
   /** The names that the statement declares at the top level. */
-  readonly declares: readonly string[];
+  readonly declares: ReadonlyArray<string>;
   /** The names that the statement uses. For a guard, the development value is not in this set. */
   readonly references: ReadonlySet<string>;
   /** The development value of a guard, which is one name. */
@@ -58,7 +58,7 @@ function addReferences(node: ts.Node, skip: ts.Node | undefined, names: Set<stri
 }
 
 /** Adds the names that the left side of a declaration binds. */
-function addBindings(name: ts.BindingName, names: string[]): void {
+function addBindings(name: ts.BindingName, names: Array<string>): void {
   if (ts.isIdentifier(name)) {
     names.push(name.text);
 
@@ -99,7 +99,7 @@ function guardOf(declaration: ts.VariableDeclaration, source: ts.SourceFile): ts
 
 function readStatement(node: ts.Statement, source: ts.SourceFile): Statement {
   const references = new Set<string>();
-  const declares: string[] = [];
+  const declares: Array<string> = [];
 
   if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) {
     if (node.name !== undefined) {
@@ -152,7 +152,7 @@ function readStatement(node: ts.Statement, source: ts.SourceFile): Statement {
  * Each one has the statement that uses it as its value. A statement that the step cannot move has itself.
  */
 function productionStatements(
-  statements: readonly Statement[],
+  statements: ReadonlyArray<Statement>,
   owners: ReadonlyMap<string, Statement>,
 ): Map<Statement, Statement> {
   const used = new Set<Statement>();

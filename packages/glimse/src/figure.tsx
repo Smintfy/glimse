@@ -26,14 +26,14 @@ export type FigurePage =
   | { kind: 'tile' }
   | { kind: 'machines' }
   | { kind: 'settings' }
-  | { kind: 'machine'; machineId: string; tab?: Tab; preview?: { leaves: string[]; source?: DataSource } };
+  | { kind: 'machine'; machineId: string; tab?: Tab; preview?: { leaves: Array<string>; source?: DataSource } };
 
 export interface GlimseFigureProps {
   /** Each XState machine gets one running actor, in its initial state. */
-  machines?: readonly AnyStateMachine[];
+  machines?: ReadonlyArray<AnyStateMachine>;
   /** Each reducer machine gets one instance, in the state that `figureReducer()` gives it. */
-  reducers?: readonly FigureReducer[];
-  fixtures?: readonly FixtureSet[];
+  reducers?: ReadonlyArray<FigureReducer>;
+  fixtures?: ReadonlyArray<FixtureSet>;
   page: FigurePage;
   position?: Position;
   /** Unset opens a pick beside the component, as `beside` does. */

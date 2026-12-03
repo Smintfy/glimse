@@ -49,13 +49,13 @@ type Snapshot = { status: string; value: unknown };
 
 const label = (snapshot: Snapshot): string => `${snapshot.status}:${String(snapshot.value)}`;
 
-function recorder(heard: string[]): Observer<Snapshot> {
+function recorder(heard: Array<string>): Observer<Snapshot> {
   return { next: (snapshot) => heard.push(label(snapshot)), complete: () => heard.push('complete') };
 }
 
 test('debug.disabled takes the machine out of the overlay, and the observer goes on hearing the real actor', async () => {
   const machine = createToggleMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   function Toggle({ disabled }: { disabled: boolean }) {
     const actorRef = useActorRef(machine, { debug: { disabled } }, (snapshot: Snapshot) => {
@@ -91,7 +91,7 @@ test('debug.disabled takes the machine out of the overlay, and the observer goes
 
 test('turning debug.disabled on, with nothing previewed, sends an observer that the component passed after the actor moved nothing until the next change', async () => {
   const machine = createToggleMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   const onChange = (snapshot: Snapshot) => {
     heard.push(label(snapshot));
@@ -129,7 +129,7 @@ test('turning debug.disabled on, with nothing previewed, sends an observer that 
 describe('debug.disabled turns on while a preview shows', () => {
   async function mountAndPreview() {
     const upload = createUpload();
-    const heard: string[] = [];
+    const heard: Array<string> = [];
 
     function Upload({ disabled }: { disabled: boolean }) {
       useActorRef(upload.machine, { debug: { disabled } }, recorder(heard));
@@ -192,7 +192,7 @@ describe('debug.disabled turns on while a preview shows', () => {
 
 test('debug.disabled from the mount, then turned off: a stable listener of the running actor sees a preview, then the real snapshot, once each', async () => {
   const upload = createUpload();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   function Upload({ disabled }: { disabled: boolean }) {
     const [listener] = React.useState(() => (snapshot: Snapshot) => {

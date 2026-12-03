@@ -77,7 +77,7 @@ function Door({ machine, name, disabled = false, children }: PartProps & { machi
 /** A component that returns a fragment. Each click on its second button adds a note at the top level. */
 function Lamp({ machine }: { machine: LightMachine }) {
   const [state] = useMachineReducer(machine, { status: 'off' });
-  const [notes, setNotes] = useState<readonly number[]>([]);
+  const [notes, setNotes] = useState<ReadonlyArray<number>>([]);
 
   return (
     <>
@@ -116,7 +116,7 @@ function layer(): HTMLElement | null {
  * its ancestors. jsdom has no elementsFromPoint.
  */
 function pointAt(target: Element): HTMLElement {
-  const stack: Element[] = [document.querySelector('[data-glimse-root]') ?? document.body];
+  const stack: Array<Element> = [document.querySelector('[data-glimse-root]') ?? document.body];
 
   for (let element: Element | null = target; element; element = element.parentElement) {
     stack.push(element);
@@ -180,7 +180,7 @@ function widen(): void {
 }
 
 /** Where each panel shows: `beside` and the side of the component, or `toolbar`. jsdom removes a closing panel at once. */
-function panels(): string[] {
+function panels(): Array<string> {
   return [...overlay().querySelectorAll('section[aria-label="Glimse"]')].map((panel) => {
     const beside = panel.closest<HTMLElement>('[data-part="beside"]');
 

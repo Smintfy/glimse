@@ -6,7 +6,7 @@ export interface StateNodeInfo {
   /** Key within the parent, such as `error`. */
   key: string;
   type: StateNodeType;
-  children: StateNodeInfo[];
+  children: Array<StateNodeInfo>;
 }
 
 export interface Capabilities {
@@ -31,29 +31,29 @@ export interface MachineHandle {
    */
   definitionId: string;
 
-  describe(): StateNodeInfo[];
-  getActiveLeaves(): string[];
+  describe(): Array<StateNodeInfo>;
+  getActiveLeaves(): Array<string>;
   // oxlint-disable-next-line quality/no-unknown-returns -- A context is the app's own data, and it has no schema.
   getContext(): unknown;
   /** Real state changes. */
   subscribe(onChange: () => void): () => void;
-  normalizeTarget(leaves: string[]): PreviewLeaves;
+  normalizeTarget(leaves: Array<string>): PreviewLeaves;
 }
 
 export type DataSource = 'recorded' | 'fixture' | 'live';
 
 export interface PreviewLeaves {
   /** The leaves that were asked for and can be active together, in the order given. */
-  requested: string[];
+  requested: Array<string>;
   /** The leaves of the regions that `requested` leaves alone: their current leaves, or else their initial leaves. */
-  filled: string[];
+  filled: Array<string>;
 }
 
 export interface Override extends PreviewLeaves {
   /** `${machineId}#${instanceId}` */
   instanceKey: string;
   /** `requested`, then `filled`. */
-  leaves: string[];
+  leaves: Array<string>;
   context: unknown;
   source: DataSource;
 }
@@ -63,7 +63,7 @@ export interface EventLogEntry {
   // oxlint-disable-next-line quality/no-unsafe-dictionary-type -- An event's payload is the app's own data, and it has no schema.
   event: { type: string; [key: string]: unknown };
   /** State the UI showed when it sent the event. */
-  leaves: string[];
+  leaves: Array<string>;
   at: number;
 }
 
@@ -80,10 +80,10 @@ export interface DataAvailability {
 }
 
 export interface RegistrySnapshot {
-  machines: MachineHandle[];
+  machines: Array<MachineHandle>;
   overrides: Record<string, Override>;
   /** Oldest first. */
-  log: EventLogEntry[];
+  log: Array<EventLogEntry>;
   /** By machine id. */
   data: Record<string, DataAvailability>;
 }
@@ -93,7 +93,7 @@ export interface PreviewTarget {
    * An earlier leaf wins over a later one.
    * A later leaf that can't be active with an earlier one is dropped, and context comes from the earlier leaves first.
    */
-  leaves: string[];
+  leaves: Array<string>;
   source?: DataSource;
 }
 
@@ -110,7 +110,7 @@ export interface Registry {
   getOverride(instanceKey: string): Override | undefined;
   onOverride(instanceKey: string, listener: () => void): () => void;
 
-  record(instanceKey: string, leaves: string[], context: unknown): void;
+  record(instanceKey: string, leaves: Array<string>, context: unknown): void;
   /**
    * Loads the sets, or joins the pending load of the same input, and returns a function that cancels this call.
    * When the load ends, its sets register only if a call that has not been cancelled waits for them.
@@ -132,10 +132,10 @@ export type Position =
   | 'bottom-right';
 
 /** What a fixtures loader gives: the sets, or a module whose default export is them, as `import()` resolves. */
-export type FixturesResult = readonly FixtureSet[] | { default: readonly FixtureSet[] };
+export type FixturesResult = ReadonlyArray<FixtureSet> | { default: ReadonlyArray<FixtureSet> };
 
 /** Sets from `defineFixtures`, or a loader for them such as `() => import('./debug/fixtures')`. */
-export type FixturesInput = readonly FixtureSet[] | (() => FixturesResult | PromiseLike<FixturesResult>);
+export type FixturesInput = ReadonlyArray<FixtureSet> | (() => FixturesResult | PromiseLike<FixturesResult>);
 
 export interface GlimseProps {
   /** Place of the toolbar and the panel until the user moves them. Defaults to `'bottom-right'`. */

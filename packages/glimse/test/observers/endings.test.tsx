@@ -44,7 +44,7 @@ function entry(snapshot: Recorded): string {
 }
 
 /** Without `error`, XState reports a failure as unhandled. */
-function observerInto(heard: string[], { error = true } = {}): Observer<Recorded> {
+function observerInto(heard: Array<string>, { error = true } = {}): Observer<Recorded> {
   const observer: Observer<Recorded> = {
     next: (snapshot) => heard.push(`next ${entry(snapshot)}`),
     complete: () => heard.push('complete'),
@@ -82,13 +82,13 @@ async function lookAround(machineId: string, first: string, then: string): Promi
   await release(machineId);
 }
 
-function messages(errors: unknown[]): string[] {
+function messages(errors: Array<unknown>): Array<string> {
   return errors.map(errorMessage);
 }
 
 test('the observer given to useActorRef gets the done snapshot, then complete, once the preview that hid it is released, and nothing on later previews', async () => {
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const observer = observerInto(heard);
 
   function Upload() {
@@ -120,7 +120,7 @@ test('the observer given to useActorRef gets the done snapshot, then complete, o
 // @xstate/react subscribes the new observer on each render.
 test('an inline observer follows the next preview, and hears the done snapshot once, at the release, though the component renders again before it', async () => {
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   function Upload({ hint }: { hint: string }) {
     const actorRef = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID }, observerInto(heard));
@@ -159,7 +159,7 @@ test.each([
   ['without an error callback, the observer gets nothing for the failure, and XState reports the error as unhandled', false],
 ])('the actor fails %s, and nothing when the failed actor is previewed', async (_, error) => {
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const observer = observerInto(heard, { error });
 
   function Upload() {
@@ -183,7 +183,7 @@ test.each([
 test('an observer passed only after the upload finished hears complete at once, and nothing of the previews', async () => {
   // @xstate/react subscribes the observer to an actor that XState stopped, and XState calls only its complete.
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const observer = observerInto(heard);
 
   function Upload({ panelOpen }: { panelOpen: boolean }) {
@@ -209,7 +209,7 @@ test('an observer passed only after the upload finished hears complete at once, 
 describe('a waitFor on the actor of a hook whose component unmounts while a preview holds back the ending', () => {
   async function closeDuringPreview(answer?: UploadEvent['type']) {
     const machine = createUploadMachine();
-    const log: string[] = [];
+    const log: Array<string> = [];
     let actorRef: AnyActorRef | undefined;
 
     function Dialog() {
@@ -260,7 +260,7 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
   onTestFinished(() => {
     actor.stop();
   });
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   connect(actor).subscribe({
     next: (snapshot) => {
       heard.push(`next ${entry(snapshot)}`);
@@ -275,7 +275,7 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
   await flush();
   await preview(machine.id, ['failed']);
 
-  let held: string[] = [];
+  let held: Array<string> = [];
 
   // The overlay drops the preview of the actor that left at its next flush.
   const reported = await uncaught(() => {
@@ -371,7 +371,7 @@ describe('an actor that fails while a preview hides the failure', () => {
     onTestFinished(() => {
       actor.stop();
     });
-    const heard: string[] = [];
+    const heard: Array<string> = [];
     connect(actor).subscribe({
       next: (snapshot) => heard.push(`next ${String(snapshot.value)}`),
       error: (error) => heard.push(`error ${errorMessage(error)}`),
@@ -381,7 +381,7 @@ describe('an actor that fails while a preview hides the failure', () => {
 
     await preview(machine.id, ['failed']);
     const previewed = heard.splice(0);
-    let held: string[] = [];
+    let held: Array<string> = [];
 
     const errors = await uncaught(() => {
       actor.send({ type: 'BREAK' });

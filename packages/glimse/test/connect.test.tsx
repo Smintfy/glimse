@@ -88,7 +88,7 @@ function shown(name = 'checkout') {
   return JSON.parse(screen.getByRole('status', { name }).textContent ?? 'null');
 }
 
-async function send(actor: Checkout, ...events: EventFrom<CheckoutMachine>[]) {
+async function send(actor: Checkout, ...events: Array<EventFrom<CheckoutMachine>>) {
   await act(async () => {
     for (const event of events) {
       actor.send(event);
@@ -203,7 +203,7 @@ describe('actors that connect() gives back unchanged', () => {
 });
 
 describe('an actor that ends', () => {
-  test.each<[string, (actor: Checkout, checkout: Checkout) => void, string, string[]]>([
+  test.each<[string, (actor: Checkout, checkout: Checkout) => void, string, Array<string>]>([
     ['is stopped', (_, checkout) => checkout.stop(), 'stopped', []],
     // No observer handles the error, so XState reports it, as without connect().
     ['fails', (actor) => actor.send({ type: 'BREAK' }), 'error', [BROKEN]],

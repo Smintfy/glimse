@@ -13,7 +13,7 @@ const PANEL_WIDTH = 320;
  * The anchor of the machines panel that a pick opens: the side of the component where the panel fits.
  * Undefined when the component shows nothing or the panel fits on neither side, so the panel opens at the toolbar.
  */
-export function anchorOf(root: HTMLElement | null, key: string, nodes: () => readonly Element[]): PanelAnchor | undefined {
+export function anchorOf(root: HTMLElement | null, key: string, nodes: () => ReadonlyArray<Element>): PanelAnchor | undefined {
   const box = boxOf(nodes());
 
   if (!root || !box) {
@@ -46,7 +46,7 @@ interface SidePanelEntry {
  * A pick of another component closes the panel at its own place, and at the same time opens a new panel beside the other component.
  */
 export function Beside({ anchor, page, render }: BesideProps) {
-  const [entries, setEntries] = useState<{ next: number; list: readonly SidePanelEntry[] }>({ next: 0, list: [] });
+  const [entries, setEntries] = useState<{ next: number; list: ReadonlyArray<SidePanelEntry> }>({ next: 0, list: [] });
 
   if (anchor && !entries.list.some((entry) => entry.anchor === anchor)) {
     setEntries({ next: entries.next + 1, list: [...entries.list, { id: entries.next, anchor }] });

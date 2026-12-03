@@ -114,7 +114,7 @@ export function NavMenuButton() {
   );
 }
 
-export function Nav({ entries, resources }: { entries: readonly NavEntry[]; resources: readonly Resource[] }) {
+export function Nav({ entries, resources }: { entries: ReadonlyArray<NavEntry>; resources: ReadonlyArray<Resource> }) {
   const { setOpenMobile } = useSidebar();
 
   // The sidebar is fixed, so it moves with the centered layout of the docs. The 50% of a fixed box is the viewport without the scrollbar.

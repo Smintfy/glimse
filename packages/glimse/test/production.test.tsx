@@ -42,7 +42,7 @@ function settle(): Promise<void> {
 test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or storage', async () => {
   const globals = Reflect.ownKeys(globalThis);
   const machine = createToggleMachine();
-  const loads: string[] = [];
+  const loads: Array<string> = [];
 
   function Toggle() {
     const [snapshot, send] = useMachine(machine, { debug: { label: 'Toggle' } });
@@ -99,7 +99,7 @@ test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or stor
 
 test('a reducer machine runs its transitions and effects: no overlay, globals or storage', async () => {
   const globals = Reflect.ownKeys(globalThis);
-  const effects: string[] = [];
+  const effects: Array<string> = [];
 
   const machine = defineReducerMachine<{ status: 'off' } | { status: 'on' }, ToggleEvent>()({
     id: freshId('toggle'),

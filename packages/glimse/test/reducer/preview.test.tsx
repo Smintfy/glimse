@@ -138,7 +138,7 @@ describe('an override that the app can’t show', () => {
   const WRONG: OrderState = { status: 'error', orderId: 'o9', message: 'a fixture of another state' };
 
   /** A set as an older copy of glimse or a hand-written file gives it. defineFixtures() leaves such a fixture out. */
-  function wrongSuccess(machineId: string): FixtureSet[] {
+  function wrongSuccess(machineId: string): Array<FixtureSet> {
     return [{ machineId, states: { success: { context: WRONG } } }];
   }
 

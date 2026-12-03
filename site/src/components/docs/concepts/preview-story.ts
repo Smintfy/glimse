@@ -17,12 +17,12 @@ export type PreviewStory = {
   /** The accessible name of the figure is "Figure: <title>". */
   title: string;
   /** The states of the real machine. */
-  machine: readonly Segment[];
+  machine: ReadonlyArray<Segment>;
   /** The states that the components show. */
-  shown: readonly Segment[];
-  markers: readonly Marker[];
+  shown: ReadonlyArray<Segment>;
+  markers: ReadonlyArray<Marker>;
   /** `at` is the time of the playhead when the beat ends, as a fraction of the length of the story. A caption can have code in backticks. */
-  beats: readonly { caption: string; at: number }[];
+  beats: ReadonlyArray<{ caption: string; at: number }>;
 };
 
 const LOAD = 0.12;

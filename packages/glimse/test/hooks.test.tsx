@@ -46,7 +46,7 @@ function createLoaderMachine() {
  */
 const LOADER = 'loader';
 
-type Commits<T> = { mounts: number; renders: T[] };
+type Commits<T> = { mounts: number; renders: Array<T> };
 
 function commitsOf<T>(): Commits<T> {
   return { mounts: 0, renders: [] };
@@ -153,7 +153,7 @@ describe('a preview', () => {
   test('the observer of useActorRef gets the preview and the release, but not the real updates in between', async () => {
     const machine = createLoaderMachine();
     let current: AnyActorRef | undefined;
-    const delivered: { value: unknown; current: boolean }[] = [];
+    const delivered: Array<{ value: unknown; current: boolean }> = [];
 
     // The observer reads the actor too, as an app's observer may.
     const listener = (snapshot: AnyMachineSnapshot) => {

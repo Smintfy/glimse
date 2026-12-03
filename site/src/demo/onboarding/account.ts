@@ -5,7 +5,7 @@ export type Account = {
   role?: Role;
   workspace: string;
   email: string;
-  invites: string[];
+  invites: Array<string>;
 };
 
 export type OnboardingEvent =

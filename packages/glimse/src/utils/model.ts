@@ -15,13 +15,13 @@ export interface InstanceEntry {
 
 export interface MachineGroup {
   machineId: string;
-  instances: InstanceEntry[];
+  instances: Array<InstanceEntry>;
   childrenOnly: boolean;
 }
 
 /** In the order that each machine id first registered. */
-export function groupMachines(handles: readonly MachineHandle[]): MachineGroup[] {
-  const members = new Map<string, MachineHandle[]>();
+export function groupMachines(handles: ReadonlyArray<MachineHandle>): Array<MachineGroup> {
+  const members = new Map<string, Array<MachineHandle>>();
 
   for (const handle of handles) {
     const group = members.get(handle.machineId);
@@ -141,7 +141,7 @@ export type PanelPage =
   | { kind: 'settings' }
   | { kind: 'shortcuts' };
 
-export function findInstance(groups: readonly MachineGroup[], key: string | undefined): InstanceEntry | undefined {
+export function findInstance(groups: ReadonlyArray<MachineGroup>, key: string | undefined): InstanceEntry | undefined {
   if (key === undefined) {
     return undefined;
   }
@@ -157,13 +157,13 @@ export function findInstance(groups: readonly MachineGroup[], key: string | unde
   return undefined;
 }
 
-export type LeafToggle = { action: 'preview'; leaves: string[] } | { action: 'release' };
+export type LeafToggle = { action: 'preview'; leaves: Array<string> } | { action: 'release' };
 
 /**
  * A requested leaf is taken out again, and the preview is released when no leaf stays.
  * Another leaf goes first, so it wins over the requested leaves.
  */
-export function toggleLeaf(requested: readonly string[] | undefined, leaf: string): LeafToggle {
+export function toggleLeaf(requested: ReadonlyArray<string> | undefined, leaf: string): LeafToggle {
   if (!requested) {
     return { action: 'preview', leaves: [leaf] };
   }
@@ -186,11 +186,11 @@ export interface TreeRow {
 
 /** The rows that the keyboard moves through, in tree order, without the rows inside a collapsed state. */
 export function shownRows(
-  nodes: readonly StateNodeInfo[],
+  nodes: ReadonlyArray<StateNodeInfo>,
   collapsed: ReadonlySet<string>,
   parent?: string,
-  into: TreeRow[] = [],
-): TreeRow[] {
+  into: Array<TreeRow> = [],
+): Array<TreeRow> {
   for (const node of nodes) {
     const group = node.type !== 'atomic' && node.type !== 'final';
     into.push({ id: node.id, parent, group });
@@ -205,10 +205,10 @@ export function shownRows(
 
 /** In tree order, without the leaves inside a collapsed compound or parallel state. */
 export function shownLeaves(
-  nodes: readonly StateNodeInfo[],
+  nodes: ReadonlyArray<StateNodeInfo>,
   collapsed: ReadonlySet<string>,
-  into: string[] = [],
-): string[] {
+  into: Array<string> = [],
+): Array<string> {
   for (const node of nodes) {
     if (node.type === 'atomic' || node.type === 'final') {
       into.push(node.id);
@@ -240,7 +240,7 @@ export interface StateWarnings {
   /** The machine is in a state that its definition does not declare. */
   undeclared: boolean;
   /** The leaves that a preview can get no data for. */
-  noData: string[];
+  noData: Array<string>;
 }
 
 /**
@@ -249,7 +249,7 @@ export interface StateWarnings {
  */
 export function stateWarnings(
   handle: Pick<MachineHandle, 'capabilities' | 'getActiveLeaves'>,
-  nodes: readonly StateNodeInfo[],
+  nodes: ReadonlyArray<StateNodeInfo>,
   data: DataAvailability,
 ): StateWarnings {
   if (handle.capabilities?.sharedContext !== false || nodes.length === 0) {

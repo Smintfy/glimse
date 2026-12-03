@@ -33,7 +33,7 @@ export function defineFixtures<State extends object, Event extends MachineEvent,
   machine: ReducerMachine<State, Event, Key, Input>,
   fixtures: ReducerFixtures<State, Key>,
 ): FixtureSet {
-  const kept: [string, { context: State }][] = [];
+  const kept: Array<[string, { context: State }]> = [];
 
   for (const [name, state] of Object.entries(fixtures)) {
     const declared = isDeclared(machine, name);

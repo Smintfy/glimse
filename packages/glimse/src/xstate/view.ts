@@ -116,7 +116,7 @@ export interface ViewMemory {
    * What's owed about actors @xstate/react replaced (a new config: Fast Refresh, a machine built from props), which
    * the target hears once the hook's actor is no longer previewed, before anything about the new actor.
    */
-  owed: Owed[];
+  owed: Array<Owed>;
 }
 
 const noop = (): void => {};

@@ -28,7 +28,7 @@ const counterMachine = setup({
 
 type Hooks = { useMachine: typeof xstateReact.useMachine<typeof counterMachine> };
 
-const IMPLEMENTATIONS: [name: string, hooks: Hooks, overlay: boolean][] = [
+const IMPLEMENTATIONS: Array<[name: string, hooks: Hooks, overlay: boolean]> = [
   ['@xstate/react', xstateReact, false],
   ['glimse/xstate, no <Glimse />', glimse, false],
   ['glimse/xstate, panel closed', glimse, true],

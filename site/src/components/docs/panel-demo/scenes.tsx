@@ -24,11 +24,11 @@ export interface Scene {
 }
 
 /** The set without the fixtures of these leaves, so that the panel shows states with no data. */
-function withoutFixtures(set: FixtureSet, leaves: readonly string[]): FixtureSet {
+function withoutFixtures(set: FixtureSet, leaves: ReadonlyArray<string>): FixtureSet {
   return { ...set, states: Object.fromEntries(Object.entries(set.states).filter(([leaf]) => !leaves.includes(leaf))) };
 }
 
-const checkoutFixtures: Record<Adapter, FixtureSet[]> = {
+const checkoutFixtures: Record<Adapter, Array<FixtureSet>> = {
   reducer: [withoutFixtures(checkoutReducerFixtures, ['success'])],
   xstate: fixturesInEveryBuild.map((set) => withoutFixtures(set, ['shipping.express', 'shipping.pickup'])),
 };

@@ -24,13 +24,13 @@ import { Tabs } from './tabs';
 
 const EMPTY_DATA: DataAvailability = { recorded: new Set(), fixture: new Set() };
 
-const NO_NODES: StateNodeInfo[] = [];
+const NO_NODES: Array<StateNodeInfo> = [];
 const NONE_COLLAPSED: ReadonlySet<string> = new Set();
 
 interface MachinePageProps {
   registry: Registry;
   snapshot: RegistrySnapshot;
-  groups: readonly MachineGroup[];
+  groups: ReadonlyArray<MachineGroup>;
   instance: InstanceEntry;
   tab: Tab;
   onTab(tab: Tab): void;
@@ -340,6 +340,6 @@ export function MachinePage(props: MachinePageProps) {
   );
 }
 
-function childrenOf(groups: readonly MachineGroup[], parentKey: string): InstanceEntry[] {
+function childrenOf(groups: ReadonlyArray<MachineGroup>, parentKey: string): Array<InstanceEntry> {
   return groups.flatMap((group) => group.instances.filter((entry) => entry.handle.parentKey === parentKey));
 }

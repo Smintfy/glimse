@@ -28,8 +28,8 @@ interface Charge {
 
 export interface Bank {
   /** What the effect of `loading` did, in order. */
-  log: string[];
-  charges: Charge[];
+  log: Array<string>;
+  charges: Array<Charge>;
 }
 
 export function createBank(): Bank {

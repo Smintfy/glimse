@@ -19,7 +19,7 @@ interface NestedStateValue {
  * So the value does not need to know which parent is compound or parallel.
  * Keys are in document order, as in the snapshots that XState makes.
  */
-function toStateValue(nodes: readonly AnyStateNode[]): StateValue {
+function toStateValue(nodes: ReadonlyArray<AnyStateNode>): StateValue {
   const value: NestedStateValue = {};
 
   for (const node of [...nodes].sort((a, b) => a.order - b.order)) {
@@ -37,7 +37,7 @@ function toStateValue(nodes: readonly AnyStateNode[]): StateValue {
   return value;
 }
 
-function leafNodes(tree: MachineTree, leaves: readonly string[]): AnyStateNode[] {
+function leafNodes(tree: MachineTree, leaves: ReadonlyArray<string>): Array<AnyStateNode> {
   return leaves.map((leaf) => {
     const node = tree.leaves.get(leaf);
 
@@ -71,11 +71,11 @@ function orthogonal(a: AnyStateNode, b: AnyStateNode): boolean {
 /** XState enters the initial leaves of the regions that neither the requested nor the current leaves cover. */
 export function completeTarget(
   machine: AnyStateMachine,
-  requested: readonly string[],
-  current: readonly string[],
+  requested: ReadonlyArray<string>,
+  current: ReadonlyArray<string>,
 ): PreviewLeaves {
   const tree = getTree(machine);
-  const kept: AnyStateNode[] = [];
+  const kept: Array<AnyStateNode> = [];
 
   const add = (leaf: string): void => {
     const node = tree.leaves.get(leaf);
@@ -112,7 +112,7 @@ export function completeTarget(
  */
 export function resolveSnapshot(
   machine: AnyStateMachine,
-  leaves: readonly string[],
+  leaves: ReadonlyArray<string>,
   context: Override['context'],
   self: AnyActorRef,
 ): AnyMachineSnapshot {
@@ -159,7 +159,7 @@ const PREVIEW_EVENT = { type: 'glimse.preview' };
  */
 function machineOutput(
   machine: AnyStateMachine,
-  nodes: readonly AnyStateNode[],
+  nodes: ReadonlyArray<AnyStateNode>,
   context: Override['context'],
   self: AnyActorRef,
 ) {

@@ -82,7 +82,7 @@ const MODIFIER_LABELS: Record<Platform, Record<Modifier, string>> = {
 };
 
 /** The order of macOS menus: ⌃⌥⇧⌘. Windows and Linux put Ctrl, Alt and Shift in the same order. */
-const MODIFIER_ORDER: readonly Modifier[] = ['ctrl', 'alt', 'shift', 'meta'];
+const MODIFIER_ORDER: ReadonlyArray<Modifier> = ['ctrl', 'alt', 'shift', 'meta'];
 
 const KEY_LABELS = new Map<string, string>([
   ['escape', 'Esc'],

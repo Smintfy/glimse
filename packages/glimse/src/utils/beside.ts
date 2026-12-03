@@ -20,7 +20,7 @@ export interface PanelAnchor {
   /** The key of the instance whose page the panel shows beside the component. */
   key: string;
   /** The elements of the component, found again on each call. */
-  nodes(): readonly Element[];
+  nodes(): ReadonlyArray<Element>;
   side: Side;
 }
 

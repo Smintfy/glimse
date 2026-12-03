@@ -64,13 +64,13 @@ type DraftEvent = { type: 'SAVE' } | { type: 'DELETE' } | { type: 'DONE' };
 type SearchState =
   | { status: 'idle' }
   | { status: 'loading'; query: string }
-  | { status: 'ready'; query: string; hits: string[] };
+  | { status: 'ready'; query: string; hits: Array<string> };
 
-type SearchEvent = { type: 'SEARCH'; query: string } | { type: 'RESOLVE'; hits: string[] } | { type: 'CANCEL' };
+type SearchEvent = { type: 'SEARCH'; query: string } | { type: 'RESOLVE'; hits: Array<string> } | { type: 'CANCEL' };
 
 interface SearchInput {
-  search(query: string, signal: AbortSignal): Promise<string[]>;
-  onHits(hits: string[]): void;
+  search(query: string, signal: AbortSignal): Promise<Array<string>>;
+  onHits(hits: Array<string>): void;
 }
 
 declare const search: SearchInput['search'];

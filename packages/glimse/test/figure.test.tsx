@@ -143,7 +143,7 @@ test.each([
       release: '',
     },
   },
-] satisfies { name: string; page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $name', async ({ page, expected }) => {
+] satisfies Array<{ name: string; page: FigurePage; expected: ReturnType<typeof shown> }>)('opens the panel on the $name', async ({ page, expected }) => {
   const checkout = createCheckoutMachine('checkout-figure');
   const fixtures = defineFixtures(checkout, { 'card.error': { context: { error: 'Card declined' } } });
   const root = await renderFigure({ page, machines: [checkout, createToggleMachine('toggle-figure')], fixtures: [fixtures] });

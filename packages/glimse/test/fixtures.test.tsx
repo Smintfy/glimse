@@ -66,7 +66,7 @@ function fixture(note: string) {
 }
 
 /** The actor starts in idle, so idle is recorded. */
-function checkoutMarks(changes: Record<string, string[]> = {}) {
+function checkoutMarks(changes: Record<string, Array<string>> = {}) {
   return {
     idle: ['recorded'],
     'paying.card.idle': ['none'],
@@ -85,7 +85,7 @@ function liveWarning(leaves: string, key: string) {
 }
 
 /** A warning that comes with an error prints the error's stack after its first line. */
-function firstLines(lines: string[]): string[] {
+function firstLines(lines: Array<string>): Array<string> {
   return lines.map((line) => line.split('\n')[0]);
 }
 
@@ -270,7 +270,7 @@ describe('merging', () => {
     await show(machine.id);
     const merged = marks();
 
-    const notes: string[] = [];
+    const notes: Array<string> = [];
 
     for (const leaf of ['paying.shipping.express', 'paying.card.error', 'done']) {
       await preview(machine.id, [leaf]);
@@ -428,7 +428,7 @@ describe('fixtures that register after a preview', () => {
 
     // The recording of idle comes before its new fixture.
     await page.rerender(apps, [defineFixtures(machine, { done: fixture('v2'), idle: fixture('idle') })]);
-    const sources: string[] = [];
+    const sources: Array<string> = [];
 
     for (const nth of [1, 2, 3]) {
       await show(machine.id, nth);
@@ -491,7 +491,7 @@ describe('fixtures that register after a preview', () => {
     await page.rerender(apps, [
       defineFixtures(machine, { 'paying.card.error': fixture('fixture'), 'paying.shipping.express': fixture('v2') }),
     ]);
-    const sources: string[] = [];
+    const sources: Array<string> = [];
 
     for (const nth of [1, 2]) {
       await show(machine.id, nth);

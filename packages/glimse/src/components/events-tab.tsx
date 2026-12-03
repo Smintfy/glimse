@@ -23,13 +23,13 @@ function keyOf(entry: EventLogEntry): number {
 /** Events that the UI sent one after another, with the same type, payload, instance and state. */
 interface Run {
   /** Newest first. */
-  entries: EventLogEntry[];
+  entries: Array<EventLogEntry>;
   payload: string;
 }
 
 /** Newest run first. */
-function runsOf(entries: readonly EventLogEntry[]): Run[] {
-  const runs: Run[] = [];
+function runsOf(entries: ReadonlyArray<EventLogEntry>): Array<Run> {
+  const runs: Array<Run> = [];
 
   for (const entry of entries) {
     const payload = summarizePayload(entry.event);
@@ -58,7 +58,7 @@ function runsOf(entries: readonly EventLogEntry[]): Run[] {
 type Label = Pick<InstanceEntry, 'name' | 'ordinal'>;
 
 interface EventsTabProps {
-  entries: readonly EventLogEntry[];
+  entries: ReadonlyArray<EventLogEntry>;
   /** The instance on the page. Events from other instances show their label. */
   instanceKey: string;
   /** Falls back to the key itself once the instance is gone. */

@@ -286,7 +286,7 @@ type SupervisorEvent = { type: 'POKE' } | { type: 'RETRY' } | { type: 'START_BRO
 
 function createSupervisorMachines() {
   // XState takes the children of a failed actor out of its tree and its system, so they put themselves here.
-  const tickers: AnyActorRef[] = [];
+  const tickers: Array<AnyActorRef> = [];
 
   // SAFETY: XState reads the types of setup() only at compile time. It never reads this value.
   const ticker = setup({ types: { events: {} as TickerEvent } }).createMachine({
@@ -345,7 +345,7 @@ describe('a child that fails', () => {
     await send(actor, { type: 'POKE' });
     const failed = { value: actor.getSnapshot().value, machines: await machines() };
     await send(actor, { type: 'RETRY' });
-    const retried: string[][] = [await machines()];
+    const retried: Array<Array<string>> = [await machines()];
 
     for (const machineId of [flaky.id, ticker.id]) {
       await show(machineId);
@@ -373,7 +373,7 @@ describe('a child that fails', () => {
 
 describe('an event without a string type, sent to a child', () => {
   test('reaches a callback child, and the parent keeps running', async () => {
-    const received: AnyEventObject[] = [];
+    const received: Array<AnyEventObject> = [];
 
     const listener = fromCallback(({ receive }) => {
       receive((event) => {

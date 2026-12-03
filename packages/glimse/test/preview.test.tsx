@@ -144,7 +144,7 @@ function shown(name = 'checkout') {
 }
 
 /** Call it on the machine list, such as after machines(). */
-function listActions(): string[] {
+function listActions(): Array<string> {
   return [...overlay().querySelectorAll('[data-part="row-label"]')].map((label) => label.textContent ?? '');
 }
 
@@ -154,7 +154,7 @@ function liveWarning(leaves: string, key: string) {
   return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 }
 
-type CartContext = { items: number[] };
+type CartContext = { items: Array<number> };
 
 type CartEvent = { type: 'ADD'; price: number } | { type: 'PAY' } | { type: 'RETRY' };
 
@@ -226,8 +226,8 @@ function MachineView({
   rendered,
 }: {
   machine: AnyStateMachine;
-  events?: string[];
-  rendered?: string[];
+  events?: Array<string>;
+  rendered?: Array<string>;
 }) {
   const [snapshot, send] = useMachine(machine);
   rendered?.push(JSON.stringify(snapshot.value));
@@ -567,7 +567,7 @@ describe('parallel regions', () => {
       }),
     ]);
 
-    const noteOf = async (leaves: string[]) => {
+    const noteOf = async (leaves: Array<string>) => {
       await preview(machine.id, leaves);
 
       return `${panel().source}: ${shown().context.note}`;
@@ -730,8 +730,8 @@ describe('an actor read outside React', () => {
     ]);
 
     const value = proxy.select((snapshot) => snapshot.value);
-    const counts: number[] = [];
-    const tags: string[][] = [];
+    const counts: Array<number> = [];
+    const tags: Array<Array<string>> = [];
 
     const subscriptions = [
       proxy.select((snapshot) => snapshot.context.items.length).subscribe((count) => {
@@ -774,7 +774,7 @@ describe('an actor read outside React', () => {
   test('the rest comes from the real actor, and start(), stop() and the observable interop give back the proxy', async () => {
     const machine = createCartMachine();
     const { actor, proxy } = await connectCart(machine);
-    const added: unknown[] = [];
+    const added: Array<unknown> = [];
     // An app can take on() off the actor.
     const { on } = proxy;
 
@@ -848,7 +848,7 @@ describe('a machine that Fast Refresh replaces', () => {
   }: {
     machine: AnyStateMachine;
     fixtures?: FixturesInput;
-    rendered?: string[];
+    rendered?: Array<string>;
   }) {
     return (
       <>
@@ -878,7 +878,7 @@ describe('a machine that Fast Refresh replaces', () => {
 
   test('the preview shows through the swap, under the same instance key, and the app then drives the new actor', async () => {
     const id = freshId('checkout');
-    const rendered: string[] = [];
+    const rendered: Array<string> = [];
     const view = render(<App machine={createEditedMachine(id)} rendered={rendered} />);
     await flush();
     fireEvent.change(screen.getByLabelText('note'), { target: { value: 'typed before the edit' } });
@@ -916,7 +916,7 @@ describe('a machine that Fast Refresh replaces', () => {
     async ({ edit, leaves, error, paid }) => {
       const output = watchConsole();
       const id = freshId('checkout');
-      const rendered: string[] = [];
+      const rendered: Array<string> = [];
       const view = render(<App machine={createEditedMachine(id)} rendered={rendered} />);
       await flush();
       fireEvent.change(screen.getByLabelText('note'), { target: { value: 'typed before the edit' } });

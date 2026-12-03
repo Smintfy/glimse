@@ -8,11 +8,11 @@ import type { DemoId } from '@/site';
 
 export type DemoFile = { name: string; text: string; pre: ReactNode };
 
-export type DemoSource = { files: [DemoFile, ...DemoFile[]] };
+export type DemoSource = { files: [DemoFile, ...Array<DemoFile>] };
 
 export type DemoSources = Record<Adapter, DemoSource>;
 
-const paths: Record<DemoId, Record<Adapter, [string, ...string[]]>> = {
+const paths: Record<DemoId, Record<Adapter, [string, ...Array<string>]>> = {
   checkout: {
     xstate: [
       'checkout/xstate/checkout.tsx',
@@ -50,7 +50,7 @@ function demoFile(path: string): DemoFile {
   return { name: basename(path), text, pre: <HighlightedPre text={text} lang={lang} /> };
 }
 
-function demoSource([first, ...rest]: [string, ...string[]]): DemoSource {
+function demoSource([first, ...rest]: [string, ...Array<string>]): DemoSource {
   return { files: [demoFile(first), ...rest.map(demoFile)] };
 }
 

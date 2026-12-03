@@ -1,8 +1,8 @@
 import type { Json } from './json';
 
-type Entry = { leaves: string[]; at: number; context: Json };
+type Entry = { leaves: Array<string>; at: number; context: Json };
 
-type Payload = { v: number; entries: Entry[] };
+type Payload = { v: number; entries: Array<Entry> };
 
 export function recordedKey(machineId: string): string {
   return `glimse:recorded:${machineId}`;

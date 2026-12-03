@@ -37,7 +37,7 @@ export interface Owner<T> {
    * The nearest DOM elements of the component. A component can return a fragment, so it can have more than one.
    * Each call finds them again, because a render of the component can replace them.
    */
-  nodes(): Element[];
+  nodes(): Array<Element>;
 }
 
 /**
@@ -68,7 +68,7 @@ export function findOwner<T>(element: Element, lookup: (instanceId: string) => T
 }
 
 /** The union of the boxes of the elements, or undefined when none of them shows. */
-export function boxOf(nodes: readonly Element[]): DOMRect | undefined {
+export function boxOf(nodes: ReadonlyArray<Element>): DOMRect | undefined {
   let left = Infinity;
   let top = Infinity;
   let right = -Infinity;
@@ -107,7 +107,7 @@ function fiberOf(element: Element): Fiber | undefined {
  * React keeps two copies of a fiber, and the copy that a DOM node points to can be one render old.
  * So the elements come from the two copies. boxOf() ignores an element that left the page.
  */
-function nodesOf(fiber: Fiber): Element[] {
+function nodesOf(fiber: Fiber): Array<Element> {
   const nodes = hostNodes(isFiber(fiber.child) ? fiber.child : undefined, []);
   const other = isFiber(fiber.alternate) && isFiber(fiber.alternate.child) ? fiber.alternate.child : undefined;
 
@@ -121,7 +121,7 @@ function nodesOf(fiber: Fiber): Element[] {
 }
 
 /** The first DOM element down each branch from `fiber` and its siblings. */
-function hostNodes(first: Fiber | undefined, into: Element[]): Element[] {
+function hostNodes(first: Fiber | undefined, into: Array<Element>): Array<Element> {
   for (let node = first; node; node = isFiber(node.sibling) ? node.sibling : undefined) {
     if (HOST_TAGS.has(node.tag) && node.stateNode instanceof Element) {
       into.push(node.stateNode);

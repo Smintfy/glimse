@@ -31,7 +31,7 @@ export type CheckoutEvent =
 
 export const maxQty = 9;
 
-export const startItems: LineItem[] = [
+export const startItems: Array<LineItem> = [
   { id: 'sku_1', name: 'Linen tote', price: 2400, qty: 2 },
   { id: 'sku_2', name: 'Canvas pouch', price: 1200, qty: 1 },
 ];
@@ -40,9 +40,9 @@ export const emptyCard: Card = { number: '', expiry: '', cvc: '' };
 
 export const digitsOf = (value: string) => value.replace(/\D/g, '');
 
-export const subtotalOf = (items: LineItem[]): Cents => items.reduce((sum, item) => sum + item.price * item.qty, 0);
+export const subtotalOf = (items: Array<LineItem>): Cents => items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-export const withQty = (items: LineItem[], id: string, qty: number) =>
+export const withQty = (items: Array<LineItem>, id: string, qty: number) =>
   items.map((item) => (item.id === id ? { ...item, qty: Math.min(Math.max(qty, 1), maxQty) } : item));
 
 export function expiryProblem(expiry: string, now = new Date()): string | undefined {

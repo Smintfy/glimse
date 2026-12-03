@@ -31,7 +31,7 @@ export async function fadeThrough(
   }
 
   signal.throwIfAborted();
-  const fades: Animation[] = [];
+  const fades: Array<Animation> = [];
 
   const cancel = () => {
     for (const fade of fades) {
@@ -39,7 +39,7 @@ export async function fadeThrough(
     }
   };
 
-  async function fade(keyframes: Keyframe[], ms: number): Promise<void> {
+  async function fade(keyframes: Array<Keyframe>, ms: number): Promise<void> {
     const animation = element.animate(keyframes, { duration: ms / speed, easing: EASE_OUT_STRONG, fill: 'forwards' });
     fades.push(animation);
     clock.track(animation);

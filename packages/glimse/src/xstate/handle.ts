@@ -35,7 +35,7 @@ export function createHandle(
   let listeners: Set<() => void> | undefined;
   // An actor records the same snapshot when it connects and when it starts.
   let recordedSnapshot: Snapshot<unknown> | undefined;
-  let recordedLeaves: string[] = [];
+  let recordedLeaves: Array<string> = [];
 
   const handle: MachineHandle = {
     machineId: identity.machineId,

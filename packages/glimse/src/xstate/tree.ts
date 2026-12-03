@@ -5,7 +5,7 @@ export type AnyStateNode = AnyStateMachine['root'];
 
 export interface MachineTree {
   /** Frozen, as are the infos and their lists. The registry's types write these lists as mutable. */
-  nodes: StateNodeInfo[];
+  nodes: Array<StateNodeInfo>;
   /** By leaf id, for every atomic and final node. */
   leaves: ReadonlyMap<string, AnyStateNode>;
 }
@@ -39,8 +39,8 @@ export function getTree(machine: AnyStateMachine): MachineTree {
   return tree;
 }
 
-function describeChildren(node: AnyStateNode, leaves: Map<string, AnyStateNode>): StateNodeInfo[] {
-  const children: StateNodeInfo[] = [];
+function describeChildren(node: AnyStateNode, leaves: Map<string, AnyStateNode>): Array<StateNodeInfo> {
+  const children: Array<StateNodeInfo> = [];
 
   for (const child of childNodes(node)) {
     if (child.type === 'history') {
@@ -59,13 +59,13 @@ function describeChildren(node: AnyStateNode, leaves: Map<string, AnyStateNode>)
 }
 
 /** Freezes a list that the registry's types write as mutable. The overlay reads the tree, and nothing writes to it. */
-function frozen<T>(list: T[]): T[] {
+function frozen<T>(list: Array<T>): Array<T> {
   Object.freeze(list);
 
   return list;
 }
 
-export function childNodes(node: AnyStateNode): AnyStateNode[] {
+export function childNodes(node: AnyStateNode): Array<AnyStateNode> {
   return Object.values(node.states);
 }
 
@@ -79,8 +79,8 @@ export function nodeId(node: AnyStateNode): string {
 }
 
 /** Leaf ids of a state value, in the value's order. */
-export function leavesOfValue(machine: AnyStateMachine, value: StateValue | undefined): string[] {
-  const leaves: string[] = [];
+export function leavesOfValue(machine: AnyStateMachine, value: StateValue | undefined): Array<string> {
+  const leaves: Array<string> = [];
 
   if (value !== undefined && value !== null) {
     collectLeaves(machine.root, value, leaves);
@@ -94,7 +94,7 @@ function isChildKey(value: StateValue): value is string {
   return typeof value === 'string';
 }
 
-function collectLeaves(node: AnyStateNode, value: StateValue, into: string[]): void {
+function collectLeaves(node: AnyStateNode, value: StateValue, into: Array<string>): void {
   if (isChildKey(value)) {
     const child = childNode(node, value);
 
@@ -127,6 +127,6 @@ function collectLeaves(node: AnyStateNode, value: StateValue, into: string[]): v
 }
 
 /** Empty for a snapshot without a value, such as the snapshot of an actor that failed on start. */
-export function leavesOfSnapshot(machine: AnyStateMachine, snapshot: Snapshot<unknown>): string[] {
+export function leavesOfSnapshot(machine: AnyStateMachine, snapshot: Snapshot<unknown>): Array<string> {
   return isMachineSnapshot(snapshot) ? leavesOfValue(machine, snapshot.value) : [];
 }

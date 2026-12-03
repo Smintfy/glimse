@@ -31,8 +31,8 @@ interface SearchRequest {
 
 interface Server {
   /** What the effect of `loading` did, in order. */
-  log: string[];
-  requests: SearchRequest[];
+  log: Array<string>;
+  requests: Array<SearchRequest>;
 }
 
 type SearchMachine = ReducerMachine<SearchState, SearchEvent, 'status', SearchInput>;
@@ -387,7 +387,7 @@ describe('a transition update that React applies again from an older state', () 
 
   type DraftEvent = { type: 'TYPE'; draft: string } | { type: 'SUBMIT' };
 
-  function Draft({ log }: { log: string[] }) {
+  function Draft({ log }: { log: Array<string> }) {
     const [machine] = useState(() =>
       defineReducerMachine<DraftState, DraftEvent>()({
         id: freshId('draft'),
@@ -431,7 +431,7 @@ describe('a transition update that React applies again from an older state', () 
   }
 
   test('the effect starts again when the same event enters the state again from another payload', async () => {
-    const log: string[] = [];
+    const log: Array<string> = [];
     render(<Draft log={log} />);
     await press('type a in a transition and submit');
 

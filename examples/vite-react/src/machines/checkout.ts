@@ -2,7 +2,7 @@ import { assign, fromPromise, not, or, setup, stateIn } from 'xstate';
 import type { LineItem } from '@/lib/products.ts';
 
 export type CheckoutContext = {
-  items: LineItem[];
+  items: Array<LineItem>;
   subtotalCents: number;
   cardNumber: string;
   error?: string;

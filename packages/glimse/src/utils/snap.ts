@@ -152,7 +152,7 @@ export function within(bounds: Bounds, point: Point): Point {
   };
 }
 
-export function addSample(samples: readonly Sample[], sample: Sample): readonly Sample[] {
+export function addSample(samples: ReadonlyArray<Sample>, sample: Sample): ReadonlyArray<Sample> {
   const last = samples.at(-1);
 
   if (last && sample.time - last.time < SAMPLE_GAP_MS) {
@@ -163,7 +163,7 @@ export function addSample(samples: readonly Sample[], sample: Sample): readonly 
 }
 
 /** In px per second. */
-export function velocity(samples: readonly Sample[], time: number): Point {
+export function velocity(samples: ReadonlyArray<Sample>, time: number): Point {
   const recent = samples.filter((sample) => time - sample.time <= SPEED_WINDOW_MS);
   const first = recent[0];
   const last = recent.at(-1);

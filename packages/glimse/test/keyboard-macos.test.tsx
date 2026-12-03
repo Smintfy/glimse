@@ -30,7 +30,7 @@ function Run({ machine }: { machine: AnyStateMachine }) {
 }
 
 /** Each row of the shortcuts page of the settings: the place where a group of shortcuts works, or a shortcut as its action and its keys. */
-async function settingsShortcuts(): Promise<string[]> {
+async function settingsShortcuts(): Promise<Array<string>> {
   await pressTool('Settings');
   const row = overlay().querySelector<HTMLElement>('[data-part="shortcuts"]');
 
@@ -104,7 +104,7 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
   );
   control('[data-row]').focus();
 
-  const seen: string[] = [];
+  const seen: Array<string> = [];
   const row = () => focused(HTMLElement)?.dataset.machine ?? 'none';
   const leaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
 

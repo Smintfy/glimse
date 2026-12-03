@@ -34,7 +34,7 @@ export function overlay(): ShadowRoot {
 	return root;
 }
 
-function all<T extends Element = HTMLElement>(selector: string): T[] {
+function all<T extends Element = HTMLElement>(selector: string): Array<T> {
 	return [...overlay().querySelectorAll<T>(selector)];
 }
 
@@ -254,7 +254,7 @@ type Source = "recorded" | "fixture" | "live";
  */
 export async function preview(
 	machineId: string,
-	leaves: string[],
+	leaves: Array<string>,
 	{ nth = 1, source }: { nth?: number; source?: Source } = {},
 ): Promise<void> {
 	await show(machineId, nth);
@@ -307,7 +307,7 @@ export function sources(): Record<Source, string> {
 }
 
 /** Each copy button of the Context tab, by its name, with the text of its tooltip, which shows the status of a copy for 2 s. */
-export function copyButtons(): string[] {
+export function copyButtons(): Array<string> {
 	return all('[data-tip^="copy:"]').map(
 		(host) =>
 			`${host.querySelector("button")?.getAttribute("aria-label")}: ${host.querySelector('[role="tooltip"]')?.textContent}`,
@@ -346,7 +346,7 @@ export async function releaseAll(): Promise<void> {
 }
 
 /** The data marks of each leaf in the shown tree, by leaf id: `recorded`, `fixture` or `none`. */
-export function marks(): Record<string, string[]> {
+export function marks(): Record<string, Array<string>> {
 	return Object.fromEntries(
 		all("[data-leaf]").map((leaf) => [
 			leaf.dataset.leaf,
@@ -361,7 +361,7 @@ export function marks(): Record<string, string[]> {
  * The rows of the blocked-event log, newest first, as `EVENT ×count · instance · in leaves`, then the payload if any.
  * The instance, the leaves and the payload come from the part of the row that opens.
  */
-export function blockedEvents(): string[] {
+export function blockedEvents(): Array<string> {
 	return all('[data-part="log-entry"]').map((row) => {
 		const text = (selector: string) => row.querySelector(selector)?.textContent;
 		const repeats = text('[data-part="repeats"]');
@@ -390,7 +390,7 @@ export function blockedEvents(): string[] {
  */
 export async function copy(
 	name: "Copy JSON" | "Copy context" = "Copy JSON",
-): Promise<{ copied: string[]; status: string }> {
+): Promise<{ copied: Array<string>; status: string }> {
 	const found = overlay().querySelector<HTMLButtonElement>(
 		`button[aria-label="${name}"]`,
 	);
@@ -398,9 +398,9 @@ export async function copy(
 	if (!found) {
 	  throw new Error(`The panel has no ${name} button.`);
 	}
-	const copied: string[] = [];
+	const copied: Array<string> = [];
 
-	const read = (records: MutationRecord[]) => {
+	const read = (records: Array<MutationRecord>) => {
 		for (const record of records) {
 			for (const node of record.addedNodes) {
 			  if (node instanceof HTMLTextAreaElement) {
@@ -420,14 +420,14 @@ export async function copy(
 }
 
 /** The warnings under States of the shown machine page. */
-export function stateWarnings(): string[] {
+export function stateWarnings(): Array<string> {
 	return all('[data-part="states-warning"]').map(
 		(warning) => warning.textContent ?? "",
 	);
 }
 
 /** The leaves of the shown tree that are disabled, by leaf id. */
-export function disabledLeaves(): string[] {
+export function disabledLeaves(): Array<string> {
 	return all('[data-leaf][aria-disabled="true"]').map(
 		(leaf) => leaf.dataset.leaf ?? "",
 	);
@@ -454,7 +454,7 @@ export function shownKey(): string {
 }
 
 /** The keys of the shown machine's instances, in registration order: the values of the Instance options. */
-export function instanceKeys(): string[] {
+export function instanceKeys(): Array<string> {
 	const picker = overlay().querySelector<HTMLSelectElement>(
 		'select[aria-label="Instance"]',
 	);
@@ -469,7 +469,7 @@ export function instanceKeys(): string[] {
  * A row names the machine, then `child` when all its instances are child machines, the number of instances when
  * there is more than one, and `previewing` while one of them is previewed.
  */
-export async function machines(): Promise<string[]> {
+export async function machines(): Promise<Array<string>> {
 	await toList();
 
 	return all("button[data-machine]").map((row) => {
@@ -505,7 +505,7 @@ export async function machines(): Promise<string[]> {
  * With more than one, they are the Instance options. `(preview)` follows an option whose instance is previewed.
  * With one, the page has no picker, and it is the name of the instance.
  */
-export function instances(): string[] {
+export function instances(): Array<string> {
 	const picker = overlay().querySelector<HTMLSelectElement>(
 		'select[aria-label="Instance"]',
 	);

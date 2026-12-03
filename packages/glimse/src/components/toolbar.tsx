@@ -10,7 +10,7 @@ import { Tip } from './tip';
 type ToolId = Control | 'docs';
 
 /** The tools in the order of the screen, from left to right, or from top to bottom. Only the corner button changes its end with the position. */
-const TOOLS_IN_ORDER: readonly ToolId[] = ['pick', 'machines', 'settings', 'docs'];
+const TOOLS_IN_ORDER: ReadonlyArray<ToolId> = ['pick', 'machines', 'settings', 'docs'];
 
 /** The distance from the corner end of the toolbar to the center of the corner button, and to the center of the tool next to it. */
 const CORNER_CENTER = 20;
@@ -155,7 +155,7 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
   // The tile has its tooltip on the side away from the nearer side edge of the window.
   const tileTipSide = horizontal === 'left' ? 'right' : 'left';
   // Each list starts at the corner. The DOM has the order of the screen, so that Tab goes from left to right, or from top to bottom.
-  const fromCorner = (items: ReactNode[]) => (end === 'left' ? items : items.reverse());
+  const fromCorner = (items: Array<ReactNode>) => (end === 'left' ? items : items.reverse());
   const at = (id: ToolId) => ({ [end]: toolCenter(id, end) });
 
   return (
