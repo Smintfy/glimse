@@ -1,9 +1,10 @@
 import { codeToTokens, isSupportedLanguage, type Lang, type ThemedToken } from '@pierre/highlights';
 import { cn } from 'cn';
 import { type ComponentProps, Fragment, isValidElement, type ReactNode } from 'react';
-import { CopyCodeButton } from '@/components/copy-button';
+import { CopyButton, CopyCodeButton } from '@/components/copy-button';
 import { codeTheme } from '@/components/docs/code-theme';
 import { CollapsibleCode } from '@/components/docs/collapsible-code';
+import { FileIcon } from '@/components/docs/file-icon';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const collapseLineThreshold = 15;
@@ -57,19 +58,43 @@ export function HighlightedPre({ text, lang, className }: { text: string; lang: 
   );
 }
 
+/** A first line such as `// src/app/layout.tsx` names the file. The header shows the name, and the code starts at the next line. */
+function splitFileName(text: string): { fileName?: string; code: string } {
+  const [first = '', ...rest] = text.split('\n');
+  const fileName = /^\/\/ ?([\w./@-]+\.[a-z]{1,5})$/.exec(first)?.[1];
+
+  return fileName === undefined ? { code: text } : { fileName, code: rest.join('\n') };
+}
+
 export function CodeBlock({ children }: ComponentProps<'pre'>) {
   const { lang, text } = readCode(children);
-  const collapsible = text.split('\n').length > collapseLineThreshold;
+  const { fileName, code: shown } = splitFileName(text);
+  const collapsible = shown.split('\n').length > collapseLineThreshold;
 
   const code = (
     <ScrollArea
       scrollbars="none"
-      className="overflow-clip rounded-xl shadow-edge"
+      className={cn('overflow-clip', fileName ? 'rounded-b-xl' : 'rounded-xl shadow-edge')}
       viewportClassName="scroll-fade-x overflow-y-hidden! overscroll-x-none focus-visible:ring-inset"
     >
-      <HighlightedPre text={text} lang={lang} className="[@media(hover:none)]:pt-10" />
+      <HighlightedPre text={shown} lang={lang} className={fileName ? undefined : '[@media(hover:none)]:pt-10'} />
     </ScrollArea>
   );
+
+  if (fileName) {
+    return (
+      <figure className="my-6 rounded-xl shadow-edge">
+        <figcaption className="flex items-center gap-2 border-b border-input p-2">
+          <span className="flex min-w-0 items-center gap-2 pl-2 text-[13px] text-muted-foreground">
+            <FileIcon name={fileName} className="size-3.5" />
+            <span className="truncate">{fileName}</span>
+          </span>
+          <CopyButton text={shown} label={`Copy ${fileName.split('/').at(-1)}`} className="ml-auto" />
+        </figcaption>
+        {collapsible ? <CollapsibleCode>{code}</CollapsibleCode> : code}
+      </figure>
+    );
+  }
 
   return (
     <figure className="group relative my-6">
