@@ -333,7 +333,7 @@ describe('in the panel', () => {
     const step = (key: string) => {
       const bubble = control('button[aria-expanded]').getAttribute('aria-label');
 
-      return `${key}: focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed}], ${bubble}`;
+      return `${key}: focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}], ${bubble}`;
     };
 
     const steps = [step('start')];
@@ -416,7 +416,7 @@ describe('in the panel', () => {
     const before = `focus ${focusedState()}, stops ${tabStops()}`;
     await press({ key: 'Enter' }, focusedInOverlay());
 
-    expect({ before, after: `focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed}]` }).toEqual({
+    expect({ before, after: `focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}]` }).toEqual({
       before: 'focus payment.error, stops payment.error',
       after: 'focus payment.error, stops payment.error, previewed []',
     });
@@ -466,7 +466,7 @@ describe('in the panel', () => {
     control('[role="tab"][aria-selected="true"]').focus();
 
     const step = (key: string) =>
-      `${key}: ${tabs().selected} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed}]`;
+      `${key}: ${tabs().selected.join(',')} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}]`;
 
     const steps = [];
 

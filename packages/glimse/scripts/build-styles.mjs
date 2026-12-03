@@ -83,7 +83,7 @@ if (values.check) {
         console.log(`[styles] wrote ${name}`);
       }
     } catch (error) {
-      console.error(`[styles] ${error instanceof Error ? error.message : error}`);
+      console.error(`[styles] ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 
