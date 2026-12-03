@@ -506,7 +506,6 @@ describe('with a context that JSON cannot hold as it is', () => {
 
   type KeeperEvent = { type: 'KEEP' };
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- A context can hold any value, such as a Map or a cycle.
   async function storeKept(kept: unknown) {
     // SAFETY: XState reads the types of setup() only at compile time. It never reads these values.
     const machine = setup({ types: { context: {} as KeeperContext, events: {} as KeeperEvent } }).createMachine({

@@ -25,7 +25,6 @@ interface RecordedEntry {
 
 interface RecordingStore {
   /** Hot path: keeps a reference to `context` and schedules a write. */
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- A context is the app's own data, and it has no schema.
   record(machineId: string, leaves: string[], context: unknown): void;
   /** The exact configuration first, then the most recent configuration containing a requested leaf. */
   lookup(machineId: string, requested: string[], normalized: string[]): RecordedEntry | undefined;
@@ -55,7 +54,7 @@ const EMPTY_LEAVES: ReadonlySet<string> = new Set();
 const UNSERIALIZABLE = Symbol('unserializable');
 
 /** The object of a context that JSON.stringify is walking, or its root wrapper. */
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- A context is the app's own data, and it has no schema.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- A context is the app's own data, and it has no schema.
 type ContextHolder = Record<string, unknown>;
 
 /** What JSON holds without loss: a string, a finite number, a boolean, or null. */

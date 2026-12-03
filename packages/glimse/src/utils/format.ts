@@ -3,7 +3,7 @@
 
 import type { EventLogEntry } from '../types';
 
-// oxlint-disable-next-line anti-slop/no-unsafe-dictionary-type -- A context or an event is the app's own data, with no schema.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type -- A context or an event is the app's own data, with no schema.
 type ContextObject = Record<string, unknown>;
 
 type ActorRefLike = { sessionId: string; send: Function; getSnapshot: Function };
@@ -12,7 +12,6 @@ type Inspected =
   | { kind: 'leaf'; type: 'string' | 'number' | 'boolean' | 'null' | 'undefined' | 'special'; text: string }
   | { kind: 'branch'; summary: string; entries: () => [string, unknown][]; size: number };
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The panel shows any value of a context.
 export function inspect(value: unknown): Inspected {
   if (isObject(value)) return inspectObject(value);
 
@@ -84,14 +83,12 @@ function inspectObject(value: ContextObject): Inspected {
   };
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- The clipboard and the event log get any value of a context or an event.
 export function toJson(value: unknown, space: number | string = 2): string {
   const ancestors: unknown[] = [];
 
   try {
     const text = JSON.stringify(
       value,
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- `item` is what toJSON() gave for any value of a context or an event.
       function replacer(this: ContextObject, key: string, item: unknown) {
         // `item` is what toJSON() returned.
         // Actors have one that hides what they are, so placeholders use the raw value.

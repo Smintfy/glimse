@@ -168,7 +168,7 @@ function isOutputMapper(output: StateOutput): output is OutputMapper {
   return typeof output === 'function';
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- A machine's output is the app's own value. It has no schema.
+// oxlint-disable-next-line quality/no-unknown-returns -- A machine's output is the app's own value. It has no schema.
 function resolveOutput(output: StateOutput, context: Override['context'], event: EventObject, self: AnyActorRef): unknown {
   if (!isOutputMapper(output)) return output;
 

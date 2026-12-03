@@ -237,7 +237,7 @@ function isChildId(id: AnyActorRef['id']): id is string {
   return typeof id === 'string';
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- A context is the app's own data, and it has no schema.
+// oxlint-disable-next-line quality/no-unknown-returns -- A context is the app's own data, and it has no schema.
 function contextOf(snapshot: Snapshot<unknown>): unknown {
   return isMachineSnapshot(snapshot) ? snapshot.context : undefined;
 }

@@ -37,7 +37,7 @@ export function errorMessage(cause: unknown): string {
  * XState throws an error that no observer handles from a timer, so one real tick lets that timer run.
  * React runs the effects of a render in `run` when its act() ends, so the tick comes after that act().
  */
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- run can return any value, and uncaught() only waits for it.
+// oxlint-disable-next-line quality/no-unknown-returns -- run can return any value, and uncaught() only waits for it.
 export async function uncaught(run: () => unknown): Promise<unknown[]> {
   const errors: unknown[] = [];
 

@@ -398,7 +398,7 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     return useSelector(actor, selector, compare);
   }
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- The return type is public, as @xstate/react has it.
+  // oxlint-disable-next-line quality/no-known-value-widening -- The return type is public, as @xstate/react has it.
   return {
     Provider,
     useActorRef: useContextActorRef,

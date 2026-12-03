@@ -42,7 +42,7 @@ pnpm install
 | `pnpm build` | Builds the package, the examples, and the site |
 | `pnpm test` | Runs `pnpm lint`, checks that the changelog agrees with the version in `packages/glimse/package.json`, runs the unit, adapter, and type tests with Vitest, and builds the site |
 | `pnpm typecheck` | Checks the types of the package, the examples, and the site |
-| `pnpm lint` | Runs oxlint over the repository with the rules in `.oxlintrc.json` |
+| `pnpm lint` | Runs oxlint over the repository with `@cloudflare/oxlint-config` and the rules in `oxlint.config.ts` |
 | `pnpm test:matrix` | Runs the tests on React 18 and 19, each with the minimum and the latest XState |
 | `pnpm check:bundles` | Builds apps for production with esbuild, Vite, Next.js, and React Router, with and without XState, and looks for debug code |
 | `pnpm --filter glimse styles` | Writes the overlay's CSS from `styles.css` to `src/styles.generated.ts` |
