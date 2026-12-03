@@ -141,7 +141,7 @@ function Failed({ onRetry }: { onRetry(): void }) {
     <div className="grid flex-1 place-content-center justify-items-center gap-2">
       <CircleAlertIcon className="size-5 text-destructive" strokeWidth={2.25} />
       <span className="block h-1.5 w-16 rounded-full bg-destructive/60" />
-      <button type="button" onClick={onRetry} className="flex h-5 w-12 items-center justify-center rounded-md border border-foreground/25">
+      <button type="button" aria-label="Retry" onClick={onRetry} className="flex h-5 w-12 items-center justify-center rounded-md border border-foreground/25">
         <span className="block h-1 w-6 rounded-full bg-foreground/25" />
       </button>
     </div>
@@ -271,6 +271,7 @@ function Invite() {
     <div data-demo="invite" data-view={status}>
       <button
         type="button"
+        aria-label="Invite"
         onClick={() => dispatch({ type: 'OPEN' })}
         className="flex h-7 items-center gap-1.5 rounded-full bg-foreground px-3"
       >

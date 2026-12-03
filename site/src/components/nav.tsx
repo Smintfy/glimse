@@ -151,6 +151,7 @@ export function Nav({ entries, resources }: { entries: ReadonlyArray<NavEntry>; 
               ) : (
                 <SidebarMenuButton
                   size="sm"
+                  // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The menu button renders its children into the link.
                   render={<a href={resource.href} target="_blank" rel="noopener" />}
                   className={itemClassName}
                 >

@@ -64,6 +64,7 @@ export function DemoWindow({ apps, fixtures, href, sources, minHeight = 'min-h-1
                     size="icon-sm"
                     aria-label="Open in a new tab"
                     nativeButton={false}
+                    // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button passes its aria-label to the link.
                     render={<a href={href} target="_blank" rel="noreferrer" />}
                   />
                 }
