@@ -49,7 +49,6 @@ export default defineConfig({
     'typescript/no-unsafe-call': 'off',
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
-    'typescript/no-unsafe-type-assertion': 'off',
   },
   overrides: [
     {
@@ -323,6 +322,20 @@ export default defineConfig({
       rules: {
         'typescript/no-unsafe-argument': 'off',
       },
+    },
+    {
+      // XState takes the types of a machine from setup({ types: { context: {} as Context } }), as its docs show, and never reads these values.
+      // The rule reports each such assertion. The tests, the bench and the machine files of the examples, the docs demos and the bundle check define their machines that way.
+      // Each assertion in these files has a SAFETY comment.
+      files: [
+        'packages/glimse/test/**',
+        'packages/glimse/bench/**',
+        'examples/*/src/machines/**',
+        'examples/hostile-css/src/player.ts',
+        'site/src/demo/*/xstate/**',
+        'tests/bundles/src/toggle.ts',
+      ],
+      rules: { 'typescript/no-unsafe-type-assertion': 'off' },
     },
     {
       // The package tells a developer about a problem with a console message that starts with [glimse].

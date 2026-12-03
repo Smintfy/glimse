@@ -831,6 +831,7 @@ function isValidHandle(handle: MachineHandle): boolean {
 // Keys come from machine ids, so a null prototype keeps ids like "constructor" or "__proto__" from misbehaving.
 function emptyRecord<T>(): Record<string, T> {
   // SAFETY: An object with no prototype and no keys is an empty record, whatever the type of its values.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The SAFETY comment above says why the type holds.
   return Object.create(null) as Record<string, T>;
 }
 
