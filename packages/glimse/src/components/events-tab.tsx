@@ -62,8 +62,8 @@ interface EventsTabProps {
   /** The instance on the page. Events from other instances show their label. */
   instanceKey: string;
   /** Falls back to the key itself once the instance is gone. */
-  labelOf(instanceKey: string): Label;
-  onClear(): void;
+  labelOf: (instanceKey: string) => Label;
+  onClear: () => void;
 }
 
 // The tab names the list, so the well has no title. Clear all is a row under the well, as Release all is under the states.
@@ -97,7 +97,7 @@ export function EventsTab({ entries, instanceKey, labelOf, onClear }: EventsTabP
   );
 }
 
-function RunRow({ run, instanceKey, labelOf }: { run: Run; instanceKey: string; labelOf(instanceKey: string): Label }) {
+function RunRow({ run, instanceKey, labelOf }: { run: Run; instanceKey: string; labelOf: (instanceKey: string) => Label }) {
   const [newest] = run.entries;
   const oldest = run.entries.at(-1) ?? newest;
   const count = run.entries.length;

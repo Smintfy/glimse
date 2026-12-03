@@ -38,8 +38,8 @@ interface ContextTabProps {
   override: Override | undefined;
   available: Readonly<Record<DataSource, boolean>>;
   copyStatus: CopyStatus | undefined;
-  onSource(source: DataSource): void;
-  onCopy(action: CopyAction): void;
+  onSource: (source: DataSource) => void;
+  onCopy: (action: CopyAction) => void;
 }
 
 export function ContextTab({ context, override, available, copyStatus, onSource, onCopy }: ContextTabProps) {
@@ -79,7 +79,7 @@ export function ContextTab({ context, override, available, copyStatus, onSource,
 interface SourcePickerProps {
   override: Override | undefined;
   available: Readonly<Record<DataSource, boolean>>;
-  onSelect(source: DataSource): void;
+  onSelect: (source: DataSource) => void;
 }
 
 /**
@@ -106,7 +106,7 @@ interface CopyButtonProps {
   action: CopyAction;
   /** True after a copy, false after a copy that failed. */
   status: boolean | undefined;
-  onClick(): void;
+  onClick: () => void;
 }
 
 function CopyButton({ action, status, onClick }: CopyButtonProps) {

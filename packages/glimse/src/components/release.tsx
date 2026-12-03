@@ -4,7 +4,7 @@ import { Hinted } from './tip';
 
 interface ReleaseFooterProps {
   overrides: RegistrySnapshot['overrides'];
-  onReleaseAll(): void;
+  onReleaseAll: () => void;
 }
 
 /** The row at the bottom of a page while a preview is on. Its count is the number of previewed states, in all the machines. */

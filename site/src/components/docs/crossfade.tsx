@@ -33,8 +33,8 @@ export function Crossfade<T>({
   ...props
 }: Omit<ComponentProps<'div'>, 'children'> & {
   value: T;
-  keyOf(value: T): string;
-  children(value: T): ReactNode;
+  keyOf: (value: T) => string;
+  children: (value: T) => ReactNode;
   blur?: boolean;
   pop?: boolean;
 }) {

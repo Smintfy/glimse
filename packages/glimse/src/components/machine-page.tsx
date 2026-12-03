@@ -26,12 +26,12 @@ interface MachinePageProps {
   groups: ReadonlyArray<MachineGroup>;
   instance: InstanceEntry;
   tab: Tab;
-  onTab(tab: Tab): void;
+  onTab: (tab: Tab) => void;
   /** Shows another instance from a Children button. */
-  onOpenInstance(instanceKey: string): void;
-  onCycleMachine(step: 1 | -1): void;
-  onReleaseAll(): void;
-  onClearLog(): void;
+  onOpenInstance: (instanceKey: string) => void;
+  onCycleMachine: (step: 1 | -1) => void;
+  onReleaseAll: () => void;
+  onClearLog: () => void;
 }
 
 export function MachinePage(props: MachinePageProps) {

@@ -360,16 +360,17 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
         }
       };
 
-      const { stop, _error } = actor;
+      const stop = actor.stop.bind(actor);
+      const fail = actor._error.bind(actor);
       actor.stop = () => {
-        stop.call(actor);
+        stop();
         ended(`Stopping "${key}" threw.`);
 
         return actor;
       };
 
       actor._error = (error) => {
-        _error.call(actor, error);
+        fail(error);
         ended(`Unregistering "${key}", which failed, threw.`);
       };
     }

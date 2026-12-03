@@ -21,8 +21,8 @@ const READ_ONLY_CAPABILITIES: Capabilities = /* @__PURE__ */ Object.freeze({
 
 interface ObservedHandle {
   handle: MachineHandle;
-  notify(): void;
-  record(snapshot: Snapshot<unknown>): void;
+  notify: () => void;
+  record: (snapshot: Snapshot<unknown>) => void;
 }
 
 export function createHandle(

@@ -24,7 +24,7 @@ export interface View {
    * XState reports an error as unhandled when an observer has none, and an extra one here would swallow it.
    */
   readonly observer: Observer<Snapshot<unknown>>;
-  showCurrent(): void;
+  showCurrent: () => void;
   /**
    * Shows the target the real snapshot of `source`, and how the actor ended if that was held back, as a release would.
    * For a hook that stops previewing its actor while the view stays (`debug.disabled`).

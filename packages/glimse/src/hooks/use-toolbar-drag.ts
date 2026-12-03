@@ -51,7 +51,7 @@ type Phase = 'rest' | 'dragging' | 'settling';
 interface ToolbarDragOptions {
   rootRef: RefObject<HTMLElement | null>;
   placement: Placement;
-  onMove(placement: Placement): void;
+  onMove: (placement: Placement) => void;
 }
 
 /**

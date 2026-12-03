@@ -259,7 +259,7 @@ function createStore() {
 
   return {
     observer: { next: emit, error: emit } satisfies Observer<unknown>,
-    subscribe(listener: () => void) {
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
 
       return () => {

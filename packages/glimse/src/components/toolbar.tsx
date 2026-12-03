@@ -49,7 +49,7 @@ interface ToolbarProps {
   moving: boolean;
   /** The pointer handlers of the drag to a new position. */
   handlers: HTMLAttributes<HTMLDivElement>;
-  onPress(control: Exclude<Control, 'pick'>): void;
+  onPress: (control: Exclude<Control, 'pick'>) => void;
   /** Starts or ends a pick. Undefined on the tile, which has no pick. */
   onPick: (() => void) | undefined;
 }

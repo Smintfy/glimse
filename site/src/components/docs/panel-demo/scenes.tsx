@@ -45,7 +45,7 @@ const onboarding: Record<Adapter, Scene['figure']> = {
  * `place` is the place of the app on the stage: `beside` the panel, or `behind` it. A demo can also put it at the `right`.
  * An app behind the panel fills the stage, and the panel covers a part of it, as on a real page.
  */
-export const scenes: Record<SceneId, { perAdapter: boolean; place: 'beside' | 'behind'; build(adapter: Adapter): Scene }> = {
+export const scenes: Record<SceneId, { perAdapter: boolean; place: 'beside' | 'behind'; build: (adapter: Adapter) => Scene }> = {
   checkout: {
     perAdapter: true,
     place: 'beside',

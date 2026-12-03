@@ -100,9 +100,9 @@ function Card<Item>({
   name: 'revenue' | 'orders' | 'activity';
   state: CardState<Item>;
   className?: string;
-  ready(items: ReadonlyArray<Item>): ReactNode;
+  ready: (items: ReadonlyArray<Item>) => ReactNode;
   loading: ReactNode;
-  onRetry(): void;
+  onRetry: () => void;
 }) {
   return (
     <div data-demo={name} data-view={state.status} className={`flex flex-col gap-3 rounded-xl bg-background p-3 shadow-edge ${className}`}>
@@ -136,7 +136,7 @@ function Empty() {
   );
 }
 
-function Failed({ onRetry }: { onRetry(): void }) {
+function Failed({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="grid flex-1 place-content-center justify-items-center gap-2">
       <CircleAlertIcon className="size-5 text-destructive" strokeWidth={2.25} />
@@ -332,7 +332,7 @@ function Invite() {
   );
 }
 
-function DialogButton({ onPress, outline = false, busy = false }: { onPress(): void; outline?: boolean; busy?: boolean }) {
+function DialogButton({ onPress, outline = false, busy = false }: { onPress: () => void; outline?: boolean; busy?: boolean }) {
   return (
     <button
       type="button"

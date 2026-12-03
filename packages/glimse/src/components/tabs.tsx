@@ -16,7 +16,7 @@ interface TabsProps {
   baseId: string;
   /** The number of blocked events. */
   events: number;
-  onSelect(tab: Tab): void;
+  onSelect: (tab: Tab) => void;
 }
 
 /**

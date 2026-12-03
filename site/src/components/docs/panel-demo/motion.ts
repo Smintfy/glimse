@@ -57,7 +57,7 @@ export function dwell(random: Random): number {
 }
 
 /** A move from one point to another: its time in ms, and its point at a part `u` of that time. */
-export type Motion = { duration: number; at(u: number): Point };
+export type Motion = { duration: number; at: (u: number) => Point };
 
 const SHORTEST_MS = 200;
 const LONGEST_MS = 950;

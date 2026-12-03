@@ -25,7 +25,7 @@ const KEYS_HINT = 'Press the down or up arrow to frame each component with a mac
 
 interface Hit {
   entry: InstanceEntry;
-  nodes(): ReadonlyArray<Element>;
+  nodes: () => ReadonlyArray<Element>;
   frame: Frame | undefined;
 }
 
@@ -41,11 +41,11 @@ interface Frame {
 interface PickLayerProps {
   host: OverlayHost;
   /** The instance with this id, if the registry has it. */
-  find(instanceId: string): InstanceEntry | undefined;
+  find: (instanceId: string) => InstanceEntry | undefined;
   /** `nodes` gives the elements of the component that owns the instance, found again on each call. */
-  onPick(entry: InstanceEntry, nodes: () => ReadonlyArray<Element>): void;
+  onPick: (entry: InstanceEntry, nodes: () => ReadonlyArray<Element>) => void;
   /** Ends the pick with no new machine: Esc, or a click that hits no machine. */
-  onEnd(end: PickEnd): void;
+  onEnd: (end: PickEnd) => void;
 }
 
 /**

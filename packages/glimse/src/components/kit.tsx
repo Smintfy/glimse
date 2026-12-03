@@ -60,7 +60,7 @@ interface ChoiceSelectProps<T extends string> {
   choices: ReadonlyArray<Choice<T>>;
   /** The id of the text that describes the select. */
   describedBy?: string;
-  onSelect(value: T): void;
+  onSelect: (value: T) => void;
 }
 
 /**

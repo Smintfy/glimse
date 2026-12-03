@@ -26,10 +26,10 @@ interface StatesTabProps {
   /** The leaves whose preview can't get data. Their rows are disabled, unless the leaf is previewed. */
   noData: ReadonlySet<string>;
   warnings: StateWarnings;
-  onReleaseAll(): void;
-  onSelectLeaf(leaf: string): void;
-  onToggleGroup(id: string): void;
-  onSelectInstance(instanceKey: string): void;
+  onReleaseAll: () => void;
+  onSelectLeaf: (leaf: string) => void;
+  onToggleGroup: (id: string) => void;
+  onSelectInstance: (instanceKey: string) => void;
 }
 
 export function StatesTab(props: StatesTabProps) {
@@ -184,8 +184,8 @@ interface StateTreeProps {
   active: ReadonlySet<string>;
   cursor: string | undefined;
   readOnly: boolean;
-  onSelect(leaf: string): void;
-  onToggle(id: string): void;
+  onSelect: (leaf: string) => void;
+  onToggle: (id: string) => void;
 }
 
 function StateTree(props: StateTreeProps) {

@@ -100,9 +100,9 @@ export interface PreviewTarget {
 export interface Registry {
   version: string;
   register(handle: MachineHandle): () => void;
-  subscribe(listener: () => void): () => void;
+  subscribe: (listener: () => void) => () => void;
   /** Immutable, and the same object until something changes, for `useSyncExternalStore`. */
-  getSnapshot(): RegistrySnapshot;
+  getSnapshot: () => RegistrySnapshot;
 
   preview(instanceKey: string, target: PreviewTarget): void;
   /** Releases every instance when `instanceKey` is omitted. */

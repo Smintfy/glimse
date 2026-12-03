@@ -37,7 +37,7 @@ export interface Owner<T> {
    * The nearest DOM elements of the component. A component can return a fragment, so it can have more than one.
    * Each call finds them again, because a render of the component can replace them.
    */
-  nodes(): Array<Element>;
+  nodes: () => Array<Element>;
 }
 
 /**

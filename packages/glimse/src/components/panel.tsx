@@ -80,7 +80,7 @@ interface BackButtonProps {
   target: string;
   /** The name of the page that Back goes to. */
   label: string;
-  onBack(): void;
+  onBack: () => void;
 }
 
 function BackButton({ target, label, onBack }: BackButtonProps) {
@@ -93,7 +93,7 @@ function BackButton({ target, label, onBack }: BackButtonProps) {
   );
 }
 
-export function ShortcutsHeader({ onBack }: { onBack(): void }) {
+export function ShortcutsHeader({ onBack }: { onBack: () => void }) {
   return (
     <>
       <BackButton target="back-to-settings" label="Settings" onBack={onBack} />
@@ -108,8 +108,8 @@ interface MachineHeaderProps {
   group: MachineGroup;
   instance: InstanceEntry;
   overrides: RegistrySnapshot['overrides'];
-  onBack(): void;
-  onPickInstance(instanceKey: string): void;
+  onBack: () => void;
+  onPickInstance: (instanceKey: string) => void;
   /** Undefined for the panel at the toolbar, which the toolbar closes. */
   onClose: (() => void) | undefined;
 }
@@ -139,7 +139,7 @@ interface InstanceControlProps {
   group: MachineGroup;
   instance: InstanceEntry;
   overrides: RegistrySnapshot['overrides'];
-  onPick(instanceKey: string): void;
+  onPick: (instanceKey: string) => void;
 }
 
 /** The instance that the page shows, after the id of the machine. */

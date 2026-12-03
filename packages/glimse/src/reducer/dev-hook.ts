@@ -21,7 +21,7 @@ const CAPABILITIES: Capabilities = /* @__PURE__ */ Object.freeze({ preview: true
 export interface ReducerInstance<State> {
   readonly handle: MachineHandle;
   /** The only writer of the state that the handle reads. The layout effect of the hook calls it after each commit. */
-  publish(state: State): void;
+  publish: (state: State) => void;
 }
 
 /** Makes the handle of one instance, as the registry sees it, and the one function that writes its real state. */

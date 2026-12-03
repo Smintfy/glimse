@@ -8,8 +8,8 @@ import { ReleaseFooter } from './release';
 interface MachineListProps {
   groups: ReadonlyArray<MachineGroup>;
   snapshot: RegistrySnapshot;
-  onOpen(machineId: string): void;
-  onReleaseAll(): void;
+  onOpen: (machineId: string) => void;
+  onReleaseAll: () => void;
 }
 
 export function MachineList({ groups, snapshot, onOpen, onReleaseAll }: MachineListProps) {
@@ -47,7 +47,7 @@ export function MachineList({ groups, snapshot, onOpen, onReleaseAll }: MachineL
   );
 }
 
-function MachineRow({ group, previewing, onOpen }: { group: MachineGroup; previewing: boolean; onOpen(id: string): void }) {
+function MachineRow({ group, previewing, onOpen }: { group: MachineGroup; previewing: boolean; onOpen: (id: string) => void }) {
   const instances = group.instances.length;
 
   return (

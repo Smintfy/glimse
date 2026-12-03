@@ -74,7 +74,7 @@ interface SidePanelProps {
   page: PanelPage;
   render: RenderPanel;
   /** Called when the exit of the panel ends. */
-  onGone(id: number): void;
+  onGone: (id: number) => void;
 }
 
 /**

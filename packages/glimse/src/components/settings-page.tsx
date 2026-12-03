@@ -73,14 +73,14 @@ function shortcutRows(shortcutLabel: string | undefined): Array<ShortcutRow> {
 interface SettingsPageProps {
   placement: Placement;
   /** The user selects a slot, which is Snap dock. A drag of the toolbar changes the same setting. */
-  onPosition(position: Position): void;
+  onPosition: (position: Position) => void;
   /** The user selects a dock. The toolbar stays where it is on the screen, or goes to the nearest slot. */
-  onDock(dock: Dock): void;
+  onDock: (dock: Dock) => void;
   pick: PickPlace;
-  onPick(pick: PickPlace): void;
+  onPick: (pick: PickPlace) => void;
   theme: Theme;
-  onTheme(theme: Theme): void;
-  onShortcuts(): void;
+  onTheme: (theme: Theme) => void;
+  onShortcuts: () => void;
 }
 
 /**
@@ -122,7 +122,7 @@ interface SelectRowProps<T extends string> {
   label: string;
   value: T;
   choices: ReadonlyArray<Choice<T>>;
-  onSelect(value: T): void;
+  onSelect: (value: T) => void;
 }
 
 /** A setting with a native select over the label of its value. */
