@@ -310,6 +310,11 @@ test('a drag moves the open toolbar too: the panel goes away during the drag, an
   render(<Glimse defaultOpen />);
   await flush();
   const [first, ...rest] = stroke(START, { x: 60, y: 60 }, SLOW);
+  const last = rest.at(-1);
+
+  if (!last) {
+    throw new Error('A drag needs a press and a release.');
+  }
   press(first);
 
   for (const step of rest.slice(0, -1)) {
@@ -317,7 +322,7 @@ test('a drag moves the open toolbar too: the panel goes away during the drag, an
   }
   await flush();
   const during = { box: rounded(barAt()), page: toolbar().page };
-  await release(rest[rest.length - 1]);
+  await release(last);
 
   expect({ during, ...seen(), page: toolbar().page }).toEqual({
     during: { box: { x: -24.3, y: 40 }, page: 'none' },

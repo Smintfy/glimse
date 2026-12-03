@@ -88,7 +88,6 @@ export default defineConfig({
     'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-typeof-undefined': 'off',
     'unicorn/prefer-array-index-of': 'off',
-    'unicorn/prefer-at': 'off',
     'unicorn/prefer-set-has': 'off',
     'unicorn/prefer-string-raw': 'off',
   },

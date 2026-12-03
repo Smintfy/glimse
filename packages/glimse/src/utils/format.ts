@@ -137,7 +137,7 @@ export function toJson(value: unknown, space: number | string = 2): string {
         }
 
         // `this` is the object holding `item`; ancestors above it are done.
-        while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+        while (ancestors.length > 0 && ancestors.at(-1) !== this) {
           ancestors.pop();
         }
 
