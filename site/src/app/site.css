@@ -35,6 +35,13 @@
   }
 }
 
+/* The length of the fade at the bottom of a collapsed code block. A registered length can transition. */
+@property --code-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* next-themes puts the dark class on <html>. Thus, the dark: classes follow the theme switcher, not only the system setting. */
 @custom-variant dark (&:is(.dark *));
 @custom-variant apple (&:is([data-platform="apple"] *));
