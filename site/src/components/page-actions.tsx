@@ -41,7 +41,7 @@ export function PageActions({
         size="sm"
         className={action}
         nativeButton={false}
-        render={<a href={markdownHref} target="_blank" rel="noopener" />}
+        render={<a href={markdownHref} target="_blank" rel="noreferrer" />}
       >
         <MarkdownIcon className="size-4" />
         View as Markdown

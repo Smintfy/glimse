@@ -55,7 +55,6 @@ export default defineConfig({
     'react/exhaustive-deps': 'off',
     'react/globals': 'off',
     'react/immutability': 'off',
-    'react/jsx-no-target-blank': 'off',
     'react/no-children-prop': 'off',
     'react/no-unescaped-entities': 'off',
     'react/refs': 'off',
