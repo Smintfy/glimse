@@ -47,7 +47,6 @@ export default defineConfig({
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     '@nkzw/no-instanceof': 'off',
     'import/no-namespace': 'off',
-    'jsx-a11y/click-events-have-key-events': 'off',
     'jsx-a11y/interactive-supports-focus': 'off',
     'jsx-a11y/no-noninteractive-element-interactions': 'off',
     'jsx-a11y/no-static-element-interactions': 'off',
@@ -118,6 +117,15 @@ export default defineConfig({
           { group: ['../**', '!../core/**', '!../types', '!../hooks/**', '!../utils/**', '!../shared-hooks/**', '!../styles.generated'], message: 'Components import only their own files, the core, types.ts, hooks, utils, shared hooks and the styles.' }
         ] }]
       }
+    },
+    {
+      // The overlay takes its keys on containers. The machine page moves the cursor of the tree, and a list moves the focus between its rows.
+      // So a row that takes a click has no key handler of its own. The pick layer is for the pointer, and Esc ends it from a window listener.
+      // A role, a tabindex or a handler added for these rules changes the DOM and the keys of the overlay.
+      files: ['packages/glimse/src/components/**'],
+      rules: {
+        'jsx-a11y/click-events-have-key-events': 'off',
+      },
     },
     {
       // The list leaves out components, so it bans them.
