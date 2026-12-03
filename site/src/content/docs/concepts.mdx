@@ -1,3 +1,8 @@
+import { FlagTable } from '@/components/docs/concepts/flag-table';
+import { LeafTree } from '@/components/docs/concepts/leaf-tree';
+import { PreviewTimeline } from '@/components/docs/concepts/preview-timeline';
+import { StateDiagram } from '@/components/docs/concepts/state-diagram';
+import { PanelDemo } from '@/components/docs/panel-demo/panel-demo';
 import { costs } from '@/content/costs';
 
 export const metadata = {
@@ -17,6 +22,8 @@ A component that loads a list of orders has four states:
 | `loading` | The request succeeds | `success` |
 | `loading` | The request fails | `failure` |
 | `failure` | `RETRY` | `loading` |
+
+<StateDiagram caption="Click the button of the component. The diagram shows the state of the machine and the events that the state accepts." />
 
 `loading` does not accept `LOAD`, so a second click on the button does nothing while the request runs.
 
@@ -118,6 +125,8 @@ The component has four states, but the code does not name them. Each state is a 
 
 Three flags make eight combinations, and TypeScript accepts all eight. Only four of them are real states.
 
+<FlagTable caption="The eight combinations of the three flags. Four of them are the states of the component. In the other four, the page shows parts of two or more states at the same time." />
+
 A state machine puts these rules in one place. The [orders machine](/docs/concepts#state-machines) has the same four states:
 
 - The state is one value. The machine is in `idle`, `loading`, `success`, or `failure`. Two states cannot be true at the same time.
@@ -142,6 +151,8 @@ A state without child states is a leaf. You preview a leaf, and kotick identifie
 - In a reducer machine, the states are flat. Each state is a leaf, and its leaf id is its name, such as `loading`.
 - In an XState machine, a state can contain child states. The leaf id is the dot path to the leaf, such as `payment.error`. See [Nested and parallel states](/docs/xstate#nested-and-parallel-states).
 
+<LeafTree caption="The leaf id of a reducer state is its name. The leaf id of an XState state is the dot path from the top of the tree to the leaf." />
+
 The panel and the keys of a fixture set use the leaf ids.
 
 ## Previews
@@ -150,11 +161,15 @@ When you select a leaf, the components that read the instance show that state. T
 
 A preview changes only what the components see. The real machine does not stop, and its effects continue to run. When you release the preview, the components show the real state at that time. That state can differ from the state before the preview, because the real machine kept running.
 
+<PreviewTimeline />
+
 Each adapter adds its own rules. See [previews of reducer machines](/docs/reducer#previews) and [previews of XState machines](/docs/xstate#previews).
 
 ## Blocked events
 
 Events that the UI sends to a previewed instance do not reach the machine. The **Events** tab of the panel lists each one with the state that the UI showed. Use the log to see what a button does in a state that is hard to visit in the app.
+
+<PanelDemo id="events" />
 
 ## Context for a preview
 

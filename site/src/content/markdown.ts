@@ -8,6 +8,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { previewStory } from '@/components/docs/concepts/preview-story';
 import { demos, isDemoId } from '@/components/docs/panel-demo/demos';
 import { adapters } from '@/content/adapters';
 import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-prompt';
@@ -176,6 +177,18 @@ function panelDemo(element: JsxElement): string {
   return scripts.map(({ entry, title, list }) => `*Demo: ${title}*, with \`${entry}\`:\n\n${list}`).join('\n\n');
 }
 
+/** A figure with one caption. */
+function figure(element: JsxElement): string {
+  return `*Figure: ${stringAttribute(element, 'caption')}*`;
+}
+
+/** The title and the captions of the Previews figure. */
+function previewTimeline(): string {
+  const list = previewStory.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n');
+
+  return `*Figure: ${previewStory.title}*\n\n${list}`;
+}
+
 const jsx = {
   AdapterTabs: adapterTabs,
   AgentPrompt: () =>
@@ -206,7 +219,11 @@ const jsx = {
   div: childrenMarkdown,
   CheckoutDemo: () =>
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
-  ArchitectureDiagram: (element) => `*Figure: ${stringAttribute(element, 'caption')}*`,
+  ArchitectureDiagram: figure,
+  FlagTable: figure,
+  LeafTree: figure,
+  PreviewTimeline: previewTimeline,
+  StateDiagram: figure,
   Kbd: (element) => `\`${toString(element)}\``,
   PanelDemo: panelDemo,
   PageAdapterTabs: () => '',
