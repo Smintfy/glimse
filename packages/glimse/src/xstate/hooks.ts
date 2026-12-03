@@ -125,6 +125,7 @@ function useConnection<T extends object>(
       slot.current.disconnect();
       slot.current = undefined;
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- The key alone decides the connection. The slot belongs to the hook, and connect reads only the hook's state.
   }, [key]);
 }
 
@@ -184,6 +185,7 @@ function useProxiedActorRef(
 
     return { view, subscription };
     // observerKey isn't read, but decides when @xstate/react subscribes the observer again.
+    // oxlint-disable-next-line react/exhaustive-deps -- The view reads the committed values when it runs, and a hook keeps its memory and its lifetime. Only the observer and observerKey make a new view.
   }, [observer, observerKey]);
 
   const view = observed?.view;
@@ -197,6 +199,7 @@ function useProxiedActorRef(
     // oxlint-disable-next-line react/immutability -- The subscription belongs to the hook. Its effect points it at the actor that the last commit used.
     observed.subscription.actor = actor;
     observed.subscription.afterStop = isStoppedByXState(actor);
+    // oxlint-disable-next-line react/exhaustive-deps -- The effect runs whenever @xstate/react's effect subscribes the observer again, and reads the committed actor then.
   }, [observed]);
   // An actor ref rather than @xstate/react's Actor, whose private _error keeps it from narrowing to a MachineActor.
   const actor: AnyActorRef = useXStateActorRef(logic, actorOptions, view?.observer);

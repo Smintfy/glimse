@@ -73,6 +73,7 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
         cleanup();
       }
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- The machine and the entry token decide when the effect starts again, as useStateEffect says.
   }, [machine, entry]);
 }
 

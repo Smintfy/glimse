@@ -52,7 +52,6 @@ export default defineConfig({
     'jsx-a11y/no-static-element-interactions': 'off',
     'jsx-a11y/prefer-tag-over-role': 'off',
     'no-console': 'off',
-    'react/exhaustive-deps': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
