@@ -85,7 +85,6 @@ export default defineConfig({
     'typescript/unbound-method': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/consistent-function-scoping': 'off',
-    'unicorn/no-typeof-undefined': 'off',
     'unicorn/prefer-set-has': 'off',
   },
   overrides: [

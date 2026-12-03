@@ -127,7 +127,7 @@ function isJsonScalar(value: unknown): value is JsonScalar {
 }
 
 function isDroppedByJson(value: unknown): value is Function | undefined {
-  return typeof value === 'function' || typeof value === 'undefined';
+  return typeof value === 'function' || value === undefined;
 }
 
 function isJsonContainer(value: unknown): value is object {
