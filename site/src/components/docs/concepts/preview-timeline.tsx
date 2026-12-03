@@ -130,6 +130,7 @@ export function PreviewTimeline() {
 
     play(lanesElement, setBeat, setAt, clock, signal).catch((error: unknown) => {
       if (!signal.aborted) {
+        // oxlint-disable-next-line no-console -- An error that ends the player shows in the console, where a developer looks for it.
         console.error(error);
       }
     });

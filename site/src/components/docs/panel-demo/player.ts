@@ -195,6 +195,7 @@ export async function play(host: PlayerHost): Promise<void> {
         throw error;
       }
       const message = `[panel-demo] ${host.id}: ${error.message}`;
+      // oxlint-disable-next-line no-console -- A failed step also logs its message, so a browser check of the docs sees it in the console.
       console.error(message);
       host.onError(message);
       failures++;

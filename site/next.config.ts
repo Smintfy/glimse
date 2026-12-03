@@ -44,6 +44,7 @@ const config: NextConfig = {
         );
       }
 
+      // oxlint-disable-next-line no-console -- The build says that the check of the client chunks passed.
       console.log(`✓ The client chunks have all ${Object.keys(MARKERS).length} parts of the glimse debug code`);
     },
   },

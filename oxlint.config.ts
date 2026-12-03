@@ -47,7 +47,6 @@ export default defineConfig({
     // MIGRATION: rules of the preset that fail on this repository. A later commit enables each one or keeps it off with a reason.
     '@nkzw/no-instanceof': 'off',
     'import/no-namespace': 'off',
-    'no-console': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
@@ -286,6 +285,28 @@ export default defineConfig({
     {
       files: ['packages/glimse/bench/**'],
       rules: { 'vitest/expect-expect': 'off' }
+    },
+    {
+      // The package tells a developer about a problem with a console message that starts with [glimse].
+      // These are the files that print one, and the other files of the package print nothing.
+      files: [
+        'packages/glimse/src/core/blocking.ts',
+        'packages/glimse/src/core/fixtures.ts',
+        'packages/glimse/src/core/recording.ts',
+        'packages/glimse/src/core/registry.ts',
+        'packages/glimse/src/core/warn-once.ts',
+        'packages/glimse/src/hooks/use-handle-updates.ts',
+        'packages/glimse/src/reducer/define-fixtures.ts',
+        'packages/glimse/src/xstate/define-fixtures.ts',
+        'packages/glimse/src/xstate/preview-snapshot.ts',
+        'packages/glimse/src/xstate/proxy.ts',
+      ],
+      rules: { 'no-console': 'off' },
+    },
+    {
+      // Command-line scripts report their progress and their failures on the terminal.
+      files: ['scripts/**', 'packages/glimse/scripts/**', 'site/scripts/**', 'tests/bundles/*.mjs', 'tests/no-xstate/*.mjs'],
+      rules: { 'no-console': 'off' },
     },
   ],
 });
