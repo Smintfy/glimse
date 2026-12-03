@@ -203,7 +203,7 @@ const context = (adapter: Adapter): Demo => {
       ? [
           {
             caption: 'When the preview can use more than one source, select a different source in the menu.',
-            steps: [{ do: 'choose', on: panel('select[aria-label="Context source"]'), value: 'live' }],
+            steps: [{ do: 'choose', on: panel('select[aria-label="Context source"]'), option: { value: 'live' } }],
           },
         ]
       : [];

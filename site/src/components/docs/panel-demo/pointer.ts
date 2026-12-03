@@ -324,9 +324,13 @@ export function createPointer(scene: Scene) {
     const { element } = await arrive(step.on, random);
 
     if (!(element instanceof HTMLSelectElement)) throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
+    const { option } = step;
+    const value = 'value' in option ? option.value : element.options[option.index]?.value;
+
+    if (value === undefined) throw new MissingTargetError(`${describeTarget(step.on)} has no such option`);
     // A native menu cannot open from a script, so the press sets the value at once.
     await press(element, () => {
-      element.value = step.value;
+      element.value = value;
       element.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }

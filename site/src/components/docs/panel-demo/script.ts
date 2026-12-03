@@ -20,8 +20,8 @@ export type Step =
   | { do: 'point'; at: Target; through: Target }
   /** As `point`, then send a click to `through` with the coordinates of `at`. */
   | { do: 'pick'; at: Target; through: Target }
-  /** A native select: travel, press, set the value, and send `change`. */
-  | { do: 'choose'; on: Target; value: string }
+  /** A native select: travel, press, set the option by its value or its position, and send `change`. */
+  | { do: 'choose'; on: Target; option: { value: string } | { index: number } }
   | { do: 'drag'; from: Target; to: StagePoint }
   | { do: 'wait'; ms: number };
 
@@ -61,8 +61,9 @@ export function describeStep(step: Step): string {
     case 'move':
       return `move to ${describeTarget(step.to)}`;
     case 'click':
+      return `click ${describeTarget(step.on)}`;
     case 'choose':
-      return `${step.do} ${describeTarget(step.on)}`;
+      return `choose ${'value' in step.option ? `"${step.option.value}"` : `option ${step.option.index + 1}`} in ${describeTarget(step.on)}`;
     case 'point':
     case 'pick':
       return `${step.do} at ${describeTarget(step.at)}`;
