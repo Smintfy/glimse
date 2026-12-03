@@ -142,6 +142,8 @@ An instance is one copy of a machine that runs in the app. With `kotick/reducer`
 
 The panel groups the instances by machine id, such as `checkout`. When a machine has more than one instance, each instance has a number: `checkout 1`, `checkout 2`. One instance of a machine has no number. A list that renders one machine per row has one instance per row.
 
+<PanelDemo id="instances" />
+
 One registry holds the instances of both adapters, so the machine ids of `kotick/reducer` and `kotick/xstate` share one namespace. Give each machine an id that no other machine on the page has. Two machines with the same id show as one machine in the panel, and they share recordings and fixtures.
 
 ## Leaf ids

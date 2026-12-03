@@ -32,7 +32,7 @@ export type Beat = { steps: readonly Step[]; hold?: number; caption?: never };
 export type CaptionedBeat = Omit<Beat, 'caption'> & { caption: string };
 
 /** The app and the machines of a stage. */
-export type SceneId = 'checkout' | 'checkout+onboarding' | 'dashboard';
+export type SceneId = 'checkout' | 'checkout+onboarding' | 'dashboard' | 'uploads';
 
 export type MachineTab = 'states' | 'context' | 'events';
 
