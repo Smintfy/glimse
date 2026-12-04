@@ -35,6 +35,43 @@
   }
 }
 
+/* The length of the fade at the bottom of a collapsed code block. A registered length can transition. */
+@property --code-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* A heading in <Steps>. */
+@utility step {
+  position: relative;
+  counter-increment: step;
+  margin-bottom: 16px;
+
+  /* The top margin goes through the top of <Steps>, so the line of the steps starts at the first number. */
+  &:first-child {
+    margin-top: 28px;
+  }
+
+  &::before {
+    content: counter(step);
+    position: absolute;
+    /* Half the line height of an h3. The lh unit gives the line height of this smaller text. */
+    top: calc(var(--text-base) * 0.6 - 12px);
+    left: calc(-1 * var(--steps-indent) - 12.5px);
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-lg);
+    background: var(--background);
+    box-shadow: var(--shadow-edge);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+}
+
 /* next-themes puts the dark class on <html>. Thus, the dark: classes follow the theme switcher, not only the system setting. */
 @custom-variant dark (&:is(.dark *));
 @custom-variant apple (&:is([data-platform="apple"] *));
@@ -91,7 +128,9 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   --chip: oklch(0.985 0 0);
-  --hover: oklch(0 0 0 / 0.04);
+  /* The hover fill of the outline button. It must be opaque. Chrome paints the edge shadow 1px under an opaque background,
+     and a transparent fill shows that 1px as a thicker ring while the color changes. The mix is the same color as 4% black on the background. */
+  --hover: color-mix(in srgb, var(--background), black 4%);
   --overlay: oklch(0 0 0 / 0.1);
   --shadow-drop: oklch(0 0 0 / 0.05);
   --code-foreground: oklch(0.337 0.016 270.896);
@@ -122,7 +161,7 @@
   --input-hover: oklch(1 0 0 / 0.34);
   --ring: oklch(0.623 0.188 259.815);
   --chip: oklch(0.2 0 0);
-  --hover: oklch(1 0 0 / 0.06);
+  --hover: color-mix(in srgb, var(--background), white 6%);
   --overlay: oklch(0 0 0 / 0.6);
   --shadow-drop: oklch(0 0 0 / 0.5);
   --code-foreground: oklch(0.876 0.008 271.318);
@@ -197,6 +236,11 @@
   /* Keep 1rem at 16px. A smaller root font also makes the Tailwind spacing smaller. */
   body {
     font-size: var(--text-sm);
+  }
+
+  /* Do not let one word stand alone on the last line of a block of text. */
+  :where(p, li, figcaption, blockquote, dd, td, th, h1, h2, h3, h4) {
+    text-wrap: pretty;
   }
 
   h1,

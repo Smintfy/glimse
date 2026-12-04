@@ -6,7 +6,7 @@
 import { useMachineReducer } from 'kotick/reducer';
 import { Check, CircleAlert } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import { Crossfade } from './crossfade';
+import { Crossfade } from '@/components/docs/crossfade';
 import {
   type Activity,
   activityMachine,
@@ -289,17 +289,18 @@ function Invite() {
       </button>
       {/* The closed dialog stays mounted, so it can fade out. */}
       {/* The Pick tool reads elementsFromPoint, so the closed scrim is hidden and lets the pointer through at once. */}
+      {/* Only the open scrim has a backdrop blur, because a hidden backdrop filter still changes how Chrome draws the dashboard. */}
       <div
         data-open={open}
-        className="pointer-events-none invisible absolute inset-0 z-10 grid place-items-center bg-card/60 opacity-0 transition-[opacity,visibility] duration-150 ease-out-strong data-open:pointer-events-auto data-open:visible data-open:opacity-100 data-open:duration-250"
+        className="pointer-events-none invisible absolute inset-0 z-10 grid place-items-center bg-card/70 opacity-0 transition-[opacity,visibility,backdrop-filter] duration-150 ease-out-strong data-open:pointer-events-auto data-open:visible data-open:opacity-100 data-open:backdrop-blur-xs data-open:duration-250"
       >
-        {/* The panel is wider than the space beside a dialog at the center, so the dialog is narrow. */}
+        {/* When the dialog opens, the panel covers the left side of the app. The dialog moves right by half of its width above w-40, so it gets wider only on the right. */}
         {/* Only its padding goes under the panel. */}
         {/* The open dialog has no scale and not scale 1, because Chrome draws the edges of an element with a scale a little differently. */}
         <div
           data-demo="dialog"
           data-open={open}
-          className="invisible grid w-40 gap-3 rounded-xl bg-background p-4 opacity-0 shadow-edge transition-[opacity,scale,visibility] duration-150 ease-out-strong not-data-open:scale-[0.96] data-open:visible data-open:opacity-100 data-open:duration-250"
+          className="invisible grid w-52 translate-x-6 gap-3 rounded-xl bg-background p-4 opacity-0 shadow-edge transition-[opacity,scale,visibility] duration-150 ease-out-strong not-data-open:scale-[0.96] data-open:visible data-open:opacity-100 data-open:duration-250"
         >
           {face === 'sent' ? (
             <div className="grid justify-items-center gap-3 py-1">
@@ -318,13 +319,15 @@ function Invite() {
                 <Heading className="w-20" />
                 <Bar className="w-28" />
               </div>
-              <div className={`grid gap-1.5 ${face === 'sending' ? 'opacity-40' : ''}`}>
+              <div className={`grid gap-1.5 transition-opacity duration-200 ease-out-strong ${face === 'sending' ? 'opacity-40' : ''}`}>
                 <span
-                  className={`flex h-7 items-center rounded-md border px-2 ${face === 'failed' ? 'border-destructive' : 'border-foreground/15'}`}
+                  className={`flex h-7 items-center rounded-md border px-2 transition-[border-color] duration-200 ease-out-strong ${face === 'failed' ? 'border-destructive' : 'border-foreground/15'}`}
                 >
                   <Bar className="w-1/2" />
                 </span>
-                {face === 'failed' && <span className="block h-1.5 w-20 rounded-full bg-destructive/60" />}
+                {face === 'failed' && (
+                  <span className="block h-1.5 w-20 rounded-full bg-destructive/60 transition-opacity duration-200 ease-out-strong starting:opacity-0" />
+                )}
               </div>
               <div className="flex justify-end gap-2">
                 <DialogButton outline onPress={() => dispatch({ type: 'CLOSE' })} />
@@ -346,11 +349,15 @@ function DialogButton({ onPress, outline = false, busy = false }: { onPress(): v
       onClick={onPress}
       className={`flex h-7 w-14 items-center justify-center rounded-md ${outline ? 'border border-foreground/25' : 'bg-foreground'}`}
     >
-      {busy ? (
-        <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-[spin_0.7s_linear_infinite]" />
-      ) : (
-        <span className={`block h-1.5 w-8 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
-      )}
+      <Crossfade blur value={busy} keyOf={String} className="place-items-center">
+        {(spinning) =>
+          spinning ? (
+            <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-[spin_0.7s_linear_infinite]" />
+          ) : (
+            <span className={`block h-1.5 w-8 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
+          )
+        }
+      </Crossfade>
     </button>
   );
 }

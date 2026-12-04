@@ -1,6 +1,7 @@
 // Runs a panel demo: one async loop that a gate holds and an AbortSignal stops.
 
-import { MissingTargetError, type Pointer, sleep } from './pointer';
+import type { Clock } from './clock';
+import { MissingTargetError, type Pointer } from './pointer';
 import { type Demo, describeStep, type Step, type Target } from './script';
 
 /** Where the cursor fades in and out, as fractions of the stage. */
@@ -58,6 +59,7 @@ export interface PlayerHost {
   demo: Demo;
   pointer: Pointer;
   gate: Gate;
+  clock: Clock;
   signal: AbortSignal;
   frame: HTMLElement;
   cursor: HTMLElement;
@@ -110,7 +112,7 @@ function frameShows(frame: HTMLElement): boolean {
 
 async function runLoop(host: PlayerHost): Promise<void> {
   const { demo, pointer, gate, signal, frame, cursor } = host;
-  const pause = (ms: number) => sleep(ms / host.speed(), signal);
+  const pause = (ms: number) => host.clock.sleep(ms / host.speed(), signal);
 
   await gate.wait(() => frameShows(frame), signal);
 

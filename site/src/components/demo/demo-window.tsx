@@ -1,11 +1,12 @@
 'use client';
 
-import { RotateCcw, SquareArrowOutUpRight } from 'lucide-react';
+import { LucideProvider, RotateCcw, SquareArrowOutUpRight } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 import { type FixturesInput, Kotick } from 'kotick';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';
+import { FileIcon } from '@/components/docs/file-icon';
 import { OverlayDock } from '@/components/overlay-dock';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -76,7 +77,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
           className="relative flex min-h-[500px] flex-col px-6 pt-10 pb-24 data-hidden:opacity-0"
         >
           <div key={run} className="mx-auto flex w-full max-w-[360px] flex-1 flex-col">
-            {apps[adapter]}
+            <LucideProvider strokeWidth={2}>{apps[adapter]}</LucideProvider>
           </div>
           <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />} />
         </TabsContent>
@@ -91,6 +92,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
               >
                 {source.files.map(({ name }) => (
                   <TabsTrigger key={name} value={name} className={barTab}>
+                    <FileIcon name={name} className="size-3" />
                     {name}
                   </TabsTrigger>
                 ))}

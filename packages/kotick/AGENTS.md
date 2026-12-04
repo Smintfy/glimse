@@ -34,11 +34,15 @@ The overlay (`components/`, `hooks/` and `utils/`) and the adapters (`xstate/` a
 
 ## Tests
 
-Read the writing-tests skill in `.claude/skills/` before you write, change or review a test.
+A test uses kotick the way an app does, and asserts what a developer sees.
+It imports `kotick`, `kotick/xstate` and `kotick/reducer` by name, never a file in `src/`, and it uses no mocks.
+`pnpm lint` enforces the mechanical part of these rules.
+Before you write, change or review a test, read [the test rules](.claude/skills/writing-tests/SKILL.md).
+They explain each rule, the file layout and the test helpers.
 
 ## Checks
 
-The repository has no CI. Before a commit, run `pnpm typecheck` and `pnpm test` from its root.
+No CI runs the tests. Before a commit, run `pnpm typecheck` and `pnpm test` from its root.
 `pnpm test` runs `pnpm lint` first.
 It also fails when `src/styles.generated.ts` is stale.
 After a change to `styles.css`, run `pnpm --filter kotick styles`.

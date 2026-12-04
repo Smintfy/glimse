@@ -7,11 +7,11 @@ import { useMachineReducer } from 'kotick/reducer';
 import { useMachine } from 'kotick/xstate';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Crossfade } from '@/components/docs/crossfade';
 import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
 import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
 import { checkoutMachine } from '@/demo/checkout/xstate/machine';
-import { Crossfade } from './crossfade';
 
 export type SkeletonView = 'cart' | 'empty' | 'payment' | 'processing' | 'error' | 'success';
 
@@ -88,28 +88,44 @@ const viewGroups: Record<SkeletonView, string> = {
   success: 'success',
 };
 
+/** Cart and the payment views have the same heading at the same place, so the heading stays when one changes to the other. */
+const withHeading = (view: SkeletonView) => view === 'cart' || viewGroups[view] === 'payment';
+
 function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: PrimaryEvent) => void }) {
+  function body({ view, shipping }: Sketch) {
+    const event = primaryEvents[view];
+    const press = event && (() => send(event));
+
+    return (
+      <div className="grid gap-3">
+        {view === 'cart' && <Cart shipping={shipping} onPress={press} />}
+        {view === 'empty' && <Empty onPress={press} />}
+        {(view === 'payment' || view === 'processing' || view === 'error') && <Payment view={view} onPress={press} />}
+        {view === 'success' && <Success />}
+      </div>
+    );
+  }
+
   return (
     <Crossfade
       data-demo="checkout"
       data-view={sketch.view}
       value={sketch}
-      keyOf={({ view }) => viewGroups[view]}
+      keyOf={({ view }) => (withHeading(view) ? 'heading' : viewGroups[view])}
       className="w-61 rounded-xl bg-background p-4 shadow-edge"
     >
-      {({ view, shipping }) => {
-        const event = primaryEvents[view];
-        const press = event && (() => send(event));
-
-        return (
+      {(shown) =>
+        withHeading(shown.view) ? (
           <div className="grid gap-3">
-            {view === 'cart' && <Cart shipping={shipping} onPress={press} />}
-            {view === 'empty' && <Empty onPress={press} />}
-            {(view === 'payment' || view === 'processing' || view === 'error') && <Payment view={view} onPress={press} />}
-            {view === 'success' && <Success />}
+            <Heading />
+            <Crossfade value={shown} keyOf={({ view }) => viewGroups[view]}>
+              {body}
+            </Crossfade>
           </div>
-        );
-      }}
+        ) : (
+          body(shown)
+        )
+      }
     </Crossfade>
   );
 }
@@ -145,18 +161,15 @@ function Primary({ onPress, outline = false, busy = false }: { onPress?: () => v
       onClick={onPress}
       className={`flex h-7 items-center justify-center rounded-md transition-[scale,background-color] duration-150 ease-out-strong data-demo-active:scale-[0.97] ${outline ? 'border border-foreground/25 data-demo-hover:bg-foreground/5' : 'bg-foreground data-demo-hover:bg-foreground/85'}`}
     >
-      {/* Each span has a key, so React makes a new span when busy changes, and its starting style fades it in. */}
-      {busy ? (
-        <span
-          key="spinner"
-          className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background transition-opacity duration-150 ease-out-strong starting:opacity-0 motion-safe:animate-[spin_0.7s_linear_infinite]"
-        />
-      ) : (
-        <span
-          key="label"
-          className={`block h-1.5 w-16 rounded-full transition-opacity duration-150 ease-out-strong starting:opacity-0 ${outline ? 'bg-foreground/25' : 'bg-background/50'}`}
-        />
-      )}
+      <Crossfade blur value={busy} keyOf={String} className="place-items-center">
+        {(spinning) =>
+          spinning ? (
+            <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-[spin_0.7s_linear_infinite]" />
+          ) : (
+            <span className={`block h-1.5 w-16 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
+          )
+        }
+      </Crossfade>
     </button>
   );
 }
@@ -164,7 +177,6 @@ function Primary({ onPress, outline = false, busy = false }: { onPress?: () => v
 function Cart({ shipping, onPress }: { shipping: Shipping; onPress?: () => void }) {
   return (
     <>
-      <Heading />
       <div className="grid gap-2">
         {['w-20', 'w-14'].map((width) => (
           <div key={width} className="flex items-center gap-2.5">
@@ -222,7 +234,6 @@ function Payment({ view, onPress }: { view: 'payment' | 'processing' | 'error'; 
 
   return (
     <>
-      <Heading />
       <div className={`grid gap-2 transition-opacity duration-200 ease-out-strong ${view === 'processing' ? 'opacity-40' : ''}`}>
         <Field failed={failed} />
         {failed && <span className="block h-1.5 w-28 rounded-full bg-destructive/60 transition-opacity duration-200 ease-out-strong starting:opacity-0" />}
@@ -233,7 +244,7 @@ function Payment({ view, onPress }: { view: 'payment' | 'processing' | 'error'; 
       </div>
       <Total />
       <Primary busy={view === 'processing'} onPress={onPress} />
-      {failed && <Bar className="mx-auto w-16" />}
+      {failed && <Bar className="mx-auto w-16 transition-opacity duration-200 ease-out-strong starting:opacity-0" />}
     </>
   );
 }

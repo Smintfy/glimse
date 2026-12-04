@@ -8,6 +8,9 @@ import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { flagStory, flagsText } from '@/components/docs/concepts/flag-story';
+import { previewStory } from '@/components/docs/concepts/preview-story';
+import { stateStory } from '@/components/docs/concepts/state-story';
 import { demos, isDemoId } from '@/components/docs/panel-demo/demos';
 import { adapters } from '@/content/adapters';
 import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-prompt';
@@ -141,6 +144,17 @@ function installMarkdown(packages: string): string {
   return `\`\`\`bash\n${first}\n\`\`\`\n\nOther package managers: ${alternatives}.`;
 }
 
+/** The page shows the number of each step in a circle. The Markdown copy puts the number in the `###` title. */
+function steps(element: JsxElement, source: string): string {
+  const count = element.children.filter((child) => child.type === 'heading' && child.depth === 3).length;
+  let step = 0;
+  const text = childrenMarkdown(element, source).replace(/^### /gm, () => `### ${++step}. `);
+
+  if (step !== count) throw new Error(`<Steps> has ${count} ### headings, but its Markdown has ${step} lines that start with ###.`);
+
+  return text;
+}
+
 /** The title and the captions of a panel demo, once, or for each adapter when they differ. */
 function panelDemo(element: JsxElement): string {
   const id = stringAttribute(element, 'id');
@@ -165,6 +179,18 @@ function panelDemo(element: JsxElement): string {
   return scripts.map(({ entry, title, list }) => `*Demo: ${title}*, with \`${entry}\`:\n\n${list}`).join('\n\n');
 }
 
+/** A figure with one caption. */
+function figure(element: JsxElement): string {
+  return `*Figure: ${stringAttribute(element, 'caption')}*`;
+}
+
+/** The title and the captions of a figure that plays its beats by itself. */
+function storyFigure({ title, beats }: { title: string; beats: readonly { caption: string }[] }): string {
+  const list = beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n');
+
+  return `*Figure: ${title}*\n\n${list}`;
+}
+
 const jsx = {
   AdapterTabs: adapterTabs,
   AgentPrompt: () =>
@@ -173,6 +199,10 @@ const jsx = {
   SkillInstallCommand: () => `\`\`\`bash\n${skillInstallCommand(siteOrigin)}\n\`\`\``,
   SkillSection: skillSection,
   InstallTabs: (element, source) => {
+    const command = optionalStringAttribute(element, 'command');
+
+    if (command !== undefined) return `\`\`\`bash\n${command}\n\`\`\``;
+
     const packages = optionalStringAttribute(element, 'packages');
 
     if (packages !== undefined) return installMarkdown(packages);
@@ -191,11 +221,19 @@ const jsx = {
   div: childrenMarkdown,
   CheckoutDemo: () =>
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
-  ArchitectureDiagram: (element) => `*Figure: ${stringAttribute(element, 'caption')}*`,
+  ArchitectureDiagram: figure,
+  FlagSwitches: () =>
+    storyFigure({
+      title: flagStory.title,
+      beats: flagStory.beats.map(({ flags, caption }) => ({ caption: `${flagsText(flags)} ${caption}` })),
+    }),
+  PreviewTimeline: () => storyFigure(previewStory),
+  StateDiagram: () => storyFigure(stateStory),
   Kbd: (element) => `\`${toString(element)}\``,
   PanelDemo: panelDemo,
   PageAdapterTabs: () => '',
   PropsTable: propsTable,
+  Steps: steps,
   Shortcut: (element) =>
     `\`${stringArrayAttribute(element, 'other').join('+')}\` (\`${stringAttribute(element, 'mac')}\` on macOS)`,
 } satisfies Record<string, (element: JsxElement, source: string) => string>;

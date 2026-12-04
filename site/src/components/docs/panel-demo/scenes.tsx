@@ -14,6 +14,8 @@ import { DashboardApp } from './dashboard-app';
 import { dashboardFixtures } from './dashboard-machines';
 import type { SceneId } from './script';
 import { SkeletonApp } from './skeleton-app';
+import { uploadFixtures } from './upload-machine';
+import { UploadsApp } from './uploads-app';
 
 /** The app of a stage, and the machines and fixtures that the figure owns. */
 export interface Scene {
@@ -60,5 +62,10 @@ export const scenes: Record<SceneId, { perAdapter: boolean; place: 'beside' | 'b
     perAdapter: false,
     place: 'behind',
     build: () => ({ app: <DashboardApp />, figure: { fixtures: dashboardFixtures } }),
+  },
+  uploads: {
+    perAdapter: false,
+    place: 'beside',
+    build: () => ({ app: <UploadsApp />, figure: { fixtures: uploadFixtures } }),
   },
 };

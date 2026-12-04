@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { ArrowLeft, LucideProvider, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { type ComponentType, useState } from 'react';
 import { type FixturesInput, Kotick } from 'kotick';
@@ -54,7 +54,9 @@ export function DemoPage({ id, title, backHref }: { id: DemoId; title: string; b
       </header>
       <main className="px-6 pt-14 pb-24">
         <div key={run} className="mx-auto max-w-[360px]">
-          <App />
+          <LucideProvider strokeWidth={2}>
+            <App />
+          </LucideProvider>
         </div>
       </main>
       <Kotick fixtures={fixtures} />

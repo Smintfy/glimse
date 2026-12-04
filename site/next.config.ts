@@ -51,7 +51,11 @@ const config: NextConfig = {
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: ['remark-gfm', path.join(import.meta.dirname, 'src/mdx/remark-headings.mjs')],
+    remarkPlugins: [
+      'remark-gfm',
+      path.join(import.meta.dirname, 'src/mdx/remark-headings.mjs'),
+      path.join(import.meta.dirname, 'src/mdx/remark-read-more.mjs'),
+    ],
   },
 });
 

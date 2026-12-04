@@ -20,8 +20,8 @@ export type Step =
   | { do: 'point'; at: Target; through: Target }
   /** As `point`, then send a click to `through` with the coordinates of `at`. */
   | { do: 'pick'; at: Target; through: Target }
-  /** A native select: travel, press, set the value, and send `change`. */
-  | { do: 'choose'; on: Target; value: string }
+  /** A native select: travel, press, set the option by its value or its position, and send `change`. */
+  | { do: 'choose'; on: Target; option: { value: string } | { index: number } }
   | { do: 'drag'; from: Target; to: StagePoint }
   | { do: 'wait'; ms: number };
 
@@ -32,7 +32,7 @@ export type Beat = { steps: readonly Step[]; hold?: number; caption?: never };
 export type CaptionedBeat = Omit<Beat, 'caption'> & { caption: string };
 
 /** The app and the machines of a stage. */
-export type SceneId = 'checkout' | 'checkout+onboarding' | 'dashboard';
+export type SceneId = 'checkout' | 'checkout+onboarding' | 'dashboard' | 'uploads';
 
 export type MachineTab = 'states' | 'context' | 'events';
 
@@ -47,6 +47,8 @@ export type Demo = {
   start: FigureStart;
   /** The default is `checkout`. */
   scene?: SceneId;
+  /** The place of the app on the stage. The default is the place of the scene. */
+  place?: 'beside' | 'behind';
   /** Steps that run before the scene shows, with no cursor travel and no waits. */
   setup?: readonly Step[];
 } & ({ captions?: true; beats: readonly CaptionedBeat[] } | { captions: false; beats: readonly Beat[] });
@@ -61,8 +63,9 @@ export function describeStep(step: Step): string {
     case 'move':
       return `move to ${describeTarget(step.to)}`;
     case 'click':
+      return `click ${describeTarget(step.on)}`;
     case 'choose':
-      return `${step.do} ${describeTarget(step.on)}`;
+      return `choose ${'value' in step.option ? `"${step.option.value}"` : `option ${step.option.index + 1}`} in ${describeTarget(step.on)}`;
     case 'point':
     case 'pick':
       return `${step.do} at ${describeTarget(step.at)}`;

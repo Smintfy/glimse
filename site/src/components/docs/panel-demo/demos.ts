@@ -18,6 +18,9 @@ export const dashboardIds = {
   invite: 'invite-dialog',
 } as const;
 
+/** The machine id of the rows of the uploads list, which is the same for each adapter. */
+export const uploadId = 'upload';
+
 /** The checkout leaves that the demos use, by their reducer name. */
 const leaves = {
   reducer: { cart: 'cart', processing: 'processing', error: 'error', success: 'success' },
@@ -94,6 +97,7 @@ const tour = (adapter: Adapter): Demo => {
 const tile = (): Demo => ({
   title: 'Move and open the tile',
   height: MACHINE_PAGE_HEIGHT,
+  place: 'behind',
   start: 'tile',
   beats: [
     {
@@ -118,6 +122,7 @@ const tile = (): Demo => ({
 const pick = (): Demo => ({
   title: 'Pick a machine in the app',
   height: MACHINE_PAGE_HEIGHT,
+  place: 'behind',
   start: 'machines',
   beats: [
     { caption: 'Click Pick a machine. The panel goes away.', steps: [{ do: 'click', on: tool('pick') }] },
@@ -203,7 +208,7 @@ const context = (adapter: Adapter): Demo => {
       ? [
           {
             caption: 'When the preview can use more than one source, select a different source in the menu.',
-            steps: [{ do: 'choose', on: panel('select[aria-label="Context source"]'), value: 'live' }],
+            steps: [{ do: 'choose', on: panel('select[aria-label="Context source"]'), option: { value: 'live' } }],
           },
         ]
       : [];
@@ -303,7 +308,40 @@ const dashboard = (): Demo => {
   };
 };
 
-export const demos = { tour, tile, pick, machines, states, context, events, dashboard } satisfies Record<
+const instances = (): Demo => {
+  const row = panel(`button[data-row="machine"][data-machine="${uploadId}"]`);
+  const leaf = panel('li[role="treeitem"][data-leaf="failed"]');
+
+  return {
+    title: 'Find the instances of a machine',
+    height: MACHINE_PAGE_HEIGHT,
+    start: 'machines',
+    scene: 'uploads',
+    beats: [
+      {
+        caption: 'Each row of the app runs the upload machine. The list shows one machine with three instances.',
+        steps: [
+          { do: 'move', to: row },
+          { do: 'wait', ms: 900 },
+          { do: 'click', on: row },
+        ],
+      },
+      {
+        caption: 'The picker after the id shows the instance of the page. Select instance 2.',
+        // The option values are instance keys that the registry makes at mount, so the step selects by position.
+        steps: [{ do: 'choose', on: panel('select[aria-label="Instance"]'), option: { index: 1 } }],
+      },
+      {
+        caption: 'Preview a leaf. Only the second row of the app shows the state.',
+        steps: [{ do: 'click', on: leaf }],
+        hold: 2400,
+      },
+      { caption: 'Select the leaf again to release the preview.', steps: [{ do: 'click', on: leaf }] },
+    ],
+  };
+};
+
+export const demos = { tour, tile, pick, machines, states, context, events, dashboard, instances } satisfies Record<
   string,
   (adapter: Adapter) => Demo
 >;
