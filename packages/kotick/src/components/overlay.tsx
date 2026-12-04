@@ -1,13 +1,22 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { warnOnce } from '../core/warn-once';
-import { useSnapDrag } from '../hooks/use-snap-drag';
 import { useInputKind } from '../hooks/use-input-kind';
 import { useLatest } from '../hooks/use-latest';
 import { usePresence } from '../hooks/use-presence';
 import { useRegistrySnapshot } from '../hooks/use-registry-snapshot';
+import { useToolbarDrag } from '../hooks/use-toolbar-drag';
 import { useTooltips } from '../hooks/use-tooltips';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
-import type { KotickProps, Position, Registry } from '../types';
+import type { KotickProps, Registry } from '../types';
 import type { OverlayHost } from '../utils/host';
 import {
   findInstance,
@@ -23,8 +32,8 @@ import {
   type Shell,
   type Tab,
 } from '../utils/model';
-import { isPosition } from '../utils/position';
-import { resolvePosition, type Settings, type SettingsStore } from '../utils/settings';
+import { isPosition, isSlot, layoutOf, type Placement } from '../utils/position';
+import { resolvePlacement, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
@@ -55,9 +64,12 @@ export function Overlay(props: OverlayProps) {
   const [unstored, setUnstored] = useState<Unstored | undefined>(props.defaultSubpage);
   const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, unstored);
   const panel = panelOf(shell);
-  const position = resolvePosition(settings, defaultPosition);
-  // The stored position applies while the prop stays the one that the user moved away from.
-  const moveTo = (next: Position): void => update({ position: next, positionDefault: defaultPosition });
+  const placement = resolvePlacement(settings, defaultPosition);
+  const position = layoutOf(placement);
+  const free = isSlot(placement) ? undefined : placement;
+  const freeStyle: FreeStyle | undefined = free && { '--free-x': `${free.x}px`, '--free-y': `${free.y}px` };
+  // The stored placement applies while the prop stays the one that the user moved away from.
+  const moveTo = (next: Placement): void => update({ position: next, positionDefault: defaultPosition });
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
 
@@ -79,9 +91,9 @@ export function Overlay(props: OverlayProps) {
   const tips = useTooltips();
   useInputKind(rootRef);
 
-  const drag = useSnapDrag({
+  const drag = useToolbarDrag({
     rootRef,
-    position,
+    placement,
     onMove: moveTo,
   });
 
@@ -200,7 +212,14 @@ export function Overlay(props: OverlayProps) {
       case 'settings':
         return {
           header: <SettingsHeader />,
-          body: <SettingsPage position={position} onPosition={moveTo} onShortcuts={() => showSettingsPage('shortcuts')} />,
+          body: (
+            <SettingsPage
+              placement={placement}
+              onPosition={moveTo}
+              onDock={drag.redock}
+              onShortcuts={() => showSettingsPage('shortcuts')}
+            />
+          ),
         };
       case 'shortcuts':
         return {
@@ -249,7 +268,9 @@ export function Overlay(props: OverlayProps) {
       ref={rootRef}
       className="root"
       data-position={position}
+      data-dock={free ? 'free' : undefined}
       data-tips={tips.instant ? 'instant' : undefined}
+      style={freeStyle}
       onKeyDown={onKeyDown}
       {...tips.handlers}
     >
@@ -289,6 +310,9 @@ interface PageView {
   header: ReactNode;
   body: ReactNode;
 }
+
+/** The offsets of a free spot, for the CSS of a free stack. */
+type FreeStyle = CSSProperties & Record<'--free-x' | '--free-y', string>;
 
 /** The part of the shell that is not stored: the settings page, and a pick. */
 type Unstored = 'settings' | PickShell;

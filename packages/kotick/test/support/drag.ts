@@ -53,17 +53,18 @@ function size(): { width: number; height: number } {
 
 const laidOut = new WeakSet<Element>();
 
-/** The start of the toolbar on one axis of the box: at the inset from an edge, or in the middle. */
-function along(start: number, length: number, size: number, edge: 'start' | 'center' | 'end'): number {
-  if (edge === 'start') return start + INSET;
+/** The start of the toolbar on one axis of the box: at `inset` from an edge, or in the middle. */
+function along(start: number, length: number, size: number, edge: 'start' | 'center' | 'end', inset: number): number {
+  if (edge === 'start') return start + inset;
 
-  return edge === 'end' ? start + length - INSET - size : start + (length - size) / 2;
+  return edge === 'end' ? start + length - inset - size : start + (length - size) / 2;
 }
 
 /**
  * Gives the root and the toolbar their client boxes, as the browser does. jsdom has no layout.
  * Under a `scale`, as in a scaled container, the root has a layout width of `box.width / scale`,
  * and the toolbar moves `scale` times its translate on the screen.
+ * In Free dock, the toolbar is at the offsets of its spot from the edges of its corner, which are CSS px of the root.
  */
 export function layout(box: Box = ROOT, scale = 1): void {
   const root = element('[data-position]');
@@ -77,8 +78,10 @@ export function layout(box: Box = ROOT, scale = 1): void {
     const [vertical, horizontal] = position().split('-');
     const edge = (side: string | undefined, start: string, end: string) => (side === start ? 'start' : side === end ? 'end' : 'center');
     const { width, height } = size();
-    const left = along(box.x, box.width, width, edge(horizontal, 'left', 'right'));
-    const top = along(box.y, box.height, height, edge(vertical, 'top', 'bottom'));
+    const free = root.dataset.dock === 'free';
+    const inset = (offset: '--free-x' | '--free-y') => (free ? Number.parseFloat(root.style.getPropertyValue(offset)) * scale : INSET);
+    const left = along(box.x, box.width, width, edge(horizontal, 'left', 'right'), inset('--free-x'));
+    const top = along(box.y, box.height, height, edge(vertical, 'top', 'bottom'), inset('--free-y'));
 
     return new DOMRect(left + x * scale, top + y * scale, width, height);
   };
@@ -102,6 +105,11 @@ export function cornerCenter(box: Box = ROOT): Point {
 
 export function corner(): string | undefined {
   return position();
+}
+
+/** `free` in Free dock, and undefined in Snap dock. */
+export function dock(): string | undefined {
+  return element('[data-position]').dataset.dock;
 }
 
 /** The capture is on the toolbar. Without it, a pointer over the corner end of the toolbar is on the corner button. */

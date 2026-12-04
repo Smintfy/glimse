@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { Position } from '../types';
-import { POSITIONS } from '../utils/position';
+import { dockOf, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
 import { ForwardIcon, PickerIcon } from './icons';
 import { Scroller } from './kit';
@@ -15,6 +15,22 @@ const POSITION_LABELS: Record<Position, string> = {
   'bottom-center': 'Bottom center',
   'bottom-right': 'Bottom right',
 };
+
+interface Choice<T extends string> {
+  value: T;
+  label: string;
+  disabled?: boolean;
+}
+
+const DOCK_CHOICES: readonly Choice<Dock>[] = [
+  { value: 'snap', label: 'Snap' },
+  { value: 'free', label: 'Free' },
+];
+
+const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
+
+/** A free toolbar is at no slot. The Position select shows that state, and the user cannot select it. */
+const CUSTOM_CHOICE: Choice<'custom'> = { value: 'custom', label: 'Custom', disabled: true };
 
 interface ShortcutRow {
   /** The place where the keys work. */
@@ -43,40 +59,31 @@ function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
 }
 
 interface SettingsPageProps {
-  position: Position;
-  /** The user selects a position. A drag of the toolbar changes the same setting. */
+  placement: Placement;
+  /** The user selects a slot, which is Snap dock. A drag of the toolbar changes the same setting. */
   onPosition(position: Position): void;
+  /** The user selects a dock. The toolbar stays where it is on the screen, or goes to the nearest slot. */
+  onDock(dock: Dock): void;
   onShortcuts(): void;
 }
 
-/** The position of the toolbar and the panel, and a row that opens the keyboard shortcuts. */
-export function SettingsPage({ position, onPosition, onShortcuts }: SettingsPageProps) {
+/** The dock and the position of the toolbar and the panel, and a row that opens the keyboard shortcuts. */
+export function SettingsPage({ placement, onPosition, onDock, onShortcuts }: SettingsPageProps) {
+  const position = isSlot(placement) ? placement : 'custom';
+
   return (
     <div className="page">
       <Scroller>
         <div className="settings settings-menu">
-          <div className="setting">
-            <span>Position</span>
-            <span className="picker" data-part="position">
-              {POSITION_LABELS[position]}
-              <PickerIcon />
-              <select
-                aria-label="Position"
-                value={position}
-                onChange={(event) => {
-                  const next = POSITIONS.find((each) => each === event.target.value);
-
-                  if (next) onPosition(next);
-                }}
-              >
-                {POSITIONS.map((each) => (
-                  <option key={each} value={each}>
-                    {POSITION_LABELS[each]}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </div>
+          <SelectRow label="Dock" value={dockOf(placement)} choices={DOCK_CHOICES} onSelect={onDock} />
+          <SelectRow
+            label="Position"
+            value={position}
+            choices={position === 'custom' ? [CUSTOM_CHOICE, ...SLOT_CHOICES] : SLOT_CHOICES}
+            onSelect={(next) => {
+              if (next !== 'custom') onPosition(next);
+            }}
+          />
           <hr className="separator" />
           <button type="button" className="row" data-part="shortcuts" onClick={onShortcuts}>
             Keyboard shortcuts
@@ -84,6 +91,41 @@ export function SettingsPage({ position, onPosition, onShortcuts }: SettingsPage
           </button>
         </div>
       </Scroller>
+    </div>
+  );
+}
+
+interface SelectRowProps<T extends string> {
+  label: string;
+  value: T;
+  choices: readonly Choice<T>[];
+  onSelect(value: T): void;
+}
+
+/** A setting with a native select over the label of its value. */
+function SelectRow<T extends string>({ label, value, choices, onSelect }: SelectRowProps<T>) {
+  return (
+    <div className="setting">
+      <span>{label}</span>
+      <span className="picker">
+        {choices.find((choice) => choice.value === value)?.label}
+        <PickerIcon />
+        <select
+          aria-label={label}
+          value={value}
+          onChange={(event) => {
+            const next = choices.find((choice) => choice.value === event.target.value);
+
+            if (next) onSelect(next.value);
+          }}
+        >
+          {choices.map((choice) => (
+            <option key={choice.value} value={choice.value} disabled={choice.disabled}>
+              {choice.label}
+            </option>
+          ))}
+        </select>
+      </span>
     </div>
   );
 }

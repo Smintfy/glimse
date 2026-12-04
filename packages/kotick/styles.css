@@ -57,6 +57,9 @@
   --control: 24px;
   --line: 20px;
 
+  /* The long side of the open bar. A free stack keeps it inside the window. */
+  --bar-length: 179px;
+
   /*
    * One soft shadow under each surface, and a 1px line inside its edge.
    * On a dark page the surface is close to the page in color, and the line shows where the surface ends.
@@ -111,6 +114,37 @@
   &[data-position$='center'] > .stack {
     right: 0;
     left: 0;
+  }
+
+  /*
+   * A free stack is at the offsets of its spot from the two edges of its corner, and the corner rules lay it out.
+   * The clamps keep the open bar 8px inside a window that became smaller after the drop, so a resize needs no script.
+   */
+  &[data-dock='free'] > .stack {
+    --x: clamp(8px, var(--free-x), 100% - 8px - var(--bar-length));
+    --y: clamp(8px, var(--free-y), 100% - 48px);
+    max-width: calc(100% - var(--x) - 8px);
+    margin: 0;
+  }
+
+  &[data-dock='free'][data-position^='bottom'] > .stack {
+    top: 8px;
+    bottom: var(--y);
+  }
+
+  &[data-dock='free'][data-position^='top'] > .stack {
+    top: var(--y);
+    bottom: 8px;
+  }
+
+  &[data-dock='free'][data-position$='left'] > .stack {
+    right: auto;
+    left: var(--x);
+  }
+
+  &[data-dock='free'][data-position$='right'] > .stack {
+    right: var(--x);
+    left: auto;
   }
 
   & :where(button, select) {
@@ -284,13 +318,13 @@
   }
 
   .bar-host[data-open] > & {
-    width: 179px;
+    width: var(--bar-length);
     transition-duration: 220ms;
   }
 
   [data-position^='center'] .bar-host[data-open] > & {
     width: 40px;
-    height: 179px;
+    height: var(--bar-length);
   }
 
   /* The bar changes its shape at once when a drag takes it to a position with the other shape. */
@@ -1397,8 +1431,7 @@
   padding: 8px 8px 4px;
 }
 
-/* The name of the source is the title of the context. A native select is over it when the preview has a choice, as in the instance of the header. */
-/* A native select over a label, such as the context source and the position. */
+/* A native select over a label, such as the context source and the settings. */
 .picker {
   position: relative;
   display: inline-flex;

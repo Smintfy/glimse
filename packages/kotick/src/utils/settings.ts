@@ -1,6 +1,6 @@
 import { isId } from '../core/ids';
 import type { Position } from '../types';
-import { isPosition } from './position';
+import { isFreeSpot, isPosition, type Placement } from './position';
 
 const SETTINGS_KEY = 'kotick:ui';
 
@@ -9,10 +9,11 @@ export interface Settings {
   open?: boolean;
   /** False while the open toolbar hides the panel. Unset shows the panel. */
   panel?: false;
-  position?: Position;
+  /** A slot in Snap dock, or a spot in Free dock. */
+  position?: Placement;
   /**
-   * The `position` prop the user moved away from. The stored position applies only while the prop stays the same, so
-   * an app that changes its default isn't overruled by a choice made against the old one.
+   * The `position` prop the user moved away from. The stored position or spot applies only while the prop stays the
+   * same, so an app that changes its default isn't overruled by a choice made against the old one.
    */
   positionDefault?: Position;
   /**
@@ -67,8 +68,9 @@ function readSettings(): Settings {
 
   if (panel === false) settings.panel = false;
 
-  if (isPosition(position) && isPosition(positionDefault)) {
-    settings.position = position;
+  if ((isPosition(position) || isFreeSpot(position)) && isPosition(positionDefault)) {
+    // Only the fields of a spot, so other fields in the storage are not written back.
+    settings.position = isPosition(position) ? position : { corner: position.corner, x: position.x, y: position.y };
     settings.positionDefault = positionDefault;
   }
 
@@ -98,7 +100,7 @@ export interface SettingsStore {
 /** The settings in localStorage `kotick:ui`, which last across reloads. */
 export const storedSettings: SettingsStore = { read: readSettings, write: writeSettings };
 
-/** The position to use: the stored one while the app's default is still the one it was chosen over. */
-export function resolvePosition(settings: Settings, fallback: Position): Position {
+/** The placement to use: the stored one while the app's default is still the one it was chosen over. */
+export function resolvePlacement(settings: Settings, fallback: Position): Placement {
   return settings.position !== undefined && settings.positionDefault === fallback ? settings.position : fallback;
 }

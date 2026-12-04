@@ -1,5 +1,15 @@
 import type { Position } from '../types';
-import { horizontalOf, POSITIONS, verticalOf, type Horizontal, type Vertical } from './position';
+import {
+  horizontalOf,
+  isSlot,
+  layoutOf,
+  POSITIONS,
+  verticalOf,
+  type FreeSpot,
+  type Horizontal,
+  type Placement,
+  type Vertical,
+} from './position';
 
 export interface Point {
   x: number;
@@ -20,10 +30,12 @@ export interface Sample extends Point {
 /**
  * The frame and the toolbar of a drag. The toolbar is vertical at the center of a side, so its size changes with its position.
  * `size` is its size during the drag, and `long` and `short` are its sides in any position.
+ * `scale` is the ratio of client px to the CSS px of the overlay, and `inset` is the space between a slot and the edge in client px.
  */
 export interface Bounds {
   root: Box;
   size: Size;
+  scale: number;
   inset: number;
   long: number;
   short: number;
@@ -39,22 +51,18 @@ const SPEED_KEPT_PER_MS = 0.999;
 /** The most that the toolbar goes past an edge of its frame, in px. */
 const BAND = 44;
 
-/** The space between the toolbar and the edge of the frame. A position is at an edge on one axis at least, and the space is the same on the two axes. */
-function measureInset(root: Box, bar: Box, position: Position): number {
-  const horizontal = horizontalOf(position);
+/** The margin of `.stack` in styles.css, in CSS px. */
+const SLOT_INSET = 16;
 
-  if (horizontal === 'left') return bar.x - root.x;
+/** The least space between a free toolbar and the edge of the frame, in CSS px. The CSS clamp of a free stack uses the same 8px. */
+const FREE_MARGIN = 8;
 
-  if (horizontal === 'right') return root.x + root.width - bar.x - bar.width;
-
-  return verticalOf(position) === 'top' ? bar.y - root.y : root.y + root.height - bar.y - bar.height;
-}
-
-export function measureBounds(root: Box, bar: Box, position: Position): Bounds {
+export function measureBounds(root: Box, bar: Box, scale: number): Bounds {
   return {
     root,
     size: { width: bar.width, height: bar.height },
-    inset: measureInset(root, bar, position),
+    scale,
+    inset: SLOT_INSET * scale,
     long: Math.max(bar.width, bar.height),
     short: Math.min(bar.width, bar.height),
   };
@@ -64,32 +72,59 @@ function sizeAt({ long, short }: Bounds, position: Position): Size {
   return verticalOf(position) === 'center' ? { width: short, height: long } : { width: long, height: short };
 }
 
-/** The top left corner of the toolbar at a position, in the shape that it has there. */
-export function slotOf(bounds: Bounds, position: Position): Point {
-  const { root, inset } = bounds;
+/** The top left corner of the toolbar at a placement, in the shape that it has there. A free toolbar is horizontal. */
+function slotOf(bounds: Bounds, placement: Placement): Point {
+  const { root, inset, scale } = bounds;
+  const position = layoutOf(placement);
   const { width, height } = sizeAt(bounds, position);
+  const gap = isSlot(placement) ? { x: inset, y: inset } : { x: placement.x * scale, y: placement.y * scale };
 
   const x: Record<Horizontal, number> = {
-    left: root.x + inset,
+    left: root.x + gap.x,
     center: root.x + (root.width - width) / 2,
-    right: root.x + root.width - inset - width,
+    right: root.x + root.width - gap.x - width,
   };
 
   const y: Record<Vertical, number> = {
-    top: root.y + inset,
+    top: root.y + gap.y,
     center: root.y + (root.height - height) / 2,
-    bottom: root.y + root.height - inset - height,
+    bottom: root.y + root.height - gap.y - height,
   };
 
   return { x: x[horizontalOf(position)], y: y[verticalOf(position)] };
 }
 
-/** The center of the toolbar at a position. The centers compare a toolbar with a toolbar of the other shape. */
-export function centerOf(bounds: Bounds, position: Position): Point {
-  const slot = slotOf(bounds, position);
-  const { width, height } = sizeAt(bounds, position);
+/** The center of the toolbar at a placement. The centers compare a toolbar with a toolbar of the other shape. */
+export function centerOf(bounds: Bounds, placement: Placement): Point {
+  const slot = slotOf(bounds, placement);
+  const { width, height } = sizeAt(bounds, layoutOf(placement));
 
   return { x: slot.x + width / 2, y: slot.y + height / 2 };
+}
+
+/**
+ * The free spot of a toolbar at `bar`, kept inside the frame.
+ * A free toolbar is horizontal, so a vertical toolbar keeps the gap to its near side edge and the height of its center.
+ * A center on the middle line of the frame is in the right or the bottom half.
+ */
+export function freeSpotOf(bounds: Bounds, bar: Box): FreeSpot {
+  const { root, long, short, scale } = bounds;
+  const margin = FREE_MARGIN * scale;
+  const onLeft = bar.x + bar.width / 2 < root.x + root.width / 2;
+  const x = clamp(onLeft ? bar.x : bar.x + bar.width - long, root.x + margin, root.x + root.width - margin - long);
+  const y = clamp(bar.y + (bar.height - short) / 2, root.y + margin, root.y + root.height - margin - short);
+  const right = x + long / 2 >= root.x + root.width / 2;
+  const bottom = y + short / 2 >= root.y + root.height / 2;
+
+  return {
+    corner: `${bottom ? 'bottom' : 'top'}-${right ? 'right' : 'left'}`,
+    x: (right ? root.x + root.width - x - long : x - root.x) / scale,
+    y: (bottom ? root.y + root.height - y - short : y - root.y) / scale,
+  };
+}
+
+function clamp(value: number, least: number, most: number): number {
+  return Math.max(least, Math.min(most, value));
 }
 
 /** The more the pointer goes past the edge, the less the toolbar follows. */

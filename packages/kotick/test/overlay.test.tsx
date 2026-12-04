@@ -6,6 +6,7 @@ import { describe, expect, onTestFinished, test } from 'vitest';
 import { createMachine, setup, type AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
 import { watchConsole } from './support/console';
+import { barAt, corner, dock } from './support/drag';
 import type { Json } from './support/json';
 import {
   copy,
@@ -156,6 +157,31 @@ function stored(): Json {
 
 function json(value: Json): string {
   return JSON.stringify(value, null, 2);
+}
+
+function settingSelect(label: string): HTMLSelectElement {
+  const found = overlay().querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`);
+
+  if (!found) throw new Error(`The settings page has no ${label} select.`);
+
+  return found;
+}
+
+/** The value of a setting, and the label that its picker shows over the select. */
+function setting(label: string) {
+  const select = settingSelect(label);
+
+  return { value: select.value, shown: select.parentElement?.firstChild?.textContent };
+}
+
+async function choose(label: string, value: string): Promise<void> {
+  fireEvent.change(settingSelect(label), { target: { value } });
+  await flush();
+}
+
+/** The place of the toolbar: its layout corner, its dock and its box. */
+function placed() {
+  return { corner: corner(), dock: dock(), box: barAt() };
 }
 
 test('the tile opens a toolbar and a panel that lists the page’s machines, a row shows its machine, and the corner button closes them', async () => {
@@ -947,21 +973,12 @@ describe('settings', () => {
   });
 
   test('the position select on the settings page moves the toolbar and the panel, and a reload keeps the position', async () => {
-    const positionSelect = () => {
-      const found = overlay().querySelector<HTMLSelectElement>('select[aria-label="Position"]');
-
-      if (!found) throw new Error('The settings page has no position select.');
-
-      return found;
-    };
-
     const { unmount } = render(<Kotick defaultOpen />);
     await flush();
     await pressTool('Settings');
-    const before = { corner: look().corner, selected: positionSelect().value };
-    fireEvent.change(positionSelect(), { target: { value: 'center-left' } });
-    await flush();
-    const after = { corner: look().corner, selected: positionSelect().value, page: toolbar().page, saved: stored() };
+    const before = { corner: look().corner, selected: settingSelect('Position').value };
+    await choose('Position', 'center-left');
+    const after = { corner: look().corner, selected: settingSelect('Position').value, page: toolbar().page, saved: stored() };
     unmount();
     render(<Kotick />);
     await flush();
@@ -975,6 +992,81 @@ describe('settings', () => {
         saved: { v: 1, open: true, position: 'center-left', positionDefault: 'bottom-right' },
       },
       reloaded: 'center-left',
+    });
+  });
+
+  describe('the dock select', () => {
+    test('Free keeps the toolbar where it is and stores its spot, Position shows Custom, and a slot turns Snap on again', async () => {
+      render(<Kotick defaultOpen />);
+      await flush();
+      await pressTool('Settings');
+      const before = placed();
+      await choose('Dock', 'free');
+      const free = { ...placed(), dockSetting: setting('Dock'), positionSetting: setting('Position'), saved: stored() };
+      await choose('Position', 'top-left');
+      const snapped = { ...placed(), dockSetting: setting('Dock'), positionSetting: setting('Position'), saved: stored() };
+
+      expect({ before, free, snapped }).toEqual({
+        before: { corner: 'bottom-right', dock: undefined, box: { x: 605, y: 544 } },
+        free: {
+          corner: 'bottom-right',
+          dock: 'free',
+          box: { x: 605, y: 544 },
+          dockSetting: { value: 'free', shown: 'Free' },
+          positionSetting: { value: 'custom', shown: 'Custom' },
+          saved: { v: 1, open: true, position: { corner: 'bottom-right', x: 16, y: 16 }, positionDefault: 'bottom-right' },
+        },
+        snapped: {
+          corner: 'top-left',
+          dock: undefined,
+          box: { x: 16, y: 16 },
+          dockSetting: { value: 'snap', shown: 'Snap' },
+          positionSetting: { value: 'top-left', shown: 'Top left' },
+          saved: { v: 1, open: true, position: 'top-left', positionDefault: 'bottom-right' },
+        },
+      });
+    });
+
+    test('Snap moves a free toolbar to the nearest slot', async () => {
+      const spot = { corner: 'top-left', x: 300, y: 40 };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, open: true, position: spot, positionDefault: 'bottom-right' }));
+      render(<Kotick />);
+      await flush();
+      await pressTool('Settings');
+      const before = placed();
+      await choose('Dock', 'snap');
+
+      expect({ before, after: { ...placed(), saved: stored() } }).toEqual({
+        before: { corner: 'top-left', dock: 'free', box: { x: 300, y: 40 } },
+        after: {
+          corner: 'top-center',
+          dock: undefined,
+          box: { x: 310.5, y: 16 },
+          saved: { v: 1, open: true, position: 'top-center', positionDefault: 'bottom-right' },
+        },
+      });
+    });
+
+    test.each([
+      { side: 'center-left', before: { x: 16, y: 210.5 }, spot: { corner: 'bottom-left', x: 16, y: 280 }, box: { x: 16, y: 280 } },
+      { side: 'center-right', before: { x: 744, y: 210.5 }, spot: { corner: 'bottom-right', x: 16, y: 280 }, box: { x: 605, y: 280 } },
+    ])('Free makes the vertical toolbar at $side horizontal, with the same gap to its side and the same center height', async ({ side, before, spot, box }) => {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, open: true, position: side, positionDefault: 'bottom-right' }));
+      render(<Kotick />);
+      await flush();
+      await pressTool('Settings');
+      const vertical = placed();
+      await choose('Dock', 'free');
+
+      expect({ vertical, free: { ...placed(), saved: stored() } }).toEqual({
+        vertical: { corner: side, dock: undefined, box: before },
+        free: {
+          corner: spot.corner,
+          dock: 'free',
+          box,
+          saved: { v: 1, open: true, position: spot, positionDefault: 'bottom-right' },
+        },
+      });
     });
   });
 
@@ -1003,6 +1095,18 @@ describe('settings', () => {
         '{"v":1,"open":"yes","position":"top-left"}',
         { open: false, corner: 'bottom-right' },
         { v: 1, open: true },
+      ],
+      [
+        'a free spot whose corner is not a corner',
+        '{"v":1,"open":true,"position":{"corner":"center-left","x":16,"y":16},"positionDefault":"bottom-right"}',
+        { open: true, corner: 'bottom-right' },
+        { v: 1, open: false },
+      ],
+      [
+        'a free spot with an offset that is not a finite number',
+        '{"v":1,"open":true,"position":{"corner":"top-left","x":1e999,"y":16},"positionDefault":"bottom-right"}',
+        { open: true, corner: 'bottom-right' },
+        { v: 1, open: false },
       ],
       [
         'another version',

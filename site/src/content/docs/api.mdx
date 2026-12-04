@@ -25,7 +25,7 @@ export const metadata = {
   </Prop>
 </PropsTable>
 
-The overlay keeps its state in `localStorage`: the open toolbar, a hidden panel, the position, and the machine whose page the panel shows. So `position` and `defaultOpen` apply only until the user changes them. The user changes the position when they drag the tile or the toolbar, or select a position on the settings page. After a reload, the panel shows the page of the same machine when that machine registers.
+The overlay keeps its state in `localStorage`: the open toolbar, a hidden panel, the position, and the machine whose page the panel shows. In Free dock, the position is the distance of the toolbar from the two nearest edges of the window. So `position` and `defaultOpen` apply only until the user changes them. The user changes the position when they drag the tile or the toolbar, or select a dock or a position on the [settings page](/docs/panel#settings). After a reload, the panel shows the page of the same machine when that machine registers.
 
 The overlay renders in a shadow root, so the styles of the page do not change it, and its styles do not change the page. It uses a dark theme on every page.
 

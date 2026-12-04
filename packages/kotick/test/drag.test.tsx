@@ -1,7 +1,7 @@
 import { fireEvent, render, type RenderResult } from '@testing-library/react';
 import { Kotick } from 'kotick';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { barAt, cancelPress, corner, cornerCenter, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
+import { barAt, cancelPress, corner, cornerCenter, dock, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
 import type { Json } from './support/json';
 import { cornerButton, flush, isOpen, toolbar } from './support/panel';
 
@@ -15,7 +15,7 @@ function stored(): Json {
 }
 
 function seen() {
-  return { corner: corner(), box: barAt(), open: isOpen(), stored: stored() };
+  return { corner: corner(), dock: dock(), box: barAt(), open: isOpen(), stored: stored() };
 }
 
 /** Past an edge, the place of the toolbar is no whole number. */
@@ -134,6 +134,81 @@ describe('the vertical toolbar at the center of a side', () => {
       open: true,
       stored: { v: 1, open: true, position: expected.corner, positionDefault: 'bottom-right' },
     });
+  });
+});
+
+describe('in Free dock', () => {
+  const AT_BOTTOM_RIGHT = { v: 1, position: { corner: 'bottom-right', x: 16, y: 16 }, positionDefault: 'bottom-right' };
+
+  test('a release leaves the tile where it was dropped, and the tile is there after a reload', async () => {
+    localStorage.setItem('kotick:ui', JSON.stringify(AT_BOTTOM_RIGHT));
+    const { unmount } = render(<Kotick />);
+    await flush();
+    const during = await drag(stroke(START, { x: 300, y: 200 }, SLOW));
+    const after = seen();
+    unmount();
+    render(<Kotick />);
+    await flush();
+
+    expect({ during: during.box, after, reloaded: seen() }).toEqual({
+      during: { x: 280, y: 180 },
+      after: {
+        corner: 'top-left',
+        dock: 'free',
+        box: { x: 280, y: 180 },
+        open: false,
+        stored: { v: 1, position: { corner: 'top-left', x: 280, y: 180 }, positionDefault: 'bottom-right' },
+      },
+      reloaded: {
+        corner: 'top-left',
+        dock: 'free',
+        box: { x: 280, y: 180 },
+        open: false,
+        stored: { v: 1, position: { corner: 'top-left', x: 280, y: 180 }, positionDefault: 'bottom-right' },
+      },
+    });
+  });
+
+  test.each([
+    {
+      release: 'a fast flick stops where it is dropped',
+      to: { x: 300, y: 200 },
+      timing: { moves: 4, every: 16, hold: 4 },
+      expected: { during: { x: 280, y: 180 }, spot: { corner: 'top-left', x: 280, y: 180 }, box: { x: 280, y: 180 } },
+    },
+    {
+      release: 'a release past the bottom left corner comes back 8px inside the frame',
+      to: { x: -100, y: 900 },
+      timing: SLOW,
+      expected: { during: { x: -26.4, y: 595.2 }, spot: { corner: 'bottom-left', x: 8, y: 8 }, box: { x: 8, y: 552 } },
+    },
+  ])('$release', async ({ to, timing, expected }) => {
+    localStorage.setItem('kotick:ui', JSON.stringify(AT_BOTTOM_RIGHT));
+    render(<Kotick />);
+    await flush();
+    const during = await drag(stroke(START, to, timing));
+
+    expect({ during: rounded(during.box), ...seen() }).toEqual({
+      during: expected.during,
+      corner: expected.spot.corner,
+      dock: 'free',
+      box: expected.box,
+      open: false,
+      stored: { v: 1, position: expected.spot, positionDefault: 'bottom-right' },
+    });
+  });
+
+  test('Escape during a drag sends the tile back to its spot, and stores no new spot', async () => {
+    const settings = { v: 1, position: { corner: 'top-left', x: 280, y: 180 }, positionDefault: 'bottom-right' };
+    localStorage.setItem('kotick:ui', JSON.stringify(settings));
+    render(<Kotick />);
+    await flush();
+    press({ x: 300, y: 200, time: 0 });
+    move({ x: 500, y: 400, time: 500 });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await release({ x: 300, y: 200, time: 1000 });
+
+    expect(seen()).toEqual({ corner: 'top-left', dock: 'free', box: { x: 280, y: 180 }, open: false, stored: settings });
   });
 });
 
