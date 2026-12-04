@@ -5,8 +5,10 @@ import { prefersReducedMotion } from '../utils/motion';
 import { scaleOf } from '../utils/scale';
 import {
   addSample,
+  centerOf,
   measureBounds,
-  snapCorner,
+  slotOf,
+  snapPosition,
   velocity,
   within,
   type Bounds,
@@ -18,7 +20,7 @@ import { useLatest } from './use-latest';
 /** The pointer moves this far before a press becomes a drag, so that a click on a tool stays a click. */
 const DRAG_THRESHOLD = 5;
 
-/** The spring that takes the toolbar to its corner. The damping is under the critical value of 40, so the toolbar goes a little past. */
+/** The spring that takes the toolbar to its position. The damping is under the critical value of 40, so the toolbar goes a little past. */
 const STIFFNESS = 400;
 const DAMPING = 34;
 
@@ -48,17 +50,17 @@ interface Drag extends Omit<Press, 'kind'> {
 
 type Gesture = { kind: 'idle' } | Press | Drag | { kind: 'swallowing-click' };
 
-/** `dragging` is the time under the pointer. `settling` goes on until the toolbar rests in its corner. */
+/** `dragging` is the time under the pointer. `settling` goes on until the toolbar rests at its position. */
 type Phase = 'rest' | 'dragging' | 'settling';
 
-interface CornerDragOptions {
+interface SnapDragOptions {
   rootRef: RefObject<HTMLElement | null>;
   position: Position;
   onMove(position: Position): void;
 }
 
-/** The drag of the toolbar to a corner. Put the handlers on the toolbar. */
-export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) {
+/** The drag of the toolbar to a corner or to the center of an edge. Put the handlers on the toolbar. */
+export function useSnapDrag({ rootRef, position, onMove }: SnapDragOptions) {
   const gesture = useRef<Gesture>({ kind: 'idle' });
   const frame = useRef(0);
   const latest = useLatest({ position, onMove });
@@ -117,7 +119,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     const drag = current.kind === 'pressed' ? startDrag(current) : current;
     const moved = { x: drag.origin.x + pointer.x - drag.start.x, y: drag.origin.y + pointer.y - drag.start.y };
     const at = within(drag.bounds, moved);
-    setOffset(drag, at, drag.bounds.slots[latest.current.position]);
+    setOffset(drag, at, slotOf(drag.bounds, latest.current.position));
     gesture.current = { ...drag, at, samples: addSample(drag.samples, { ...pointer, time: event.timeStamp }) };
   }
 
@@ -133,7 +135,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     }
 
     const speed = velocity(current.samples, event.timeStamp);
-    settle(current, snapCorner(current.bounds, current.at, speed), speed);
+    settle(current, snapPosition(current.bounds, current.at, speed), speed);
   }
 
   function onPointerCancel(event: PointerEvent): void {
@@ -156,7 +158,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     const bounds = measureBounds(root.getBoundingClientRect(), bar.getBoundingClientRect(), latest.current.position);
     const origin = { x, y };
     const scale = scaleOf(root);
-    setOffset({ bar, scale }, origin, bounds.slots[latest.current.position]);
+    setOffset({ bar, scale }, origin, slotOf(bounds, latest.current.position));
     // Without the capture, the drag stops when the pointer goes over a frame.
     bar.setPointerCapture(press.pointerId);
     setPhase('dragging');
@@ -172,16 +174,18 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     if (current.kind === 'dragging') settle(current, latest.current.position, NO_SPEED);
   }
 
-  function settle(drag: Drag, corner: Position, speed: Point): void {
+  function settle(drag: Drag, position: Position, speed: Point): void {
     end(drag, 'swallowing-click');
 
-    // The toolbar is in its new corner before the spring starts, so the spring only has to bring the offset to zero.
+    // The toolbar is at its new position before the spring starts, so the spring only has to bring the offset to zero.
+    // The offset is between centers, because the toolbar changes its shape between a corner and the center of a side.
     flushSync(() => {
-      if (corner !== latest.current.position) latest.current.onMove(corner);
+      if (position !== latest.current.position) latest.current.onMove(position);
       setPhase('settling');
     });
-    const slot = drag.bounds.slots[corner];
-    spring(drag, { x: drag.at.x - slot.x, y: drag.at.y - slot.y }, speed);
+    const home = centerOf(drag.bounds, position);
+    const { width, height } = drag.bounds.size;
+    spring(drag, { x: drag.at.x + width / 2 - home.x, y: drag.at.y + height / 2 - home.y }, speed);
   }
 
   function spring({ bar, scale }: Drag, from: Point, speed: Point): void {

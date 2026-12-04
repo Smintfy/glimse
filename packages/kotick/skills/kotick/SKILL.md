@@ -393,7 +393,7 @@ All props of `<Kotick />` are optional.
 
 | Prop | Type | Default | Use |
 |---|---|---|---|
-| `position` | `'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'bottom-right'` | The corner of the tile, the toolbar, and the panel. |
+| `position` | `'top-left' \| 'top-center' \| 'top-right' \| 'center-left' \| 'center-right' \| 'bottom-left' \| 'bottom-center' \| 'bottom-right'` | `'bottom-right'` | The position of the tile, the toolbar, and the panel: a corner of the page, or the center of an edge. |
 | `defaultOpen` | `boolean` | `false` | Opens the toolbar and the panel on the first visit. |
 | `shortcut` | `string \| false` | `'alt+s'` | The keys that open and close the toolbar and the panel, such as `ctrl+shift+d`. `false` turns it off. |
 | `fixtures` | `FixtureSet[]` or a loader | None | The fixture sets, or a function that imports them. |

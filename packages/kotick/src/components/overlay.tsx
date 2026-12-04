@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { warnOnce } from '../core/warn-once';
-import { useCornerDrag } from '../hooks/use-corner-drag';
+import { useSnapDrag } from '../hooks/use-snap-drag';
 import { useInputKind } from '../hooks/use-input-kind';
 import { useLatest } from '../hooks/use-latest';
 import { usePresence } from '../hooks/use-presence';
@@ -23,7 +23,8 @@ import {
   type Shell,
   type Tab,
 } from '../utils/model';
-import { isPosition, resolvePosition, type Settings, type SettingsStore } from '../utils/settings';
+import { isPosition } from '../utils/position';
+import { resolvePosition, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
@@ -73,13 +74,13 @@ export function Overlay(props: OverlayProps) {
   const tips = useTooltips();
   useInputKind(rootRef);
 
-  const drag = useCornerDrag({
+  const drag = useSnapDrag({
     rootRef,
     position,
     onMove: (next) => update({ position: next, positionDefault: defaultPosition }),
   });
 
-  // A panel goes away while the toolbar moves, and comes back from the new corner.
+  // A panel goes away while the toolbar moves, and comes back from the new position.
   const machinesPresence = usePresence(panel === 'machines' && !drag.moving);
   const settingsPresence = usePresence(panel === 'settings' && !drag.moving);
   const { onPanel, focusWithPage } = usePanelFocus(panelId, host, page);
@@ -246,11 +247,12 @@ export function Overlay(props: OverlayProps) {
         <div className="stack">
           <Toolbar
             shell={shell}
-            right={position.endsWith('right')}
+            position={position}
             previews={Object.keys(snapshot.overrides).length}
             shortcutLabel={shortcut?.label}
             panelId={panel ? panelId : undefined}
             dragging={drag.dragging}
+            moving={drag.moving}
             handlers={drag.handlers}
             onPress={press}
             onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}

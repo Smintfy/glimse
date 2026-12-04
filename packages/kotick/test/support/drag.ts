@@ -40,11 +40,25 @@ function cornerButton(): HTMLElement {
   return element('button[aria-expanded]');
 }
 
-function width(): number {
-  return cornerButton().getAttribute('aria-expanded') === 'true' ? OPEN_WIDTH : TILE;
+function position(): string {
+  return element('[data-position]').dataset.position ?? '';
+}
+
+/** The size of the toolbar. Open at the center of a side, it is vertical. */
+function size(): { width: number; height: number } {
+  const long = cornerButton().getAttribute('aria-expanded') === 'true' ? OPEN_WIDTH : TILE;
+
+  return position().startsWith('center') ? { width: TILE, height: long } : { width: long, height: TILE };
 }
 
 const laidOut = new WeakSet<Element>();
+
+/** The start of the toolbar on one axis of the box: at the inset from an edge, or in the middle. */
+function along(start: number, length: number, size: number, edge: 'start' | 'center' | 'end'): number {
+  if (edge === 'start') return start + INSET;
+
+  return edge === 'end' ? start + length - INSET - size : start + (length - size) / 2;
+}
 
 /**
  * Gives the root and the toolbar their client boxes, as the browser does. jsdom has no layout.
@@ -59,12 +73,14 @@ export function layout(box: Box = ROOT, scale = 1): void {
   Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => box.width / scale });
 
   target.getBoundingClientRect = () => {
-    const corner = root.dataset.position ?? '';
     const [x = 0, y = 0] = target.style.translate.split(' ').map((part) => Number.parseFloat(part) || 0);
-    const left = corner.endsWith('left') ? box.x + INSET : box.x + box.width - INSET - width();
-    const top = corner.startsWith('top') ? box.y + INSET : box.y + box.height - INSET - TILE;
+    const [vertical, horizontal] = position().split('-');
+    const edge = (side: string | undefined, start: string, end: string) => (side === start ? 'start' : side === end ? 'end' : 'center');
+    const { width, height } = size();
+    const left = along(box.x, box.width, width, edge(horizontal, 'left', 'right'));
+    const top = along(box.y, box.height, height, edge(vertical, 'top', 'bottom'));
 
-    return new DOMRect(left + x * scale, top + y * scale, width(), TILE);
+    return new DOMRect(left + x * scale, top + y * scale, width, height);
   };
 }
 
@@ -85,15 +101,19 @@ export function cornerCenter(box: Box = ROOT): Point {
 }
 
 export function corner(): string | undefined {
-  return element('[data-position]').dataset.position;
+  return position();
 }
 
 /** The capture is on the toolbar. Without it, a pointer over the corner end of the toolbar is on the corner button. */
 function targetAt(point: Point): Element {
   if (bar().hasPointerCapture(POINTER_ID)) return bar();
   const { x, y } = barAt();
-  const left = x + width() - TILE;
-  const over = point.x >= left && point.x < left + TILE && point.y >= y && point.y < y + TILE;
+  const { width, height } = size();
+  // The corner button is at the bottom of a vertical toolbar, at the left end in a left corner, and at the right end in the others.
+  const vertical = position().startsWith('center');
+  const left = vertical || position().endsWith('left') ? x : x + width - TILE;
+  const top = vertical ? y + height - TILE : y;
+  const over = point.x >= left && point.x < left + TILE && point.y >= top && point.y < top + TILE;
 
   return over ? cornerButton() : document.body;
 }

@@ -1,5 +1,6 @@
 import { isId } from '../core/ids';
 import type { Position } from '../types';
+import { isPosition } from './position';
 
 const SETTINGS_KEY = 'kotick:ui';
 
@@ -28,12 +29,6 @@ interface StoredSettings {
   position?: unknown;
   positionDefault?: unknown;
   machine?: unknown;
-}
-
-const POSITIONS: readonly Position[] = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
-
-export function isPosition(value: unknown): value is Position {
-  return POSITIONS.some((position) => position === value);
 }
 
 function isStoredSettings(value: unknown): value is StoredSettings {
@@ -103,7 +98,7 @@ export interface SettingsStore {
 /** The settings in localStorage `kotick:ui`, which last across reloads. */
 export const storedSettings: SettingsStore = { read: readSettings, write: writeSettings };
 
-/** The corner to use: the stored one while the app's default is still the one it was chosen over. */
+/** The position to use: the stored one while the app's default is still the one it was chosen over. */
 export function resolvePosition(settings: Settings, fallback: Position): Position {
   return settings.position !== undefined && settings.positionDefault === fallback ? settings.position : fallback;
 }

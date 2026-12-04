@@ -90,7 +90,7 @@
 
   /*
    * The stack is as high as the root, so its height is known, and a panel can shrink to the space that the bar leaves.
-   * The direction of the stack keeps the bar at the corner.
+   * The direction of the stack keeps the bar at its corner or at the center of its edge.
    */
   & > .stack {
     position: absolute;
@@ -106,6 +106,11 @@
 
   &[data-position$='right'] > .stack {
     right: 0;
+  }
+
+  &[data-position$='center'] > .stack {
+    right: 0;
+    left: 0;
   }
 
   & :where(button, select) {
@@ -175,7 +180,10 @@
   flex: 1 1 0;
 }
 
-/* Layout. The bar is at the corner, and the panel opens on the side of the bar that is away from the edge of the window. */
+/*
+ * Layout. The bar is at a corner or at the center of an edge, and the panel opens on the side of the bar that is away from the edge of the window.
+ * At the center of a side, the bar is vertical at the middle of the edge, and the panel opens beside it.
+ */
 
 .stack {
   display: flex;
@@ -191,8 +199,22 @@
     align-items: flex-end;
   }
 
+  [data-position$='center'] > & {
+    align-items: center;
+  }
+
   [data-position$='left'] > & {
     align-items: flex-start;
+  }
+
+  [data-position='center-left'] > & {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  [data-position='center-right'] > & {
+    flex-direction: row-reverse;
+    align-items: center;
   }
 }
 
@@ -215,6 +237,13 @@
 
   [data-position^='top'] & {
     align-items: start;
+  }
+
+  /* Beside a vertical bar, the cell is as high as the stack, and the panel is at the middle of it, next to the bar. */
+  [data-position^='center'] & {
+    align-self: stretch;
+    align-items: center;
+    max-height: none;
   }
 }
 
@@ -239,15 +268,34 @@
   touch-action: none;
   user-select: none;
   /* The exit is faster than the entrance. */
-  transition: width 160ms var(--ease-out);
+  transition:
+    width 160ms var(--ease-out),
+    height 160ms var(--ease-out);
 
-  [data-position$='right'] & {
+  /* At the center of an edge, the corner button is at the right end, and the bar grows from its center. */
+  :is([data-position$='right'], [data-position$='center']) & {
+    justify-content: flex-end;
+  }
+
+  /* At the center of a side, the bar is vertical, with its corner button at the bottom. */
+  [data-position^='center'] & {
+    flex-direction: column;
     justify-content: flex-end;
   }
 
   .bar-host[data-open] > & {
     width: 179px;
     transition-duration: 220ms;
+  }
+
+  [data-position^='center'] .bar-host[data-open] > & {
+    width: 40px;
+    height: 179px;
+  }
+
+  /* The bar changes its shape at once when a drag takes it to a position with the other shape. */
+  &[data-moving] {
+    transition: none;
   }
 
   &[data-dragging],
@@ -260,6 +308,10 @@
   display: flex;
   flex: none;
   gap: 2px;
+
+  [data-position^='center'] & {
+    flex-direction: column;
+  }
 }
 
 .divider {
@@ -273,6 +325,11 @@
   .bar-host[data-open] & {
     opacity: 1;
     transition: opacity 160ms ease 60ms;
+  }
+
+  [data-position^='center'] & {
+    width: 16px;
+    height: 1px;
   }
 }
 
@@ -495,6 +552,16 @@
     transform-origin: bottom;
   }
 
+  [data-position='center-left'] &[data-side='away'] {
+    left: calc(100% + 8px);
+    transform-origin: left;
+  }
+
+  [data-position='center-right'] &[data-side='away'] {
+    right: calc(100% + 8px);
+    transform-origin: right;
+  }
+
   [data-position^='top'] &[data-side='away'] {
     top: calc(100% + 8px);
     transform-origin: top;
@@ -517,12 +584,17 @@
 
   /* A tooltip of the bar has its place in an inline style: the distance from the corner end of the bar to its tool. */
   .bar-host > &[data-align='center'][data-side='away'] {
-    [data-position$='right'] & {
+    :is([data-position$='right'], [data-position$='center']) & {
       translate: 50% 0;
     }
 
     [data-position$='left'] & {
       translate: -50% 0;
+    }
+
+    /* A vertical bar has the distance from its bottom end. */
+    [data-position^='center'] & {
+      translate: 0 50%;
     }
   }
 
@@ -586,7 +658,7 @@
 }
 
 /*
- * The panel grows from the corner button of the bar, and moves away from the bar. Its exit is faster than its entrance.
+ * The panel grows from the bar, and moves away from the bar. Its exit is faster than its entrance.
  * A hidden panel is 4px nearer to the bar than a panel that shows.
  */
 .panel {
@@ -631,6 +703,28 @@
 
 [data-position='top-left'] .panel {
   transform-origin: 20px 0;
+}
+
+[data-position='top-center'] .panel {
+  transform-origin: 50% 0;
+}
+
+[data-position='bottom-center'] .panel {
+  transform-origin: 50% 100%;
+}
+
+[data-position='center-right'] .panel {
+  --hidden-offset: 4px 0;
+
+  max-height: min(380px, 100%);
+  transform-origin: 100% 50%;
+}
+
+[data-position='center-left'] .panel {
+  --hidden-offset: -4px 0;
+
+  max-height: min(380px, 100%);
+  transform-origin: 0 50%;
 }
 
 .header {

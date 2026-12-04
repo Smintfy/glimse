@@ -1,4 +1,5 @@
 import type { Position } from '../types';
+import { horizontalOf, POSITIONS, verticalOf, type Horizontal, type Vertical } from './position';
 
 export interface Point {
   x: number;
@@ -16,13 +17,17 @@ export interface Sample extends Point {
   time: number;
 }
 
+/**
+ * The frame and the toolbar of a drag. The toolbar is vertical at the center of a side, so its size changes with its position.
+ * `size` is its size during the drag, and `long` and `short` are its sides in any position.
+ */
 export interface Bounds {
   root: Box;
   size: Size;
-  slots: Record<Position, Point>;
+  inset: number;
+  long: number;
+  short: number;
 }
-
-const CORNERS: readonly Position[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 const SAMPLE_COUNT = 6;
 const SAMPLE_GAP_MS = 10;
@@ -34,32 +39,57 @@ const SPEED_KEPT_PER_MS = 0.999;
 /** The most that the toolbar goes past an edge of its frame, in px. */
 const BAND = 44;
 
-function isLeft(corner: Position): boolean {
-  return corner.endsWith('left');
+/** The space between the toolbar and the edge of the frame. A position is at an edge on one axis at least, and the space is the same on the two axes. */
+function measureInset(root: Box, bar: Box, position: Position): number {
+  const horizontal = horizontalOf(position);
+
+  if (horizontal === 'left') return bar.x - root.x;
+
+  if (horizontal === 'right') return root.x + root.width - bar.x - bar.width;
+
+  return verticalOf(position) === 'top' ? bar.y - root.y : root.y + root.height - bar.y - bar.height;
 }
 
-function isTop(corner: Position): boolean {
-  return corner.startsWith('top');
-}
-
-export function measureBounds(root: Box, bar: Box, corner: Position): Bounds {
-  const insetX = isLeft(corner) ? bar.x - root.x : root.x + root.width - bar.x - bar.width;
-  const insetY = isTop(corner) ? bar.y - root.y : root.y + root.height - bar.y - bar.height;
-  const left = root.x + insetX;
-  const right = root.x + root.width - insetX - bar.width;
-  const top = root.y + insetY;
-  const bottom = root.y + root.height - insetY - bar.height;
-
+export function measureBounds(root: Box, bar: Box, position: Position): Bounds {
   return {
     root,
     size: { width: bar.width, height: bar.height },
-    slots: {
-      'top-left': { x: left, y: top },
-      'top-right': { x: right, y: top },
-      'bottom-left': { x: left, y: bottom },
-      'bottom-right': { x: right, y: bottom },
-    },
+    inset: measureInset(root, bar, position),
+    long: Math.max(bar.width, bar.height),
+    short: Math.min(bar.width, bar.height),
   };
+}
+
+function sizeAt({ long, short }: Bounds, position: Position): Size {
+  return verticalOf(position) === 'center' ? { width: short, height: long } : { width: long, height: short };
+}
+
+/** The top left corner of the toolbar at a position, in the shape that it has there. */
+export function slotOf(bounds: Bounds, position: Position): Point {
+  const { root, inset } = bounds;
+  const { width, height } = sizeAt(bounds, position);
+
+  const x: Record<Horizontal, number> = {
+    left: root.x + inset,
+    center: root.x + (root.width - width) / 2,
+    right: root.x + root.width - inset - width,
+  };
+
+  const y: Record<Vertical, number> = {
+    top: root.y + inset,
+    center: root.y + (root.height - height) / 2,
+    bottom: root.y + root.height - inset - height,
+  };
+
+  return { x: x[horizontalOf(position)], y: y[verticalOf(position)] };
+}
+
+/** The center of the toolbar at a position. The centers compare a toolbar with a toolbar of the other shape. */
+export function centerOf(bounds: Bounds, position: Position): Point {
+  const slot = slotOf(bounds, position);
+  const { width, height } = sizeAt(bounds, position);
+
+  return { x: slot.x + width / 2, y: slot.y + height / 2 };
 }
 
 /** The more the pointer goes past the edge, the less the toolbar follows. */
@@ -107,12 +137,18 @@ function slideDistance(pxPerSecond: number): number {
   return ((pxPerSecond / 1000) * SPEED_KEPT_PER_MS) / (1 - SPEED_KEPT_PER_MS);
 }
 
-/** The corner that is nearest to the place where the toolbar would stop if it kept its speed. So a flick is enough. */
-export function snapCorner(bounds: Bounds, at: Point, speed: Point): Position {
-  const target = { x: at.x + slideDistance(speed.x), y: at.y + slideDistance(speed.y) };
+/** The position that is nearest to the place where the toolbar would stop if it kept its speed. So a flick is enough. */
+export function snapPosition(bounds: Bounds, at: Point, speed: Point): Position {
+  const target = {
+    x: at.x + bounds.size.width / 2 + slideDistance(speed.x),
+    y: at.y + bounds.size.height / 2 + slideDistance(speed.y),
+  };
 
-  const distanceTo = (corner: Position) =>
-    Math.hypot(bounds.slots[corner].x - target.x, bounds.slots[corner].y - target.y);
+  const distanceTo = (position: Position) => {
+    const center = centerOf(bounds, position);
 
-  return CORNERS.reduce((nearest, corner) => (distanceTo(corner) < distanceTo(nearest) ? corner : nearest));
+    return Math.hypot(center.x - target.x, center.y - target.y);
+  };
+
+  return POSITIONS.reduce((nearest, position) => (distanceTo(position) < distanceTo(nearest) ? position : nearest));
 }
