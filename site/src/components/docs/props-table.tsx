@@ -63,8 +63,9 @@ export function Prop({ name, type, detailedType = type, default: defaultValue, c
       </TableRow>
       <TableRow className="border-b-0">
         <TableCell colSpan={4} className="h-auto p-0 first:pl-0 last:pr-0">
-          <AccordionContent className="pt-2 pb-4 text-sm">
-            <dl className="grid grid-cols-[var(--prop-column)_minmax(0,1fr)] items-baseline gap-y-2 [&_dd]:pr-4 [&_dd]:pl-2 [&_dt]:pr-2 [&_dt]:pl-4 [&_dt]:text-muted-foreground [&_p]:m-0">
+          <AccordionContent className="pt-2 pb-4 text-xs leading-5">
+            {/* Inline code has a 2 px margin and a 5 px padding. The text moves 7 px right, so it starts where the letters of the code start. A chip at the start of a value moves back, so it stays in its column. A line of 20 px is the line of a table cell, so a long chip wraps as it does in a cell. */}
+            <dl className="grid grid-cols-[var(--prop-column)_minmax(0,1fr)] items-baseline gap-y-2 [--code-inset:7px] [&_dd]:pr-4 [&_dd]:pl-[calc(--spacing(2)+var(--code-inset))] [&_dd>a:first-child>code]:-ml-[5px] [&_dd>code:first-child]:-ml-[5px] [&_dt]:pr-2 [&_dt]:pl-[calc(--spacing(4)+var(--code-inset))] [&_dt]:text-muted-foreground [&_p]:m-0">
               <dt>Name</dt>
               <dd>
                 <a href={`#${id}`}>
