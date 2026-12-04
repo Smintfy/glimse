@@ -2,7 +2,7 @@
  * The overlay is in a shadow root, so these rules reach only the overlay, and short class names are safe.
  * Sizes are in px, never rem, because the page sets the root font size.
  *
- * One dark surface on every page, one gray for a control that is on, one blue for a preview.
+ * One light or dark surface, one gray for a control that is on, one blue for a preview.
  * No gradient, no rim light and no colored shadow.
  */
 
@@ -19,28 +19,33 @@
   pointer-events: none !important;
 }
 
-.root {
+/*
+ * The colors of the dark theme.
+ * The tooltips and the full text of a cut name are dark in both themes, so this rule gives them these colors too.
+ */
+.root,
+.tip,
+.full-text {
   color-scheme: dark;
 
-  /* The fonts of the system. The overlay ships no font, so it adds no request and no weight to the page of the app. */
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-
-  /* Ten colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
+  /* Eleven colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
   --surface: #1e1e1e;
   --text: #eaeaea;
   --muted: #a8a8a8;
 
   /*
-   * Three steps of the text color. They have no color of their own, so a step on a step is lighter than a step on the surface.
+   * Three steps of the text color.
+   * They have no color of their own, so a step on a step is nearer to the text color than a step on the surface.
    * A count on a row under the pointer shows for that reason.
    * A line has the step of the fill, and an outline has the step of the strong fill.
+   * This rule mixes the steps from the text color of each element, so a tooltip keeps dark steps in the light theme.
    */
   --well: color-mix(in srgb, var(--text) 5%, transparent);
   --fill: color-mix(in srgb, var(--text) 10%, transparent);
   --fill-strong: color-mix(in srgb, var(--text) 20%, transparent);
 
   --blue: #0c8ce9;
+  --on-blue: #eaeaea;
   --warn: #f0b429;
   --danger: #ff8177;
   --tip: #000000;
@@ -48,6 +53,29 @@
   --json-key: #c084fc;
   --json-string: #4ade80;
   --json-number: #60a5fa;
+}
+
+/* The blue and the tooltips are the same in both themes, so this rule does not set them. */
+.root[data-theme='light'] {
+  color-scheme: light;
+
+  --surface: #ffffff;
+  --text: #1e1e1e;
+  --muted: #666666;
+
+  --on-blue: #ffffff;
+  --warn: #8a5a00;
+  --danger: #cf222e;
+
+  --json-key: #9333ea;
+  --json-string: #15803d;
+  --json-number: #2563eb;
+}
+
+.root {
+  /* The fonts of the system. The overlay ships no font, so it adds no request and no weight to the page of the app. */
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   /*
    * Three heights. Parts of one kind have one height: a row of a list, of the tree, of the events and of the settings, a tab
@@ -62,8 +90,8 @@
 
   /*
    * One soft shadow under each surface, and a 1px line inside its edge.
-   * On a dark page the surface is close to the page in color, and the line shows where the surface ends.
-   * The overlay cannot read the theme of the page, so the line is there on each page.
+   * On a page of about the color of the surface, the line shows where the surface ends.
+   * The overlay cannot read the colors of the page, so the line is there on each page.
    */
   --shadow: inset 0 0 0 1px var(--fill), 0 6px 20px -4px rgb(0 0 0 / 0.22);
 
@@ -401,6 +429,7 @@
   /* A tool that changes what the pointer does. */
   &[data-accent][aria-pressed='true'] {
     background: var(--blue);
+    color: var(--on-blue);
   }
 }
 
@@ -488,7 +517,7 @@
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--blue);
-  color: var(--text);
+  color: var(--on-blue);
   font: 400 11px/16px var(--mono);
   white-space: nowrap;
 
