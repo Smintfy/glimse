@@ -32,11 +32,12 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
     setExpanded(!expanded);
   }
 
+  // The toggle extends 14 px below the block. The bottom margin is the 24 px margin of a block plus these 14 px.
   return (
     <div
       ref={ref}
       data-collapsed={!expanded || undefined}
-      className={`relative ${preClasses}`}
+      className={`relative mb-[38px] ${preClasses}`}
     >
       {children}
       <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 rounded-[min(var(--radius-md),12px)] bg-background">
