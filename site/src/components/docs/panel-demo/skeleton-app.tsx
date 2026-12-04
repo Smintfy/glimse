@@ -11,6 +11,7 @@ import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
 import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
 import { checkoutMachine } from '@/demo/checkout/xstate/machine';
+import { Crossfade } from './crossfade';
 
 export type SkeletonView = 'cart' | 'empty' | 'payment' | 'processing' | 'error' | 'success';
 
@@ -74,22 +75,42 @@ export function SkeletonApp({ adapter }: { adapter: Adapter }) {
 
 const shippingOrder: readonly Shipping[] = ['standard', 'express', 'pickup'];
 
-function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: PrimaryEvent) => void }) {
-  const { view } = sketch;
-  const event = primaryEvents[view];
-  const press = event && (() => send(event));
+/**
+ * The card crossfades when the group of its view changes.
+ * Payment, processing and error are one form, so the form does not crossfade into itself.
+ */
+const viewGroups: Record<SkeletonView, string> = {
+  cart: 'cart',
+  empty: 'empty',
+  payment: 'payment',
+  processing: 'payment',
+  error: 'payment',
+  success: 'success',
+};
 
+function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: PrimaryEvent) => void }) {
   return (
-    <div
+    <Crossfade
       data-demo="checkout"
-      data-view={view}
-      className="grid w-61 gap-3 rounded-xl bg-background p-4 shadow-edge"
+      data-view={sketch.view}
+      value={sketch}
+      keyOf={({ view }) => viewGroups[view]}
+      className="w-61 rounded-xl bg-background p-4 shadow-edge"
     >
-      {view === 'cart' && <Cart shipping={sketch.shipping} onPress={press} />}
-      {view === 'empty' && <Empty onPress={press} />}
-      {(view === 'payment' || view === 'processing' || view === 'error') && <Payment view={view} onPress={press} />}
-      {view === 'success' && <Success />}
-    </div>
+      {({ view, shipping }) => {
+        const event = primaryEvents[view];
+        const press = event && (() => send(event));
+
+        return (
+          <div className="grid gap-3">
+            {view === 'cart' && <Cart shipping={shipping} onPress={press} />}
+            {view === 'empty' && <Empty onPress={press} />}
+            {(view === 'payment' || view === 'processing' || view === 'error') && <Payment view={view} onPress={press} />}
+            {view === 'success' && <Success />}
+          </div>
+        );
+      }}
+    </Crossfade>
   );
 }
 
@@ -110,7 +131,10 @@ function Total() {
   );
 }
 
-/** The one real button of a view. The Events demo clicks it. */
+/**
+ * The one real button of a view. The Events demo clicks it.
+ * The pointer of the demo cannot set :hover and :active, so the button reads the attributes that the pointer sets.
+ */
 function Primary({ onPress, outline = false, busy = false }: { onPress?: () => void; outline?: boolean; busy?: boolean }) {
   return (
     <button
@@ -119,12 +143,19 @@ function Primary({ onPress, outline = false, busy = false }: { onPress?: () => v
       aria-busy={busy || undefined}
       disabled={!onPress}
       onClick={onPress}
-      className={`flex h-7 items-center justify-center rounded-md ${outline ? 'border border-foreground/25' : 'bg-foreground'}`}
+      className={`flex h-7 items-center justify-center rounded-md transition-[scale,background-color] duration-150 ease-out-strong data-demo-active:scale-[0.97] ${outline ? 'border border-foreground/25 data-demo-hover:bg-foreground/5' : 'bg-foreground data-demo-hover:bg-foreground/85'}`}
     >
+      {/* Each span has a key, so React makes a new span when busy changes, and its starting style fades it in. */}
       {busy ? (
-        <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-spin" />
+        <span
+          key="spinner"
+          className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background transition-opacity duration-150 ease-out-strong starting:opacity-0 motion-safe:animate-[spin_0.7s_linear_infinite]"
+        />
       ) : (
-        <span className={`block h-1.5 w-16 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
+        <span
+          key="label"
+          className={`block h-1.5 w-16 rounded-full transition-opacity duration-150 ease-out-strong starting:opacity-0 ${outline ? 'bg-foreground/25' : 'bg-background/50'}`}
+        />
       )}
     </button>
   );
@@ -148,7 +179,7 @@ function Cart({ shipping, onPress }: { shipping: Shipping; onPress?: () => void 
           <div
             key={option}
             data-selected={option === shipping || undefined}
-            className="flex h-6 items-center gap-2 rounded-md border border-foreground/10 px-2 data-selected:border-foreground/70"
+            className="flex h-6 items-center gap-2 rounded-md border border-foreground/10 px-2 transition-[border-color] duration-200 ease-out-strong data-selected:border-foreground/70"
           >
             <span className="size-2.5 rounded-full border border-foreground/25 in-data-selected:border-[3px] in-data-selected:border-foreground" />
             <Bar className="w-12" />
@@ -178,7 +209,9 @@ function Empty({ onPress }: { onPress?: () => void }) {
 
 function Field({ className = '', failed = false }: { className?: string; failed?: boolean }) {
   return (
-    <span className={`flex h-7 items-center rounded-md border px-2 ${failed ? 'border-destructive' : 'border-foreground/15'} ${className}`}>
+    <span
+      className={`flex h-7 items-center rounded-md border px-2 transition-[border-color] duration-200 ease-out-strong ${failed ? 'border-destructive' : 'border-foreground/15'} ${className}`}
+    >
       <Bar className="w-1/2" />
     </span>
   );
@@ -190,9 +223,9 @@ function Payment({ view, onPress }: { view: 'payment' | 'processing' | 'error'; 
   return (
     <>
       <Heading />
-      <div className={`grid gap-2 ${view === 'processing' ? 'opacity-40' : ''}`}>
+      <div className={`grid gap-2 transition-opacity duration-200 ease-out-strong ${view === 'processing' ? 'opacity-40' : ''}`}>
         <Field failed={failed} />
-        {failed && <span className="block h-1.5 w-28 rounded-full bg-destructive/60" />}
+        {failed && <span className="block h-1.5 w-28 rounded-full bg-destructive/60 transition-opacity duration-200 ease-out-strong starting:opacity-0" />}
         <div className="grid grid-cols-2 gap-2">
           <Field />
           <Field />

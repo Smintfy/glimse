@@ -5,7 +5,8 @@
 
 import { useMachineReducer } from 'kotick/reducer';
 import { Check, CircleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import { Crossfade } from './crossfade';
 import {
   type Activity,
   activityMachine,
@@ -16,6 +17,7 @@ import {
   initialOrders,
   initialRevenue,
   inviteMachine,
+  type InviteState,
   type Order,
   ordersMachine,
   revenueMachine,
@@ -117,12 +119,21 @@ function Card<Item>({
   return (
     <div data-demo={name} data-view={state.status} className={`flex flex-col gap-3 rounded-xl bg-background p-3 shadow-edge ${className}`}>
       <Heading />
-      <div className="flex min-h-0 flex-1 flex-col">
-        {state.status === 'ready' && ready(state.items)}
-        {state.status === 'loading' && <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-pulse">{loading}</div>}
-        {state.status === 'empty' && <Empty />}
-        {state.status === 'error' && <Failed onRetry={onRetry} />}
-      </div>
+      {/* The row and the column are minmax(0, 1fr), so the body fills the card and can be smaller than its content, as a flex body with min-h-0 can. */}
+      <Crossfade
+        value={state}
+        keyOf={(shown) => shown.status}
+        className="min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]"
+      >
+        {(shown) => (
+          <>
+            {shown.status === 'ready' && ready(shown.items)}
+            {shown.status === 'loading' && <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-pulse">{loading}</div>}
+            {shown.status === 'empty' && <Empty />}
+            {shown.status === 'error' && <Failed onRetry={onRetry} />}
+          </>
+        )}
+      </Crossfade>
     </div>
   );
 }
@@ -254,10 +265,17 @@ function Feed() {
   );
 }
 
+type InviteFace = Exclude<InviteState['status'], 'closed'>;
+
 /** The Invite button and its dialog. The dialog covers the app pane, so this component has no position of its own. */
 function Invite() {
   const [state, dispatch] = useMachineReducer(inviteMachine, initialInvite);
   const { status } = state;
+  // The closed dialog keeps the face of its last open state, so a failed form does not change to a clean form while it fades out.
+  const [face, setFace] = useState<InviteFace>('open');
+
+  if (status !== 'closed' && status !== face) setFace(status);
+  const open = status !== 'closed' || undefined;
 
   return (
     <div data-demo="invite" data-view={status}>
@@ -269,45 +287,53 @@ function Invite() {
         <span className="size-2 rounded-full bg-background/60" />
         <span className="block h-1.5 w-8 rounded-full bg-background/50" />
       </button>
-      {status !== 'closed' && (
-        <div className="absolute inset-0 z-10 grid place-items-center bg-card/60">
-          {/* The panel is wider than the space beside a dialog at the center, so the dialog is narrow. */}
-          {/* Only its padding goes under the panel. */}
-          <div data-demo="dialog" className="grid w-40 gap-3 rounded-xl bg-background p-4 shadow-edge">
-            {status === 'sent' ? (
-              <div className="grid justify-items-center gap-3 py-1">
-                <span className="grid size-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  <Check className="size-5" strokeWidth={2.5} />
-                </span>
-                <div className="grid justify-items-center gap-1.5">
-                  <Heading className="w-20" />
-                  <Bar className="w-24" />
-                </div>
-                <DialogButton onPress={() => dispatch({ type: 'CLOSE' })} />
+      {/* The closed dialog stays mounted, so it can fade out. */}
+      {/* The Pick tool reads elementsFromPoint, so the closed scrim is hidden and lets the pointer through at once. */}
+      <div
+        data-open={open}
+        className="pointer-events-none invisible absolute inset-0 z-10 grid place-items-center bg-card/60 opacity-0 transition-[opacity,visibility] duration-150 ease-out-strong data-open:pointer-events-auto data-open:visible data-open:opacity-100 data-open:duration-250"
+      >
+        {/* The panel is wider than the space beside a dialog at the center, so the dialog is narrow. */}
+        {/* Only its padding goes under the panel. */}
+        {/* The open dialog has no scale and not scale 1, because Chrome draws the edges of an element with a scale a little differently. */}
+        <div
+          data-demo="dialog"
+          data-open={open}
+          className="invisible grid w-40 gap-3 rounded-xl bg-background p-4 opacity-0 shadow-edge transition-[opacity,scale,visibility] duration-150 ease-out-strong not-data-open:scale-[0.96] data-open:visible data-open:opacity-100 data-open:duration-250"
+        >
+          {face === 'sent' ? (
+            <div className="grid justify-items-center gap-3 py-1">
+              <span className="grid size-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <Check className="size-5" strokeWidth={2.5} />
+              </span>
+              <div className="grid justify-items-center gap-1.5">
+                <Heading className="w-20" />
+                <Bar className="w-24" />
               </div>
-            ) : (
-              <>
-                <div className="grid gap-1.5">
-                  <Heading className="w-20" />
-                  <Bar className="w-28" />
-                </div>
-                <div className={`grid gap-1.5 ${status === 'sending' ? 'opacity-40' : ''}`}>
-                  <span
-                    className={`flex h-7 items-center rounded-md border px-2 ${status === 'failed' ? 'border-destructive' : 'border-foreground/15'}`}
-                  >
-                    <Bar className="w-1/2" />
-                  </span>
-                  {status === 'failed' && <span className="block h-1.5 w-20 rounded-full bg-destructive/60" />}
-                </div>
-                <div className="flex justify-end gap-2">
-                  <DialogButton outline onPress={() => dispatch({ type: 'CLOSE' })} />
-                  <DialogButton busy={status === 'sending'} onPress={() => dispatch({ type: 'SEND' })} />
-                </div>
-              </>
-            )}
-          </div>
+              <DialogButton onPress={() => dispatch({ type: 'CLOSE' })} />
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-1.5">
+                <Heading className="w-20" />
+                <Bar className="w-28" />
+              </div>
+              <div className={`grid gap-1.5 ${face === 'sending' ? 'opacity-40' : ''}`}>
+                <span
+                  className={`flex h-7 items-center rounded-md border px-2 ${face === 'failed' ? 'border-destructive' : 'border-foreground/15'}`}
+                >
+                  <Bar className="w-1/2" />
+                </span>
+                {face === 'failed' && <span className="block h-1.5 w-20 rounded-full bg-destructive/60" />}
+              </div>
+              <div className="flex justify-end gap-2">
+                <DialogButton outline onPress={() => dispatch({ type: 'CLOSE' })} />
+                <DialogButton busy={face === 'sending'} onPress={() => dispatch({ type: 'SEND' })} />
+              </div>
+            </>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -321,7 +347,7 @@ function DialogButton({ onPress, outline = false, busy = false }: { onPress(): v
       className={`flex h-7 w-14 items-center justify-center rounded-md ${outline ? 'border border-foreground/25' : 'bg-foreground'}`}
     >
       {busy ? (
-        <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-spin" />
+        <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-[spin_0.7s_linear_infinite]" />
       ) : (
         <span className={`block h-1.5 w-8 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
       )}

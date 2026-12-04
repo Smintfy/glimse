@@ -98,7 +98,7 @@ const tile = (): Demo => ({
   beats: [
     {
       caption: 'Drag the tile to a different corner. The tile goes to the nearest corner.',
-      steps: [{ do: 'drag', from: panel('[data-part="toolbar"]'), to: { x: 0.9, y: 0.12 } }],
+      steps: [{ do: 'drag', from: panel('[data-part="toolbar"]'), to: { x: 0.12, y: 0.12 } }],
     },
     { caption: 'Click the tile. The panel opens beside the toolbar.', steps: [{ do: 'click', on: corner }] },
     {

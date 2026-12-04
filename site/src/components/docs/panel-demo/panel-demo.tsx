@@ -4,9 +4,10 @@ import { type FigurePage, KotickFigure } from 'kotick/figure';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import type { Adapter } from '@/content/adapters';
+import { Crossfade } from './crossfade';
 import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
 import { createGate, play } from './player';
-import { createPointer } from './pointer';
+import { createPointer, sleep } from './pointer';
 import { scenes } from './scenes';
 import type { FigureStart } from './script';
 
@@ -15,6 +16,12 @@ const STAGE_WIDTH = 672;
 
 /** The width of the app pane: the stage beside the 320 px panel and its 16 px margins, drawn at the scale of the panel. */
 const APP_WIDTH = STAGE_WIDTH - (320 + 2 * 16) * PANEL_SCALE;
+
+/**
+ * The time that the stage takes to fade out before a new scene mounts.
+ * The stage class `data-reset:duration-200` is the same time.
+ */
+const RESET_MS = 200;
 
 function toPage(start: FigureStart, adapter: Adapter): FigurePage {
   if (start === 'tile' || start === 'machines') return { kind: start };
@@ -121,6 +128,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     const controller = new AbortController();
     const { signal } = controller;
     const figureElement = figure.current!;
+    const stageElement = stage.current!;
     const cursorElement = cursor.current!;
     const panel = () => dock.querySelector('[data-kotick-root]')?.shadowRoot ?? null;
 
@@ -131,7 +139,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     };
 
     const pointer = createPointer({
-      stage: stage.current!,
+      stage: stageElement,
       app: app.current!,
       cursor: cursorElement,
       panel,
@@ -149,9 +157,12 @@ export function PanelDemo({ id }: { id: DemoId }) {
     shown.observe(frame.current!);
     signal.addEventListener('abort', () => shown.disconnect(), { once: true });
 
+    // The stage fades out before the new scene mounts and fades in after it, so the reset of the app and the panel does not show.
     async function remount(): Promise<void> {
       const old = panel();
       const next = runRef.current + 1;
+      stageElement.dataset.reset = '';
+      await sleep(RESET_MS / speed(), signal);
       dispatch({ type: 'remount' });
 
       while (runRef.current < next || panel() === null || panel() === old) {
@@ -159,6 +170,8 @@ export function PanelDemo({ id }: { id: DemoId }) {
 
         if (signal.aborted) throw signal.reason;
       }
+
+      delete stageElement.dataset.reset;
     }
 
     play({
@@ -184,6 +197,8 @@ export function PanelDemo({ id }: { id: DemoId }) {
       // The cursor stays after a switch of the adapter, so the next player must not get it pressed or at the old place.
       delete cursorElement.dataset.pressed;
       delete cursorElement.dataset.visible;
+      // A switch can stop a reset before its end, and the stage must not stay invisible.
+      delete stageElement.dataset.reset;
     };
   }, [playable, dock, gate, id, demo]);
 
@@ -211,7 +226,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
         {mounted && (
           <div
             ref={stage}
-            className="absolute top-0 left-0 origin-top-left"
+            className="absolute top-0 left-0 origin-top-left transition-[opacity,filter] duration-350 ease-out-strong data-reset:opacity-0 data-reset:blur-[2px] data-reset:duration-200"
             style={{ width: STAGE_WIDTH, height: demo.height, transform: scale === 1 ? undefined : `scale(${scale})` }}
           >
             <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: place === 'behind' ? STAGE_WIDTH : APP_WIDTH }}>
@@ -235,21 +250,26 @@ export function PanelDemo({ id }: { id: DemoId }) {
               className="absolute top-0 left-0 origin-top-left [contain:layout]"
               style={{ width: STAGE_WIDTH / PANEL_SCALE, height: demo.height / PANEL_SCALE, transform: `scale(${PANEL_SCALE})` }}
             />
+            {/* The pointer moves the outer element. The span shows and hides the cursor, and the svg makes the press. */}
+            {/* The margins of the svg put the tip at the origin of the outer element, so each scale keeps the tip in place. */}
+            {/* The span is a flow root, because the top margin of the svg would otherwise move the span 2 px up from the tip. */}
             <div ref={cursor} aria-hidden data-demo="cursor" className="group pointer-events-none absolute top-0 left-0 z-10">
-              <svg
-                viewBox="0 0 20 24"
-                width="20"
-                height="24"
-                className="-mt-0.5 -ml-[3px] opacity-0 drop-shadow-sm transition-[opacity,scale] duration-150 group-data-pressed:scale-90 group-data-visible:opacity-100"
-              >
-                <path
-                  d="M3 2 L3 19 L7.5 14.8 L10.4 21.4 L13.3 20.1 L10.5 13.6 L16.4 13.6 Z"
-                  fill="#0a0a0a"
-                  stroke="#fff"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <span className="flow-root origin-top-left scale-90 opacity-0 transition-[opacity,scale] duration-150 ease-out-strong group-data-visible:scale-100 group-data-visible:opacity-100 group-data-visible:duration-250">
+                <svg
+                  viewBox="0 0 20 24"
+                  width="20"
+                  height="24"
+                  className="-mt-0.5 -ml-[3px] origin-[3px_2px] drop-shadow-sm transition-[scale] duration-150 ease-out-strong group-data-pressed:scale-90"
+                >
+                  <path
+                    d="M3 2 L3 19 L7.5 14.8 L10.4 21.4 L13.3 20.1 L10.5 13.6 L16.4 13.6 Z"
+                    fill="#0a0a0a"
+                    stroke="#fff"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
             </div>
           </div>
         )}
@@ -257,22 +277,14 @@ export function PanelDemo({ id }: { id: DemoId }) {
       {demo.captions !== false && (
         <>
           <div className="mt-3 flex items-start gap-3">
-            {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
-            {/* A new caption is a new element, so it fades in from its starting style. */}
-            {/* Two beats with one caption do not fade. */}
-            <p
-              key={demo.beats[beat]?.caption}
-              aria-hidden
-              className="m-0 min-h-12 flex-1 text-xs text-muted-foreground transition-opacity duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 sm:min-h-8"
-            >
-              {demo.beats[beat]?.caption}
-            </p>
+            <Caption text={demo.beats[beat]?.caption} />
             <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
               {demo.beats.map((_beat, index) => (
                 // The beats of a demo never change order, and two beats can have one caption.
+                // The pill changes its width and not its scale, because a scale changes the shape of the round ends.
                 <span
                   key={index}
-                  className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
+                  className={`h-1.5 rounded-full transition-[width,background-color] duration-250 ease-in-out-strong motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
                 />
               ))}
             </div>
@@ -285,5 +297,23 @@ export function PanelDemo({ id }: { id: DemoId }) {
         </>
       )}
     </figure>
+  );
+}
+
+/**
+ * The caption of the current beat, with a crossfade to the next caption.
+ * Two beats with one caption do not crossfade.
+ */
+function Caption({ text }: { text: string | undefined }) {
+  return (
+    // The height of the longest caption: three lines in a narrow column, two lines in the full column.
+    <Crossfade
+      aria-hidden
+      value={text}
+      keyOf={(caption) => caption ?? ''}
+      className="min-h-12 flex-1 text-xs text-muted-foreground sm:min-h-8"
+    >
+      {(caption) => caption}
+    </Crossfade>
   );
 }
