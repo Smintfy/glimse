@@ -70,6 +70,12 @@
   --json-key: #9333ea;
   --json-string: #15803d;
   --json-number: #2563eb;
+
+  /*
+   * The line is a ring outside the edge, under the shadow, with a 1px contact shadow and a lighter soft shadow.
+   * A line inside a white surface is lighter than the shadow next to it, and the two make a muddy edge.
+   */
+  --shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 20px -4px rgb(0 0 0 / 0.12);
 }
 
 .root {
