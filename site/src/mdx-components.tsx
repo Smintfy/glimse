@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
@@ -90,7 +91,13 @@ const components = {
   pre: CodeBlock,
   h2: (props: ComponentProps<'h2'>) => <AnchorHeading as="h2" {...props} />,
   h3: (props: ComponentProps<'h3'>) => <AnchorHeading as="h3" {...props} />,
-  table: Table,
+  // On a phone, a table is at least 240 px wide for each column and scrolls sideways. The browser gives the space to the columns with more text.
+  table: ({ className, ...props }: ComponentProps<'table'>) => (
+    <Table
+      className={cn('max-sm:min-w-120 max-sm:has-[th:nth-child(3)]:min-w-180 max-sm:has-[th:nth-child(4)]:min-w-240', className)}
+      {...props}
+    />
+  ),
   thead: TableHeader,
   tbody: TableBody,
   tr: TableRow,

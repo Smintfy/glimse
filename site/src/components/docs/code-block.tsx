@@ -75,9 +75,10 @@ export function CodeBlock({ children }: ComponentProps<'pre'>) {
     <ScrollArea
       scrollbars="none"
       className={cn('overflow-clip', fileName ? 'rounded-b-xl' : 'rounded-xl shadow-edge')}
-      viewportClassName="scroll-fade-x overflow-y-hidden! overscroll-x-none focus-visible:ring-inset"
+      viewportClassName="overflow-y-hidden! overscroll-x-none focus-visible:ring-inset data-has-overflow-x:scroll-fade-x"
     >
-      <HighlightedPre text={shown} lang={lang} className={fileName ? undefined : '[@media(hover:none)]:pt-10'} />
+      {/* On a touch screen the copy button is always on the code. The padding lets a long first line scroll out from below it. */}
+      <HighlightedPre text={shown} lang={lang} className={fileName ? undefined : '[@media(hover:none)]:pr-11'} />
     </ScrollArea>
   );
 
