@@ -8,13 +8,16 @@ import { scaleOf } from '../utils/scale';
 /** The height of the name over the frame and its 4px gap. Under it, the name goes below the frame. */
 const NAME_SPACE = 24;
 
+/** The space between the component and the frame, so the ring of the frame does not cover the edge of the component. */
+const FRAME_GAP = 4;
+
 interface Hit {
   entry: InstanceEntry;
   nodes: readonly Element[];
   frame: Frame | undefined;
 }
 
-/** The box of the component in the CSS px of the layer, cut to the layer, and the side of the frame where its name has room. */
+/** The box of the component and its gap in the CSS px of the layer, cut to the layer, and the side of the frame where its name has room. */
 interface Frame {
   left: number;
   top: number;
@@ -118,10 +121,11 @@ function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | 
   if (!box || !layer) return undefined;
   const area = layer.getBoundingClientRect();
   const scale = scaleOf(layer);
-  const left = (Math.max(box.left, area.left) - area.left) / scale;
-  const top = (Math.max(box.top, area.top) - area.top) / scale;
-  const width = (Math.min(box.right, area.right) - area.left) / scale - left;
-  const height = (Math.min(box.bottom, area.bottom) - area.top) / scale - top;
+  const gap = FRAME_GAP * scale;
+  const left = (Math.max(box.left - gap, area.left) - area.left) / scale;
+  const top = (Math.max(box.top - gap, area.top) - area.top) / scale;
+  const width = (Math.min(box.right + gap, area.right) - area.left) / scale - left;
+  const height = (Math.min(box.bottom + gap, area.bottom) - area.top) / scale - top;
 
   if (width <= 0 || height <= 0) return undefined;
   const room = area.height / scale - top - height;

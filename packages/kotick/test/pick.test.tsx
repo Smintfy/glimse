@@ -188,7 +188,7 @@ test('the Pick tool frames the component of a machine under the pointer, and a c
     focus: focused(HTMLElement)?.getAttribute('role'),
   }).toEqual({
     picking: { on: ['Pick a machine'], dots: [], page: 'none', layer: true, machine: 'none' },
-    framed: { name: light.id, side: 'above', box: '100px 200px 300px 80px' },
+    framed: { name: light.id, side: 'above', box: '96px 196px 308px 88px' },
     picked: { on: ['Machines'], dots: [], page: 'machine', layer: false, machine: light.id },
     tabs: { selected: ['States'], shown: ['states'] },
     focus: 'treeitem',
@@ -229,8 +229,8 @@ test.each([
   }
 
   expect(picked).toEqual({
-    Second: { framed: { name: `${id} 2`, side: 'above', box: '0px 300px 200px 100px' }, key: keys[1] },
-    First: { framed: { name: `${id} 1`, side: 'above', box: '0px 100px 200px 100px' }, key: keys[0] },
+    Second: { framed: { name: `${id} 2`, side: 'above', box: '0px 296px 204px 108px' }, key: keys[1] },
+    First: { framed: { name: `${id} 1`, side: 'above', box: '0px 96px 204px 108px' }, key: keys[0] },
   });
 });
 
@@ -330,7 +330,7 @@ test.each([1, 2])('the frame covers each element of a fragment, also the last of
   await pressTool('Pick a machine');
   await hover(button('Lamp'));
 
-  expect(frame()).toEqual({ name: light.id, side: 'above', box: `100px 100px 300px ${notes * 50 + 40}px` });
+  expect(frame()).toEqual({ name: light.id, side: 'above', box: `96px 96px 308px ${notes * 50 + 48}px` });
 });
 
 describe('the nearest owner', () => {
@@ -357,7 +357,7 @@ describe('the nearest owner', () => {
 
     expect({ framed, machine: shownMachine() }).toEqual({
       framed: {
-        Front: { name: door.id, side: 'above', box: '50px 100px 100px 50px' },
+        Front: { name: door.id, side: 'above', box: '46px 96px 108px 58px' },
         House: { name: light.id, side: 'inside', box: '0px 0px 800px 600px' },
       },
       machine: door.id,
@@ -380,7 +380,7 @@ describe('the nearest owner', () => {
     await pressTool('Pick a machine');
     await hover(button('Hidden'));
 
-    expect(frame()).toEqual({ name: light.id, side: 'above', box: '0px 100px 400px 300px' });
+    expect(frame()).toEqual({ name: light.id, side: 'above', box: '0px 96px 404px 308px' });
   });
 });
 
@@ -394,7 +394,7 @@ test('in an overlay drawn at half its size, the frame has the layout box that co
   fireEvent.pointerMove(found, { clientX: 10, clientY: 10 });
   await flush();
 
-  expect(frame()).toEqual({ name: light.id, side: 'above', box: '200px 400px 600px 160px' });
+  expect(frame()).toEqual({ name: light.id, side: 'above', box: '196px 396px 608px 168px' });
 });
 
 test('the frame follows its component when the page scrolls, and its name goes below it at the top of the window', async () => {
@@ -408,5 +408,5 @@ test('the frame follows its component when the page scrolls, and its name goes b
   fireEvent.scroll(window);
   await flush();
 
-  expect(frame()).toEqual({ name: light.id, side: 'below', box: '100px 0px 300px 60px' });
+  expect(frame()).toEqual({ name: light.id, side: 'below', box: '96px 0px 308px 64px' });
 });
