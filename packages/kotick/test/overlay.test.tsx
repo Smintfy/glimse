@@ -110,9 +110,9 @@ function button(label: string): HTMLButtonElement {
 }
 
 function look() {
-  const { position } = overlay().querySelector<HTMLElement>('[data-position]')?.dataset ?? {};
+  const { position, theme } = overlay().querySelector<HTMLElement>('[data-position]')?.dataset ?? {};
 
-  return { corner: position };
+  return { corner: position, theme };
 }
 
 function treeRows(): string[] {
@@ -1070,6 +1070,36 @@ describe('settings', () => {
     });
   });
 
+  // jsdom has no matchMedia, so the theme of the system is dark.
+  test('the theme select on the settings page sets the theme of the toolbar and the panel, and a reload keeps the theme', async () => {
+    const { unmount } = render(<Kotick defaultOpen />);
+    await flush();
+    await pressTool('Settings');
+    const before = { theme: look().theme, setting: setting('Theme') };
+    await choose('Theme', 'light');
+    const after = { theme: look().theme, setting: setting('Theme'), page: toolbar().page, saved: stored() };
+    unmount();
+
+    render(<Kotick />);
+    await flush();
+    await pressTool('Settings');
+    const reloaded = { theme: look().theme, setting: setting('Theme') };
+    await choose('Theme', 'system');
+    const back = { theme: look().theme, setting: setting('Theme'), saved: stored() };
+
+    expect({ before, after, reloaded, back }).toEqual({
+      before: { theme: 'dark', setting: { value: 'system', shown: 'System' } },
+      after: {
+        theme: 'light',
+        setting: { value: 'light', shown: 'Light' },
+        page: 'settings',
+        saved: { v: 1, open: true, theme: 'light' },
+      },
+      reloaded: { theme: 'light', setting: { value: 'light', shown: 'Light' } },
+      back: { theme: 'dark', setting: { value: 'system', shown: 'System' }, saved: { v: 1, open: true, theme: 'system' } },
+    });
+  });
+
   test('defaultOpen applies until the user opens or closes the toolbar', async () => {
     const { unmount } = render(<Kotick defaultOpen />);
     await flush();
@@ -1086,7 +1116,7 @@ describe('settings', () => {
     test.each([
       [
         'invalid fields next to valid ones',
-        '{"v":1,"open":true,"position":"middle","positionDefault":"bottom-right","machine":""}',
+        '{"v":1,"open":true,"position":"middle","positionDefault":"bottom-right","theme":"blue","machine":""}',
         { open: true, corner: 'bottom-right' },
         { v: 1, open: false },
       ],

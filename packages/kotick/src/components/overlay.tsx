@@ -14,6 +14,7 @@ import { useLatest } from '../hooks/use-latest';
 import { usePresence } from '../hooks/use-presence';
 import { useRegistrySnapshot } from '../hooks/use-registry-snapshot';
 import { useToolbarDrag } from '../hooks/use-toolbar-drag';
+import { useSystemTheme } from '../hooks/use-system-theme';
 import { useTooltips } from '../hooks/use-tooltips';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { KotickProps, Registry } from '../types';
@@ -70,6 +71,8 @@ export function Overlay(props: OverlayProps) {
   const freeStyle: FreeStyle | undefined = free && { '--free-x': `${free.x}px`, '--free-y': `${free.y}px` };
   // The stored placement applies while the prop stays the one that the user moved away from.
   const moveTo = (next: Placement): void => update({ position: next, positionDefault: defaultPosition });
+  const theme = settings.theme ?? 'system';
+  const systemTheme = useSystemTheme();
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
 
@@ -217,6 +220,8 @@ export function Overlay(props: OverlayProps) {
               placement={placement}
               onPosition={moveTo}
               onDock={drag.redock}
+              theme={theme}
+              onTheme={(next) => update({ theme: next })}
               onShortcuts={() => showSettingsPage('shortcuts')}
             />
           ),
@@ -269,6 +274,7 @@ export function Overlay(props: OverlayProps) {
       className="root"
       data-position={position}
       data-dock={free ? 'free' : undefined}
+      data-theme={theme === 'system' ? systemTheme : theme}
       data-tips={tips.instant ? 'instant' : undefined}
       style={freeStyle}
       onKeyDown={onKeyDown}

@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import type { Position } from '../types';
 import { dockOf, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
+import { THEMES, type Theme } from '../utils/theme';
 import { ForwardIcon, PickerIcon } from './icons';
 import { Scroller } from './kit';
 
@@ -31,6 +32,10 @@ const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ va
 
 /** A free toolbar is at no slot. The Position select shows that state, and the user cannot select it. */
 const CUSTOM_CHOICE: Choice<'custom'> = { value: 'custom', label: 'Custom', disabled: true };
+
+const THEME_LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+
+const THEME_CHOICES: readonly Choice<Theme>[] = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }));
 
 interface ShortcutRow {
   /** The place where the keys work. */
@@ -64,11 +69,13 @@ interface SettingsPageProps {
   onPosition(position: Position): void;
   /** The user selects a dock. The toolbar stays where it is on the screen, or goes to the nearest slot. */
   onDock(dock: Dock): void;
+  theme: Theme;
+  onTheme(theme: Theme): void;
   onShortcuts(): void;
 }
 
-/** The dock and the position of the toolbar and the panel, and a row that opens the keyboard shortcuts. */
-export function SettingsPage({ placement, onPosition, onDock, onShortcuts }: SettingsPageProps) {
+/** The dock, the position and the theme of the toolbar and the panel, and a row that opens the keyboard shortcuts. */
+export function SettingsPage({ placement, onPosition, onDock, theme, onTheme, onShortcuts }: SettingsPageProps) {
   const position = isSlot(placement) ? placement : 'custom';
 
   return (
@@ -84,6 +91,7 @@ export function SettingsPage({ placement, onPosition, onDock, onShortcuts }: Set
               if (next !== 'custom') onPosition(next);
             }}
           />
+          <SelectRow label="Theme" value={theme} choices={THEME_CHOICES} onSelect={onTheme} />
           <hr className="separator" />
           <button type="button" className="row" data-part="shortcuts" onClick={onShortcuts}>
             Keyboard shortcuts
