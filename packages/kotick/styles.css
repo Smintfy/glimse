@@ -1751,6 +1751,11 @@
   }
 }
 
+/* A trigger is as high as its row, so two rows of triggers need a gap, or their outlines touch. */
+.settings-menu > .setting + .setting {
+  margin-top: 4px;
+}
+
 /* A row that opens a page of the settings. Its text lines up with the text of the settings. */
 .settings > .row {
   justify-content: space-between;
