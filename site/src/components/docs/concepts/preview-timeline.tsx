@@ -211,7 +211,9 @@ function LaneBar({ segments, at }: { segments: readonly Segment[]; at: number })
                 'absolute inset-y-0 overflow-hidden rounded-md',
                 segment.preview ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'bg-accent',
                 !segment.preview && (isCurrent ? 'text-foreground' : 'text-muted-foreground'),
-                isCurrent && (segment.preview ? 'ring-[1.5px] ring-blue-500 ring-inset' : 'ring-[1.5px] ring-foreground ring-inset'),
+                // The ring is on an overlay, because an inset shadow paints below the text that the playhead cuts.
+                isCurrent && "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-[1.5px] after:ring-inset after:content-['']",
+                isCurrent && (segment.preview ? 'after:ring-blue-500' : 'after:ring-foreground'),
               )}
               // A gap of 2 px between two segments, in place of a border. The segment at the playhead ends 4 px before it.
               style={{
