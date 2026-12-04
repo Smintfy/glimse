@@ -21,8 +21,8 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       <SidebarProvider style={{ '--sidebar-width': '280px' }}>
         <DocsSearchProvider groups={searchGroups}>
           <Nav entries={navEntries} resources={resources} />
-          <SidebarInset className="h-svh">
-            <header className="flex h-bar shrink-0 items-center justify-between border-b bg-background px-4 md:hidden">
+          <SidebarInset>
+            <header className="sticky top-0 z-30 flex h-bar shrink-0 items-center justify-between border-b bg-background px-4 md:hidden">
               <div className="flex items-center gap-2">
                 <Link href="/" aria-label="kotick home" className="rounded-sm">
                   <Logo className="size-5" />
@@ -37,12 +37,12 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
             </header>
             <div
               id={contentId}
-              className="relative grid min-h-0 flex-1 group-data-mobile-open/sidebar-wrapper:invisible items-start overflow-y-auto [scrollbar-gutter:stable] scroll-pt-10 max-md:scroll-pt-6 xl:grid-cols-[minmax(0,1fr)_240px]"
+              className="relative grid flex-1 group-data-mobile-open/sidebar-wrapper:invisible items-start xl:grid-cols-[minmax(0,1fr)_240px]"
             >
               <div className="min-w-0 px-12 pt-10 pb-16 max-lg:px-8 max-md:px-4 max-md:pt-6 max-md:pb-12">
                 <div className="mx-auto max-w-2xl">{children}</div>
               </div>
-              <Toc items={nav} scrollRootId={contentId} />
+              <Toc items={nav} />
             </div>
           </SidebarInset>
         </DocsSearchProvider>
