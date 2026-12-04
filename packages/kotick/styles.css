@@ -715,6 +715,8 @@
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  /* A click or a drag on a control selects no text. The Copy button copies the context. */
+  user-select: none;
 
   /* A machine page has one height, so no tab and no row moves when the content changes. */
   &[data-page='machine'] {
