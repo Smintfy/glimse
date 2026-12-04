@@ -1749,17 +1749,29 @@
   justify-content: space-between;
   min-height: var(--row);
 
-  /* An outlined trigger, with the ring of the keycaps under it. Its edge lines up with their edge. */
+  /*
+   * A filled trigger, as the select of the instance is.
+   * The triggers have one width, which fits the longest position, so their edges line up in a column.
+   */
   & > .picker {
-    height: var(--row);
+    justify-content: space-between;
+    width: 112px;
+    height: var(--control);
     padding: 0 6px 0 8px;
-    box-shadow: inset 0 0 0 1px var(--fill-strong);
+    background: var(--fill);
+    font: 400 12px/16px var(--sans);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill-strong);
+      }
+    }
   }
 }
 
-/* A trigger is as high as its row, so two rows of triggers need a gap, or their outlines touch. */
+/* The rows of the settings menu have a gap, so the filled triggers stand apart. */
 .settings-menu > .setting + .setting {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 /* A row that opens a page of the settings. Its text lines up with the text of the settings. */

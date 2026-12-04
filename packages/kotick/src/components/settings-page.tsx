@@ -3,7 +3,7 @@ import type { Position } from '../types';
 import { dockOf, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
 import { THEMES, type Theme } from '../utils/theme';
-import { ForwardIcon, PickerIcon } from './icons';
+import { ChevronIcon, ForwardIcon } from './icons';
 import { Scroller } from './kit';
 
 const POSITION_LABELS: Record<Position, string> = {
@@ -117,7 +117,7 @@ function SelectRow<T extends string>({ label, value, choices, onSelect }: Select
       <span>{label}</span>
       <span className="picker">
         {choices.find((choice) => choice.value === value)?.label}
-        <PickerIcon />
+        <ChevronIcon />
         <select
           aria-label={label}
           value={value}
