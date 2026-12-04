@@ -311,18 +311,18 @@ export async function pageMarkdown(page: { slug: string; title: string; descript
 }
 
 /** The SKILL.md of the skill page: the frontmatter, then the text after the MDX comment that says SKILL.md. */
-export async function skillMarkdown(file = 'src/content/docs/agent-skill.mdx'): Promise<string> {
-  const source = await readFile(path.join(process.cwd(), file), 'utf8');
+export async function skillMarkdown(): Promise<string> {
+  const source = await readFile(path.join(process.cwd(), 'src/content/docs/agent-skill.mdx'), 'utf8');
   const [, body, ...others] = source.split('{/* SKILL.md */}');
 
-  if (body === undefined || others.length > 0) throw new Error(`${file} must have one {/* SKILL.md */} comment.`);
+  if (body === undefined || others.length > 0) throw new Error('src/content/docs/agent-skill.mdx must have one {/* SKILL.md */} comment.');
 
   return `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n# ${skill.name}\n\n${mdxToMarkdown(body)}\n`;
 }
 
 /** The install.md that the prompt of the Installation page points to. The agent reads it once and does not save it. */
-export async function agentInstallMarkdown(file = 'src/content/agent-install.mdx'): Promise<string> {
-  const source = await readFile(path.join(process.cwd(), file), 'utf8');
+export async function agentInstallMarkdown(): Promise<string> {
+  const source = await readFile(path.join(process.cwd(), 'src/content/agent-install.mdx'), 'utf8');
 
   return `${mdxToMarkdown(source)}\n`;
 }
