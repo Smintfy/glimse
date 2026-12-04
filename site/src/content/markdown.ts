@@ -8,7 +8,9 @@ import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { flagStory, flagsText } from '@/components/docs/concepts/flag-story';
 import { previewStory } from '@/components/docs/concepts/preview-story';
+import { stateStory } from '@/components/docs/concepts/state-story';
 import { demos, isDemoId } from '@/components/docs/panel-demo/demos';
 import { adapters } from '@/content/adapters';
 import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-prompt';
@@ -182,11 +184,11 @@ function figure(element: JsxElement): string {
   return `*Figure: ${stringAttribute(element, 'caption')}*`;
 }
 
-/** The title and the captions of the Previews figure. */
-function previewTimeline(): string {
-  const list = previewStory.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n');
+/** The title and the captions of a figure that plays its beats by itself. */
+function storyFigure({ title, beats }: { title: string; beats: readonly { caption: string }[] }): string {
+  const list = beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n');
 
-  return `*Figure: ${previewStory.title}*\n\n${list}`;
+  return `*Figure: ${title}*\n\n${list}`;
 }
 
 const jsx = {
@@ -220,10 +222,13 @@ const jsx = {
   CheckoutDemo: () =>
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
   ArchitectureDiagram: figure,
-  FlagTable: figure,
-  LeafTree: figure,
-  PreviewTimeline: previewTimeline,
-  StateDiagram: figure,
+  FlagSwitches: () =>
+    storyFigure({
+      title: flagStory.title,
+      beats: flagStory.beats.map(({ flags, caption }) => ({ caption: `${flagsText(flags)} ${caption}` })),
+    }),
+  PreviewTimeline: () => storyFigure(previewStory),
+  StateDiagram: () => storyFigure(stateStory),
   Kbd: (element) => `\`${toString(element)}\``,
   PanelDemo: panelDemo,
   PageAdapterTabs: () => '',

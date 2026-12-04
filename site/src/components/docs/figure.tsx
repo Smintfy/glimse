@@ -18,7 +18,7 @@ export function Figure({
   return (
     <figure className="not-prose my-6" {...props}>
       <div className={cn('rounded-2xl bg-card shadow-edge', className)}>{children}</div>
-      {caption !== undefined && <figcaption className="mt-3 text-center text-xs text-muted-foreground">{caption}</figcaption>}
+      {caption !== undefined && <figcaption className="mt-3 text-xs text-muted-foreground">{caption}</figcaption>}
       {footer}
     </figure>
   );

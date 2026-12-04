@@ -40,7 +40,7 @@ const tabsListVariants = cva(
 // The mark of the active tab moves to the next tab, so it is one element and not a style of each tab.
 // Strong ease-in-out for movement on the screen, and no movement with reduced motion.
 const tabsIndicatorVariants = cva(
-  "absolute top-0 left-0 translate-x-(--active-tab-left) translate-y-(--active-tab-top) transition-[translate,width,height] duration-200 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none",
+  "absolute top-0 left-0 translate-x-(--active-tab-left) translate-y-(--active-tab-top) transition-[translate,width,height] duration-200 ease-in-out-strong motion-reduce:transition-none",
   {
     variants: {
       variant: {

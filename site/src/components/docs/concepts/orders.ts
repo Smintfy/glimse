@@ -32,25 +32,20 @@ export const stateViews: Record<OrdersState, OrdersView> = {
 };
 
 /** The three flags of the `useState` version of the component. `error` and `orders` are true when the value is set. */
-export type OrdersFlags = { isLoading: boolean; error: boolean; orders: boolean };
+export const orderFlags = ['isLoading', 'error', 'orders'] as const;
 
-const flagNames = ['isLoading', 'error', 'orders'] as const;
+export type OrdersFlag = (typeof orderFlags)[number];
 
-export type OrdersFlag = (typeof flagNames)[number];
+export type OrdersFlags = Record<OrdersFlag, boolean>;
 
-export const orderFlags: readonly OrdersFlag[] = flagNames;
+/** The state that shows the part of each flag. With no flag set, the component shows `idle`. */
+const flagStates: Record<OrdersFlag, OrdersState> = { isLoading: 'loading', error: 'failure', orders: 'success' };
 
-/** The flags of each state. The other four combinations of the flags are not states. */
-export const stateFlags: Record<OrdersState, OrdersFlags> = {
-  idle: { isLoading: false, error: false, orders: false },
-  loading: { isLoading: true, error: false, orders: false },
-  success: { isLoading: false, error: false, orders: true },
-  failure: { isLoading: false, error: true, orders: false },
-};
+/** The states that the flags show parts of. One state is a real state. Two or more states are not a state. */
+export function statesOfFlags(flags: OrdersFlags): OrdersState[] {
+  const states = orderStates.filter((state) => orderFlags.some((flag) => flags[flag] && flagStates[flag] === state));
 
-/** The state that has these flags, if a state has them. */
-export function stateOfFlags(flags: OrdersFlags): OrdersState | undefined {
-  return orderStates.find((state) => flagNames.every((name) => stateFlags[state][name] === flags[name]));
+  return states.length === 0 ? ['idle'] : states;
 }
 
 /**
@@ -58,16 +53,5 @@ export function stateOfFlags(flags: OrdersFlags): OrdersState | undefined {
  * The list alone has no button, as in `success`.
  */
 export function flagsView({ isLoading, error, orders }: OrdersFlags): OrdersView {
-  const button = isLoading ? 'busy' : orders && !error ? 'none' : 'ready';
-
-  return { button, error, list: orders };
+  return { button: isLoading ? 'busy' : orders && !error ? 'none' : 'ready', error, list: orders };
 }
-
-/** All eight combinations of the flags: the four states in the order of `orderStates`, then the four that are not states. */
-export const flagCombinations: readonly OrdersFlags[] = [
-  ...orderStates.map((state) => stateFlags[state]),
-  { isLoading: true, error: true, orders: false },
-  { isLoading: true, error: false, orders: true },
-  { isLoading: false, error: true, orders: true },
-  { isLoading: true, error: true, orders: true },
-];

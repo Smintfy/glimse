@@ -1,62 +1,78 @@
 'use client';
 
-import { cn } from 'cn';
-import { type ReactNode, useEffect, useReducer, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { BeatCaption } from '@/components/docs/beat-caption';
 import { Figure } from '@/components/docs/figure';
-import { Button } from '@/components/ui/button';
+import type { Clock } from '@/components/docs/panel-demo/clock';
+import { DemoCursor } from '@/components/docs/panel-demo/cursor';
+import { type Point, seeded } from '@/components/docs/panel-demo/motion';
+import { PlaybackButton, usePlayback } from '@/components/docs/playback';
+import { cursorScript, reducedMotion, useActive } from './cursor-script';
 import { type OrdersEvent, type OrdersState, orderStates, stateViews, transitions } from './orders';
-import { OrdersSketch, Spinner } from './orders-sketch';
+import { ButtonFace, OrdersSketch } from './orders-sketch';
+import { stateStory } from './state-story';
 
 type Note =
   | { kind: 'start' }
   | { kind: 'moved'; event: OrdersEvent; from: OrdersState; to: OrdersState }
   | { kind: 'ignored'; event: OrdersEvent; state: OrdersState };
 
-/** `requests` counts the finished requests. The first request fails, and each request after it succeeds. */
-type Diagram = { state: OrdersState; note: Note; requests: number };
+/** What the figure shows in a beat: the state of the machine, and what the last event did. */
+type Frame = { state: OrdersState; note: Note };
 
-type Action = { type: 'send'; event: OrdersEvent } | { type: 'reset' };
+function next({ state }: Frame, event: OrdersEvent): Frame {
+  const to = transitions[state][event];
 
-const initial: Diagram = { state: 'idle', note: { kind: 'start' }, requests: 0 };
+  if (to === undefined) return { state, note: { kind: 'ignored', event, state } };
 
-function reduce(diagram: Diagram, action: Action): Diagram {
-  if (action.type === 'reset') return initial;
-
-  const { state } = diagram;
-  const next = transitions[state][action.event];
-
-  if (next === undefined) return { ...diagram, note: { kind: 'ignored', event: action.event, state } };
-
-  return {
-    state: next,
-    note: { kind: 'moved', event: action.event, from: state, to: next },
-    requests: diagram.requests + (state === 'loading' ? 1 : 0),
-  };
+  return { state: to, note: { kind: 'moved', event, from: state, to } };
 }
 
-const requestTime = 1600;
+const [, ...cued] = stateStory.beats;
 
-/** The button of the component in each state: the event that a click sends, and its label. */
-const buttons: Record<OrdersState, { event: OrdersEvent; label: string } | undefined> = {
-  idle: { event: 'LOAD', label: 'Load' },
-  loading: { event: 'LOAD', label: 'Loading' },
-  failure: { event: 'RETRY', label: 'Retry' },
-  success: undefined,
-};
+const start: Frame = { state: 'idle', note: { kind: 'start' } };
 
-type Point = readonly [x: number, y: number];
+/** The frame of each beat, from the events of the story and the rules of the machine. */
+function framesOfStory(): Frame[] {
+  const list = [start];
+  let frame = start;
 
-type Box = { x: number; y: number; width: number };
+  for (const { cue } of cued) {
+    frame = next(frame, cue.event);
+    list.push(frame);
+  }
 
-const boxHeight = 40;
-const head = 7;
+  return list;
+}
+
+const frames: readonly Frame[] = framesOfStory();
+
+const captions = stateStory.beats.map((beat) => beat.caption);
+
+/** The label of the button in each state. `loading` shows a spinner, and `success` has no button. */
+const labels: Partial<Record<OrdersState, string>> = { idle: 'Load', failure: 'Retry' };
+
+type Box = { x: number; y: number };
+
+/** All nodes have one size, and both arrows of the top row have one length, so `loading` and `failure` are on the center line. */
+const boxWidth = 72;
+const boxHeight = 28;
+const gap = 72;
+const head = 5;
+
+const column = (index: number) => index * (boxWidth + gap);
+const rowY = boxHeight / 2;
+const bottomY = boxHeight + 44;
 
 const nodes: Record<OrdersState, Box> = {
-  idle: { x: 4, y: 8, width: 84 },
-  loading: { x: 156, y: 8, width: 100 },
-  success: { x: 340, y: 8, width: 100 },
-  failure: { x: 156, y: 128, width: 100 },
+  idle: { x: column(0), y: 0 },
+  loading: { x: column(1), y: 0 },
+  success: { x: column(2), y: 0 },
+  failure: { x: column(1), y: bottomY },
 };
+
+const diagramWidth = column(2) + boxWidth;
+const diagramHeight = bottomY + boxHeight;
 
 /** An arrow of the diagram. An event label is mono. A label that tells what the request does is sans. */
 type Edge = {
@@ -67,64 +83,82 @@ type Edge = {
   label: { text: string; font: 'mono' | 'sans'; x: number; y: number; anchor: 'start' | 'middle' | 'end' };
 };
 
-const rowY = 28;
-const downX = 192;
-const upX = 220;
-const middleY = 88;
+/** The labels of the top row sit above the boxes, so the view box reaches up to them. */
+const labelY = rowY - 15;
+const labelTop = labelY - 8;
+const center = column(1) + boxWidth / 2;
+const downX = center - 10;
+const upX = center + 10;
+const middleY = (boxHeight + bottomY) / 2;
+
+/** A top-row arrow from the node in column `index` to the next one. */
+const across = (index: number) => ({
+  start: { x: column(index) + boxWidth, y: rowY },
+  end: { x: column(index + 1), y: rowY },
+});
 
 const edges: readonly Edge[] = [
   {
     from: 'idle',
     event: 'LOAD',
-    start: [88, rowY],
-    end: [156, rowY],
-    label: { text: 'LOAD', font: 'mono', x: 122, y: rowY - 14, anchor: 'middle' },
+    ...across(0),
+    label: { text: 'LOAD', font: 'mono', x: column(1) - gap / 2, y: labelY, anchor: 'middle' },
   },
   {
     from: 'loading',
     event: 'DONE',
-    start: [256, rowY],
-    end: [340, rowY],
-    label: { text: 'succeeds', font: 'sans', x: 298, y: rowY - 14, anchor: 'middle' },
+    ...across(1),
+    label: { text: 'succeeds', font: 'sans', x: column(2) - gap / 2, y: labelY, anchor: 'middle' },
   },
   {
     from: 'loading',
     event: 'FAIL',
-    start: [downX, 48],
-    end: [downX, 128],
-    label: { text: 'fails', font: 'sans', x: downX - 10, y: middleY, anchor: 'end' },
+    start: { x: downX, y: boxHeight },
+    end: { x: downX, y: bottomY },
+    label: { text: 'fails', font: 'sans', x: downX - 12, y: middleY, anchor: 'end' },
   },
   {
     from: 'failure',
     event: 'RETRY',
-    start: [upX, 128],
-    end: [upX, 48],
-    label: { text: 'RETRY', font: 'mono', x: upX + 10, y: middleY, anchor: 'start' },
+    start: { x: upX, y: bottomY },
+    end: { x: upX, y: boxHeight },
+    label: { text: 'RETRY', font: 'mono', x: upX + 12, y: middleY, anchor: 'start' },
   },
 ];
 
-const fade = 'transition-[stroke,fill,opacity,stroke-width,transform] duration-200 ease-out';
+const fade = 'transition-[stroke,fill,opacity,stroke-width] duration-200 ease-out-strong';
 
-/** The label of the current node moves this far to the right, so the dot of the node does not touch it. */
-const dotShift = 5;
+/**
+ * The curve of `--ease-in-out-strong` in site.css, for the dot that moves along an arrow.
+ * WAAPI cannot read a Tailwind token, so the curve is here again.
+ */
+const EASE_IN_OUT_STRONG = 'cubic-bezier(0.77, 0, 0.175, 1)';
+const EASE_OUT_STRONG = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+/** The SVG scales with the column, so a narrow column gets a larger font to keep the text readable. */
+const text = 'text-[12px] sm:text-[11px]';
+
+/** How far a node moves to each side when it shakes, in px. */
+const shakeDistance = 3;
+
+/** The line starts this far inside its node, under the opaque fill, so a shake of the node never shows a gap. */
+const tuck = shakeDistance + 1;
 
 function Arrow({ edge, lit }: { edge: Edge; lit: boolean }) {
-  const [x1, y1] = edge.start;
-  const [x2, y2] = edge.end;
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  const ux = (x2 - x1) / length;
-  const uy = (y2 - y1) / length;
-  const baseX = x2 - ux * head;
-  const baseY = y2 - uy * head;
+  const { start, end, label } = edge;
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  const ux = (end.x - start.x) / length;
+  const uy = (end.y - start.y) / length;
+  const baseX = end.x - ux * head;
+  const baseY = end.y - uy * head;
   const half = head / 2;
   const color = lit ? 'var(--foreground)' : 'var(--muted-foreground)';
-  const { label } = edge;
 
   return (
     <g data-edge={`${edge.from}.${edge.event}`} data-lit={lit} className={fade} style={{ opacity: lit ? 1 : 0.5 }}>
-      <line x1={x1} y1={y1} x2={baseX} y2={baseY} strokeWidth={1.25} className={fade} style={{ stroke: color }} />
+      <line x1={start.x - ux * tuck} y1={start.y - uy * tuck} x2={baseX} y2={baseY} strokeWidth={1.25} className={fade} style={{ stroke: color }} />
       <polygon
-        points={`${x2},${y2} ${baseX - uy * half},${baseY + ux * half} ${baseX + uy * half},${baseY - ux * half}`}
+        points={`${end.x},${end.y} ${baseX - uy * half},${baseY + ux * half} ${baseX + uy * half},${baseY - ux * half}`}
         className={fade}
         style={{ fill: color }}
       />
@@ -133,7 +167,7 @@ function Arrow({ edge, lit }: { edge: Edge; lit: boolean }) {
         y={label.y}
         textAnchor={label.anchor}
         dominantBaseline="central"
-        className={`${fade} text-[15px] sm:text-[13px] ${label.font === 'mono' ? 'font-mono' : 'font-sans'}`}
+        className={`${fade} ${text} ${label.font === 'mono' ? 'font-mono' : 'font-sans'}`}
         style={{ fill: color }}
       >
         {label.text}
@@ -142,137 +176,187 @@ function Arrow({ edge, lit }: { edge: Edge; lit: boolean }) {
   );
 }
 
-const shake: Keyframe[] = [0, -3, 3, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }));
+const shake: Keyframe[] = [0, -shakeDistance, shakeDistance, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The time to read a caption before the next cue starts, in ms. A click cue adds the travel of the cursor to it. */
+const READ_MS = 2400;
+const FADE_MS = 300;
 
-function noteText(note: Note): ReactNode {
-  switch (note.kind) {
-    case 'start':
-      return (
-        <>
-          The machine is in <code>idle</code>. Click <strong className="font-medium text-foreground">Load</strong>.
-        </>
-      );
-    case 'ignored':
-      return (
-        <>
-          <code>{note.state}</code> does not accept <code>{note.event}</code>. The machine ignores the event.
-        </>
-      );
-    case 'moved':
-      return movedText[note.event](note);
+/** The time that `success` shows after the cursor leaves the place of the button, before the story starts again. */
+const END_MS = 2200;
+
+/** Plays the story in a loop until the signal aborts. The cursor clicks the button of the sketch, and the request ends by itself. */
+async function play(stage: HTMLElement, cursor: HTMLElement, clock: Clock, setBeat: (beat: number) => void, signal: AbortSignal): Promise<void> {
+  const { pause, find, boxOf, place, travel, click, show, hide } = cursorScript(stage, cursor, clock, signal);
+
+  /** The place of the cursor between the clicks: to the right of the sketch, below its middle. */
+  function rest(): Point {
+    const sketch = boxOf(find('[data-sketch]'));
+
+    return { x: sketch.x + sketch.width + 40, y: sketch.y + sketch.height * 0.7 };
+  }
+
+  for (;;) {
+    setBeat(0);
+    await pause(FADE_MS);
+    place(rest());
+    show();
+    await pause(FADE_MS + READ_MS);
+
+    for (const [index, { cue }] of cued.entries()) {
+      const beat = index + 1;
+
+      if (cue.by === 'click') await click(find('[data-part="button"]'), seeded(`state-diagram:${beat}`), () => setBeat(beat));
+      else setBeat(beat);
+      await pause(READ_MS);
+    }
+
+    await travel(rest(), 40, seeded('state-diagram:leave'));
+    await pause(END_MS);
+    hide();
+    await pause(FADE_MS);
   }
 }
 
-const goesTo = (to: OrdersState) => (
-  <>
-    The machine goes to <code>{to}</code>.
-  </>
-);
-
-const accepted = ({ from, event, to }: Extract<Note, { kind: 'moved' }>) => (
-  <>
-    <code>{from}</code> accepts <code>{event}</code>. {goesTo(to)}
-  </>
-);
-
-const movedText: Record<OrdersEvent, (note: Extract<Note, { kind: 'moved' }>) => ReactNode> = {
-  LOAD: (note) => (
-    <>
-      {accepted(note)} Click the button again while the request runs.
-    </>
-  ),
-  RETRY: accepted,
-  FAIL: ({ to }) => <>The request fails. {goesTo(to)}</>,
-  DONE: ({ to }) => <>The request succeeds. {goesTo(to)}</>,
-};
-
-/** The longest note reserves the height of the note line at each width, so the figure keeps one height. */
-const longestNote: Note = { kind: 'moved', event: 'LOAD', from: 'idle', to: 'loading' };
-
-/** The orders component beside its machine. The reader clicks the button and sees which events each state accepts. */
-export function StateDiagram({ caption }: { caption: string }) {
-  const [{ state, note, requests }, dispatch] = useReducer(reduce, initial);
+/** The orders component above its machine. A cursor clicks the button, and the diagram shows which events each state accepts. */
+export function StateDiagram() {
+  const figure = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
+  const dot = useRef<SVGCircleElement>(null);
   const nodeRefs = useRef<Partial<Record<OrdersState, SVGGElement | null>>>({});
-  const dotRef = useRef<SVGCircleElement>(null);
-  const button = buttons[state];
+  const [beat, setBeat] = useState(0);
+  const active = useActive(figure);
+  const { clock, paused, toggle } = usePlayback();
+  // A paused figure keeps its frame when it leaves the view. It does not start again from the first beat.
+  const running = active || paused;
+  const { state, note } = frames[beat] ?? start;
   const view = stateViews[state];
+  // The diagram keeps the old state while the dot moves along the arrow, and goes to the new state when the dot arrives.
+  // The sketch shows the new state at once, as the app does.
+  const [arrived, setArrived] = useState(beat);
+  const diagramState = note.kind === 'moved' && arrived !== beat ? note.from : state;
 
-  // The request is the effect of `loading`. The cleanup stops it when the machine leaves `loading` or the reader resets.
   useEffect(() => {
-    if (state !== 'loading') return;
+    const stageElement = stage.current;
+    const cursorElement = cursor.current;
 
-    const timer = setTimeout(() => dispatch({ type: 'send', event: requests === 0 ? 'FAIL' : 'DONE' }), requestTime);
+    if (!running || !stageElement || !cursorElement) return;
 
-    return () => clearTimeout(timer);
-  }, [state, requests]);
+    const controller = new AbortController();
+    const { signal } = controller;
 
-  // The reducer makes a new note for each event, so an ignored event that repeats shakes the node again.
+    play(stageElement, cursorElement, clock, setBeat, signal).catch((reason: Error) => {
+      if (!signal.aborted) console.error(reason);
+    });
+
+    return () => {
+      controller.abort();
+      delete cursorElement.dataset.visible;
+    };
+  }, [running, clock]);
+
+  // An ignored event shakes its node. An event that the state accepts sends a dot along its arrow.
+  // The clock tracks both animations, so a pause freezes them.
   useEffect(() => {
-    if (note.kind === 'start' || reducedMotion()) return;
+    if (note.kind === 'start') return;
+
+    if (reducedMotion()) {
+      setArrived(beat);
+
+      return;
+    }
 
     if (note.kind === 'ignored') {
-      nodeRefs.current[note.state]?.animate(shake, { duration: 280, easing: 'ease-out' });
+      // A shake goes from side to side, so it keeps the soft ease-out. A strong curve would put the first swings in one frame.
+      const shaking = nodeRefs.current[note.state]?.animate(shake, { duration: 280, easing: 'ease-out' });
+
+      if (shaking) clock.track(shaking);
 
       return;
     }
 
     const edge = edges.find((candidate) => candidate.from === note.from && candidate.event === note.event);
 
-    if (edge === undefined) return;
+    const element = dot.current;
 
-    const [x1, y1] = edge.start;
-    const [x2, y2] = edge.end;
+    if (edge === undefined || !element) {
+      setArrived(beat);
 
-    dotRef.current?.animate(
+      return;
+    }
+
+    const { start, end } = edge;
+    const at = (point: { x: number; y: number }) => `translate(${point.x}px, ${point.y}px)`;
+
+    const travel = element.animate(
       [
-        { transform: `translate(${x1}px, ${y1}px)`, opacity: 1 },
-        { transform: `translate(${x2}px, ${y2}px)`, opacity: 1, offset: 0.85 },
-        { transform: `translate(${x2}px, ${y2}px)`, opacity: 0 },
+        { transform: at(start), opacity: 1 },
+        { transform: at(end), opacity: 1 },
       ],
-      { duration: 350, easing: 'ease-in-out' },
+      { duration: 320, easing: EASE_IN_OUT_STRONG, fill: 'forwards' },
     );
-  }, [note]);
+
+    clock.track(travel);
+    // A canceled travel rejects. The next beat then starts its own travel.
+    travel.finished.then(
+      () => {
+        setArrived(beat);
+
+        // The dot fades out on the node while the ring of the node fades in.
+        const out = element.animate(
+          [
+            { transform: at(end), opacity: 1 },
+            { transform: at(end), opacity: 0 },
+          ],
+          { duration: 150, easing: EASE_OUT_STRONG },
+        );
+
+        travel.cancel();
+        clock.track(out);
+      },
+      () => {},
+    );
+
+    return () => travel.cancel();
+  }, [note, clock, beat]);
 
   return (
-    <Figure caption={caption} className="grid gap-5 p-6">
-      <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-        <div className="grid shrink-0 justify-items-center gap-2">
-          <OrdersSketch
-            view={view}
-            className="h-[6.65em]"
-            button={
-              button && (
-                <button
-                  type="button"
-                  data-part="button"
-                  aria-label={view.button === 'busy' ? button.label : undefined}
-                  aria-busy={view.button === 'busy'}
-                  onClick={() => dispatch({ type: 'send', event: button.event })}
-                  className="flex h-[1.6em] cursor-pointer items-center justify-center rounded-[0.4em] bg-foreground text-[0.7em] font-medium text-background transition-colors duration-150 ease-out hover:bg-foreground/85"
-                >
-                  {view.button === 'busy' ? <Spinner /> : button.label}
-                </button>
-              )
-            }
-          />
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => dispatch({ type: 'reset' })}
-            className={cn('text-muted-foreground', note.kind === 'start' && 'invisible')}
-          >
-            Start again
-          </Button>
-        </div>
-        <svg viewBox="0 0 444 176" className="block w-full max-w-[444px] min-w-0 overflow-visible" aria-hidden>
+    <Figure
+      ref={figure}
+      aria-label={`Figure: ${stateStory.title}`}
+      data-figure="state-diagram"
+      data-beat={beat}
+      data-beats={captions.length}
+      data-active={active}
+      className="relative p-6"
+      footer={<BeatCaption captions={captions} beat={beat} />}
+    >
+      <PlaybackButton paused={paused} onToggle={toggle} />
+      <div ref={stage} aria-hidden className="relative flex flex-col items-center gap-8">
+        <OrdersSketch
+          view={view}
+          className="h-[6.65em]"
+          button={
+            <span
+              data-part="button"
+              className="flex h-[1.6em] items-center justify-center rounded-[0.4em] bg-foreground text-[0.7em] font-medium text-background transition-[scale,background-color] duration-100 ease-out-strong data-pressed:scale-[0.96] data-pressed:bg-foreground/80"
+            >
+              <ButtonFace busy={view.button === 'busy'} label={labels[state] ?? ''} />
+            </span>
+          }
+        />
+        <svg
+          viewBox={`-1 ${labelTop} ${diagramWidth + 2} ${diagramHeight + 1 - labelTop}`}
+          className="block w-full min-w-0 overflow-visible"
+          style={{ maxWidth: diagramWidth + 2 }}
+        >
           {edges.map((edge) => (
-            <Arrow key={`${edge.from}.${edge.event}`} edge={edge} lit={edge.from === state} />
+            <Arrow key={`${edge.from}.${edge.event}`} edge={edge} lit={edge.from === diagramState} />
           ))}
           {orderStates.map((name) => {
-            const { x, y, width } = nodes[name];
-            const current = name === state;
+            const { x, y } = nodes[name];
+            const current = name === diagramState;
 
             return (
               <g
@@ -283,46 +367,37 @@ export function StateDiagram({ caption }: { caption: string }) {
                 data-node={name}
                 data-current={current}
               >
+                {/* The fill of the card under the translucent fill, so the node hides the lines that start under it. */}
+                <rect x={x} y={y} width={boxWidth} height={boxHeight} rx={6} style={{ fill: 'var(--card)' }} />
                 <rect
                   x={x}
                   y={y}
-                  width={width}
+                  width={boxWidth}
                   height={boxHeight}
-                  rx={8}
+                  rx={6}
                   className={fade}
                   style={{
-                    fill: 'var(--background)',
-                    stroke: current ? 'var(--foreground)' : 'var(--input)',
-                    strokeWidth: current ? 1.5 : 1,
+                    fill: 'var(--accent)',
+                    stroke: current ? 'var(--foreground)' : 'transparent',
+                    strokeWidth: 1.5,
                   }}
                 />
-                <circle cx={x + 13} cy={y + boxHeight / 2} r={3} className={fade} style={{ fill: 'var(--foreground)', opacity: current ? 1 : 0 }} />
                 <text
-                  x={x + width / 2}
+                  x={x + boxWidth / 2}
                   y={y + boxHeight / 2}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  className={`${fade} font-mono text-[15px] sm:text-[13px]`}
-                  style={{
-                    fill: current ? 'var(--foreground)' : 'var(--muted-foreground)',
-                    transform: current ? `translateX(${dotShift}px)` : undefined,
-                  }}
+                  className={`${fade} ${text} font-mono`}
+                  style={{ fill: current ? 'var(--foreground)' : 'var(--muted-foreground)' }}
                 >
                   {name}
                 </text>
               </g>
             );
           })}
-          <circle ref={dotRef} r={3} style={{ fill: 'var(--foreground)', opacity: 0 }} />
+          <circle ref={dot} r={2} style={{ fill: 'var(--foreground)', opacity: 0 }} />
         </svg>
-      </div>
-      <div className="grid text-center text-xs/5 text-muted-foreground">
-        <p aria-live="polite" data-note={note.kind} className="col-start-1 row-start-1 m-0">
-          {noteText(note)}
-        </p>
-        <p aria-hidden className="invisible col-start-1 row-start-1 m-0">
-          {noteText(longestNote)}
-        </p>
+        <DemoCursor ref={cursor} />
       </div>
     </Figure>
   );

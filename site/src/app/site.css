@@ -91,6 +91,9 @@
   /* The site uses two weights: 450 for text and 550 for emphasis. */
   --font-weight-normal: 450;
   --font-weight-medium: 550;
+  /* Strong curves for motion: ease-out for an element that comes in or goes out, ease-in-out for movement on the screen. */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 :root {
@@ -233,6 +236,11 @@
   /* Keep 1rem at 16px. A smaller root font also makes the Tailwind spacing smaller. */
   body {
     font-size: var(--text-sm);
+  }
+
+  /* Do not let one word stand alone on the last line of a block of text. */
+  :where(p, li, figcaption, blockquote, dd, td, th, h1, h2, h3, h4) {
+    text-wrap: pretty;
   }
 
   h1,

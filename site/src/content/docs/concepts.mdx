@@ -1,5 +1,4 @@
-import { FlagTable } from '@/components/docs/concepts/flag-table';
-import { LeafTree } from '@/components/docs/concepts/leaf-tree';
+import { FlagSwitches } from '@/components/docs/concepts/flag-switches';
 import { PreviewTimeline } from '@/components/docs/concepts/preview-timeline';
 import { StateDiagram } from '@/components/docs/concepts/state-diagram';
 import { PanelDemo } from '@/components/docs/panel-demo/panel-demo';
@@ -16,14 +15,7 @@ A state machine is a model of a UI flow. It has a fixed list of states, and it i
 
 A component that loads a list of orders has four states:
 
-| State | Event | Next state |
-|---|---|---|
-| `idle` | `LOAD` | `loading` |
-| `loading` | The request succeeds | `success` |
-| `loading` | The request fails | `failure` |
-| `failure` | `RETRY` | `loading` |
-
-<StateDiagram caption="Click the button of the component. The diagram shows the state of the machine and the events that the state accepts." />
+<StateDiagram />
 
 `loading` does not accept `LOAD`, so a second click on the button does nothing while the request runs.
 
@@ -123,9 +115,9 @@ The component has four states, but the code does not name them. Each state is a 
 - If you forget `setError(undefined)`, the old error stays on the page while the new request runs.
 - If you forget `if (isLoading) return`, a second click sends a second request.
 
-Three flags make eight combinations, and TypeScript accepts all eight. Only four of them are real states.
+Three flags make eight combinations, and TypeScript accepts all eight. Only four of them are real states. In the other four, the page shows parts of two or more states at the same time.
 
-<FlagTable caption="The eight combinations of the three flags. Four of them are the states of the component. In the other four, the page shows parts of two or more states at the same time." />
+<FlagSwitches />
 
 A state machine puts these rules in one place. The [orders machine](/docs/concepts#state-machines) has the same four states:
 
@@ -152,8 +144,6 @@ A state without child states is a leaf. You preview a leaf, and kotick identifie
 
 - In a reducer machine, the states are flat. Each state is a leaf, and its leaf id is its name, such as `loading`.
 - In an XState machine, a state can contain child states. The leaf id is the dot path to the leaf, such as `payment.error`. See [Nested and parallel states](/docs/xstate#nested-and-parallel-states).
-
-<LeafTree caption="The leaf id of a reducer state is its name. The leaf id of an XState state is the dot path from the top of the tree to the leaf." />
 
 The panel and the keys of a fixture set use the leaf ids.
 

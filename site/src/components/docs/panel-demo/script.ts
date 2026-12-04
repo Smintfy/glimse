@@ -47,6 +47,8 @@ export type Demo = {
   start: FigureStart;
   /** The default is `checkout`. */
   scene?: SceneId;
+  /** The place of the app on the stage. The default is the place of the scene. */
+  place?: 'beside' | 'behind';
   /** Steps that run before the scene shows, with no cursor travel and no waits. */
   setup?: readonly Step[];
 } & ({ captions?: true; beats: readonly CaptionedBeat[] } | { captions: false; beats: readonly Beat[] });

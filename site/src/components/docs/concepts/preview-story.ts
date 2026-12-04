@@ -49,9 +49,9 @@ export const previewStory: PreviewStory = {
     { label: 'release', lane: 'shown', at: RELEASE },
   ],
   beats: [
-    { caption: 'The machine is in `loading`, and the components show `loading`.', at: 0.3 },
-    { caption: 'You select `failure`. The components show `failure`, and the machine stays in `loading`.', at: 0.52 },
-    { caption: 'The request succeeds. The machine goes to `success`, and the components continue to show `failure`.', at: 0.74 },
+    { caption: 'The machine is in `loading`, and the components show `loading`.', at: SELECT },
+    { caption: 'You select `failure`. The components show `failure`, and the machine stays in `loading`.', at: 0.48 },
+    { caption: 'The request succeeds. The machine goes to `success`, and the components continue to show `failure`.', at: RELEASE },
     { caption: 'You release the preview. The components show `success`, which is the real state at that time.', at: 1 },
   ],
 };

@@ -5,6 +5,7 @@
 
 import { useMachineReducer } from 'kotick/reducer';
 import { Check, X } from 'lucide-react';
+import { Crossfade } from '@/components/docs/crossfade';
 import { initialUpload, type UploadState, uploadMachine } from './upload-machine';
 
 /** The width of the name bar of each row, so the rows do not look the same. */
@@ -43,11 +44,18 @@ function Upload({ width }: { width: (typeof nameWidths)[number] }) {
       <span className="size-7 shrink-0 rounded-md bg-foreground/10" />
       <span className="grid gap-1.5">
         <span className={`block h-2 rounded-full bg-foreground/10 ${width}`} />
-        <span className={`block h-1.5 w-10 rounded-full ${failed ? 'bg-destructive/60' : 'bg-foreground/10'}`} />
+        <span
+          className={`block h-1.5 w-10 rounded-full transition-[background-color] duration-200 ease-out-strong ${failed ? 'bg-destructive/60' : 'bg-foreground/10'}`}
+        />
       </span>
-      <span className="ml-auto flex items-center justify-end gap-2">
-        <Status state={state} />
-      </span>
+      {/* The span fills its item and centers the status, so a short status does not go to the top of the cell during a crossfade. */}
+      <Crossfade value={state} keyOf={(shown) => (shown.status === 'uploading' ? 'uploading' : 'finished')} className="ml-auto">
+        {(shown) => (
+          <span className="flex flex-1 items-center justify-end gap-2">
+            <Status state={shown} />
+          </span>
+        )}
+      </Crossfade>
     </li>
   );
 }
@@ -57,23 +65,31 @@ function Status({ state }: { state: UploadState }) {
     case 'uploading':
       return (
         <span className="block h-1.5 w-14 overflow-hidden rounded-full bg-foreground/10">
-          <span className="block h-full rounded-full bg-foreground/40" style={{ width: `${state.progress * 100}%` }} />
+          {/* The fill is as wide as the track and moves along it, so only a transform changes and its round end keeps its shape. */}
+          <span
+            className="block h-full rounded-full bg-foreground/40 transition-[translate] duration-200 ease-out-strong"
+            style={{ translate: `${(state.progress - 1) * 100}%` }}
+          />
         </span>
       );
     case 'done':
-      return (
-        <span className="grid size-5 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-          <Check className="size-3" strokeWidth={3} />
-        </span>
-      );
     case 'failed':
+      // Done and failed share the badge. The badge stays, only its icon changes, and the retry button comes and goes beside it.
       return (
         <>
-          <span className="flex h-5 items-center rounded-md border border-foreground/25 px-1.5">
-            <span className="block h-1 w-5 rounded-full bg-foreground/25" />
-          </span>
-          <span className="grid size-5 place-items-center rounded-full bg-destructive/15 text-destructive">
-            <X className="size-3" strokeWidth={3} />
+          <Crossfade value={state.status === 'failed'} keyOf={String}>
+            {(failed) =>
+              failed && (
+                <span className="flex h-5 items-center rounded-md border border-foreground/25 px-1.5">
+                  <span className="block h-1 w-5 rounded-full bg-foreground/25" />
+                </span>
+              )
+            }
+          </Crossfade>
+          <span className="grid size-5 place-items-center rounded-full bg-foreground/10 text-foreground/50">
+            <Crossfade blur value={state.status === 'failed'} keyOf={String} className="place-items-center">
+              {(failed) => (failed ? <X className="size-3" strokeWidth={3} /> : <Check className="size-3" strokeWidth={3} />)}
+            </Crossfade>
           </span>
         </>
       );
