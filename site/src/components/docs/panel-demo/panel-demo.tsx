@@ -3,8 +3,13 @@
 import { type FigurePage, KotickFigure } from 'kotick/figure';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
+import { BeatCaption } from '@/components/docs/beat-caption';
+import { PlaybackButton } from '@/components/docs/playback';
 import type { Adapter } from '@/content/adapters';
+import { createClock } from './clock';
+import { DemoCursor } from './cursor';
 import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
+import { fadeThrough } from './fade-through';
 import { createGate, play } from './player';
 import { createPointer } from './pointer';
 import { scenes } from './scenes';
@@ -24,13 +29,13 @@ function toPage(start: FigureStart, adapter: Adapter): FigurePage {
 
 /**
  * The lifecycle of a demo. `idle` has no scene yet, because the figure is far from the viewport.
- * `paused` shows the first frame and does not play, because the reader asks for reduced motion.
+ * `paused` holds the current frame, because the reader pressed pause. With reduced motion, a demo starts paused on its first frame.
  * The adapter and `run` are the key of the scene: a new one remounts the app and the figure, which is the only reset.
  * A switch to a different adapter starts a failed demo again from `idle`.
  */
 type Lifecycle = { status: 'idle' } | { status: 'playing' | 'paused' | 'failed'; run: number };
 
-type Action = { type: 'near'; motion: boolean } | { type: 'remount' } | { type: 'fail' } | { type: 'switch' };
+type Action = { type: 'near'; motion: boolean } | { type: 'remount' } | { type: 'fail' } | { type: 'switch' } | { type: 'pause' } | { type: 'play' };
 
 function lifecycle(state: Lifecycle, action: Action): Lifecycle {
   switch (action.type) {
@@ -42,6 +47,10 @@ function lifecycle(state: Lifecycle, action: Action): Lifecycle {
       return state.status === 'idle' ? state : { status: 'failed', run: state.run };
     case 'switch':
       return state.status === 'failed' ? { status: 'idle' } : state;
+    case 'pause':
+      return state.status === 'playing' ? { status: 'paused', run: state.run } : state;
+    case 'play':
+      return state.status === 'paused' ? { status: 'playing', run: state.run } : state;
   }
 }
 
@@ -77,6 +86,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const app = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const [gate] = useState(createGate);
+  const [clock] = useState(createClock);
   const mounted = state.status !== 'idle';
   const playing = state.status === 'playing';
   const run = state.status === 'idle' ? -1 : state.run;
@@ -84,6 +94,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
   runRef.current = run;
 
   useEffect(() => gate.setWish(playing), [gate, playing]);
+  useEffect(() => clock.setPaused(state.status === 'paused'), [clock, state.status]);
 
   // Mount the scene when the figure comes within one viewport of the screen.
   useEffect(() => {
@@ -121,6 +132,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     const controller = new AbortController();
     const { signal } = controller;
     const figureElement = figure.current!;
+    const stageElement = stage.current!;
     const cursorElement = cursor.current!;
     const panel = () => dock.querySelector('[data-kotick-root]')?.shadowRoot ?? null;
 
@@ -131,11 +143,12 @@ export function PanelDemo({ id }: { id: DemoId }) {
     };
 
     const pointer = createPointer({
-      stage: stage.current!,
+      stage: stageElement,
       app: app.current!,
       cursor: cursorElement,
       panel,
       signal,
+      clock,
       speed,
       motion: () => !reducedMotion(),
     });
@@ -149,16 +162,25 @@ export function PanelDemo({ id }: { id: DemoId }) {
     shown.observe(frame.current!);
     signal.addEventListener('abort', () => shown.disconnect(), { once: true });
 
+    // The stage fades out before the new scene mounts and fades in after it, so the reset of the app and the panel does not show.
     async function remount(): Promise<void> {
-      const old = panel();
-      const next = runRef.current + 1;
-      dispatch({ type: 'remount' });
+      await fadeThrough(
+        stageElement,
+        clock,
+        signal,
+        async () => {
+          const old = panel();
+          const next = runRef.current + 1;
+          dispatch({ type: 'remount' });
 
-      while (runRef.current < next || panel() === null || panel() === old) {
-        await new Promise((resolve) => setTimeout(resolve, 16));
+          while (runRef.current < next || panel() === null || panel() === old) {
+            await new Promise((resolve) => setTimeout(resolve, 16));
 
-        if (signal.aborted) throw signal.reason;
-      }
+            if (signal.aborted) throw signal.reason;
+          }
+        },
+        speed(),
+      );
     }
 
     play({
@@ -166,6 +188,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
       demo,
       pointer,
       gate,
+      clock,
       signal,
       frame: frame.current!,
       cursor: cursorElement,
@@ -185,9 +208,10 @@ export function PanelDemo({ id }: { id: DemoId }) {
       delete cursorElement.dataset.pressed;
       delete cursorElement.dataset.visible;
     };
-  }, [playable, dock, gate, id, demo]);
+  }, [playable, dock, gate, clock, id, demo]);
 
-  const { perAdapter, place, build } = scenes[demo.scene ?? 'checkout'];
+  const { perAdapter, place: scenePlace, build } = scenes[demo.scene ?? 'checkout'];
+  const place = demo.place ?? scenePlace;
   const scene = build(adapter);
 
   return (
@@ -235,55 +259,14 @@ export function PanelDemo({ id }: { id: DemoId }) {
               className="absolute top-0 left-0 origin-top-left [contain:layout]"
               style={{ width: STAGE_WIDTH / PANEL_SCALE, height: demo.height / PANEL_SCALE, transform: `scale(${PANEL_SCALE})` }}
             />
-            <div ref={cursor} aria-hidden data-demo="cursor" className="group pointer-events-none absolute top-0 left-0 z-10">
-              <svg
-                viewBox="0 0 20 24"
-                width="20"
-                height="24"
-                className="-mt-0.5 -ml-[3px] opacity-0 drop-shadow-sm transition-[opacity,scale] duration-150 group-data-pressed:scale-90 group-data-visible:opacity-100"
-              >
-                <path
-                  d="M3 2 L3 19 L7.5 14.8 L10.4 21.4 L13.3 20.1 L10.5 13.6 L16.4 13.6 Z"
-                  fill="#0a0a0a"
-                  stroke="#fff"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <DemoCursor ref={cursor} data-demo="cursor" />
           </div>
         )}
+        {mounted && state.status !== 'failed' && (
+          <PlaybackButton paused={!playing} onToggle={() => dispatch({ type: playing ? 'pause' : 'play' })} />
+        )}
       </div>
-      {demo.captions !== false && (
-        <>
-          <div className="mt-3 flex items-start gap-3">
-            {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}
-            {/* A new caption is a new element, so it fades in from its starting style. */}
-            {/* Two beats with one caption do not fade. */}
-            <p
-              key={demo.beats[beat]?.caption}
-              aria-hidden
-              className="m-0 min-h-12 flex-1 text-xs text-muted-foreground transition-opacity duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0 sm:min-h-8"
-            >
-              {demo.beats[beat]?.caption}
-            </p>
-            <div aria-hidden className="flex shrink-0 gap-1 pt-1.5">
-              {demo.beats.map((_beat, index) => (
-                // The beats of a demo never change order, and two beats can have one caption.
-                <span
-                  key={index}
-                  className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${index === beat ? 'w-4 bg-foreground' : 'w-1.5 bg-muted-foreground/30'}`}
-                />
-              ))}
-            </div>
-          </div>
-          <ol className="sr-only">
-            {demo.beats.map((entry) => (
-              <li key={entry.caption}>{entry.caption}</li>
-            ))}
-          </ol>
-        </>
-      )}
+      {demo.captions !== false && <BeatCaption captions={demo.beats.map((entry) => entry.caption)} beat={beat} />}
     </figure>
   );
 }

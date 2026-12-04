@@ -7,6 +7,7 @@ import { useMachineReducer } from 'kotick/reducer';
 import { useMachine } from 'kotick/xstate';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Crossfade } from '@/components/docs/crossfade';
 import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
 import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
@@ -74,22 +75,58 @@ export function SkeletonApp({ adapter }: { adapter: Adapter }) {
 
 const shippingOrder: readonly Shipping[] = ['standard', 'express', 'pickup'];
 
+/**
+ * The card crossfades when the group of its view changes.
+ * Payment, processing and error are one form, so the form does not crossfade into itself.
+ */
+const viewGroups: Record<SkeletonView, string> = {
+  cart: 'cart',
+  empty: 'empty',
+  payment: 'payment',
+  processing: 'payment',
+  error: 'payment',
+  success: 'success',
+};
+
+/** Cart and the payment views have the same heading at the same place, so the heading stays when one changes to the other. */
+const withHeading = (view: SkeletonView) => view === 'cart' || viewGroups[view] === 'payment';
+
 function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: PrimaryEvent) => void }) {
-  const { view } = sketch;
-  const event = primaryEvents[view];
-  const press = event && (() => send(event));
+  function body({ view, shipping }: Sketch) {
+    const event = primaryEvents[view];
+    const press = event && (() => send(event));
+
+    return (
+      <div className="grid gap-3">
+        {view === 'cart' && <Cart shipping={shipping} onPress={press} />}
+        {view === 'empty' && <Empty onPress={press} />}
+        {(view === 'payment' || view === 'processing' || view === 'error') && <Payment view={view} onPress={press} />}
+        {view === 'success' && <Success />}
+      </div>
+    );
+  }
 
   return (
-    <div
+    <Crossfade
       data-demo="checkout"
-      data-view={view}
-      className="grid w-61 gap-3 rounded-xl bg-background p-4 shadow-edge"
+      data-view={sketch.view}
+      value={sketch}
+      keyOf={({ view }) => (withHeading(view) ? 'heading' : viewGroups[view])}
+      className="w-61 rounded-xl bg-background p-4 shadow-edge"
     >
-      {view === 'cart' && <Cart shipping={sketch.shipping} onPress={press} />}
-      {view === 'empty' && <Empty onPress={press} />}
-      {(view === 'payment' || view === 'processing' || view === 'error') && <Payment view={view} onPress={press} />}
-      {view === 'success' && <Success />}
-    </div>
+      {(shown) =>
+        withHeading(shown.view) ? (
+          <div className="grid gap-3">
+            <Heading />
+            <Crossfade value={shown} keyOf={({ view }) => viewGroups[view]}>
+              {body}
+            </Crossfade>
+          </div>
+        ) : (
+          body(shown)
+        )
+      }
+    </Crossfade>
   );
 }
 
@@ -110,7 +147,10 @@ function Total() {
   );
 }
 
-/** The one real button of a view. The Events demo clicks it. */
+/**
+ * The one real button of a view. The Events demo clicks it.
+ * The pointer of the demo cannot set :hover and :active, so the button reads the attributes that the pointer sets.
+ */
 function Primary({ onPress, outline = false, busy = false }: { onPress?: () => void; outline?: boolean; busy?: boolean }) {
   return (
     <button
@@ -119,13 +159,17 @@ function Primary({ onPress, outline = false, busy = false }: { onPress?: () => v
       aria-busy={busy || undefined}
       disabled={!onPress}
       onClick={onPress}
-      className={`flex h-7 items-center justify-center rounded-md ${outline ? 'border border-foreground/25' : 'bg-foreground'}`}
+      className={`flex h-7 items-center justify-center rounded-md transition-[scale,background-color] duration-150 ease-out-strong data-demo-active:scale-[0.97] ${outline ? 'border border-foreground/25 data-demo-hover:bg-foreground/5' : 'bg-foreground data-demo-hover:bg-foreground/85'}`}
     >
-      {busy ? (
-        <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-spin" />
-      ) : (
-        <span className={`block h-1.5 w-16 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
-      )}
+      <Crossfade blur value={busy} keyOf={String} className="place-items-center">
+        {(spinning) =>
+          spinning ? (
+            <span className="size-3 rounded-full border-[1.5px] border-background/30 border-t-background motion-safe:animate-[spin_0.7s_linear_infinite]" />
+          ) : (
+            <span className={`block h-1.5 w-16 rounded-full ${outline ? 'bg-foreground/25' : 'bg-background/50'}`} />
+          )
+        }
+      </Crossfade>
     </button>
   );
 }
@@ -133,7 +177,6 @@ function Primary({ onPress, outline = false, busy = false }: { onPress?: () => v
 function Cart({ shipping, onPress }: { shipping: Shipping; onPress?: () => void }) {
   return (
     <>
-      <Heading />
       <div className="grid gap-2">
         {['w-20', 'w-14'].map((width) => (
           <div key={width} className="flex items-center gap-2.5">
@@ -148,7 +191,7 @@ function Cart({ shipping, onPress }: { shipping: Shipping; onPress?: () => void 
           <div
             key={option}
             data-selected={option === shipping || undefined}
-            className="flex h-6 items-center gap-2 rounded-md border border-foreground/10 px-2 data-selected:border-foreground/70"
+            className="flex h-6 items-center gap-2 rounded-md border border-foreground/10 px-2 transition-[border-color] duration-200 ease-out-strong data-selected:border-foreground/70"
           >
             <span className="size-2.5 rounded-full border border-foreground/25 in-data-selected:border-[3px] in-data-selected:border-foreground" />
             <Bar className="w-12" />
@@ -178,7 +221,9 @@ function Empty({ onPress }: { onPress?: () => void }) {
 
 function Field({ className = '', failed = false }: { className?: string; failed?: boolean }) {
   return (
-    <span className={`flex h-7 items-center rounded-md border px-2 ${failed ? 'border-destructive' : 'border-foreground/15'} ${className}`}>
+    <span
+      className={`flex h-7 items-center rounded-md border px-2 transition-[border-color] duration-200 ease-out-strong ${failed ? 'border-destructive' : 'border-foreground/15'} ${className}`}
+    >
       <Bar className="w-1/2" />
     </span>
   );
@@ -189,10 +234,9 @@ function Payment({ view, onPress }: { view: 'payment' | 'processing' | 'error'; 
 
   return (
     <>
-      <Heading />
-      <div className={`grid gap-2 ${view === 'processing' ? 'opacity-40' : ''}`}>
+      <div className={`grid gap-2 transition-opacity duration-200 ease-out-strong ${view === 'processing' ? 'opacity-40' : ''}`}>
         <Field failed={failed} />
-        {failed && <span className="block h-1.5 w-28 rounded-full bg-destructive/60" />}
+        {failed && <span className="block h-1.5 w-28 rounded-full bg-destructive/60 transition-opacity duration-200 ease-out-strong starting:opacity-0" />}
         <div className="grid grid-cols-2 gap-2">
           <Field />
           <Field />
@@ -200,7 +244,7 @@ function Payment({ view, onPress }: { view: 'payment' | 'processing' | 'error'; 
       </div>
       <Total />
       <Primary busy={view === 'processing'} onPress={onPress} />
-      {failed && <Bar className="mx-auto w-16" />}
+      {failed && <Bar className="mx-auto w-16 transition-opacity duration-200 ease-out-strong starting:opacity-0" />}
     </>
   );
 }

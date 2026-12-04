@@ -1,5 +1,6 @@
 // The emulated pointer of a panel demo. It moves the cursor and sends DOM events to the real overlay and the app.
 
+import type { Clock } from './clock';
 import { ACTIVE_ATTRIBUTE, HOVER_ATTRIBUTE, mirrorHoverStyles } from './hover-styles';
 import { dwell, landing, type Motion, plan, type Point, type Random, seeded } from './motion';
 import { describeTarget, type StagePoint, type Step, type Target } from './script';
@@ -12,6 +13,8 @@ export interface Scene {
   /** The shadow root of the overlay of the current scene, or null before it mounts. */
   panel(): ShadowRoot | null;
   signal: AbortSignal;
+  /** The time of the demo. It stops while the reader pauses the demo. */
+  clock: Clock;
   /** The player divides each wait and each travel time by this number. */
   speed(): number;
   /** False with reduced motion: the cursor jumps. */
@@ -22,29 +25,6 @@ export class MissingTargetError extends Error {}
 
 const STABLE_TIMEOUT_MS = 2000;
 const PRESS_MS = 120;
-
-export function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(signal.reason);
-
-      return;
-    }
-
-    const done = () => {
-      signal.removeEventListener('abort', abort);
-      resolve();
-    };
-
-    const abort = () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    };
-
-    const timer = setTimeout(done, ms);
-    signal.addEventListener('abort', abort, { once: true });
-  });
-}
 
 function nextFrame(signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -90,7 +70,7 @@ export function createPointer(scene: Scene) {
   let at = { x: 0, y: 0 };
   let hovered: { element: Element; root: Node } | undefined;
 
-  const pause = (ms: number) => sleep(ms / scene.speed(), signal);
+  const pause = (ms: number) => scene.clock.sleep(ms / scene.speed(), signal);
 
   /** The ratio of the drawn size of the stage to its logical size. */
   function scale(): number {
@@ -174,11 +154,11 @@ export function createPointer(scene: Scene) {
   /** Plays a motion on animation frames, and calls `each` with each point of the stage that it places. */
   async function animate(motion: Motion, each?: (point: Point) => void): Promise<void> {
     const duration = motion.duration / scene.speed();
-    const start = performance.now();
+    const start = scene.clock.now();
 
     for (let u = 0; u < 1; ) {
       await nextFrame(signal);
-      u = duration > 0 ? Math.min(1, (performance.now() - start) / duration) : 1;
+      u = duration > 0 ? Math.min(1, (scene.clock.now() - start) / duration) : 1;
       const point = motion.at(u);
       place(point);
       each?.(point);
@@ -324,9 +304,13 @@ export function createPointer(scene: Scene) {
     const { element } = await arrive(step.on, random);
 
     if (!(element instanceof HTMLSelectElement)) throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
+    const { option } = step;
+    const value = 'value' in option ? option.value : element.options[option.index]?.value;
+
+    if (value === undefined) throw new MissingTargetError(`${describeTarget(step.on)} has no such option`);
     // A native menu cannot open from a script, so the press sets the value at once.
     await press(element, () => {
-      element.value = step.value;
+      element.value = value;
       element.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }

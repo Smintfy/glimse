@@ -1,3 +1,7 @@
+import { FlagSwitches } from '@/components/docs/concepts/flag-switches';
+import { PreviewTimeline } from '@/components/docs/concepts/preview-timeline';
+import { StateDiagram } from '@/components/docs/concepts/state-diagram';
+import { PanelDemo } from '@/components/docs/panel-demo/panel-demo';
 import { costs } from '@/content/costs';
 
 export const metadata = {
@@ -11,12 +15,7 @@ A state machine is a model of a UI flow. It has a fixed list of states, and it i
 
 A component that loads a list of orders has four states:
 
-| State | Event | Next state |
-|---|---|---|
-| `idle` | `LOAD` | `loading` |
-| `loading` | The request succeeds | `success` |
-| `loading` | The request fails | `failure` |
-| `failure` | `RETRY` | `loading` |
+<StateDiagram />
 
 `loading` does not accept `LOAD`, so a second click on the button does nothing while the request runs.
 
@@ -116,7 +115,9 @@ The component has four states, but the code does not name them. Each state is a 
 - If you forget `setError(undefined)`, the old error stays on the page while the new request runs.
 - If you forget `if (isLoading) return`, a second click sends a second request.
 
-Three flags make eight combinations, and TypeScript accepts all eight. Only four of them are real states.
+Three flags make eight combinations, and TypeScript accepts all eight. Only four of them are real states. In the other four, the page shows parts of two or more states at the same time.
+
+<FlagSwitches />
 
 A state machine puts these rules in one place. The [orders machine](/docs/concepts#state-machines) has the same four states:
 
@@ -132,6 +133,8 @@ A component with one flag, such as a menu that is open or closed, does not need 
 An instance is one copy of a machine that runs in the app. With `kotick/reducer`, each component that calls `useMachineReducer` is an instance, and the real state stays in React's `useReducer`. With `kotick/xstate`, each actor is an instance. XState makes an actor when the app starts a machine. The actor runs the machine and keeps its current state.
 
 The panel groups the instances by machine id, such as `checkout`. When a machine has more than one instance, each instance has a number: `checkout 1`, `checkout 2`. One instance of a machine has no number. A list that renders one machine per row has one instance per row.
+
+<PanelDemo id="instances" />
 
 One registry holds the instances of both adapters, so the machine ids of `kotick/reducer` and `kotick/xstate` share one namespace. Give each machine an id that no other machine on the page has. Two machines with the same id show as one machine in the panel, and they share recordings and fixtures.
 
@@ -150,11 +153,15 @@ When you select a leaf, the components that read the instance show that state. T
 
 A preview changes only what the components see. The real machine does not stop, and its effects continue to run. When you release the preview, the components show the real state at that time. That state can differ from the state before the preview, because the real machine kept running.
 
+<PreviewTimeline />
+
 Each adapter adds its own rules. See [previews of reducer machines](/docs/reducer#previews) and [previews of XState machines](/docs/xstate#previews).
 
 ## Blocked events
 
 Events that the UI sends to a previewed instance do not reach the machine. The **Events** tab of the panel lists each one with the state that the UI showed. Use the log to see what a button does in a state that is hard to visit in the app.
+
+<PanelDemo id="events" />
 
 ## Context for a preview
 
