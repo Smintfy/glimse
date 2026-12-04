@@ -227,6 +227,22 @@ describe('focus', () => {
     });
   });
 
+  test('the Keyboard shortcuts row opens its page with focus in the panel, and Back puts focus on the row', async () => {
+    render(<Kotick />);
+    await flush();
+    await press(ALT_S);
+    await pressTool('Settings');
+    await click(control('[data-part="shortcuts"]'));
+    const opened = { page: focused(HTMLElement)?.dataset.page, title: control('[data-page] h2').textContent };
+    await click(control('button[aria-label="Back"]'));
+    const back = { page: control('[data-page]').dataset.page, focus: focusedInOverlay().dataset.part };
+
+    expect({ opened, back }).toEqual({
+      opened: { page: 'shortcuts', title: 'Keyboard shortcuts' },
+      back: { page: 'settings', focus: 'shortcuts' },
+    });
+  });
+
   test('a tool that hides the panel takes the focus from it, and a tool that shows the panel puts focus in it', async () => {
     const toggle = createToggleMachine();
     await mount(<Run machine={toggle} />);

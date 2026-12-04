@@ -946,6 +946,38 @@ describe('settings', () => {
     expect(look().corner).toBe('top-right');
   });
 
+  test('the position select on the settings page moves the toolbar and the panel, and a reload keeps the position', async () => {
+    const positionSelect = () => {
+      const found = overlay().querySelector<HTMLSelectElement>('select[aria-label="Position"]');
+
+      if (!found) throw new Error('The settings page has no position select.');
+
+      return found;
+    };
+
+    const { unmount } = render(<Kotick defaultOpen />);
+    await flush();
+    await pressTool('Settings');
+    const before = { corner: look().corner, selected: positionSelect().value };
+    fireEvent.change(positionSelect(), { target: { value: 'center-left' } });
+    await flush();
+    const after = { corner: look().corner, selected: positionSelect().value, page: toolbar().page, saved: stored() };
+    unmount();
+    render(<Kotick />);
+    await flush();
+
+    expect({ before, after, reloaded: look().corner }).toEqual({
+      before: { corner: 'bottom-right', selected: 'bottom-right' },
+      after: {
+        corner: 'center-left',
+        selected: 'center-left',
+        page: 'settings',
+        saved: { v: 1, open: true, position: 'center-left', positionDefault: 'bottom-right' },
+      },
+      reloaded: 'center-left',
+    });
+  });
+
   test('defaultOpen applies until the user opens or closes the toolbar', async () => {
     const { unmount } = render(<Kotick defaultOpen />);
     await flush();

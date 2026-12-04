@@ -1398,7 +1398,8 @@
 }
 
 /* The name of the source is the title of the context. A native select is over it when the preview has a choice, as in the instance of the header. */
-.source {
+/* A native select over a label, such as the context source and the position. */
+.picker {
   position: relative;
   display: inline-flex;
   flex: none;
@@ -1662,6 +1663,11 @@
   padding: 0 16px 12px;
 }
 
+/* The settings page has rows and no group labels, so it has the space of a list above and under them. */
+.settings-menu {
+  padding-block: 8px;
+}
+
 .settings-group {
   padding: 12px 0 4px;
   color: var(--muted);
@@ -1674,6 +1680,28 @@
   align-items: center;
   justify-content: space-between;
   min-height: var(--row);
+
+  /* An outlined trigger, with the ring of the keycaps under it. Its edge lines up with their edge. */
+  & > .picker {
+    height: var(--row);
+    padding: 0 6px 0 8px;
+    box-shadow: inset 0 0 0 1px var(--fill-strong);
+  }
+}
+
+/* A row that opens a page of the settings. Its text lines up with the text of the settings. */
+.settings > .row {
+  justify-content: space-between;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+}
+
+/* The line between two parts of the settings. It is 8px in from the edge of the panel, as the line under the header is. */
+.separator {
+  height: 1px;
+  margin: 8px -8px;
+  border: 0;
+  background: var(--fill);
 }
 
 .keys {

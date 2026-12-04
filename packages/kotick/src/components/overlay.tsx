@@ -7,7 +7,7 @@ import { usePresence } from '../hooks/use-presence';
 import { useRegistrySnapshot } from '../hooks/use-registry-snapshot';
 import { useTooltips } from '../hooks/use-tooltips';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
-import type { KotickProps, Registry } from '../types';
+import type { KotickProps, Position, Registry } from '../types';
 import type { OverlayHost } from '../utils/host';
 import {
   findInstance,
@@ -28,9 +28,9 @@ import { resolvePosition, type Settings, type SettingsStore } from '../utils/set
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
-import { ListHeader, MachineHeader, Panel, SettingsHeader } from './panel';
+import { ListHeader, MachineHeader, Panel, SettingsHeader, ShortcutsHeader } from './panel';
 import { PickLayer } from './pick-layer';
-import { SettingsPage } from './settings-page';
+import { SettingsPage, ShortcutsPage } from './settings-page';
 import { TipProvider } from './tip';
 import { Toolbar } from './toolbar';
 
@@ -56,6 +56,8 @@ export function Overlay(props: OverlayProps) {
   const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, unstored);
   const panel = panelOf(shell);
   const position = resolvePosition(settings, defaultPosition);
+  // The stored position applies while the prop stays the one that the user moved away from.
+  const moveTo = (next: Position): void => update({ position: next, positionDefault: defaultPosition });
 
   const groups = useMemo(() => groupMachines(snapshot.machines), [snapshot.machines]);
 
@@ -67,8 +69,11 @@ export function Overlay(props: OverlayProps) {
   const [instanceKey, setInstanceKey] = useState<string>();
   const [tab, setTab] = useState<Tab>(props.defaultTab ?? 'states');
   const machinesPage = machinesPageOf(groups, { machineId: settings.machine, instanceKey, tab });
+  // Like the machine page, the shortcuts page stays when the panel closes, until the page of the app reloads.
+  const [settingsKind, setSettingsKind] = useState<'settings' | 'shortcuts'>('settings');
+  const settingsPage: PanelPage = { kind: settingsKind };
   // Focus goes into the page of the panel that shows.
-  const page = panel === 'settings' ? SETTINGS_PAGE : machinesPage;
+  const page = panel === 'settings' ? settingsPage : machinesPage;
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tips = useTooltips();
@@ -77,7 +82,7 @@ export function Overlay(props: OverlayProps) {
   const drag = useSnapDrag({
     rootRef,
     position,
-    onMove: (next) => update({ position: next, positionDefault: defaultPosition }),
+    onMove: moveTo,
   });
 
   // A panel goes away while the toolbar moves, and comes back from the new position.
@@ -94,6 +99,11 @@ export function Overlay(props: OverlayProps) {
   function back(): void {
     focusWithPage();
     update({ machine: undefined });
+  }
+
+  function showSettingsPage(kind: 'settings' | 'shortcuts'): void {
+    focusWithPage();
+    setSettingsKind(kind);
   }
 
   function pickInstance(key: string): void {
@@ -188,7 +198,15 @@ export function Overlay(props: OverlayProps) {
           ),
         };
       case 'settings':
-        return { header: <SettingsHeader />, body: <SettingsPage shortcutLabel={shortcut?.label} /> };
+        return {
+          header: <SettingsHeader />,
+          body: <SettingsPage position={position} onPosition={moveTo} onShortcuts={() => showSettingsPage('shortcuts')} />,
+        };
+      case 'shortcuts':
+        return {
+          header: <ShortcutsHeader onBack={() => showSettingsPage('settings')} />,
+          body: <ShortcutsPage shortcutLabel={shortcut?.label} />,
+        };
       case 'machine':
         return {
           header: (
@@ -259,7 +277,7 @@ export function Overlay(props: OverlayProps) {
           />
           <div className="panels">
             {machinesPresence.mounted && renderPanel(machinesPage, machinesPresence)}
-            {settingsPresence.mounted && renderPanel(SETTINGS_PAGE, settingsPresence)}
+            {settingsPresence.mounted && renderPanel(settingsPage, settingsPresence)}
           </div>
         </div>
       </TipProvider>
@@ -291,8 +309,6 @@ interface MachineChoice {
   instanceKey: string | undefined;
   tab: Tab;
 }
-
-const SETTINGS_PAGE: PanelPage = { kind: 'settings' };
 
 /** The page of the machines panel: the page of the chosen machine while it is registered, or else the machine list. */
 function machinesPageOf(groups: readonly MachineGroup[], choice: MachineChoice): PanelPage {
@@ -379,7 +395,14 @@ function focusTarget(panel: HTMLElement, page: PanelPage, from: PanelPage | unde
         panel.querySelector<HTMLElement>('[data-instance]') ??
         panel
       );
-    case 'settings':
+    case 'settings': {
+      // Back from the shortcuts puts focus on the row that opened them.
+      const cameFrom = from?.kind === 'shortcuts' ? panel.querySelector<HTMLElement>('[data-part="shortcuts"]') : null;
+
+      return cameFrom ?? panel;
+    }
+
+    case 'shortcuts':
       return panel;
     case 'machines': {
       const rows = [...panel.querySelectorAll<HTMLElement>('[data-row]')];

@@ -88,7 +88,7 @@ function SourcePicker({ override, available, onSelect }: SourcePickerProps) {
 
   return (
     // data-source is the source of the preview, so it is unset while the context is the live one of no preview.
-    <span className="source" data-part="source" data-source={override?.source} data-static={choice ? undefined : ''}>
+    <span className="picker" data-part="source" data-source={override?.source} data-static={choice ? undefined : ''}>
       {!choice && <span className="sr-only">Context source: </span>}
       {options.find((option) => option.source === selected)?.label}
       {choice && <PickerIcon />}

@@ -99,10 +99,12 @@ export function panelOf(shell: Shell): PanelKind | undefined {
 /** A machine page shows one of these at a time. */
 export type Tab = 'states' | 'context' | 'events';
 
+/** The machines panel shows the machine list or a machine page. The settings panel shows the settings or the keyboard shortcuts. */
 export type PanelPage =
   | { kind: 'machines' }
+  | { kind: 'machine'; group: MachineGroup; instance: InstanceEntry; tab: Tab }
   | { kind: 'settings' }
-  | { kind: 'machine'; group: MachineGroup; instance: InstanceEntry; tab: Tab };
+  | { kind: 'shortcuts' };
 
 export function findInstance(groups: readonly MachineGroup[], key: string | undefined): InstanceEntry | undefined {
   if (key === undefined) return undefined;
