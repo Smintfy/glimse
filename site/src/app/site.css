@@ -226,6 +226,20 @@
   :root {
     font: var(--font-weight-normal) 16px/1.6 var(--font-sans);
     @apply bg-background text-secondary-foreground;
+
+    /* A device with no touch input has no pull to refresh, so the page does not bounce at its top and bottom. The sideways overscroll stays, because a swipe goes back or forward in the history. */
+    @media not (any-pointer: coarse) {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  /* A docs page scrolls the document, so its scrollbar stays in place when a sideways swipe moves the page. A heading that a link opens stops below this padding. On a phone, the padding also clears the sticky bar. */
+  :root:has(#content) {
+    scroll-padding-top: --spacing(10);
+
+    @variant max-md {
+      scroll-padding-top: calc(var(--spacing-bar) + --spacing(6));
+    }
   }
 
   /* Tailwind 4 gives buttons the default cursor. */
