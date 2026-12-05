@@ -1,10 +1,10 @@
 import { Fragment } from 'react';
 import type { Position } from '../types';
-import { dockOf, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
+import { dockOf, DOCKS, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
 import { THEMES, type Theme } from '../utils/theme';
 import { ChevronIcon, ForwardIcon } from './icons';
-import { Scroller } from './kit';
+import { ChoiceSelect, Scroller, type Choice } from './kit';
 
 const POSITION_LABELS: Record<Position, string> = {
   'top-left': 'Top left',
@@ -17,16 +17,9 @@ const POSITION_LABELS: Record<Position, string> = {
   'bottom-right': 'Bottom right',
 };
 
-interface Choice<T extends string> {
-  value: T;
-  label: string;
-  disabled?: boolean;
-}
+const DOCK_LABELS: Record<Dock, string> = { snap: 'Snap', free: 'Free' };
 
-const DOCK_CHOICES: readonly Choice<Dock>[] = [
-  { value: 'snap', label: 'Snap' },
-  { value: 'free', label: 'Free' },
-];
+const DOCK_CHOICES: readonly Choice<Dock>[] = DOCKS.map((value) => ({ value, label: DOCK_LABELS[value] }));
 
 const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
 
@@ -118,21 +111,7 @@ function SelectRow<T extends string>({ label, value, choices, onSelect }: Select
       <span className="picker">
         {choices.find((choice) => choice.value === value)?.label}
         <ChevronIcon />
-        <select
-          aria-label={label}
-          value={value}
-          onChange={(event) => {
-            const next = choices.find((choice) => choice.value === event.target.value);
-
-            if (next) onSelect(next.value);
-          }}
-        >
-          {choices.map((choice) => (
-            <option key={choice.value} value={choice.value} disabled={choice.disabled}>
-              {choice.label}
-            </option>
-          ))}
-        </select>
+        <ChoiceSelect label={label} value={value} choices={choices} onSelect={onSelect} />
       </span>
     </div>
   );

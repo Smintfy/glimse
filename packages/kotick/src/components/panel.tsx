@@ -4,7 +4,7 @@ import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
 import type { InstanceEntry, MachineGroup, PanelPage } from '../utils/model';
 import { BackIcon, PickerIcon } from './icons';
-import { Count, Dot } from './kit';
+import { ChoiceSelect, Count, Dot } from './kit';
 import { Hinted } from './tip';
 
 interface PanelProps {
@@ -168,19 +168,17 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
       </span>
       {status}
       <PickerIcon />
-      <select
-        aria-label="Instance"
-        aria-describedby={previewing ? previewingId : undefined}
+      <ChoiceSelect
+        label="Instance"
+        describedBy={previewing ? previewingId : undefined}
         value={instance.key}
-        onChange={(event) => onPick(event.target.value)}
-      >
-        {group.instances.map((entry) => (
-          // An option holds only text, so the text says which instances have a preview.
-          <option key={entry.key} value={entry.key}>
-            {overrides[entry.key] ? `${entry.label} (preview)` : entry.label}
-          </option>
-        ))}
-      </select>
+        // An option holds only text, so the text says which instances have a preview.
+        choices={group.instances.map((entry) => ({
+          value: entry.key,
+          label: overrides[entry.key] ? `${entry.label} (preview)` : entry.label,
+        }))}
+        onSelect={onPick}
+      />
     </span>
   );
 }

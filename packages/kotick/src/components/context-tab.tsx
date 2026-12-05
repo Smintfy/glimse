@@ -2,13 +2,13 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { DataSource, Override } from '../types';
 import { inspect } from '../utils/format';
 import { AlertIcon, BracesIcon, CheckIcon, ChevronIcon, CopyIcon, PickerIcon, WarnIcon } from './icons';
-import { Note, Scroller } from './kit';
+import { ChoiceSelect, Note, Scroller, type Choice } from './kit';
 import { Hinted } from './tip';
 
-const SOURCES: readonly { source: DataSource; label: string }[] = [
-  { source: 'recorded', label: 'Recorded' },
-  { source: 'fixture', label: 'Fixture' },
-  { source: 'live', label: 'Live' },
+const SOURCES: readonly Choice<DataSource>[] = [
+  { value: 'recorded', label: 'Recorded' },
+  { value: 'fixture', label: 'Fixture' },
+  { value: 'live', label: 'Live' },
 ];
 
 /**
@@ -83,32 +83,16 @@ interface SourcePickerProps {
  */
 function SourcePicker({ override, available, onSelect }: SourcePickerProps) {
   const selected = override?.source ?? 'live';
-  const options = SOURCES.map((option) => ({ ...option, enabled: available[option.source] || option.source === selected }));
-  const choice = options.filter((option) => option.enabled).length > 1;
+  const choices = SOURCES.map((source) => ({ ...source, disabled: !available[source.value] && source.value !== selected }));
+  const choice = choices.filter((source) => !source.disabled).length > 1;
 
   return (
     // data-source is the source of the preview, so it is unset while the context is the live one of no preview.
     <span className="picker" data-part="source" data-source={override?.source} data-static={choice ? undefined : ''}>
       {!choice && <span className="sr-only">Context source: </span>}
-      {options.find((option) => option.source === selected)?.label}
+      {choices.find((source) => source.value === selected)?.label}
       {choice && <PickerIcon />}
-      {choice && (
-        <select
-          aria-label="Context source"
-          value={selected}
-          onChange={(event) => {
-            const next = options.find((option) => option.source === event.target.value);
-
-            if (next) onSelect(next.source);
-          }}
-        >
-          {options.map(({ source, label, enabled }) => (
-            <option key={source} value={source} disabled={!enabled}>
-              {label}
-            </option>
-          ))}
-        </select>
-      )}
+      {choice && <ChoiceSelect label="Context source" value={selected} choices={choices} onSelect={onSelect} />}
     </span>
   );
 }
