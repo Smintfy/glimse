@@ -29,18 +29,18 @@ function toPage(start: FigureStart, adapter: Adapter): FigurePage {
 
 /**
  * The lifecycle of a demo. `idle` has no scene yet, because the figure is far from the viewport.
- * `paused` holds the current frame, because the reader pressed pause. With reduced motion, a demo starts paused on its first frame.
+ * `paused` holds the current frame, because the reader pressed pause. A demo starts playing, also with reduced motion.
  * The adapter and `run` are the key of the scene: a new one remounts the app and the figure, which is the only reset.
  * A switch to a different adapter starts a failed demo again from `idle`.
  */
 type Lifecycle = { status: 'idle' } | { status: 'playing' | 'paused' | 'failed'; run: number };
 
-type Action = { type: 'near'; motion: boolean } | { type: 'remount' } | { type: 'fail' } | { type: 'switch' } | { type: 'pause' } | { type: 'play' };
+type Action = { type: 'near' } | { type: 'remount' } | { type: 'fail' } | { type: 'switch' } | { type: 'pause' } | { type: 'play' };
 
 function lifecycle(state: Lifecycle, action: Action): Lifecycle {
   switch (action.type) {
     case 'near':
-      return state.status === 'idle' ? { status: action.motion ? 'playing' : 'paused', run: 0 } : state;
+      return state.status === 'idle' ? { status: 'playing', run: 0 } : state;
     case 'remount':
       return state.status === 'idle' ? state : { ...state, run: state.run + 1 };
     case 'fail':
@@ -104,7 +104,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) dispatch({ type: 'near', motion: !reducedMotion() });
+        if (entries.some((entry) => entry.isIntersecting)) dispatch({ type: 'near' });
       },
       { rootMargin: '100% 0px' },
     );

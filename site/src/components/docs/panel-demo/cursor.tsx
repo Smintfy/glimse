@@ -11,7 +11,7 @@ export function DemoCursor({ className, ...props }: Omit<ComponentProps<'div'>, 
       {/* The script moves the outer element. The span shows and hides the cursor, and the svg makes the press. */}
       {/* The margins of the svg put the tip at the origin of the outer element, so each scale keeps the tip in place. */}
       {/* The span is a flow root, because the top margin of the svg would otherwise move the span 2 px up from the tip. */}
-      {/* A Concepts figure plays with reduced motion, so the span then only fades. */}
+      {/* A demo plays also with reduced motion, so the span then only fades. */}
       <span className="flow-root origin-top-left scale-90 opacity-0 transition-[opacity,scale] duration-150 ease-out-strong group-data-visible:scale-100 group-data-visible:opacity-100 group-data-visible:duration-250 motion-reduce:scale-100">
         <svg
           viewBox="0 0 20 24"
