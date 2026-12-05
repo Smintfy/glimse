@@ -5,7 +5,7 @@ import { Nav, NavMenuButton } from '@/components/nav';
 import { Toc } from '@/components/toc';
 import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { nav, navEntries, resources, searchGroups } from '@/site';
+import { navEntries, resources, searchGroups, tocItems } from '@/site';
 
 const contentId = 'content';
 
@@ -42,7 +42,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
               <div className="min-w-0 px-12 pt-10 pb-16 max-lg:px-8 max-md:px-4 max-md:pt-6 max-md:pb-12">
                 <div className="mx-auto max-w-2xl">{children}</div>
               </div>
-              <Toc items={nav} />
+              <Toc items={tocItems} />
             </div>
           </SidebarInset>
         </DocsSearchProvider>

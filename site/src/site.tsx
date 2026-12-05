@@ -116,8 +116,10 @@ export type Resource = NavItem | ExternalLink;
 
 export const repoUrl = 'https://github.com/Smintfy/kotick';
 
+const changelogItem = docsItem('changelog');
+
 export const resources: readonly Resource[] = [
-  docsItem('changelog'),
+  changelogItem,
   { href: repoUrl, title: 'GitHub' },
   { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
   { href: 'https://x.com/smintfy', title: 'X', note: '(Twitter)' },
@@ -159,6 +161,9 @@ export const nav: readonly NavItem[] = [
   ...navEntries.flatMap((entry) => ('items' in entry ? entry.items : [entry])),
   ...resources.filter((resource) => 'headings' in resource),
 ];
+
+/** The pages with an "On this page" list. The headings of the changelog are only its versions, so it has no list. */
+export const tocItems: readonly NavItem[] = nav.filter((item) => item !== changelogItem);
 
 /** A group of pages in the search dialog. The group of the top-level sidebar rows has no title. */
 export type SearchGroup = { title?: string; items: readonly NavItem[] };
