@@ -4,7 +4,7 @@
 [![skills.sh](https://skills.sh/b/Smintfy/kotick)](https://skills.sh/Smintfy/kotick)
 -->
 
-See every state of every state machine on the page, and preview any of them in place.
+A React dev overlay that previews any state of your state machines in the running app.
 
 `<Kotick />` is a development overlay for React apps that use state machines. It lists each machine that runs on the page and every state in its definition, including the states that you have not visited. Click a state to show it in the running app. You do not have to click through the flow, slow down the network, or force an API error to get there.
 

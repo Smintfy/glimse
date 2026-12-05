@@ -195,6 +195,8 @@ const jsx = {
   AdapterTabs: adapterTabs,
   AgentPrompt: () =>
     adapters.map(({ id, entry }) => `With \`${entry}\`:\n\n\`\`\`text\n${agentPrompt(id, siteOrigin)}\n\`\`\``).join('\n\n'),
+  GetStarted: () =>
+    `To set up kotick, follow [Installation](${siteOrigin}/docs/install). A coding agent can do the setup for you from ${siteOrigin}/install.md.`,
   SiteLink: (element) => `${siteOrigin}${stringAttribute(element, 'path')}`,
   SkillInstallCommand: () => `\`\`\`bash\n${skillInstallCommand(siteOrigin)}\n\`\`\``,
   SkillSection: skillSection,
