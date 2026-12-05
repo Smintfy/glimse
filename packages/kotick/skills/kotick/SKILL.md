@@ -354,7 +354,7 @@ To check a preview, drive the panel from a script in the page. These selectors a
 | Selector | What it is |
 |---|---|
 | `button[aria-label^="Kotick"]` | The tile, and the **Close** button of the open toolbar. Click it to open the toolbar and the panel, or to close them. `aria-expanded` is `"true"` while the toolbar is open, also when the panel is hidden. |
-| `section[aria-label="Kotick"]` | The panel. It is in the shadow root only while it shows. `data-page` is `machines` for the machine list, `machine` for a machine page, or `settings`. |
+| `section[aria-label="Kotick"]` | The panel. It is in the shadow root only while it shows. `data-page` is `machines` for the machine list, `machine` for a machine page, `settings` for the settings, or `shortcuts` for the keyboard shortcuts. |
 | `button[aria-label="Pick a machine"]` | The **Pick a machine** tool of the open toolbar. Click it to start a pick, and click it again to stop it. `aria-pressed` is `"true"` during a pick. During a pick the panel is hidden, and a layer over the page takes all clicks. |
 | `button[aria-label="Machines"]` | The **Machines** tool of the open toolbar. Click it to hide the panel, or to show it again. On the settings page, it shows the machines again. `aria-pressed` is `"true"` while the panel shows the machine list or a machine page. |
 | `button[data-machine]` | A row of the machine list. `data-machine` holds the machine id. Click it to open the page of the machine. |
