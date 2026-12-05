@@ -1,7 +1,7 @@
 {
   "name": "kotick",
   "version": "0.2.1",
-  "description": "Preview every state of every state machine on the page, in place. Supports XState v5 and useReducer machines.",
+  "description": "A React dev overlay that previews any state of your state machines in the running app.",
   "license": "MIT",
   "repository": {
     "type": "git",
