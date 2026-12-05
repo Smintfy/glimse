@@ -44,11 +44,16 @@ function position(): string {
   return element('[data-position]').dataset.position ?? '';
 }
 
+/** At the center of a side, the toolbar is vertical. */
+function vertical(): boolean {
+  return element('[data-position]').dataset.bar === 'column';
+}
+
 /** The size of the toolbar. Open at the center of a side, it is vertical. */
 function size(): { width: number; height: number } {
   const long = cornerButton().getAttribute('aria-expanded') === 'true' ? OPEN_WIDTH : TILE;
 
-  return position().startsWith('center') ? { width: TILE, height: long } : { width: long, height: TILE };
+  return vertical() ? { width: TILE, height: long } : { width: long, height: TILE };
 }
 
 const laidOut = new WeakSet<Element>();
@@ -65,6 +70,7 @@ function along(start: number, length: number, size: number, edge: 'start' | 'cen
  * Under a `scale`, as in a scaled container, the root has a layout width of `box.width / scale`,
  * and the toolbar moves `scale` times its translate on the screen.
  * In Free dock, the toolbar is at the offsets of its spot from the edges of its corner, which are CSS px of the root.
+ * jsdom has no ResizeObserver, so the corner of the layout is always the corner of the spot.
  */
 export function layout(box: Box = ROOT, scale = 1): void {
   const root = element('[data-position]');
@@ -75,13 +81,14 @@ export function layout(box: Box = ROOT, scale = 1): void {
 
   target.getBoundingClientRect = () => {
     const [x = 0, y = 0] = target.style.translate.split(' ').map((part) => Number.parseFloat(part) || 0);
-    const [vertical, horizontal] = position().split('-');
+    const [edgeY, edgeX] = position().split('-');
     const edge = (side: string | undefined, start: string, end: string) => (side === start ? 'start' : side === end ? 'end' : 'center');
     const { width, height } = size();
     const free = root.dataset.dock === 'free';
-    const inset = (offset: '--free-x' | '--free-y') => (free ? Number.parseFloat(root.style.getPropertyValue(offset)) * scale : INSET);
-    const left = along(box.x, box.width, width, edge(horizontal, 'left', 'right'), inset('--free-x'));
-    const top = along(box.y, box.height, height, edge(vertical, 'top', 'bottom'), inset('--free-y'));
+    const offset = (name: string) => root.style.getPropertyValue(name);
+    const inset = (value: string) => (free ? Number.parseFloat(value) * scale : INSET);
+    const left = along(box.x, box.width, width, edge(edgeX, 'left', 'right'), inset(offset('--free-x')));
+    const top = along(box.y, box.height, height, edge(edgeY, 'top', 'bottom'), inset(offset('--free-top') || offset('--free-bottom')));
 
     return new DOMRect(left + x * scale, top + y * scale, width, height);
   };
@@ -118,9 +125,8 @@ function targetAt(point: Point): Element {
   const { x, y } = barAt();
   const { width, height } = size();
   // The corner button is at the bottom of a vertical toolbar, at the left end in a left corner, and at the right end in the others.
-  const vertical = position().startsWith('center');
-  const left = vertical || position().endsWith('left') ? x : x + width - TILE;
-  const top = vertical ? y + height - TILE : y;
+  const left = vertical() || position().endsWith('left') ? x : x + width - TILE;
+  const top = vertical() ? y + height - TILE : y;
   const over = point.x >= left && point.x < left + TILE && point.y >= top && point.y < top + TILE;
 
   return over ? cornerButton() : document.body;

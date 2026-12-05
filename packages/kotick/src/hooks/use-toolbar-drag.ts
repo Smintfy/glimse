@@ -5,7 +5,6 @@ import { dockOf, type Dock, type Placement } from '../utils/position';
 import { scaleOf } from '../utils/scale';
 import {
   addSample,
-  centerOf,
   freeSpotOf,
   measureBounds,
   snapPosition,
@@ -167,8 +166,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
     // A grab during the spring takes the toolbar from the place where it is.
     cancelAnimationFrame(frame.current);
     const { x, y } = bar.getBoundingClientRect();
-    bar.style.removeProperty('translate');
-    const rest = bar.getBoundingClientRect();
+    const rest = restBox(bar);
     const bounds = measureBounds(root.getBoundingClientRect(), rest, scaleOf(root));
     const origin = { x, y };
     const drag: Drag = { ...press, kind: 'dragging', bounds, slot: { x: rest.x, y: rest.y }, origin, at: origin, samples: [] };
@@ -190,18 +188,23 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
 
   function settle(drag: Drag, placement: Placement, speed: Point): void {
     end(drag, 'swallowing-click');
-    // A new free spot is a new object, so it always moves. Escape passes the current placement, and stores nothing.
-    const stays = placement === latest.current.placement;
 
     // The toolbar is at its new placement before the spring starts, so the spring only has to bring the offset to zero.
-    // The offset is between centers, because the toolbar changes its shape between a corner and the center of a side.
     flushSync(() => {
-      if (!stays) latest.current.onMove(placement);
+      // A new free spot is a new object, so it always moves. Escape passes the current placement, and stores nothing.
+      if (placement !== latest.current.placement) latest.current.onMove(placement);
       setPhase('settling');
     });
+    // The CSS gives the toolbar its place and its shape, so the place where the spring ends is measured, as at the grab.
+    // The offset is between centers, because the toolbar changes its shape between a corner and the center of a side.
+    const home = restBox(drag.bar);
     const { width, height } = drag.bounds.size;
-    const home = stays ? { x: drag.slot.x + width / 2, y: drag.slot.y + height / 2 } : centerOf(drag.bounds, placement);
-    spring(drag, { x: drag.at.x + width / 2 - home.x, y: drag.at.y + height / 2 - home.y }, speed);
+
+    spring(
+      drag,
+      { x: drag.at.x + width / 2 - (home.x + home.width / 2), y: drag.at.y + height / 2 - (home.y + home.height / 2) },
+      speed,
+    );
   }
 
   /** Puts the toolbar in the other dock without moving it on the screen: the free spot under it, or the slot nearest to it. */
@@ -301,6 +304,13 @@ function distance(a: Point, b: Point): number {
 
 function preventDefault(event: Event): void {
   event.preventDefault();
+}
+
+/** The box of the toolbar at rest, without the offset of a drag or of a spring. */
+function restBox(bar: HTMLElement): DOMRect {
+  bar.style.removeProperty('translate');
+
+  return bar.getBoundingClientRect();
 }
 
 function clampSpeed(value: number): number {

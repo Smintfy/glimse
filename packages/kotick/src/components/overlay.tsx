@@ -11,6 +11,7 @@ import {
 import { warnOnce } from '../core/warn-once';
 import { useInputKind } from '../hooks/use-input-kind';
 import { useLatest } from '../hooks/use-latest';
+import { useLayoutPosition } from '../hooks/use-layout-position';
 import { usePresence } from '../hooks/use-presence';
 import { useRegistrySnapshot } from '../hooks/use-registry-snapshot';
 import { useToolbarDrag } from '../hooks/use-toolbar-drag';
@@ -33,7 +34,7 @@ import {
   type Shell,
   type Tab,
 } from '../utils/model';
-import { isPosition, isSlot, layoutOf, type Placement } from '../utils/position';
+import { isPosition, isSlot, layoutOf, type FreeSpot, type Placement } from '../utils/position';
 import { resolvePlacement, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
 import { MachineList } from './machine-list';
@@ -65,10 +66,9 @@ export function Overlay(props: OverlayProps) {
   const [unstored, setUnstored] = useState<Unstored | undefined>(props.defaultSubpage);
   const shell = shellOf(settings.open ?? props.defaultOpen === true, settings, unstored);
   const panel = panelOf(shell);
+  const rootRef = useRef<HTMLDivElement>(null);
   const placement = resolvePlacement(settings, defaultPosition);
-  const position = layoutOf(placement);
-  const free = isSlot(placement) ? undefined : placement;
-  const freeStyle: FreeStyle | undefined = free && { '--free-x': `${free.x}px`, '--free-y': `${free.y}px` };
+  const position = useLayoutPosition(rootRef, placement);
   // The stored placement applies while the prop stays the one that the user moved away from.
   const moveTo = (next: Placement): void => update({ position: next, positionDefault: defaultPosition });
   const theme = settings.theme ?? 'system';
@@ -90,7 +90,6 @@ export function Overlay(props: OverlayProps) {
   // Focus goes into the page of the panel that shows.
   const page = panel === 'settings' ? settingsPage : machinesPage;
 
-  const rootRef = useRef<HTMLDivElement>(null);
   const tips = useTooltips();
   useInputKind(rootRef);
 
@@ -273,10 +272,11 @@ export function Overlay(props: OverlayProps) {
       ref={rootRef}
       className="root"
       data-position={position}
-      data-dock={free ? 'free' : undefined}
+      data-bar={layoutOf(position).bar}
+      data-dock={isSlot(placement) ? undefined : 'free'}
       data-theme={theme === 'system' ? systemTheme : theme}
       data-tips={tips.instant ? 'instant' : undefined}
-      style={freeStyle}
+      style={isSlot(placement) ? undefined : freeOffsets(placement)}
       onKeyDown={onKeyDown}
       {...tips.handlers}
     >
@@ -317,8 +317,14 @@ interface PageView {
   body: ReactNode;
 }
 
-/** The offsets of a free spot, for the CSS of a free stack. */
-type FreeStyle = CSSProperties & Record<'--free-x' | '--free-y', string>;
+type FreeOffsets = CSSProperties & Partial<Record<'--free-x' | '--free-top' | '--free-bottom', string>>;
+
+/** The offsets of a free spot from the two edges of its corner, for the CSS of a free stack. */
+function freeOffsets({ corner, x, y }: FreeSpot): FreeOffsets {
+  const fromEdge = layoutOf(corner).vertical === 'top' ? { '--free-top': `${y}px` } : { '--free-bottom': `${y}px` };
+
+  return { '--free-x': `${x}px`, ...fromEdge };
+}
 
 /** The part of the shell that is not stored: the settings page, and a pick. */
 type Unstored = 'settings' | PickShell;

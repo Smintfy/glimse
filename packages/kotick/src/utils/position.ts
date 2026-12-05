@@ -4,16 +4,37 @@ export type Vertical = 'top' | 'center' | 'bottom';
 
 export type Horizontal = 'left' | 'center' | 'right';
 
-export const POSITIONS: readonly Position[] = [
-  'top-left',
-  'top-center',
-  'top-right',
-  'center-left',
-  'center-right',
-  'bottom-left',
-  'bottom-center',
-  'bottom-right',
-];
+/** What a position says about the toolbar and the panel. */
+export interface Layout {
+  vertical: Vertical;
+  horizontal: Horizontal;
+  /** The axis of the open toolbar. It is a column only at the center of a side, where the panel opens beside it. */
+  bar: 'row' | 'column';
+  /** The end of the toolbar with the corner button. */
+  end: 'left' | 'right' | 'bottom';
+}
+
+/** A row for each position, in the order of the Position select. */
+const LAYOUTS: Record<Position, Layout> = {
+  'top-left': { vertical: 'top', horizontal: 'left', bar: 'row', end: 'left' },
+  'top-center': { vertical: 'top', horizontal: 'center', bar: 'row', end: 'right' },
+  'top-right': { vertical: 'top', horizontal: 'right', bar: 'row', end: 'right' },
+  'center-left': { vertical: 'center', horizontal: 'left', bar: 'column', end: 'bottom' },
+  'center-right': { vertical: 'center', horizontal: 'right', bar: 'column', end: 'bottom' },
+  'bottom-left': { vertical: 'bottom', horizontal: 'left', bar: 'row', end: 'left' },
+  'bottom-center': { vertical: 'bottom', horizontal: 'center', bar: 'row', end: 'right' },
+  'bottom-right': { vertical: 'bottom', horizontal: 'right', bar: 'row', end: 'right' },
+};
+
+export function isPosition(value: unknown): value is Position {
+  return typeof value === 'string' && Object.hasOwn(LAYOUTS, value);
+}
+
+export const POSITIONS: readonly Position[] = Object.keys(LAYOUTS).filter(isPosition);
+
+export function layoutOf(position: Position): Layout {
+  return LAYOUTS[position];
+}
 
 /** A corner of the frame. A free toolbar has the layout of the corner of the quarter of the frame that its center is in. */
 export type Corner = Extract<Position, `${'top' | 'bottom'}-${'left' | 'right'}`>;
@@ -22,6 +43,7 @@ const CORNERS: readonly Corner[] = ['top-left', 'top-right', 'bottom-left', 'bot
 
 /**
  * The place of a toolbar in Free dock.
+ * `corner` is the quarter of the frame that the toolbar was dropped in.
  * `x` and `y` are CSS px from the two edges of `corner` to the near sides of the toolbar, so a resize keeps them.
  */
 export interface FreeSpot {
@@ -33,11 +55,9 @@ export interface FreeSpot {
 /** A slot in Snap dock, or a spot in Free dock. The kind of value is the dock, so the two cannot disagree. */
 export type Placement = Position | FreeSpot;
 
-export type Dock = 'snap' | 'free';
+export const DOCKS = ['snap', 'free'] as const;
 
-export function isPosition(value: unknown): value is Position {
-  return POSITIONS.some((position) => position === value);
-}
+export type Dock = (typeof DOCKS)[number];
 
 export function isFreeSpot(value: unknown): value is FreeSpot {
   return (
@@ -59,21 +79,4 @@ export function isSlot(placement: Placement): placement is Position {
 
 export function dockOf(placement: Placement): Dock {
   return isSlot(placement) ? 'snap' : 'free';
-}
-
-/** The position whose layout the toolbar and the panel have: the slot, or the corner of a free spot. */
-export function layoutOf(placement: Placement): Position {
-  return isSlot(placement) ? placement : placement.corner;
-}
-
-export function verticalOf(position: Position): Vertical {
-  if (position.startsWith('top')) return 'top';
-
-  return position.startsWith('bottom') ? 'bottom' : 'center';
-}
-
-export function horizontalOf(position: Position): Horizontal {
-  if (position.endsWith('left')) return 'left';
-
-  return position.endsWith('right') ? 'right' : 'center';
 }

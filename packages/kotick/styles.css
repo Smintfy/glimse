@@ -91,8 +91,9 @@
   --control: 24px;
   --line: 20px;
 
-  /* The long side of the open bar. A free stack keeps it inside the window. */
+  /* The long side of the open bar, and the width of a panel. A free stack keeps each of them inside the window. */
   --bar-length: 179px;
+  --panel-width: 320px;
 
   /*
    * One soft shadow under each surface, and a 1px line inside its edge.
@@ -151,34 +152,56 @@
   }
 
   /*
-   * A free stack is at the offsets of its spot from the two edges of its corner, and the corner rules lay it out.
-   * The clamps keep the open bar 8px inside a window that became smaller after the drop, so a resize needs no script.
+   * A free stack has the bar at the offsets of its spot, and the corner rules lay it out.
+   * The clamps keep the open bar 8px inside a window that became smaller after the drop.
+   * The spot has its height from the top edge or from the bottom edge, and `--top` is the space over the 40px bar for each.
+   * In a shorter window, the bar can be in the other half of the window than at the drop.
+   * A script then gives the root the corner of that half, and the bar stays at `--top` while the panel changes its side.
+   *
+   * The stack is as wide as the window less 8px at each side.
+   * The bar and the panel each have a margin from the near side of the stack, which `--bar-x` and `--panel-x` give.
+   * Only the two children use them, because 100% is the width of the stack there.
+   * The panel starts at the near end of the bar.
+   * In a window with no room for it there, the panel moves to the side and keeps its width.
    */
   &[data-dock='free'] > .stack {
-    --x: clamp(8px, var(--free-x), 100% - 8px - var(--bar-length));
-    --y: clamp(8px, var(--free-y), 100% - 48px);
-    max-width: calc(100% - var(--x) - 8px);
+    --bar-x: clamp(0px, var(--free-x) - 8px, 100% - var(--bar-length));
+    --panel-x: min(var(--bar-x), max(0px, 100% - var(--panel-width)));
+    --top: clamp(8px, var(--free-top, calc(100% - var(--free-bottom) - 40px)), 100% - 48px);
+    right: 8px;
+    left: 8px;
+    max-width: none;
     margin: 0;
   }
 
   &[data-dock='free'][data-position^='bottom'] > .stack {
     top: 8px;
-    bottom: var(--y);
+    bottom: calc(100% - var(--top) - 40px);
   }
 
   &[data-dock='free'][data-position^='top'] > .stack {
-    top: var(--y);
+    top: var(--top);
     bottom: 8px;
   }
 
   &[data-dock='free'][data-position$='left'] > .stack {
-    right: auto;
-    left: var(--x);
+    & > .bar-host {
+      margin-left: var(--bar-x);
+    }
+
+    & > .panels {
+      margin-left: var(--panel-x);
+    }
   }
 
   &[data-dock='free'][data-position$='right'] > .stack {
-    right: var(--x);
-    left: auto;
+    & > .bar-host {
+      margin-right: var(--bar-x);
+    }
+
+    & > .panels {
+      margin-right: var(--panel-x);
+    }
   }
 
   & :where(button, select) {
@@ -308,7 +331,7 @@
   }
 
   /* Beside a vertical bar, the cell is as high as the stack, and the panel is at the middle of it, next to the bar. */
-  [data-position^='center'] & {
+  [data-bar='column'] & {
     align-self: stretch;
     align-items: center;
     max-height: none;
@@ -346,7 +369,7 @@
   }
 
   /* At the center of a side, the bar is vertical, with its corner button at the bottom. */
-  [data-position^='center'] & {
+  [data-bar='column'] & {
     flex-direction: column;
     justify-content: flex-end;
   }
@@ -356,7 +379,7 @@
     transition-duration: 220ms;
   }
 
-  [data-position^='center'] .bar-host[data-open] > & {
+  [data-bar='column'] .bar-host[data-open] > & {
     width: 40px;
     height: var(--bar-length);
   }
@@ -377,7 +400,7 @@
   flex: none;
   gap: 2px;
 
-  [data-position^='center'] & {
+  [data-bar='column'] & {
     flex-direction: column;
   }
 }
@@ -395,7 +418,7 @@
     transition: opacity 160ms ease 60ms;
   }
 
-  [data-position^='center'] & {
+  [data-bar='column'] & {
     width: 16px;
     height: 1px;
   }
@@ -662,7 +685,7 @@
     }
 
     /* A vertical bar has the distance from its bottom end. */
-    [data-position^='center'] & {
+    [data-bar='column'] & {
       translate: 0 50%;
     }
   }
@@ -709,14 +732,19 @@
   display: flex;
   grid-area: 1 / 1;
   flex-direction: column;
-  width: 320px;
+  width: var(--panel-width);
   max-width: 100%;
   max-height: 100%;
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  /* A click or a drag on a control selects no text. The Copy button copies the context. */
+  /* A click or a drag on a control selects no text. */
   user-select: none;
+
+  /* The text that a developer copies: the id of the machine, the path of the page, a note, the context, and the details of an event. */
+  & :is(.title[data-code], .path, .note, .json, .details) {
+    user-select: text;
+  }
 
   /* A machine page has one height, so no tab and no row moves when the content changes. */
   &[data-page='machine'] {

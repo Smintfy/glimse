@@ -3,7 +3,7 @@ import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout
 import type { Position } from '../types';
 import { DOCS_URL } from '../utils/docs';
 import { isPick, type Control, type Shell } from '../utils/model';
-import { horizontalOf, verticalOf } from '../utils/position';
+import { layoutOf, type Layout } from '../utils/position';
 import { CloseIcon, CursorIcon, GearIcon, GlobeIcon, SealIcon, SwitchIcon } from './icons';
 import { Tip } from './tip';
 
@@ -19,20 +19,11 @@ const FIRST_TOOL_CENTER = 57;
 /** The distance between the centers of two tools: a 32px button and a 2px gap. */
 const TOOL_PITCH = 34;
 
-/** The end of the toolbar with the corner button. At the center of a side, the toolbar is vertical, and the corner button is at its bottom. */
-type CornerEnd = 'left' | 'right' | 'bottom';
-
-function cornerEndOf(position: Position): CornerEnd {
-  if (verticalOf(position) === 'center') return 'bottom';
-
-  return horizontalOf(position) === 'left' ? 'left' : 'right';
-}
-
 /**
  * The distance from the corner end of the toolbar to the center of a control, in px. A tooltip of the toolbar opens there.
  * With the corner button at the left end, the first tool is next to it. At the other ends, the last tool is.
  */
-function toolCenter(id: ToolId, end: CornerEnd): number {
+function toolCenter(id: ToolId, end: Layout['end']): number {
   if (id === 'corner') return CORNER_CENTER;
   const index = TOOLS_IN_ORDER.indexOf(id);
 
@@ -146,9 +137,9 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
     </div>
   );
 
-  const end = cornerEndOf(position);
+  const { end, horizontal } = layoutOf(position);
   // The tile has its tooltip on the side away from the nearer side edge of the window.
-  const tileTipSide = horizontalOf(position) === 'left' ? 'right' : 'left';
+  const tileTipSide = horizontal === 'left' ? 'right' : 'left';
   // Each list starts at the corner. The DOM has the order of the screen, so that Tab goes from left to right, or from top to bottom.
   const fromCorner = (items: ReactNode[]) => (end === 'left' ? items : items.reverse());
   const at = (id: ToolId) => ({ [end]: toolCenter(id, end) });

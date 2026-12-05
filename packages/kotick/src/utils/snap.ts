@@ -1,15 +1,5 @@
 import type { Position } from '../types';
-import {
-  horizontalOf,
-  isSlot,
-  layoutOf,
-  POSITIONS,
-  verticalOf,
-  type FreeSpot,
-  type Horizontal,
-  type Placement,
-  type Vertical,
-} from './position';
+import { layoutOf, POSITIONS, type Corner, type FreeSpot, type Horizontal, type Vertical } from './position';
 
 export interface Point {
   x: number;
@@ -51,11 +41,17 @@ const SPEED_KEPT_PER_MS = 0.999;
 /** The most that the toolbar goes past an edge of its frame, in px. */
 const BAND = 44;
 
-/** The margin of `.stack` in styles.css, in CSS px. */
+/**
+ * The margin of `.stack` in styles.css, in CSS px.
+ * It only selects the slot that is nearest to a drop. The place of the toolbar at a slot is measured.
+ */
 const SLOT_INSET = 16;
 
 /** The least space between a free toolbar and the edge of the frame, in CSS px. The CSS clamp of a free stack uses the same 8px. */
 const FREE_MARGIN = 8;
+
+/** The short side of the toolbar in styles.css, in CSS px. */
+const BAR_SHORT = 40;
 
 export function measureBounds(root: Box, bar: Box, scale: number): Bounds {
   return {
@@ -69,37 +65,28 @@ export function measureBounds(root: Box, bar: Box, scale: number): Bounds {
 }
 
 function sizeAt({ long, short }: Bounds, position: Position): Size {
-  return verticalOf(position) === 'center' ? { width: short, height: long } : { width: long, height: short };
+  return layoutOf(position).bar === 'column' ? { width: short, height: long } : { width: long, height: short };
 }
 
-/** The top left corner of the toolbar at a placement, in the shape that it has there. A free toolbar is horizontal. */
-function slotOf(bounds: Bounds, placement: Placement): Point {
-  const { root, inset, scale } = bounds;
-  const position = layoutOf(placement);
+/** The center of the toolbar at a slot, in the shape that it has there. The centers compare a toolbar with a toolbar of the other shape. */
+function centerOf(bounds: Bounds, position: Position): Point {
+  const { root, inset } = bounds;
+  const { vertical, horizontal } = layoutOf(position);
   const { width, height } = sizeAt(bounds, position);
-  const gap = isSlot(placement) ? { x: inset, y: inset } : { x: placement.x * scale, y: placement.y * scale };
 
   const x: Record<Horizontal, number> = {
-    left: root.x + gap.x,
-    center: root.x + (root.width - width) / 2,
-    right: root.x + root.width - gap.x - width,
+    left: root.x + inset + width / 2,
+    center: root.x + root.width / 2,
+    right: root.x + root.width - inset - width / 2,
   };
 
   const y: Record<Vertical, number> = {
-    top: root.y + gap.y,
-    center: root.y + (root.height - height) / 2,
-    bottom: root.y + root.height - gap.y - height,
+    top: root.y + inset + height / 2,
+    center: root.y + root.height / 2,
+    bottom: root.y + root.height - inset - height / 2,
   };
 
-  return { x: x[horizontalOf(position)], y: y[verticalOf(position)] };
-}
-
-/** The center of the toolbar at a placement. The centers compare a toolbar with a toolbar of the other shape. */
-export function centerOf(bounds: Bounds, placement: Placement): Point {
-  const slot = slotOf(bounds, placement);
-  const { width, height } = sizeAt(bounds, layoutOf(placement));
-
-  return { x: slot.x + width / 2, y: slot.y + height / 2 };
+  return { x: x[horizontal], y: y[vertical] };
 }
 
 /**
@@ -121,6 +108,21 @@ export function freeSpotOf(bounds: Bounds, bar: Box): FreeSpot {
     x: (right ? root.x + root.width - x - long : x - root.x) / scale,
     y: (bottom ? root.y + root.height - y - short : y - root.y) / scale,
   };
+}
+
+/**
+ * The corner whose layout a free toolbar has in a frame of this height, in CSS px: the half of the frame that its center is in.
+ * The spot keeps the corner of the drop, and the CSS keeps the toolbar at its offsets from the edges of that corner.
+ * In a frame that is shorter than at the drop, the toolbar can be in the other half, where the panel has room only on the other side.
+ * As in `freeSpotOf`, a center on the middle line of the frame is in the bottom half.
+ */
+export function cornerIn(spot: FreeSpot, frameHeight: number): Corner {
+  const { vertical, horizontal } = layoutOf(spot.corner);
+  const gap = clamp(spot.y, FREE_MARGIN, frameHeight - FREE_MARGIN - BAR_SHORT);
+  const top = vertical === 'top' ? gap : frameHeight - gap - BAR_SHORT;
+  const bottom = top + BAR_SHORT / 2 >= frameHeight / 2;
+
+  return `${bottom ? 'bottom' : 'top'}-${horizontal === 'left' ? 'left' : 'right'}`;
 }
 
 function clamp(value: number, least: number, most: number): number {
