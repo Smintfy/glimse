@@ -121,7 +121,16 @@ export interface Registry {
   clearLog(): void;
 }
 
-export type Position = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+/** A corner of the page, or the center of one of its edges. */
+export type Position =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'center-left'
+  | 'center-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
 
 /** What a fixtures loader gives: the sets, or a module whose default export is them, as `import()` resolves. */
 export type FixturesResult = readonly FixtureSet[] | { default: readonly FixtureSet[] };
@@ -130,7 +139,7 @@ export type FixturesResult = readonly FixtureSet[] | { default: readonly Fixture
 export type FixturesInput = readonly FixtureSet[] | (() => FixturesResult | PromiseLike<FixturesResult>);
 
 export interface KotickProps {
-  /** Corner for the toolbar and the panel until the user moves them. Defaults to `'bottom-right'`. */
+  /** Place of the toolbar and the panel until the user moves them. Defaults to `'bottom-right'`. */
   position?: Position;
   /** Whether the panel starts open, until the user opens or closes it. Defaults to `false`. */
   defaultOpen?: boolean;

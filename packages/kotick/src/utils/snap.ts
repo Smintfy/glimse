@@ -1,4 +1,5 @@
 import type { Position } from '../types';
+import { layoutOf, POSITIONS, type Corner, type FreeSpot, type Horizontal, type Vertical } from './position';
 
 export interface Point {
   x: number;
@@ -16,13 +17,19 @@ export interface Sample extends Point {
   time: number;
 }
 
+/**
+ * The frame and the toolbar of a drag. The toolbar is vertical at the center of a side, so its size changes with its position.
+ * `size` is its size during the drag, and `long` and `short` are its sides in any position.
+ * `scale` is the ratio of client px to the CSS px of the overlay, and `inset` is the space between a slot and the edge in client px.
+ */
 export interface Bounds {
   root: Box;
   size: Size;
-  slots: Record<Position, Point>;
+  scale: number;
+  inset: number;
+  long: number;
+  short: number;
 }
-
-const CORNERS: readonly Position[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 const SAMPLE_COUNT = 6;
 const SAMPLE_GAP_MS = 10;
@@ -34,32 +41,92 @@ const SPEED_KEPT_PER_MS = 0.999;
 /** The most that the toolbar goes past an edge of its frame, in px. */
 const BAND = 44;
 
-function isLeft(corner: Position): boolean {
-  return corner.endsWith('left');
-}
+/**
+ * The margin of `.stack` in styles.css, in CSS px.
+ * It only selects the slot that is nearest to a drop. The place of the toolbar at a slot is measured.
+ */
+const SLOT_INSET = 16;
 
-function isTop(corner: Position): boolean {
-  return corner.startsWith('top');
-}
+/** The least space between a free toolbar and the edge of the frame, in CSS px. The CSS clamp of a free stack uses the same 8px. */
+const FREE_MARGIN = 8;
 
-export function measureBounds(root: Box, bar: Box, corner: Position): Bounds {
-  const insetX = isLeft(corner) ? bar.x - root.x : root.x + root.width - bar.x - bar.width;
-  const insetY = isTop(corner) ? bar.y - root.y : root.y + root.height - bar.y - bar.height;
-  const left = root.x + insetX;
-  const right = root.x + root.width - insetX - bar.width;
-  const top = root.y + insetY;
-  const bottom = root.y + root.height - insetY - bar.height;
+/** The short side of the toolbar in styles.css, in CSS px. */
+const BAR_SHORT = 40;
 
+export function measureBounds(root: Box, bar: Box, scale: number): Bounds {
   return {
     root,
     size: { width: bar.width, height: bar.height },
-    slots: {
-      'top-left': { x: left, y: top },
-      'top-right': { x: right, y: top },
-      'bottom-left': { x: left, y: bottom },
-      'bottom-right': { x: right, y: bottom },
-    },
+    scale,
+    inset: SLOT_INSET * scale,
+    long: Math.max(bar.width, bar.height),
+    short: Math.min(bar.width, bar.height),
   };
+}
+
+function sizeAt({ long, short }: Bounds, position: Position): Size {
+  return layoutOf(position).bar === 'column' ? { width: short, height: long } : { width: long, height: short };
+}
+
+/** The center of the toolbar at a slot, in the shape that it has there. The centers compare a toolbar with a toolbar of the other shape. */
+function centerOf(bounds: Bounds, position: Position): Point {
+  const { root, inset } = bounds;
+  const { vertical, horizontal } = layoutOf(position);
+  const { width, height } = sizeAt(bounds, position);
+
+  const x: Record<Horizontal, number> = {
+    left: root.x + inset + width / 2,
+    center: root.x + root.width / 2,
+    right: root.x + root.width - inset - width / 2,
+  };
+
+  const y: Record<Vertical, number> = {
+    top: root.y + inset + height / 2,
+    center: root.y + root.height / 2,
+    bottom: root.y + root.height - inset - height / 2,
+  };
+
+  return { x: x[horizontal], y: y[vertical] };
+}
+
+/**
+ * The free spot of a toolbar at `bar`, kept inside the frame.
+ * A free toolbar is horizontal, so a vertical toolbar keeps the gap to its near side edge and the height of its center.
+ * A center on the middle line of the frame is in the right or the bottom half.
+ */
+export function freeSpotOf(bounds: Bounds, bar: Box): FreeSpot {
+  const { root, long, short, scale } = bounds;
+  const margin = FREE_MARGIN * scale;
+  const onLeft = bar.x + bar.width / 2 < root.x + root.width / 2;
+  const x = clamp(onLeft ? bar.x : bar.x + bar.width - long, root.x + margin, root.x + root.width - margin - long);
+  const y = clamp(bar.y + (bar.height - short) / 2, root.y + margin, root.y + root.height - margin - short);
+  const right = x + long / 2 >= root.x + root.width / 2;
+  const bottom = y + short / 2 >= root.y + root.height / 2;
+
+  return {
+    corner: `${bottom ? 'bottom' : 'top'}-${right ? 'right' : 'left'}`,
+    x: (right ? root.x + root.width - x - long : x - root.x) / scale,
+    y: (bottom ? root.y + root.height - y - short : y - root.y) / scale,
+  };
+}
+
+/**
+ * The corner whose layout a free toolbar has in a frame of this height, in CSS px: the half of the frame that its center is in.
+ * The spot keeps the corner of the drop, and the CSS keeps the toolbar at its offsets from the edges of that corner.
+ * In a frame that is shorter than at the drop, the toolbar can be in the other half, where the panel has room only on the other side.
+ * As in `freeSpotOf`, a center on the middle line of the frame is in the bottom half.
+ */
+export function cornerIn(spot: FreeSpot, frameHeight: number): Corner {
+  const { vertical, horizontal } = layoutOf(spot.corner);
+  const gap = clamp(spot.y, FREE_MARGIN, frameHeight - FREE_MARGIN - BAR_SHORT);
+  const top = vertical === 'top' ? gap : frameHeight - gap - BAR_SHORT;
+  const bottom = top + BAR_SHORT / 2 >= frameHeight / 2;
+
+  return `${bottom ? 'bottom' : 'top'}-${horizontal === 'left' ? 'left' : 'right'}`;
+}
+
+function clamp(value: number, least: number, most: number): number {
+  return Math.max(least, Math.min(most, value));
 }
 
 /** The more the pointer goes past the edge, the less the toolbar follows. */
@@ -107,12 +174,18 @@ function slideDistance(pxPerSecond: number): number {
   return ((pxPerSecond / 1000) * SPEED_KEPT_PER_MS) / (1 - SPEED_KEPT_PER_MS);
 }
 
-/** The corner that is nearest to the place where the toolbar would stop if it kept its speed. So a flick is enough. */
-export function snapCorner(bounds: Bounds, at: Point, speed: Point): Position {
-  const target = { x: at.x + slideDistance(speed.x), y: at.y + slideDistance(speed.y) };
+/** The position that is nearest to the place where the toolbar would stop if it kept its speed. So a flick is enough. */
+export function snapPosition(bounds: Bounds, at: Point, speed: Point): Position {
+  const target = {
+    x: at.x + bounds.size.width / 2 + slideDistance(speed.x),
+    y: at.y + bounds.size.height / 2 + slideDistance(speed.y),
+  };
 
-  const distanceTo = (corner: Position) =>
-    Math.hypot(bounds.slots[corner].x - target.x, bounds.slots[corner].y - target.y);
+  const distanceTo = (position: Position) => {
+    const center = centerOf(bounds, position);
 
-  return CORNERS.reduce((nearest, corner) => (distanceTo(corner) < distanceTo(nearest) ? corner : nearest));
+    return Math.hypot(center.x - target.x, center.y - target.y);
+  };
+
+  return POSITIONS.reduce((nearest, position) => (distanceTo(position) < distanceTo(nearest) ? position : nearest));
 }

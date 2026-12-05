@@ -111,7 +111,8 @@ export function figureReducer<State extends object, Event extends MachineEvent, 
 
 function createScene({ machines = [], reducers = [], fixtures, page }: KotickFigureProps) {
   const registry = createRegistry({ recordings: 'memory', fixtures });
-  const seed: Settings = page.kind === 'machine' ? { machine: page.machineId } : {};
+  // A figure of the docs keeps the dark theme, whatever the theme of the visitor's system.
+  const seed: Settings = { theme: 'dark', machine: page.kind === 'machine' ? page.machineId : undefined };
 
   // A change stays in the overlay's state only.
   const settings: SettingsStore = { read: () => seed, write: () => {} };

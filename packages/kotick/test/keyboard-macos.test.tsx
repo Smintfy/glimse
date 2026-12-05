@@ -27,9 +27,14 @@ function Run({ machine }: { machine: AnyStateMachine }) {
   return null;
 }
 
-/** Each row of the settings page: the place where a group of shortcuts works, or a shortcut as its action and its keys. */
+/** Each row of the shortcuts page of the settings: the place where a group of shortcuts works, or a shortcut as its action and its keys. */
 async function settingsShortcuts(): Promise<string[]> {
   await pressTool('Settings');
+  const row = overlay().querySelector<HTMLElement>('[data-part="shortcuts"]');
+
+  if (!row) throw new Error('The settings page has no Keyboard shortcuts row.');
+  fireEvent.click(row);
+  await flush();
 
   return [...overlay().querySelectorAll<HTMLElement>('ul[aria-label="Shortcuts"] > li')].map((row) =>
     row.dataset.part === 'group'

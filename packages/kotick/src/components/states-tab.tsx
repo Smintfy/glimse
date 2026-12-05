@@ -240,8 +240,7 @@ function TreeNode({ node, depth, tree }: { node: StateNodeInfo; depth: number; t
     noData && "can't be previewed",
   ].filter(Boolean);
 
-  // A leaf has its dot in the column of the chevron of its parent. So its name is under the name of the parent, and no name moves when a dot shows.
-  const style: DepthStyle = { '--depth': Math.max(depth - 1, 0) };
+  const style: DepthStyle = { '--depth': depth };
 
   return (
     <li

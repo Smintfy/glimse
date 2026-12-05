@@ -1,5 +1,7 @@
 import { isId } from '../core/ids';
 import type { Position } from '../types';
+import { isFreeSpot, isPosition, type Placement } from './position';
+import { isTheme, type Theme } from './theme';
 
 const SETTINGS_KEY = 'kotick:ui';
 
@@ -8,12 +10,15 @@ export interface Settings {
   open?: boolean;
   /** False while the open toolbar hides the panel. Unset shows the panel. */
   panel?: false;
-  position?: Position;
+  /** A slot in Snap dock, or a spot in Free dock. */
+  position?: Placement;
   /**
-   * The `position` prop the user moved away from. The stored position applies only while the prop stays the same, so
-   * an app that changes its default isn't overruled by a choice made against the old one.
+   * The `position` prop the user moved away from. The stored position or spot applies only while the prop stays the
+   * same, so an app that changes its default isn't overruled by a choice made against the old one.
    */
   positionDefault?: Position;
+  /** Unset follows the operating system, as `system` does. */
+  theme?: Theme;
   /**
    * Unset shows the machine list.
    * An instance id is valid only during one page load, so the settings don't keep it.
@@ -27,13 +32,8 @@ interface StoredSettings {
   panel?: unknown;
   position?: unknown;
   positionDefault?: unknown;
+  theme?: unknown;
   machine?: unknown;
-}
-
-const POSITIONS: readonly Position[] = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
-
-export function isPosition(value: unknown): value is Position {
-  return POSITIONS.some((position) => position === value);
 }
 
 function isStoredSettings(value: unknown): value is StoredSettings {
@@ -65,17 +65,20 @@ function readSettings(): Settings {
   }
 
   if (!isStoredSettings(payload)) return {};
-  const { open, panel, position, positionDefault, machine } = payload;
+  const { open, panel, position, positionDefault, theme, machine } = payload;
   const settings: Settings = {};
 
   if (open === true || open === false) settings.open = open;
 
   if (panel === false) settings.panel = false;
 
-  if (isPosition(position) && isPosition(positionDefault)) {
-    settings.position = position;
+  if ((isPosition(position) || isFreeSpot(position)) && isPosition(positionDefault)) {
+    // Only the fields of a spot, so other fields in the storage are not written back.
+    settings.position = isPosition(position) ? position : { corner: position.corner, x: position.x, y: position.y };
     settings.positionDefault = positionDefault;
   }
+
+  if (isTheme(theme)) settings.theme = theme;
 
   if (isId(machine)) settings.machine = machine;
 
@@ -103,7 +106,7 @@ export interface SettingsStore {
 /** The settings in localStorage `kotick:ui`, which last across reloads. */
 export const storedSettings: SettingsStore = { read: readSettings, write: writeSettings };
 
-/** The corner to use: the stored one while the app's default is still the one it was chosen over. */
-export function resolvePosition(settings: Settings, fallback: Position): Position {
+/** The placement to use: the stored one while the app's default is still the one it was chosen over. */
+export function resolvePlacement(settings: Settings, fallback: Position): Placement {
   return settings.position !== undefined && settings.positionDefault === fallback ? settings.position : fallback;
 }

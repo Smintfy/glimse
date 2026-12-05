@@ -1,13 +1,15 @@
 import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
+import type { Position } from '../types';
 import { DOCS_URL } from '../utils/docs';
 import { isPick, type Control, type Shell } from '../utils/model';
+import { layoutOf, type Layout } from '../utils/position';
 import { CloseIcon, CursorIcon, GearIcon, GlobeIcon, SealIcon, SwitchIcon } from './icons';
 import { Tip } from './tip';
 
 type ToolId = Control | 'docs';
 
-/** The tools in the order of the screen, from left to right. Only the corner button changes its end with the corner. */
+/** The tools in the order of the screen, from left to right, or from top to bottom. Only the corner button changes its end with the position. */
 const TOOLS_IN_ORDER: readonly ToolId[] = ['pick', 'machines', 'settings', 'docs'];
 
 /** The distance from the corner end of the toolbar to the center of the corner button, and to the center of the tool next to it. */
@@ -19,19 +21,18 @@ const TOOL_PITCH = 34;
 
 /**
  * The distance from the corner end of the toolbar to the center of a control, in px. A tooltip of the toolbar opens there.
- * In a right corner the last tool is next to the corner button. In a left corner the first tool is.
+ * With the corner button at the left end, the first tool is next to it. At the other ends, the last tool is.
  */
-function toolCenter(id: ToolId, right: boolean): number {
+function toolCenter(id: ToolId, end: Layout['end']): number {
   if (id === 'corner') return CORNER_CENTER;
   const index = TOOLS_IN_ORDER.indexOf(id);
 
-  return FIRST_TOOL_CENTER + (right ? TOOLS_IN_ORDER.length - 1 - index : index) * TOOL_PITCH;
+  return FIRST_TOOL_CENTER + (end === 'left' ? index : TOOLS_IN_ORDER.length - 1 - index) * TOOL_PITCH;
 }
 
 interface ToolbarProps {
   shell: Shell;
-  /** The toolbar is in a right corner. */
-  right: boolean;
+  position: Position;
   /** The number of instances with a preview. */
   previews: number;
   /** Undefined while the shortcut is off. */
@@ -39,14 +40,16 @@ interface ToolbarProps {
   /** The id of the panel, while the panel shows. */
   panelId: string | undefined;
   dragging: boolean;
-  /** The pointer handlers of the drag to a corner. */
+  /** From the start of a drag until the toolbar rests at its position. */
+  moving: boolean;
+  /** The pointer handlers of the drag to a new position. */
   handlers: HTMLAttributes<HTMLDivElement>;
   onPress(control: Exclude<Control, 'pick'>): void;
   /** Starts or ends a pick. Undefined on the tile, which has no pick. */
   onPick: (() => void) | undefined;
 }
 
-export function Toolbar({ shell, right, previews, shortcutLabel, panelId, dragging, handlers, onPress, onPick }: ToolbarProps) {
+export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dragging, moving, handlers, onPress, onPick }: ToolbarProps) {
   const open = shell !== 'tile';
   const toolsRef = useRef<HTMLDivElement>(null);
   const cornerTipId = useId();
@@ -134,13 +137,16 @@ export function Toolbar({ shell, right, previews, shortcutLabel, panelId, draggi
     </div>
   );
 
-  // Each list starts at the corner. The DOM has the order of the screen, so that Tab goes from left to right.
-  const fromCorner = (items: ReactNode[]) => (right ? items.reverse() : items);
-  const at = (id: ToolId) => ({ [right ? 'right' : 'left']: toolCenter(id, right) });
+  const { end, horizontal } = layoutOf(position);
+  // The tile has its tooltip on the side away from the nearer side edge of the window.
+  const tileTipSide = horizontal === 'left' ? 'right' : 'left';
+  // Each list starts at the corner. The DOM has the order of the screen, so that Tab goes from left to right, or from top to bottom.
+  const fromCorner = (items: ReactNode[]) => (end === 'left' ? items : items.reverse());
+  const at = (id: ToolId) => ({ [end]: toolCenter(id, end) });
 
   return (
     <div className="bar-host" data-open={open || undefined}>
-      <div className="bar" data-part="toolbar" data-dragging={dragging || undefined} {...handlers}>
+      <div className="bar" data-part="toolbar" data-dragging={dragging || undefined} data-moving={moving || undefined} {...handlers}>
         {fromCorner([corner, <span key="divider" className="divider" />, tools])}
       </div>
       {open ? (
@@ -149,10 +155,14 @@ export function Toolbar({ shell, right, previews, shortcutLabel, panelId, draggi
           <Tip target="machines" label={shell === 'panel' ? 'Hide the panel' : 'Machines'} side="away" style={at('machines')} />
           <Tip target="settings" label="Settings" side="away" style={at('settings')} />
           <Tip target="docs" label="Documentation" side="away" style={at('docs')} />
-          <Tip id={cornerTipId} target="corner" label="Close" keys={shortcutLabel} side="away" align={right ? 'end' : 'start'} />
+          {end === 'bottom' ? (
+            <Tip id={cornerTipId} target="corner" label="Close" keys={shortcutLabel} side="away" style={at('corner')} />
+          ) : (
+            <Tip id={cornerTipId} target="corner" label="Close" keys={shortcutLabel} side="away" align={end === 'right' ? 'end' : 'start'} />
+          )}
         </>
       ) : (
-        <Tip id={cornerTipId} target="corner" label={count} keys={shortcutLabel} side={right ? 'left' : 'right'} />
+        <Tip id={cornerTipId} target="corner" label={count} keys={shortcutLabel} side={tileTipSide} />
       )}
     </div>
   );

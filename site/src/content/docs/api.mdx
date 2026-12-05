@@ -8,8 +8,8 @@ export const metadata = {
 `<Kotick />` from `kotick` takes these props. All props are optional.
 
 <PropsTable>
-  <Prop name="position" type="Position" detailedType="'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'" default="'bottom-right'">
-    The corner of the tile, the toolbar, and the panel.
+  <Prop name="position" type="Position" detailedType="'top-left' | 'top-center' | 'top-right' | 'center-left' | 'center-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'" default="'bottom-right'">
+    The position of the tile, the toolbar, and the panel. It is a corner of the page, or the center of an edge.
   </Prop>
   <Prop name="defaultOpen" type="boolean" default="false">
     Opens the toolbar and the panel on the first visit.
@@ -25,9 +25,9 @@ export const metadata = {
   </Prop>
 </PropsTable>
 
-The overlay keeps its state in `localStorage`: the open toolbar, a hidden panel, the corner, and the machine whose page the panel shows. So `position` and `defaultOpen` apply only until the user changes them. The user changes the corner when they drag the tile or the toolbar. After a reload, the panel shows the page of the same machine when that machine registers.
+The overlay keeps its state in `localStorage`: the open toolbar, a hidden panel, the position, the theme, and the machine whose page the panel shows. In Free dock, the position is the distance of the toolbar from the two nearest edges of the window. So `position` and `defaultOpen` apply only until the user changes them. The user changes the position when they drag the tile or the toolbar, or select a dock or a position on the [settings page](/docs/panel#settings). After a reload, the panel shows the page of the same machine when that machine registers.
 
-The overlay renders in a shadow root, so the styles of the page do not change it, and its styles do not change the page. It uses a dark theme on every page.
+The overlay renders in a shadow root, so the styles of the page do not change it, and its styles do not change the page. It follows the light or dark theme of the operating system until the user selects **Light** or **Dark** on the settings page.
 
 In production builds, `<Kotick />` renders nothing and does not call the fixtures loader.
 
@@ -150,7 +150,7 @@ An actor that kotick registered before does not register again. This includes an
 | Type | What it is |
 |---|---|
 | `KotickProps` | The props of `<Kotick />`. |
-| `Position` | `'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` |
+| `Position` | `'top-left' \| 'top-center' \| 'top-right' \| 'center-left' \| 'center-right' \| 'bottom-left' \| 'bottom-center' \| 'bottom-right'` |
 | `FixtureSet` | The return value of `defineFixtures()`: `{ machineId: string; states: Record<string, { context: unknown }> }`. |
 | `FixturesResult` | `readonly FixtureSet[]`, or a module whose default export is `readonly FixtureSet[]`, as `import()` gives it. |
 | `FixturesInput` | `readonly FixtureSet[]`, or a function that returns a `FixturesResult` or a promise of one. |

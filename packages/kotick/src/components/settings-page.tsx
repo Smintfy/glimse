@@ -1,6 +1,34 @@
 import { Fragment } from 'react';
+import type { Position } from '../types';
+import { dockOf, DOCKS, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
-import { Scroller } from './kit';
+import { THEMES, type Theme } from '../utils/theme';
+import { ChevronIcon, ForwardIcon } from './icons';
+import { ChoiceSelect, Scroller, type Choice } from './kit';
+
+const POSITION_LABELS: Record<Position, string> = {
+  'top-left': 'Top left',
+  'top-center': 'Top center',
+  'top-right': 'Top right',
+  'center-left': 'Center left',
+  'center-right': 'Center right',
+  'bottom-left': 'Bottom left',
+  'bottom-center': 'Bottom center',
+  'bottom-right': 'Bottom right',
+};
+
+const DOCK_LABELS: Record<Dock, string> = { snap: 'Snap', free: 'Free' };
+
+const DOCK_CHOICES: readonly Choice<Dock>[] = DOCKS.map((value) => ({ value, label: DOCK_LABELS[value] }));
+
+const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
+
+/** A free toolbar is at no slot. The Position select shows that state, and the user cannot select it. */
+const CUSTOM_CHOICE: Choice<'custom'> = { value: 'custom', label: 'Custom', disabled: true };
+
+const THEME_LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+
+const THEME_CHOICES: readonly Choice<Theme>[] = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }));
 
 interface ShortcutRow {
   /** The place where the keys work. */
@@ -29,12 +57,68 @@ function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
 }
 
 interface SettingsPageProps {
-  /** Undefined while the shortcut is off. */
-  shortcutLabel: string | undefined;
+  placement: Placement;
+  /** The user selects a slot, which is Snap dock. A drag of the toolbar changes the same setting. */
+  onPosition(position: Position): void;
+  /** The user selects a dock. The toolbar stays where it is on the screen, or goes to the nearest slot. */
+  onDock(dock: Dock): void;
+  theme: Theme;
+  onTheme(theme: Theme): void;
+  onShortcuts(): void;
+}
+
+/** The dock, the position and the theme of the toolbar and the panel, and a row that opens the keyboard shortcuts. */
+export function SettingsPage({ placement, onPosition, onDock, theme, onTheme, onShortcuts }: SettingsPageProps) {
+  const position = isSlot(placement) ? placement : 'custom';
+
+  return (
+    <div className="page">
+      <Scroller>
+        <div className="settings settings-menu">
+          <SelectRow label="Dock" value={dockOf(placement)} choices={DOCK_CHOICES} onSelect={onDock} />
+          <SelectRow
+            label="Position"
+            value={position}
+            choices={position === 'custom' ? [CUSTOM_CHOICE, ...SLOT_CHOICES] : SLOT_CHOICES}
+            onSelect={(next) => {
+              if (next !== 'custom') onPosition(next);
+            }}
+          />
+          <SelectRow label="Theme" value={theme} choices={THEME_CHOICES} onSelect={onTheme} />
+          <hr className="separator" />
+          <button type="button" className="row" data-part="shortcuts" onClick={onShortcuts}>
+            Keyboard shortcuts
+            <ForwardIcon />
+          </button>
+        </div>
+      </Scroller>
+    </div>
+  );
+}
+
+interface SelectRowProps<T extends string> {
+  label: string;
+  value: T;
+  choices: readonly Choice<T>[];
+  onSelect(value: T): void;
+}
+
+/** A setting with a native select over the label of its value. */
+function SelectRow<T extends string>({ label, value, choices, onSelect }: SelectRowProps<T>) {
+  return (
+    <div className="setting">
+      <span>{label}</span>
+      <span className="picker">
+        {choices.find((choice) => choice.value === value)?.label}
+        <ChevronIcon />
+        <ChoiceSelect label={label} value={value} choices={choices} onSelect={onSelect} />
+      </span>
+    </div>
+  );
 }
 
 /** The keyboard shortcuts, in groups by the place where they work. */
-export function SettingsPage({ shortcutLabel }: SettingsPageProps) {
+export function ShortcutsPage({ shortcutLabel }: { shortcutLabel: string | undefined }) {
   const rows = shortcutRows(shortcutLabel);
 
   return (

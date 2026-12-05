@@ -1,21 +1,15 @@
 import { fireEvent, render, type RenderResult } from '@testing-library/react';
 import { Kotick } from 'kotick';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { barAt, cancelPress, corner, cornerCenter, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
-import type { Json } from './support/json';
+import { barAt, cancelPress, corner, cornerCenter, dock, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
 import { cornerButton, flush, isOpen, toolbar } from './support/panel';
+import { stored } from './support/settings';
 
 const START = cornerCenter();
 const FRAME = { x: 100, y: 50, width: 400, height: 300 };
 
-function stored(): Json {
-  const raw = localStorage.getItem('kotick:ui');
-
-  return raw === null ? null : JSON.parse(raw);
-}
-
 function seen() {
-  return { corner: corner(), box: barAt(), open: isOpen(), stored: stored() };
+  return { corner: corner(), dock: dock(), box: barAt(), open: isOpen(), stored: stored() };
 }
 
 /** Past an edge, the place of the toolbar is no whole number. */
@@ -53,6 +47,162 @@ test('a drag moves the tile to the corner near its release, and the toolbar open
       open: true,
       stored: { v: 1, position: 'top-left', positionDefault: 'bottom-right', open: true },
     },
+  });
+});
+
+describe('the center of an edge', () => {
+  test.each([
+    { edge: 'bottom', to: { x: 420, y: 560 }, expected: { corner: 'bottom-center', box: { x: 380, y: 544 } } },
+    { edge: 'left', to: { x: 60, y: 320 }, expected: { corner: 'center-left', box: { x: 16, y: 280 } } },
+    { edge: 'top', to: { x: 430, y: 60 }, expected: { corner: 'top-center', box: { x: 380, y: 16 } } },
+    { edge: 'right', to: { x: 764, y: 330 }, expected: { corner: 'center-right', box: { x: 744, y: 280 } } },
+  ])('a release near the center of the $edge edge snaps there, and stays there after a reload', async ({ to, expected }) => {
+    const { unmount } = render(<Kotick />);
+    await flush();
+    await drag(stroke(START, to, SLOW));
+    const after = { corner: corner(), box: barAt(), stored: stored() };
+    unmount();
+    render(<Kotick />);
+    await flush();
+
+    expect({ after, reloaded: corner() }).toEqual({
+      after: { ...expected, stored: { v: 1, position: expected.corner, positionDefault: 'bottom-right' } },
+      reloaded: expected.corner,
+    });
+  });
+
+  test.each([
+    { from: 'top-center', open: false, start: { x: 400, y: 36 }, to: { x: 460, y: 66 }, during: { x: 440, y: 46 }, box: { x: 380, y: 16 } },
+    { from: 'center-left', open: false, start: { x: 36, y: 300 }, to: { x: 96, y: 330 }, during: { x: 76, y: 310 }, box: { x: 16, y: 280 } },
+    {
+      from: 'bottom-center',
+      open: true,
+      start: { x: 469.5, y: 564 },
+      to: { x: 529.5, y: 534 },
+      during: { x: 370.5, y: 514 },
+      box: { x: 310.5, y: 544 },
+    },
+    {
+      from: 'center-left',
+      open: true,
+      start: { x: 36, y: 369.5 },
+      to: { x: 96, y: 339.5 },
+      during: { x: 76, y: 180.5 },
+      box: { x: 16, y: 210.5 },
+    },
+  ])('a drag that starts at $from, open: $open, keeps the toolbar under the pointer, and goes back there', async ({ from, open, start, to, during, box }) => {
+    const settings = { v: 1, position: from, positionDefault: 'bottom-right', ...(open && { open: true }) };
+    localStorage.setItem('kotick:ui', JSON.stringify(settings));
+    render(<Kotick />);
+    await flush();
+    const moved = await drag(stroke(start, to, SLOW));
+
+    expect({ during: moved.box, ...seen() }).toEqual({ during, corner: from, box, open, stored: settings });
+  });
+});
+
+describe('the vertical toolbar at the center of a side', () => {
+  test.each([
+    {
+      move: 'from the bottom right corner to the left side',
+      from: 'bottom-right',
+      start: { x: 764, y: 564 },
+      to: { x: 180, y: 330 },
+      expected: { corner: 'center-left', box: { x: 16, y: 210.5 } },
+    },
+    {
+      move: 'from the left side to the bottom left corner',
+      from: 'center-left',
+      start: { x: 36, y: 369.5 },
+      to: { x: 60, y: 560 },
+      expected: { corner: 'bottom-left', box: { x: 16, y: 544 } },
+    },
+  ])('a drag of the open toolbar $move changes its shape there', async ({ from, start, to, expected }) => {
+    localStorage.setItem('kotick:ui', JSON.stringify({ v: 1, open: true, position: from, positionDefault: 'bottom-right' }));
+    render(<Kotick />);
+    await flush();
+    await drag(stroke(start, to, SLOW));
+
+    expect(seen()).toEqual({
+      ...expected,
+      open: true,
+      stored: { v: 1, open: true, position: expected.corner, positionDefault: 'bottom-right' },
+    });
+  });
+});
+
+describe('in Free dock', () => {
+  const AT_BOTTOM_RIGHT = { v: 1, position: { corner: 'bottom-right', x: 16, y: 16 }, positionDefault: 'bottom-right' };
+
+  test('a release leaves the tile where it was dropped, and the tile is there after a reload', async () => {
+    localStorage.setItem('kotick:ui', JSON.stringify(AT_BOTTOM_RIGHT));
+    const { unmount } = render(<Kotick />);
+    await flush();
+    const during = await drag(stroke(START, { x: 300, y: 200 }, SLOW));
+    const after = seen();
+    unmount();
+    render(<Kotick />);
+    await flush();
+
+    expect({ during: during.box, after, reloaded: seen() }).toEqual({
+      during: { x: 280, y: 180 },
+      after: {
+        corner: 'top-left',
+        dock: 'free',
+        box: { x: 280, y: 180 },
+        open: false,
+        stored: { v: 1, position: { corner: 'top-left', x: 280, y: 180 }, positionDefault: 'bottom-right' },
+      },
+      reloaded: {
+        corner: 'top-left',
+        dock: 'free',
+        box: { x: 280, y: 180 },
+        open: false,
+        stored: { v: 1, position: { corner: 'top-left', x: 280, y: 180 }, positionDefault: 'bottom-right' },
+      },
+    });
+  });
+
+  test.each([
+    {
+      release: 'a fast flick stops where it is dropped',
+      to: { x: 300, y: 200 },
+      timing: { moves: 4, every: 16, hold: 4 },
+      expected: { during: { x: 280, y: 180 }, spot: { corner: 'top-left', x: 280, y: 180 }, box: { x: 280, y: 180 } },
+    },
+    {
+      release: 'a release past the bottom left corner comes back 8px inside the frame',
+      to: { x: -100, y: 900 },
+      timing: SLOW,
+      expected: { during: { x: -26.4, y: 595.2 }, spot: { corner: 'bottom-left', x: 8, y: 8 }, box: { x: 8, y: 552 } },
+    },
+  ])('$release', async ({ to, timing, expected }) => {
+    localStorage.setItem('kotick:ui', JSON.stringify(AT_BOTTOM_RIGHT));
+    render(<Kotick />);
+    await flush();
+    const during = await drag(stroke(START, to, timing));
+
+    expect({ during: rounded(during.box), ...seen() }).toEqual({
+      during: expected.during,
+      corner: expected.spot.corner,
+      dock: 'free',
+      box: expected.box,
+      open: false,
+      stored: { v: 1, position: expected.spot, positionDefault: 'bottom-right' },
+    });
+  });
+
+  test('Escape during a drag sends the tile back to its spot, and stores no new spot', async () => {
+    const settings = { v: 1, position: { corner: 'top-left', x: 280, y: 180 }, positionDefault: 'bottom-right' };
+    localStorage.setItem('kotick:ui', JSON.stringify(settings));
+    render(<Kotick />);
+    await flush();
+    press({ x: 300, y: 200, time: 0 });
+    move({ x: 500, y: 400, time: 500 });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await release({ x: 300, y: 200, time: 1000 });
+
+    expect(seen()).toEqual({ corner: 'top-left', dock: 'free', box: { x: 280, y: 180 }, open: false, stored: settings });
   });
 });
 
@@ -112,9 +262,9 @@ describe('the speed at the release', () => {
   ])('$speed', async ({ timing, expected }) => {
     render(<Kotick />);
     await flush();
-    const during = await drag(stroke(START, { x: 764, y: 384 }, timing));
+    const during = await drag(stroke(START, { x: 764, y: 464 }, timing));
 
-    expect({ during: during.box, ...seen() }).toEqual({ during: { x: 744, y: 364 }, ...expected });
+    expect({ during: during.box, ...seen() }).toEqual({ during: { x: 744, y: 444 }, ...expected });
   });
 });
 

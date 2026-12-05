@@ -102,6 +102,14 @@ export function BackIcon() {
   );
 }
 
+export function ForwardIcon() {
+  return (
+    <Svg size={16}>
+      <path d="M6.25 3.75 10.5 8l-4.25 4.25" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 /** It points down. CSS turns it to the right for a closed row. */
 export function ChevronIcon() {
   return (

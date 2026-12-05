@@ -3,6 +3,19 @@ export const metadata = {
   description: 'The changes in each release of kotick.',
 };
 
+## 0.2.1
+
+- The tile and the toolbar now have eight positions: the four corners, and the center of each edge. At the center of the left or right edge, the toolbar is vertical, and the panel opens beside it. See [Tile](/docs/panel#tile).
+- The `position` prop also accepts `'top-center'`, `'center-left'`, `'center-right'`, and `'bottom-center'`. See [Props](/docs/api#props).
+- The **Settings** page has a **Dock** setting. **Snap**, the default, keeps the toolbar at a corner or at the center of an edge. **Free** keeps the toolbar where you drop it, also after a reload. See [Settings](/docs/panel#settings).
+- The **Settings** page has a **Position** setting. Select a position to move the toolbar there. A drag of the tile or the toolbar also changes the position.
+- The overlay has a light theme, and it now follows the light or dark theme of your operating system. Before, it was dark on every page. To keep one theme, select **Light** or **Dark** in the **Theme** setting.
+- The keyboard shortcuts are on a page of their own. To see them, click **Keyboard shortcuts** on the **Settings** page. For a script that drives the overlay, `data-page` of the panel is `shortcuts` on this page. See [Drive the panel from a script](/docs/agent-skill#drive-the-panel-from-a-script).
+- On the **States** tab, the children of a parent state are indented below it. See [States](/docs/panel#states).
+- The frame of the **Pick a machine** tool has a gap of 4px around the component, and the name of the component has the blue of the frame. See [Pick](/docs/panel#pick).
+- A drag on the panel no longer selects its labels. You can still select the id of a machine, a path, a note, the context, and the details of an event.
+- The npm package includes the agent skill, as `skills/kotick/SKILL.md`. To install the skill for your agent, run `npx skills add Smintfy/kotick`. See [Agent skill](/docs/agent-skill).
+
 ## 0.2.0
 
 - The overlay has a new design. The bubble is now a tile. A click on the tile, or the shortcut, opens a toolbar with the tools **Pick a machine**, **Machines**, **Settings**, and **Documentation**, and a wider panel. See [Toolbar](/docs/panel#toolbar).

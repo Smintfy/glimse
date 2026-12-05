@@ -40,16 +40,37 @@ function cornerButton(): HTMLElement {
   return element('button[aria-expanded]');
 }
 
-function width(): number {
-  return cornerButton().getAttribute('aria-expanded') === 'true' ? OPEN_WIDTH : TILE;
+function position(): string {
+  return element('[data-position]').dataset.position ?? '';
+}
+
+/** At the center of a side, the toolbar is vertical. */
+function vertical(): boolean {
+  return element('[data-position]').dataset.bar === 'column';
+}
+
+/** The size of the toolbar. Open at the center of a side, it is vertical. */
+function size(): { width: number; height: number } {
+  const long = cornerButton().getAttribute('aria-expanded') === 'true' ? OPEN_WIDTH : TILE;
+
+  return vertical() ? { width: TILE, height: long } : { width: long, height: TILE };
 }
 
 const laidOut = new WeakSet<Element>();
+
+/** The start of the toolbar on one axis of the box: at `inset` from an edge, or in the middle. */
+function along(start: number, length: number, size: number, edge: 'start' | 'center' | 'end', inset: number): number {
+  if (edge === 'start') return start + inset;
+
+  return edge === 'end' ? start + length - inset - size : start + (length - size) / 2;
+}
 
 /**
  * Gives the root and the toolbar their client boxes, as the browser does. jsdom has no layout.
  * Under a `scale`, as in a scaled container, the root has a layout width of `box.width / scale`,
  * and the toolbar moves `scale` times its translate on the screen.
+ * In Free dock, the toolbar is at the offsets of its spot from the edges of its corner, which are CSS px of the root.
+ * jsdom has no ResizeObserver, so the corner of the layout is always the corner of the spot.
  */
 export function layout(box: Box = ROOT, scale = 1): void {
   const root = element('[data-position]');
@@ -59,12 +80,17 @@ export function layout(box: Box = ROOT, scale = 1): void {
   Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => box.width / scale });
 
   target.getBoundingClientRect = () => {
-    const corner = root.dataset.position ?? '';
     const [x = 0, y = 0] = target.style.translate.split(' ').map((part) => Number.parseFloat(part) || 0);
-    const left = corner.endsWith('left') ? box.x + INSET : box.x + box.width - INSET - width();
-    const top = corner.startsWith('top') ? box.y + INSET : box.y + box.height - INSET - TILE;
+    const [edgeY, edgeX] = position().split('-');
+    const edge = (side: string | undefined, start: string, end: string) => (side === start ? 'start' : side === end ? 'end' : 'center');
+    const { width, height } = size();
+    const free = root.dataset.dock === 'free';
+    const offset = (name: string) => root.style.getPropertyValue(name);
+    const inset = (value: string) => (free ? Number.parseFloat(value) * scale : INSET);
+    const left = along(box.x, box.width, width, edge(edgeX, 'left', 'right'), inset(offset('--free-x')));
+    const top = along(box.y, box.height, height, edge(edgeY, 'top', 'bottom'), inset(offset('--free-top') || offset('--free-bottom')));
 
-    return new DOMRect(left + x * scale, top + y * scale, width(), TILE);
+    return new DOMRect(left + x * scale, top + y * scale, width, height);
   };
 }
 
@@ -85,15 +111,23 @@ export function cornerCenter(box: Box = ROOT): Point {
 }
 
 export function corner(): string | undefined {
-  return element('[data-position]').dataset.position;
+  return position();
+}
+
+/** `free` in Free dock, and undefined in Snap dock. */
+export function dock(): string | undefined {
+  return element('[data-position]').dataset.dock;
 }
 
 /** The capture is on the toolbar. Without it, a pointer over the corner end of the toolbar is on the corner button. */
 function targetAt(point: Point): Element {
   if (bar().hasPointerCapture(POINTER_ID)) return bar();
   const { x, y } = barAt();
-  const left = x + width() - TILE;
-  const over = point.x >= left && point.x < left + TILE && point.y >= y && point.y < y + TILE;
+  const { width, height } = size();
+  // The corner button is at the bottom of a vertical toolbar, at the left end in a left corner, and at the right end in the others.
+  const left = vertical() || position().endsWith('left') ? x : x + width - TILE;
+  const top = vertical() ? y + height - TILE : y;
+  const over = point.x >= left && point.x < left + TILE && point.y >= top && point.y < top + TILE;
 
   return over ? cornerButton() : document.body;
 }

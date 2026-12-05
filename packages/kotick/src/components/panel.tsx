@@ -4,7 +4,7 @@ import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
 import type { InstanceEntry, MachineGroup, PanelPage } from '../utils/model';
 import { BackIcon, PickerIcon } from './icons';
-import { Count, Dot } from './kit';
+import { ChoiceSelect, Count, Dot } from './kit';
 import { Hinted } from './tip';
 
 interface PanelProps {
@@ -74,6 +74,35 @@ export function SettingsHeader() {
   return <h2 className="title">Settings</h2>;
 }
 
+interface BackButtonProps {
+  /** The value of `data-tip`. The two panels can show together while one closes, so each has its own. */
+  target: string;
+  /** The name of the page that Back goes to. */
+  label: string;
+  onBack(): void;
+}
+
+function BackButton({ target, label, onBack }: BackButtonProps) {
+  return (
+    <Hinted target={target} label={label} side="below" align="start">
+      <button type="button" className="icon-button" onClick={onBack} aria-label="Back">
+        <BackIcon />
+      </button>
+    </Hinted>
+  );
+}
+
+export function ShortcutsHeader({ onBack }: { onBack(): void }) {
+  return (
+    <>
+      <BackButton target="back-to-settings" label="Settings" onBack={onBack} />
+      <div className="heading">
+        <h2 className="title">Keyboard shortcuts</h2>
+      </div>
+    </>
+  );
+}
+
 interface MachineHeaderProps {
   group: MachineGroup;
   instance: InstanceEntry;
@@ -85,11 +114,7 @@ interface MachineHeaderProps {
 export function MachineHeader({ group, instance, overrides, onBack, onPickInstance }: MachineHeaderProps) {
   return (
     <>
-      <Hinted target="back" label="Machines" side="below" align="start">
-        <button type="button" className="icon-button" onClick={onBack} aria-label="Back">
-          <BackIcon />
-        </button>
-      </Hinted>
+      <BackButton target="back" label="Machines" onBack={onBack} />
       <div className="heading">
         <h2 className="title" data-code="" data-full="">
           {group.machineId}
@@ -143,19 +168,17 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
       </span>
       {status}
       <PickerIcon />
-      <select
-        aria-label="Instance"
-        aria-describedby={previewing ? previewingId : undefined}
+      <ChoiceSelect
+        label="Instance"
+        describedBy={previewing ? previewingId : undefined}
         value={instance.key}
-        onChange={(event) => onPick(event.target.value)}
-      >
-        {group.instances.map((entry) => (
-          // An option holds only text, so the text says which instances have a preview.
-          <option key={entry.key} value={entry.key}>
-            {overrides[entry.key] ? `${entry.label} (preview)` : entry.label}
-          </option>
-        ))}
-      </select>
+        // An option holds only text, so the text says which instances have a preview.
+        choices={group.instances.map((entry) => ({
+          value: entry.key,
+          label: overrides[entry.key] ? `${entry.label} (preview)` : entry.label,
+        }))}
+        onSelect={onPick}
+      />
     </span>
   );
 }

@@ -28,8 +28,7 @@ import {
   toggleState,
   toolbar,
 } from './support/panel';
-
-const SETTINGS_KEY = 'kotick:ui';
+import { SETTINGS_KEY, stored } from './support/settings';
 
 type CheckoutContext = { note: string };
 
@@ -108,12 +107,6 @@ function button(label: string): HTMLButtonElement {
   return found;
 }
 
-function look() {
-  const { position } = overlay().querySelector<HTMLElement>('[data-position]')?.dataset ?? {};
-
-  return { corner: position };
-}
-
 function treeRows(): string[] {
   return [...overlay().querySelectorAll<HTMLElement>('[role="treeitem"]')].map((item) => {
     const row = item.hasAttribute('data-leaf') ? item : item.firstElementChild;
@@ -146,12 +139,6 @@ async function machineList() {
     ),
     rows,
   };
-}
-
-function stored(): Json {
-  const raw = localStorage.getItem(SETTINGS_KEY);
-
-  return raw === null ? null : JSON.parse(raw);
 }
 
 function json(value: Json): string {
@@ -887,105 +874,6 @@ describe('Copy JSON', () => {
     expect({ copied: (await copy()).copied, context: panel().context }).toEqual({
       copied: ['"[Unserializable: no]"'],
       context: ['boom: "[Unreadable]"'],
-    });
-  });
-});
-
-describe('settings', () => {
-  test('the overlay remembers whether it is open and the shown machine, until Back shows the list', async () => {
-    const checkout = createCheckoutMachine();
-    const toggle = createToggleMachine();
-
-    const page = () => (
-      <>
-        <Checkout machine={checkout} />
-        <Run machine={toggle} />
-        <Kotick />
-      </>
-    );
-
-    const { unmount } = render(page());
-    await flush();
-    const first = isOpen();
-    await click(cornerButton());
-    await show(toggle.id);
-    const saved = stored();
-    unmount();
-
-    const second = render(page());
-    await flush();
-    const reloaded = { open: isOpen(), machine: shownMachine() };
-    await click(button('Back'));
-    second.unmount();
-    render(page());
-    await flush();
-    expect({ first, saved, reloaded, back: { saved: stored(), machine: shownMachine() } }).toEqual({
-      first: false,
-      saved: { v: 1, open: true, machine: toggle.id },
-      reloaded: { open: true, machine: toggle.id },
-      back: { saved: { v: 1, open: true }, machine: 'none' },
-    });
-  });
-
-  test('a stored corner applies only while the position prop is the one the user moved away from', async () => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, position: 'top-left', positionDefault: 'bottom-right' }));
-    const { rerender } = render(<Kotick />);
-    await flush();
-
-    const corners = [look().corner];
-    rerender(<Kotick position="top-right" />);
-    corners.push(look().corner);
-    rerender(<Kotick position="bottom-right" />);
-    corners.push(look().corner);
-    expect(corners).toEqual(['top-left', 'top-right', 'top-left']);
-  });
-
-  test('without a stored corner, the position prop places the overlay', async () => {
-    render(<Kotick position="top-right" />);
-    await flush();
-    expect(look().corner).toBe('top-right');
-  });
-
-  test('defaultOpen applies until the user opens or closes the toolbar', async () => {
-    const { unmount } = render(<Kotick defaultOpen />);
-    await flush();
-    const first = { open: isOpen(), saved: stored() };
-    await click(cornerButton());
-    unmount();
-
-    render(<Kotick defaultOpen />);
-    await flush();
-    expect({ first, reloaded: isOpen() }).toEqual({ first: { open: true, saved: null }, reloaded: false });
-  });
-
-  describe('stored settings the overlay can’t use', () => {
-    test.each([
-      [
-        'invalid fields next to valid ones',
-        '{"v":1,"open":true,"position":"middle","positionDefault":"bottom-right","machine":""}',
-        { open: true, corner: 'bottom-right' },
-        { v: 1, open: false },
-      ],
-      [
-        'a corner without the position prop it was chosen over',
-        '{"v":1,"open":"yes","position":"top-left"}',
-        { open: false, corner: 'bottom-right' },
-        { v: 1, open: true },
-      ],
-      [
-        'another version',
-        '{"v":2,"open":true,"position":"top-left","positionDefault":"bottom-right"}',
-        { open: false, corner: 'bottom-right' },
-        { v: 1, open: true },
-      ],
-    ])('%s: the overlay keeps what it can, and the next change replaces them', async (_name, raw, shown, saved) => {
-      localStorage.setItem(SETTINGS_KEY, raw);
-      render(<Kotick />);
-      await flush();
-
-      const before = { open: isOpen(), corner: look().corner };
-      await click(cornerButton());
-      expect({ before, saved: stored() }).toEqual({ before: shown, saved });
     });
   });
 });

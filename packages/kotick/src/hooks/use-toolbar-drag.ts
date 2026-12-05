@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
-import type { Position } from '../types';
 import { prefersReducedMotion } from '../utils/motion';
+import { dockOf, type Dock, type Placement } from '../utils/position';
 import { scaleOf } from '../utils/scale';
 import {
   addSample,
+  freeSpotOf,
   measureBounds,
-  snapCorner,
+  snapPosition,
   velocity,
   within,
   type Bounds,
@@ -18,7 +19,7 @@ import { useLatest } from './use-latest';
 /** The pointer moves this far before a press becomes a drag, so that a click on a tool stays a click. */
 const DRAG_THRESHOLD = 5;
 
-/** The spring that takes the toolbar to its corner. The damping is under the critical value of 40, so the toolbar goes a little past. */
+/** The spring that takes the toolbar to its position. The damping is under the critical value of 40, so the toolbar goes a little past. */
 const STIFFNESS = 400;
 const DAMPING = 34;
 
@@ -36,11 +37,14 @@ interface Press {
   listeners: AbortController;
 }
 
-/** The points of a drag are client px. Only the translate of the toolbar is in its own CSS px, which differ under a scale. */
+/**
+ * The points of a drag are client px. Only the translate of the toolbar is in its own CSS px, which differ under a scale.
+ * `slot` is the place of the toolbar at rest at the grab. CSS can keep a free toolbar inside a smaller window, so it is measured.
+ */
 interface Drag extends Omit<Press, 'kind'> {
   kind: 'dragging';
-  scale: number;
   bounds: Bounds;
+  slot: Point;
   origin: Point;
   at: Point;
   samples: readonly Sample[];
@@ -48,20 +52,23 @@ interface Drag extends Omit<Press, 'kind'> {
 
 type Gesture = { kind: 'idle' } | Press | Drag | { kind: 'swallowing-click' };
 
-/** `dragging` is the time under the pointer. `settling` goes on until the toolbar rests in its corner. */
+/** `dragging` is the time under the pointer. `settling` goes on until the toolbar rests at its position. */
 type Phase = 'rest' | 'dragging' | 'settling';
 
-interface CornerDragOptions {
+interface ToolbarDragOptions {
   rootRef: RefObject<HTMLElement | null>;
-  position: Position;
-  onMove(position: Position): void;
+  placement: Placement;
+  onMove(placement: Placement): void;
 }
 
-/** The drag of the toolbar to a corner. Put the handlers on the toolbar. */
-export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) {
+/**
+ * The drag of the toolbar. In Snap dock it goes to a corner or to the center of an edge, and in Free dock it stays where it is dropped.
+ * Put the handlers on the toolbar.
+ */
+export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOptions) {
   const gesture = useRef<Gesture>({ kind: 'idle' });
   const frame = useRef(0);
-  const latest = useLatest({ position, onMove });
+  const latest = useLatest({ placement, onMove });
   const [phase, setPhase] = useState<Phase>('rest');
 
   useEffect(
@@ -117,7 +124,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     const drag = current.kind === 'pressed' ? startDrag(current) : current;
     const moved = { x: drag.origin.x + pointer.x - drag.start.x, y: drag.origin.y + pointer.y - drag.start.y };
     const at = within(drag.bounds, moved);
-    setOffset(drag, at, drag.bounds.slots[latest.current.position]);
+    setOffset(drag, at);
     gesture.current = { ...drag, at, samples: addSample(drag.samples, { ...pointer, time: event.timeStamp }) };
   }
 
@@ -132,8 +139,15 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
       return;
     }
 
+    if (dockOf(latest.current.placement) === 'free') {
+      // A free toolbar stays where it is dropped, so a flick does not move it on.
+      settle(current, freeSpotOf(current.bounds, { ...current.at, ...current.bounds.size }), NO_SPEED);
+
+      return;
+    }
+
     const speed = velocity(current.samples, event.timeStamp);
-    settle(current, snapCorner(current.bounds, current.at, speed), speed);
+    settle(current, snapPosition(current.bounds, current.at, speed), speed);
   }
 
   function onPointerCancel(event: PointerEvent): void {
@@ -152,16 +166,16 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     // A grab during the spring takes the toolbar from the place where it is.
     cancelAnimationFrame(frame.current);
     const { x, y } = bar.getBoundingClientRect();
-    bar.style.removeProperty('translate');
-    const bounds = measureBounds(root.getBoundingClientRect(), bar.getBoundingClientRect(), latest.current.position);
+    const rest = restBox(bar);
+    const bounds = measureBounds(root.getBoundingClientRect(), rest, scaleOf(root));
     const origin = { x, y };
-    const scale = scaleOf(root);
-    setOffset({ bar, scale }, origin, bounds.slots[latest.current.position]);
+    const drag: Drag = { ...press, kind: 'dragging', bounds, slot: { x: rest.x, y: rest.y }, origin, at: origin, samples: [] };
+    setOffset(drag, origin);
     // Without the capture, the drag stops when the pointer goes over a frame.
     bar.setPointerCapture(press.pointerId);
     setPhase('dragging');
 
-    return { ...press, kind: 'dragging', scale, bounds, origin, at: origin, samples: [] };
+    return drag;
   }
 
   function cancel(): void {
@@ -169,22 +183,43 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
 
     if (current.kind === 'pressed') end(current, 'idle');
 
-    if (current.kind === 'dragging') settle(current, latest.current.position, NO_SPEED);
+    if (current.kind === 'dragging') settle(current, latest.current.placement, NO_SPEED);
   }
 
-  function settle(drag: Drag, corner: Position, speed: Point): void {
+  function settle(drag: Drag, placement: Placement, speed: Point): void {
     end(drag, 'swallowing-click');
 
-    // The toolbar is in its new corner before the spring starts, so the spring only has to bring the offset to zero.
+    // The toolbar is at its new placement before the spring starts, so the spring only has to bring the offset to zero.
     flushSync(() => {
-      if (corner !== latest.current.position) latest.current.onMove(corner);
+      // A new free spot is a new object, so it always moves. Escape passes the current placement, and stores nothing.
+      if (placement !== latest.current.placement) latest.current.onMove(placement);
       setPhase('settling');
     });
-    const slot = drag.bounds.slots[corner];
-    spring(drag, { x: drag.at.x - slot.x, y: drag.at.y - slot.y }, speed);
+    // The CSS gives the toolbar its place and its shape, so the place where the spring ends is measured, as at the grab.
+    // The offset is between centers, because the toolbar changes its shape between a corner and the center of a side.
+    const home = restBox(drag.bar);
+    const { width, height } = drag.bounds.size;
+
+    spring(
+      drag,
+      { x: drag.at.x + width / 2 - (home.x + home.width / 2), y: drag.at.y + height / 2 - (home.y + home.height / 2) },
+      speed,
+    );
   }
 
-  function spring({ bar, scale }: Drag, from: Point, speed: Point): void {
+  /** Puts the toolbar in the other dock without moving it on the screen: the free spot under it, or the slot nearest to it. */
+  function redock(dock: Dock): void {
+    const root = rootRef.current;
+    const bar = root?.querySelector<HTMLElement>('[data-part="toolbar"]');
+
+    if (!root || !bar || dockOf(latest.current.placement) === dock) return;
+    const box = bar.getBoundingClientRect();
+    const bounds = measureBounds(root.getBoundingClientRect(), box, scaleOf(root));
+    // No spring, as for a slot from the Position select.
+    latest.current.onMove(dock === 'free' ? freeSpotOf(bounds, box) : snapPosition(bounds, box, NO_SPEED));
+  }
+
+  function spring({ bar, bounds: { scale } }: Drag, from: Point, speed: Point): void {
     let { x, y } = from;
     let vx = clampSpeed(speed.x);
     let vy = clampSpeed(speed.y);
@@ -248,7 +283,7 @@ export function useCornerDrag({ rootRef, position, onMove }: CornerDragOptions) 
     event.stopPropagation();
   }
 
-  return { handlers: { onPointerDown, onClickCapture }, dragging: phase === 'dragging', moving: phase !== 'rest' };
+  return { handlers: { onPointerDown, onClickCapture }, dragging: phase === 'dragging', moving: phase !== 'rest', redock };
 }
 
 function isActive(gesture: Gesture): gesture is Press | Drag {
@@ -271,13 +306,20 @@ function preventDefault(event: Event): void {
   event.preventDefault();
 }
 
+/** The box of the toolbar at rest, without the offset of a drag or of a spring. */
+function restBox(bar: HTMLElement): DOMRect {
+  bar.style.removeProperty('translate');
+
+  return bar.getBoundingClientRect();
+}
+
 function clampSpeed(value: number): number {
   return Math.max(-MAX_SPEED, Math.min(MAX_SPEED, value));
 }
 
 /** The transform is on the toolbar itself. A custom property on a parent would restyle each child on each move. */
-function setOffset({ bar, scale }: Pick<Drag, 'bar' | 'scale'>, at: Point, slot: Point): void {
-  bar.style.translate = translate(at.x - slot.x, at.y - slot.y, scale);
+function setOffset({ bar, bounds, slot }: Drag, at: Point): void {
+  bar.style.translate = translate(at.x - slot.x, at.y - slot.y, bounds.scale);
 }
 
 function translate(x: number, y: number, scale: number): string {

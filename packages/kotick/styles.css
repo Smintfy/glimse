@@ -2,7 +2,7 @@
  * The overlay is in a shadow root, so these rules reach only the overlay, and short class names are safe.
  * Sizes are in px, never rem, because the page sets the root font size.
  *
- * One dark surface on every page, one gray for a control that is on, one blue for a preview.
+ * One light or dark surface, one gray for a control that is on, one blue for a preview.
  * No gradient, no rim light and no colored shadow.
  */
 
@@ -19,28 +19,33 @@
   pointer-events: none !important;
 }
 
-.root {
+/*
+ * The colors of the dark theme.
+ * The tooltips and the full text of a cut name are dark in both themes, so this rule gives them these colors too.
+ */
+.root,
+.tip,
+.full-text {
   color-scheme: dark;
 
-  /* The fonts of the system. The overlay ships no font, so it adds no request and no weight to the page of the app. */
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-
-  /* Ten colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
+  /* Eleven colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
   --surface: #1e1e1e;
   --text: #eaeaea;
   --muted: #a8a8a8;
 
   /*
-   * Three steps of the text color. They have no color of their own, so a step on a step is lighter than a step on the surface.
+   * Three steps of the text color.
+   * They have no color of their own, so a step on a step is nearer to the text color than a step on the surface.
    * A count on a row under the pointer shows for that reason.
    * A line has the step of the fill, and an outline has the step of the strong fill.
+   * This rule mixes the steps from the text color of each element, so a tooltip keeps dark steps in the light theme.
    */
   --well: color-mix(in srgb, var(--text) 5%, transparent);
   --fill: color-mix(in srgb, var(--text) 10%, transparent);
   --fill-strong: color-mix(in srgb, var(--text) 20%, transparent);
 
   --blue: #0c8ce9;
+  --on-blue: #eaeaea;
   --warn: #f0b429;
   --danger: #ff8177;
   --tip: #000000;
@@ -48,6 +53,35 @@
   --json-key: #c084fc;
   --json-string: #4ade80;
   --json-number: #60a5fa;
+}
+
+/* The blue and the tooltips are the same in both themes, so this rule does not set them. */
+.root[data-theme='light'] {
+  color-scheme: light;
+
+  --surface: #ffffff;
+  --text: #1e1e1e;
+  --muted: #666666;
+
+  --on-blue: #ffffff;
+  --warn: #8a5a00;
+  --danger: #cf222e;
+
+  --json-key: #9333ea;
+  --json-string: #15803d;
+  --json-number: #2563eb;
+
+  /*
+   * The line is a ring outside the edge, under the shadow, with a 1px contact shadow and a lighter soft shadow.
+   * A line inside a white surface is lighter than the shadow next to it, and the two make a muddy edge.
+   */
+  --shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 20px -4px rgb(0 0 0 / 0.12);
+}
+
+.root {
+  /* The fonts of the system. The overlay ships no font, so it adds no request and no weight to the page of the app. */
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   /*
    * Three heights. Parts of one kind have one height: a row of a list, of the tree, of the events and of the settings, a tab
@@ -57,10 +91,14 @@
   --control: 24px;
   --line: 20px;
 
+  /* The long side of the open bar, and the width of a panel. A free stack keeps each of them inside the window. */
+  --bar-length: 179px;
+  --panel-width: 320px;
+
   /*
    * One soft shadow under each surface, and a 1px line inside its edge.
-   * On a dark page the surface is close to the page in color, and the line shows where the surface ends.
-   * The overlay cannot read the theme of the page, so the line is there on each page.
+   * On a page of about the color of the surface, the line shows where the surface ends.
+   * The overlay cannot read the colors of the page, so the line is there on each page.
    */
   --shadow: inset 0 0 0 1px var(--fill), 0 6px 20px -4px rgb(0 0 0 / 0.22);
 
@@ -90,7 +128,7 @@
 
   /*
    * The stack is as high as the root, so its height is known, and a panel can shrink to the space that the bar leaves.
-   * The direction of the stack keeps the bar at the corner.
+   * The direction of the stack keeps the bar at its corner or at the center of its edge.
    */
   & > .stack {
     position: absolute;
@@ -106,6 +144,64 @@
 
   &[data-position$='right'] > .stack {
     right: 0;
+  }
+
+  &[data-position$='center'] > .stack {
+    right: 0;
+    left: 0;
+  }
+
+  /*
+   * A free stack has the bar at the offsets of its spot, and the corner rules lay it out.
+   * The clamps keep the open bar 8px inside a window that became smaller after the drop.
+   * The spot has its height from the top edge or from the bottom edge, and `--top` is the space over the 40px bar for each.
+   * In a shorter window, the bar can be in the other half of the window than at the drop.
+   * A script then gives the root the corner of that half, and the bar stays at `--top` while the panel changes its side.
+   *
+   * The stack is as wide as the window less 8px at each side.
+   * The bar and the panel each have a margin from the near side of the stack, which `--bar-x` and `--panel-x` give.
+   * Only the two children use them, because 100% is the width of the stack there.
+   * The panel starts at the near end of the bar.
+   * In a window with no room for it there, the panel moves to the side and keeps its width.
+   */
+  &[data-dock='free'] > .stack {
+    --bar-x: clamp(0px, var(--free-x) - 8px, 100% - var(--bar-length));
+    --panel-x: min(var(--bar-x), max(0px, 100% - var(--panel-width)));
+    --top: clamp(8px, var(--free-top, calc(100% - var(--free-bottom) - 40px)), 100% - 48px);
+    right: 8px;
+    left: 8px;
+    max-width: none;
+    margin: 0;
+  }
+
+  &[data-dock='free'][data-position^='bottom'] > .stack {
+    top: 8px;
+    bottom: calc(100% - var(--top) - 40px);
+  }
+
+  &[data-dock='free'][data-position^='top'] > .stack {
+    top: var(--top);
+    bottom: 8px;
+  }
+
+  &[data-dock='free'][data-position$='left'] > .stack {
+    & > .bar-host {
+      margin-left: var(--bar-x);
+    }
+
+    & > .panels {
+      margin-left: var(--panel-x);
+    }
+  }
+
+  &[data-dock='free'][data-position$='right'] > .stack {
+    & > .bar-host {
+      margin-right: var(--bar-x);
+    }
+
+    & > .panels {
+      margin-right: var(--panel-x);
+    }
   }
 
   & :where(button, select) {
@@ -175,7 +271,10 @@
   flex: 1 1 0;
 }
 
-/* Layout. The bar is at the corner, and the panel opens on the side of the bar that is away from the edge of the window. */
+/*
+ * Layout. The bar is at a corner or at the center of an edge, and the panel opens on the side of the bar that is away from the edge of the window.
+ * At the center of a side, the bar is vertical at the middle of the edge, and the panel opens beside it.
+ */
 
 .stack {
   display: flex;
@@ -191,8 +290,22 @@
     align-items: flex-end;
   }
 
+  [data-position$='center'] > & {
+    align-items: center;
+  }
+
   [data-position$='left'] > & {
     align-items: flex-start;
+  }
+
+  [data-position='center-left'] > & {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  [data-position='center-right'] > & {
+    flex-direction: row-reverse;
+    align-items: center;
   }
 }
 
@@ -215,6 +328,13 @@
 
   [data-position^='top'] & {
     align-items: start;
+  }
+
+  /* Beside a vertical bar, the cell is as high as the stack, and the panel is at the middle of it, next to the bar. */
+  [data-bar='column'] & {
+    align-self: stretch;
+    align-items: center;
+    max-height: none;
   }
 }
 
@@ -239,15 +359,34 @@
   touch-action: none;
   user-select: none;
   /* The exit is faster than the entrance. */
-  transition: width 160ms var(--ease-out);
+  transition:
+    width 160ms var(--ease-out),
+    height 160ms var(--ease-out);
 
-  [data-position$='right'] & {
+  /* At the center of an edge, the corner button is at the right end, and the bar grows from its center. */
+  :is([data-position$='right'], [data-position$='center']) & {
+    justify-content: flex-end;
+  }
+
+  /* At the center of a side, the bar is vertical, with its corner button at the bottom. */
+  [data-bar='column'] & {
+    flex-direction: column;
     justify-content: flex-end;
   }
 
   .bar-host[data-open] > & {
-    width: 179px;
+    width: var(--bar-length);
     transition-duration: 220ms;
+  }
+
+  [data-bar='column'] .bar-host[data-open] > & {
+    width: 40px;
+    height: var(--bar-length);
+  }
+
+  /* The bar changes its shape at once when a drag takes it to a position with the other shape. */
+  &[data-moving] {
+    transition: none;
   }
 
   &[data-dragging],
@@ -260,6 +399,10 @@
   display: flex;
   flex: none;
   gap: 2px;
+
+  [data-bar='column'] & {
+    flex-direction: column;
+  }
 }
 
 .divider {
@@ -273,6 +416,11 @@
   .bar-host[data-open] & {
     opacity: 1;
     transition: opacity 160ms ease 60ms;
+  }
+
+  [data-bar='column'] & {
+    width: 16px;
+    height: 1px;
   }
 }
 
@@ -310,6 +458,7 @@
   /* A tool that changes what the pointer does. */
   &[data-accent][aria-pressed='true'] {
     background: var(--blue);
+    color: var(--on-blue);
   }
 }
 
@@ -396,8 +545,8 @@
   left: 0;
   padding: 2px 6px;
   border-radius: 4px;
-  background: var(--tip);
-  color: var(--text);
+  background: var(--blue);
+  color: var(--on-blue);
   font: 400 11px/16px var(--mono);
   white-space: nowrap;
 
@@ -495,6 +644,16 @@
     transform-origin: bottom;
   }
 
+  [data-position='center-left'] &[data-side='away'] {
+    left: calc(100% + 8px);
+    transform-origin: left;
+  }
+
+  [data-position='center-right'] &[data-side='away'] {
+    right: calc(100% + 8px);
+    transform-origin: right;
+  }
+
   [data-position^='top'] &[data-side='away'] {
     top: calc(100% + 8px);
     transform-origin: top;
@@ -517,12 +676,17 @@
 
   /* A tooltip of the bar has its place in an inline style: the distance from the corner end of the bar to its tool. */
   .bar-host > &[data-align='center'][data-side='away'] {
-    [data-position$='right'] & {
+    :is([data-position$='right'], [data-position$='center']) & {
       translate: 50% 0;
     }
 
     [data-position$='left'] & {
       translate: -50% 0;
+    }
+
+    /* A vertical bar has the distance from its bottom end. */
+    [data-bar='column'] & {
+      translate: 0 50%;
     }
   }
 
@@ -568,12 +732,19 @@
   display: flex;
   grid-area: 1 / 1;
   flex-direction: column;
-  width: 320px;
+  width: var(--panel-width);
   max-width: 100%;
   max-height: 100%;
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  /* A click or a drag on a control selects no text. */
+  user-select: none;
+
+  /* The text that a developer copies: the id of the machine, the path of the page, a note, the context, and the details of an event. */
+  & :is(.title[data-code], .path, .note, .json, .details) {
+    user-select: text;
+  }
 
   /* A machine page has one height, so no tab and no row moves when the content changes. */
   &[data-page='machine'] {
@@ -586,7 +757,7 @@
 }
 
 /*
- * The panel grows from the corner button of the bar, and moves away from the bar. Its exit is faster than its entrance.
+ * The panel grows from the bar, and moves away from the bar. Its exit is faster than its entrance.
  * A hidden panel is 4px nearer to the bar than a panel that shows.
  */
 .panel {
@@ -631,6 +802,28 @@
 
 [data-position='top-left'] .panel {
   transform-origin: 20px 0;
+}
+
+[data-position='top-center'] .panel {
+  transform-origin: 50% 0;
+}
+
+[data-position='bottom-center'] .panel {
+  transform-origin: 50% 100%;
+}
+
+[data-position='center-right'] .panel {
+  --hidden-offset: 4px 0;
+
+  max-height: min(380px, 100%);
+  transform-origin: 100% 50%;
+}
+
+[data-position='center-left'] .panel {
+  --hidden-offset: -4px 0;
+
+  max-height: min(380px, 100%);
+  transform-origin: 0 50%;
 }
 
 .header {
@@ -1303,8 +1496,8 @@
   padding: 8px 8px 4px;
 }
 
-/* The name of the source is the title of the context. A native select is over it when the preview has a choice, as in the instance of the header. */
-.source {
+/* A native select over a label, such as the context source and the settings. */
+.picker {
   position: relative;
   display: inline-flex;
   flex: none;
@@ -1568,6 +1761,11 @@
   padding: 0 16px 12px;
 }
 
+/* The settings page has rows and no group labels, so it has the space of a list above and under them. */
+.settings-menu {
+  padding-block: 8px;
+}
+
 .settings-group {
   padding: 12px 0 4px;
   color: var(--muted);
@@ -1580,6 +1778,45 @@
   align-items: center;
   justify-content: space-between;
   min-height: var(--row);
+
+  /*
+   * A filled trigger, as the select of the instance is.
+   * The triggers have one width, which fits the longest position, so their edges line up in a column.
+   */
+  & > .picker {
+    justify-content: space-between;
+    width: 112px;
+    height: var(--control);
+    padding: 0 6px 0 8px;
+    background: var(--fill);
+    font: 400 12px/16px var(--sans);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill-strong);
+      }
+    }
+  }
+}
+
+/* The rows of the settings menu have a gap, so the filled triggers stand apart. */
+.settings-menu > .setting + .setting {
+  margin-top: 8px;
+}
+
+/* A row that opens a page of the settings. Its text lines up with the text of the settings. */
+.settings > .row {
+  justify-content: space-between;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+}
+
+/* The line between two parts of the settings. It is 8px in from the edge of the panel, as the line under the header is. */
+.separator {
+  height: 1px;
+  margin: 8px -8px;
+  border: 0;
+  background: var(--fill);
 }
 
 .keys {

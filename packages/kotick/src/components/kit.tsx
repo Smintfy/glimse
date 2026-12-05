@@ -52,6 +52,48 @@ export function Dot({ state }: { state: DotState | undefined }) {
   return <span className="dot" data-state={state} />;
 }
 
+/** One choice of a `ChoiceSelect`. A choice that is off shows in the menu, and the user cannot select it. */
+export interface Choice<T extends string> {
+  value: T;
+  label: string;
+  disabled?: boolean;
+}
+
+interface ChoiceSelectProps<T extends string> {
+  /** The name of the select for a screen reader. The text that shows is beside the select, in its control. */
+  label: string;
+  value: T;
+  choices: readonly Choice<T>[];
+  /** The id of the text that describes the select. */
+  describedBy?: string;
+  onSelect(value: T): void;
+}
+
+/**
+ * A native select with no look of its own. It is over the text of its control, so the menu of the system opens from that text.
+ * `onSelect` gets a value of the choices, not the string of the DOM.
+ */
+export function ChoiceSelect<T extends string>({ label, value, choices, describedBy, onSelect }: ChoiceSelectProps<T>) {
+  return (
+    <select
+      aria-label={label}
+      aria-describedby={describedBy}
+      value={value}
+      onChange={(event) => {
+        const next = choices.find((choice) => choice.value === event.target.value);
+
+        if (next) onSelect(next.value);
+      }}
+    >
+      {choices.map((choice) => (
+        <option key={choice.value} value={choice.value} disabled={choice.disabled}>
+          {choice.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 interface NoteProps {
   tone?: 'warn';
   icon: ReactNode;

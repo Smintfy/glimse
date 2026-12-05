@@ -13,17 +13,22 @@ The panel shows the machines of the page, and previews their states in the app.
 
 ## Tile
 
-The closed overlay is a tile in a corner of the page. The tile opens the toolbar and the panel.
+The closed overlay is a tile in a corner of the page, at the center of an edge, or at the place where you drop it. The tile opens the toolbar and the panel.
 
 <PanelDemo id="tile" />
 
 To open the toolbar and the panel, click the tile, or press <Shortcut mac="⌥S" other={['Alt', 'S']} />. The tile shows a blue dot while a preview is on.
 
-You can drag the tile to a different corner. When you release the tile, it goes to the nearest corner. After a fast drag, the tile continues to the corner in the direction of the drag. You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new corner.
+You can drag the tile to a different place. The [Dock setting](#settings) sets where the tile goes when you release it:
+
+- **Snap**, the default: the tile goes to the nearest corner or center of an edge. After a fast drag, the tile continues in the direction of the drag.
+- **Free**: the tile stays where you release it, also after a reload. If you release it past an edge of the window, it goes back 8px inside the window.
+
+You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new position. At the center of the left or right edge, the toolbar is vertical, and the panel opens beside it. A free toolbar is always horizontal. In the bottom half of the window, the panel opens above the toolbar. In the top half, the panel opens below it.
 
 ## Toolbar
 
-The open toolbar has four tools, and a button in the place of the tile. The panel opens on the side of the toolbar that is away from the edge of the window. To see the name of a tool, hold the pointer on it.
+The open toolbar has four tools, and a button that closes it. In a corner, that button is in the place of the tile. The panel opens on the side of the toolbar that is away from the edge of the window. To see the name of a tool, hold the pointer on it.
 
 <div className="[&_th:first-child]:w-44">
 
@@ -121,7 +126,15 @@ An event from a different instance shows the name of that instance. An event tha
 
 ## Settings
 
-The **Settings** tool opens the settings page. The page lists the keyboard shortcuts of the overlay, with the keys for your system.
+The **Settings** tool opens the settings page. On this page, you can select the dock, the position and the theme of the toolbar and the panel. A drag of the tile or the toolbar changes the position.
+
+| Setting | Action |
+|---|---|
+| **Dock** | **Snap** keeps the toolbar at a corner or at the center of an edge. **Free** keeps the toolbar where you drop it. When you select **Free**, the toolbar stays at the same place on the screen. When you select **Snap**, the toolbar goes to the nearest corner or center of an edge. |
+| **Position** | Moves the toolbar to a corner or to the center of an edge. In Free dock, the setting shows **Custom**. When you select a position, the dock changes to Snap. |
+| **Theme** | **System** follows the light or dark theme of your operating system. **Light** and **Dark** keep one theme on every page. |
+
+Click **Keyboard shortcuts** to see the keyboard shortcuts of the overlay, with the keys for your system. Click **Back** to go back to the settings.
 
 ## Keyboard
 
