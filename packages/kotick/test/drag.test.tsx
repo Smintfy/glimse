@@ -2,17 +2,11 @@ import { fireEvent, render, type RenderResult } from '@testing-library/react';
 import { Kotick } from 'kotick';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { barAt, cancelPress, corner, cornerCenter, dock, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
-import type { Json } from './support/json';
 import { cornerButton, flush, isOpen, toolbar } from './support/panel';
+import { stored } from './support/settings';
 
 const START = cornerCenter();
 const FRAME = { x: 100, y: 50, width: 400, height: 300 };
-
-function stored(): Json {
-  const raw = localStorage.getItem('kotick:ui');
-
-  return raw === null ? null : JSON.parse(raw);
-}
 
 function seen() {
   return { corner: corner(), dock: dock(), box: barAt(), open: isOpen(), stored: stored() };
