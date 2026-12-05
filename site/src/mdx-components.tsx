@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { AdapterTab, AdapterTabs, PageAdapterTabs } from '@/components/docs/adapter-tabs';
 import { AgentPromptBlock } from '@/components/docs/agent-prompt';
 import { CodeBlock, HighlightedCode } from '@/components/docs/code-block';
+import { GetStartedActions } from '@/components/docs/get-started';
 import { AdapterInstallTabs, type InstallCommand, InstallTabs } from '@/components/docs/install-tabs';
 import { Prop, PropsTable } from '@/components/docs/props-table';
 import { Shortcut } from '@/components/docs/shortcut';
@@ -74,6 +75,10 @@ function AgentPrompt() {
   return <AgentPromptBlock origin={currentOrigin()} />;
 }
 
+function GetStarted() {
+  return <GetStartedActions origin={currentOrigin()} installHref={checkedHref('/docs/install')} />;
+}
+
 function SiteLink({ path }: { path: `/${string}` }) {
   const href = `${currentOrigin()}${path}`;
 
@@ -110,6 +115,7 @@ const components = {
   AdapterTab,
   PageAdapterTabs,
   AgentPrompt,
+  GetStarted,
   SiteLink,
   CheckoutDemo,
   PropsTable,
