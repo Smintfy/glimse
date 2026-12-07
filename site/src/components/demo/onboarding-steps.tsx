@@ -1,6 +1,6 @@
-import { Box, Check, CodeXml, type LucideIcon, PenTool, Plus, Puzzle, UserRound, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { RadioCard } from '@/components/demo/radio-card';
+import { CheckIcon, CodeIcon, CubeIcon, type IconComponent, PenToolIcon, PlusIcon, PuzzleIcon, UserRoundIcon, XIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,11 +10,11 @@ import { type Account, type OnboardingEvent, type Role, takenWorkspace } from '@
 type Send = (event: OnboardingEvent) => void;
 
 const roles = [
-  { key: 'design', label: 'Design', Icon: PenTool },
-  { key: 'engineering', label: 'Engineering', Icon: CodeXml },
-  { key: 'product', label: 'Product management', Icon: Box },
-  { key: 'other', label: 'Something else', Icon: Puzzle },
-] as const satisfies ReadonlyArray<{ key: Role; label: string; Icon: LucideIcon }>;
+  { key: 'design', label: 'Design', Icon: PenToolIcon },
+  { key: 'engineering', label: 'Engineering', Icon: CodeIcon },
+  { key: 'product', label: 'Product management', Icon: CubeIcon },
+  { key: 'other', label: 'Something else', Icon: PuzzleIcon },
+] as const satisfies ReadonlyArray<{ key: Role; label: string; Icon: IconComponent }>;
 
 const stepCount = 4;
 
@@ -45,7 +45,7 @@ function StepFrame({ index, title, lead, back, actions, children }: StepFramePro
         <p aria-hidden className="m-0 mb-2 text-[13px] font-normal text-muted-foreground">
           Step {index + 1} of {stepCount}
         </p>
-        <h3 className="m-0 text-base font-medium">{title}</h3>
+        <h3 className="m-0 text-base">{title}</h3>
         <p className="m-0 font-normal text-muted-foreground">{lead}</p>
       </div>
       {children}
@@ -102,7 +102,7 @@ export function ProfileStep({ account, canNext, send }: { account: Account; canN
         }}
       >
         <span aria-hidden className="grid size-10 place-items-center rounded-full bg-accent font-medium text-foreground">
-          {initialsOf(account.name) || <UserRound className="size-4 text-muted-foreground" />}
+          {initialsOf(account.name) || <UserRoundIcon className="size-4 text-muted-foreground" />}
         </span>
         <div className="grid gap-2">
           <Label htmlFor="onboarding-name">Full name</Label>
@@ -246,7 +246,7 @@ export function InviteStep({ account, canAdd, canSend, send }: InviteStepProps) 
                   className="ml-auto text-muted-foreground"
                   onClick={() => send({ type: 'REMOVE_INVITE', email: invite })}
                 >
-                  <X />
+                  <XIcon />
                 </Button>
               </li>
             ))}
@@ -262,7 +262,7 @@ export function InviteStep({ account, canAdd, canSend, send }: InviteStepProps) 
           onChange={(event) => send({ type: 'UPDATE_EMAIL', email: event.target.value })}
         />
         <Button type="submit" variant="ghost" className="justify-self-start" disabled={!canAdd}>
-          <Plus />
+          <PlusIcon />
           Add
         </Button>
       </form>
@@ -278,10 +278,10 @@ export function Done({ account }: { account: Account }) {
   return (
     <div role="status" className="my-auto grid justify-items-center gap-6 text-center text-sm font-medium">
       <span className="grid size-11 place-items-center rounded-full bg-accent text-foreground">
-        <Check className="size-5" />
+        <CheckIcon className="size-5" />
       </span>
       <div className="grid gap-1">
-        <h3 className="m-0 text-base font-medium">Welcome{firstName ? `, ${firstName}` : ''}</h3>
+        <h3 className="m-0 text-base">Welcome{firstName ? `, ${firstName}` : ''}</h3>
         <p className="m-0 font-normal text-muted-foreground">
           {workspace.trim() || 'Your workspace'} is ready. {sent}
         </p>

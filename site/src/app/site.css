@@ -50,7 +50,7 @@
 
   /* The top margin goes through the top of <Steps>, so the line of the steps starts at the first number. */
   &:first-child {
-    margin-top: 28px;
+    margin-top: var(--spacing-block-gap);
   }
 
   &::before {
@@ -64,8 +64,8 @@
     width: 24px;
     height: 24px;
     border-radius: var(--radius-lg);
-    background: var(--background);
-    box-shadow: var(--shadow-edge);
+    /* The accent is translucent. The page background below it hides the line of the steps. */
+    background: linear-gradient(var(--accent), var(--accent)), var(--background);
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
     color: var(--muted-foreground);
@@ -88,9 +88,21 @@
     sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --spacing-bar: 56px;
-  /* The site uses two weights: 450 for text and 550 for emphasis. */
+  /* The spacing of the docs text. Blocks are code, tables, figures and alerts. */
+  /* Do not give a token the name of a Tailwind keyword, such as block or flex. With --spacing-block, the inline-block class also set a 24px width. */
+  --spacing-text: 16px;
+  --spacing-block-gap: 24px;
+  --spacing-h3: 32px;
+  --spacing-h2: 48px;
+  --spacing-page: 64px;
+  /* The sidebar starts its header and its links 48px down, below a 28px logo row. The TOC title and the hero heading align with its first link. */
+  --spacing-nav-inset: 48px;
+  --spacing-nav-row: 28px;
+  --spacing-nav-start: calc(var(--spacing-nav-inset) * 2 + var(--spacing-nav-row));
+  --spacing-column-top: 48px;
+  /* The text uses one weight, 450. Size and color show emphasis. Only the headings use 500. */
   --font-weight-normal: 450;
-  --font-weight-medium: 550;
+  --font-weight-medium: 450;
   /* Strong curves for motion: ease-out for an element that comes in or goes out, ease-in-out for movement on the screen. */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
@@ -109,15 +121,17 @@
   --secondary-foreground: oklch(0.321 0 0);
   --muted: oklch(0 0 0 / 0.025);
   --muted-foreground: oklch(0.556 0 0);
-  --link: --theme(--color-blue-600);
-  --accent: oklch(0 0 0 / 0.07);
+  --link: --theme(--color-sky-600);
+  --accent: oklch(0 0 0 / 0.04);
+  --subtle-icon: oklch(0 0 0 / 0.03);
+  --inline-code: oklch(0 0 0 / 0.06);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0 0 0 / 0.06);
   --input: oklch(0 0 0 / 0.1);
   --input-strong: var(--input);
   --input-hover: oklch(0 0 0 / 0.2);
-  --ring: oklch(0.546 0.215 262.881);
+  --ring: --theme(--color-sky-600);
   --radius: 0.375rem;
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
@@ -127,7 +141,6 @@
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --chip: oklch(0.985 0 0);
   /* The hover fill of the outline button. It must be opaque. Chrome paints the edge shadow 1px under an opaque background,
      and a transparent fill shows that 1px as a thicker ring while the color changes. The mix is the same color as 4% black on the background. */
   --hover: color-mix(in srgb, var(--background), black 4%);
@@ -152,15 +165,16 @@
   --secondary-foreground: oklch(0.814 0 0);
   --muted: oklch(1 0 0 / 0.04);
   --muted-foreground: oklch(0.65 0 0);
-  --link: --theme(--color-blue-400);
-  --accent: oklch(1 0 0 / 0.09);
+  --link: --theme(--color-sky-400);
+  --accent: oklch(1 0 0 / 0.06);
+  --subtle-icon: oklch(1 0 0 / 0.05);
+  --inline-code: oklch(1 0 0 / 0.08);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 0.08);
   --input: oklch(1 0 0 / 0.13);
   --input-strong: oklch(1 0 0 / 0.22);
   --input-hover: oklch(1 0 0 / 0.34);
-  --ring: oklch(0.623 0.188 259.815);
-  --chip: oklch(0.2 0 0);
+  --ring: --theme(--color-sky-500);
   --hover: color-mix(in srgb, var(--background), white 6%);
   --overlay: oklch(0 0 0 / 0.6);
   --shadow-drop: oklch(0 0 0 / 0.5);
@@ -188,6 +202,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
+  --color-subtle-icon: var(--subtle-icon);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
@@ -201,7 +216,6 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --color-chip: var(--chip);
   --color-hover: var(--hover);
   --color-overlay: var(--overlay);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -257,26 +271,32 @@
     text-wrap: pretty;
   }
 
+  /* The body text of the docs is a little tighter. Headings, navigation, controls, and demos keep their own tracking. */
+  .prose :where(p, li, figcaption, blockquote, dd, td, th, [data-slot="alert-description"]):not(.not-prose *) {
+    letter-spacing: -0.005em;
+  }
+
   h1,
   h2,
   h3 {
     line-height: 1.2;
     font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
+    font-weight: 500;
+    letter-spacing: -0.015em;
     color: var(--foreground);
   }
 
   h1 {
-    font-size: var(--text-3xl);
+    font-size: var(--text-2xl);
   }
 
   h2 {
-    margin: 56px 0 16px;
+    margin: var(--spacing-h2) 0 var(--spacing-text);
     font-size: var(--text-xl);
   }
 
   h3 {
-    margin: 40px 0 8px;
+    margin: var(--spacing-h3) 0 8px;
   }
 
   b,
@@ -290,7 +310,7 @@
   }
 
   p {
-    margin: 0 0 16px;
+    margin: 0 0 var(--spacing-text);
   }
 
   main :where(p, li, td) a {
@@ -312,11 +332,12 @@
   }
 
   :not(pre) > code {
-    padding: 2px 5px;
+    padding: 2px 6px;
     margin-inline: 2px;
-    background: var(--accent);
-    border-radius: 5px;
+    background: var(--inline-code);
+    border-radius: var(--radius-md);
     font-size: var(--text-xs);
+    letter-spacing: 0;
   }
 }
 
@@ -335,7 +356,7 @@
       padding: 0 var(--code-padding);
       text-align: right;
       @apply text-muted-foreground/70;
-      background: var(--background);
+      background: var(--code-gutter-background, var(--background));
       user-select: none;
     }
   }
@@ -363,12 +384,13 @@
     }
 
     & :is(ul, ol):not(.not-prose *) {
-      margin: 0 0 16px;
-      padding-left: 22px;
+      margin: 0 0 var(--spacing-text);
+      padding-left: 24px;
     }
 
+    /* The marker is a hyphen. The spaces after it set the gap to the text, because a marker keeps its white space. */
     & ul:not(.not-prose *) {
-      list-style: disc;
+      list-style-type: "-  ";
     }
 
     & ol:not(.not-prose *) {

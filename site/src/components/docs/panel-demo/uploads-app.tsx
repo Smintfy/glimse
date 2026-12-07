@@ -4,8 +4,8 @@
 // so the panel shows one machine with three instances, and a preview changes only one row.
 
 import { useMachineReducer } from 'glimse/reducer';
-import { Check, X } from 'lucide-react';
 import { Crossfade } from '@/components/docs/crossfade';
+import { CheckIcon, XIcon } from '@/components/icons';
 import { initialUpload, type UploadState, uploadMachine } from './upload-machine';
 
 /** The width of the name bar of each row, so the rows do not look the same. */
@@ -88,7 +88,7 @@ function Status({ state }: { state: UploadState }) {
           </Crossfade>
           <span className="grid size-5 place-items-center rounded-full bg-foreground/10 text-foreground/50">
             <Crossfade blur value={state.status === 'failed'} keyOf={String} className="place-items-center">
-              {(failed) => (failed ? <X className="size-3" strokeWidth={3} /> : <Check className="size-3" strokeWidth={3} />)}
+              {(failed) => (failed ? <XIcon className="size-3" strokeWidth={3} /> : <CheckIcon className="size-3" strokeWidth={3} />)}
             </Crossfade>
           </span>
         </>

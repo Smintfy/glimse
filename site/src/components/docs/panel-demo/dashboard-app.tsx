@@ -4,9 +4,9 @@
 // so the Pick tool frames each of them, and a preview changes only that part of the sketch.
 
 import { useMachineReducer } from 'glimse/reducer';
-import { Check, CircleAlert } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';
+import { CheckIcon, CircleAlertIcon } from '@/components/icons';
 import {
   type Activity,
   activityMachine,
@@ -151,7 +151,7 @@ function Empty() {
 function Failed({ onRetry }: { onRetry(): void }) {
   return (
     <div className="grid flex-1 place-content-center justify-items-center gap-2">
-      <CircleAlert className="size-5 text-destructive" strokeWidth={2.25} />
+      <CircleAlertIcon className="size-5 text-destructive" strokeWidth={2.25} />
       <span className="block h-1.5 w-16 rounded-full bg-destructive/60" />
       <button type="button" onClick={onRetry} className="flex h-5 w-12 items-center justify-center rounded-md border border-foreground/25">
         <span className="block h-1 w-6 rounded-full bg-foreground/25" />
@@ -305,7 +305,7 @@ function Invite() {
           {face === 'sent' ? (
             <div className="grid justify-items-center gap-3 py-1">
               <span className="grid size-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                <Check className="size-5" strokeWidth={2.5} />
+                <CheckIcon className="size-5" strokeWidth={2.5} />
               </span>
               <div className="grid justify-items-center gap-1.5">
                 <Heading className="w-20" />

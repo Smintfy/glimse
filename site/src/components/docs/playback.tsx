@@ -1,8 +1,9 @@
 'use client';
 
-import { Pause, Play } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createClock } from '@/components/docs/panel-demo/clock';
+import { IconSwap } from '@/components/icon-swap';
+import { PauseIcon, PlayIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 
 /** The clock of a demo that plays by itself, and the pause state that the reader sets with the play button. */
@@ -30,7 +31,7 @@ export function PlaybackButton({ paused, onToggle }: { paused: boolean; onToggle
         data-demo-playback={paused ? 'paused' : 'playing'}
         onClick={onToggle}
       >
-        {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+        <IconSwap swapped={paused} from={<PauseIcon variant="fill" className="size-4" />} to={<PlayIcon variant="fill" className="size-4" />} />
       </Button>
     </div>
   );

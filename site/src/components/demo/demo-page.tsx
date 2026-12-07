@@ -1,10 +1,10 @@
 'use client';
 
-import { ArrowLeft, LucideProvider, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { type ComponentType, useState } from 'react';
 import { type FixturesInput, Glimse } from 'glimse';
 import { useAdapter } from '@/components/docs/adapter-tabs';
+import { ArrowLeftIcon, RotateCcwIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Adapter } from '@/content/adapters';
@@ -31,7 +31,7 @@ export function DemoPage({ id, title, backHref }: { id: DemoId; title: string; b
     <>
       <header className="flex h-bar items-center px-4">
         <Button variant="ghost" className="-ml-1.5" nativeButton={false} render={<Link href={backHref} />}>
-          <ArrowLeft />
+          <ArrowLeftIcon />
           Docs
         </Button>
         <h1 className="sr-only">{title}</h1>
@@ -47,16 +47,14 @@ export function DemoPage({ id, title, backHref }: { id: DemoId; title: string; b
               />
             }
           >
-            <RotateCcw />
+            <RotateCcwIcon />
           </TooltipTrigger>
           <TooltipContent>Reset</TooltipContent>
         </Tooltip>
       </header>
       <main className="px-6 pt-14 pb-24">
         <div key={run} className="mx-auto max-w-[360px]">
-          <LucideProvider strokeWidth={2}>
-            <App />
-          </LucideProvider>
+          <App />
         </div>
       </main>
       <Glimse fixtures={fixtures} />

@@ -5,9 +5,9 @@
 
 import { useMachineReducer } from 'glimse/reducer';
 import { useMachine } from 'glimse/xstate';
-import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';
+import { CheckIcon } from '@/components/icons';
 import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
 import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
@@ -253,7 +253,7 @@ function Success() {
   return (
     <div className="grid justify-items-center gap-3 py-2">
       <span className="grid size-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        <Check className="size-5" strokeWidth={2.5} />
+        <CheckIcon className="size-5" strokeWidth={2.5} />
       </span>
       <div className="grid justify-items-center gap-1.5">
         <span className="block h-2.5 w-24 rounded-full bg-foreground/25" />

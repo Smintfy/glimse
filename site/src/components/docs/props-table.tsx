@@ -4,7 +4,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 export function PropsTable({ children }: { children: ReactNode }) {
   return (
-    <Accordion multiple hiddenUntilFound>
+    // A block root lets the margins of the table collapse with the margins of the text around it, as for the other tables.
+    <Accordion multiple hiddenUntilFound className="block">
       <Table className="min-w-140 table-fixed [--prop-column:28%]">
         <TableHeader>
           <TableRow>
@@ -31,7 +32,7 @@ type PropProps = {
 };
 
 function DefaultValue({ value }: { value: string | undefined }) {
-  return value === undefined ? 'None' : <code>{value}</code>;
+  return value === undefined ? <span className="text-muted-foreground">None</span> : <code>{value}</code>;
 }
 
 function RowTrigger({ label }: { label: string }) {
@@ -64,8 +65,8 @@ export function Prop({ name, type, detailedType = type, default: defaultValue, c
       <TableRow className="border-b-0">
         <TableCell colSpan={4} className="h-auto p-0 first:pl-0 last:pr-0">
           <AccordionContent className="pt-2 pb-4 text-xs leading-5">
-            {/* Inline code has a 2 px margin and a 5 px padding. The text moves 7 px right, so it starts where the letters of the code start. A chip at the start of a value moves back, so it stays in its column. A line of 20 px is the line of a table cell, so a long chip wraps as it does in a cell. */}
-            <dl className="grid grid-cols-[var(--prop-column)_minmax(0,1fr)] items-baseline gap-y-2 [--code-inset:7px] [&_dd]:pr-4 [&_dd]:pl-[calc(--spacing(2)+var(--code-inset))] [&_dd>a:first-child>code]:-ml-[5px] [&_dd>code:first-child]:-ml-[5px] [&_dt]:pr-2 [&_dt]:pl-[calc(--spacing(4)+var(--code-inset))] [&_dt]:text-muted-foreground [&_p]:m-0">
+            {/* Inline code has a 2 px margin and a 6 px padding. The text moves 8 px right, so it starts where the letters of the code start. A chip at the start of a value moves back, so it stays in its column. A line of 20 px is the line of a table cell, so a long chip wraps as it does in a cell. */}
+            <dl className="grid grid-cols-[var(--prop-column)_minmax(0,1fr)] items-baseline gap-y-2 [--code-inset:8px] [&_dd]:pr-4 [&_dd]:pl-[calc(--spacing(2)+var(--code-inset))] [&_dd>a:first-child>code]:-ml-1.5 [&_dd>code:first-child]:-ml-1.5 [&_dt]:pr-2 [&_dt]:pl-[calc(--spacing(4)+var(--code-inset))] [&_dt]:tracking-normal [&_dt]:text-muted-foreground [&_p]:m-0">
               <dt>Name</dt>
               <dd>
                 <a href={`#${id}`}>

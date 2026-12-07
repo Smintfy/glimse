@@ -1,5 +1,5 @@
-import { ChevronDownIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ChevronDownIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
@@ -15,7 +15,7 @@ export function ReadMore({ children }: { children: ReactNode }) {
             variant="ghost"
             size="sm"
             // The label starts at the left edge of the list. An open list keeps the fill for the hover only.
-            className="group mt-2 -ml-2.5 aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
+            className="group mt-2 -ml-2 aria-expanded:bg-transparent aria-expanded:hover:bg-muted"
           />
         }
       >
@@ -23,7 +23,7 @@ export function ReadMore({ children }: { children: ReactNode }) {
         <span className="hidden group-aria-expanded:inline">Show less</span>
         <ChevronDownIcon
           data-icon="inline-end"
-          className="transition-transform duration-200 ease-out group-aria-expanded:rotate-180 motion-reduce:transition-none"
+          className="size-4 transition-transform duration-200 ease-out group-aria-expanded:rotate-180 motion-reduce:transition-none"
         />
       </CollapsibleTrigger>
     </Collapsible>

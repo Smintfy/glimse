@@ -1,4 +1,3 @@
-import { LucideProvider } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Geist_Mono, Inter } from 'next/font/google';
 import { ThemeProvider } from 'next-themes';
@@ -26,10 +25,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body>
         <ThemeProvider attribute="class" disableTransitionOnChange>
           <DocumentAttributes />
-          <TooltipProvider>
-            {/* The demo apps set the Lucide default of 2 again, so their icons do not change. */}
-            <LucideProvider strokeWidth={1.75}>{children}</LucideProvider>
-          </TooltipProvider>
+          <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
       </body>
     </html>

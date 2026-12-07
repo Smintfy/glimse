@@ -5,7 +5,11 @@ export const metadata = {
   description: 'A React dev overlay that previews any state of your state machines in the running app.',
 };
 
-`<Glimse />` is a development overlay for React apps that use state machines. It lists each machine that runs on the page and every state in its definition, including the states that you have not visited. Click a state to show it in the running app. You do not have to click through the flow, slow down the network, or force an API error to get there.
+<Hero>
+
+Glimse lists each machine that runs on the page and every state in its definition, including the states that your app rarely reaches.
+
+</Hero>
 
 <GetStarted />
 
@@ -21,10 +25,10 @@ During a preview, your components get the selected state in place of the real on
 
 | Feature | What it does |
 |---|---|
-| [In context](/docs/concepts#previews) | Previews render in the running app, not in a separate story or sandbox. |
-| [Blocked events](/docs/concepts#blocked-events) | A preview changes only what components see. The real machine keeps running, and glimse blocks and logs the events that the UI sends during a preview. |
-| [Realistic data](/docs/concepts#context-for-a-preview) | Previews use context recorded from earlier visits, context you write as fixtures, or the live context. The panel shows which one it uses. |
-| [No panel in production](/docs/install#before-you-deploy) | `<Glimse />` renders nothing in a production build, and the bundler removes the registry and the panel. |
+| <Feature icon="app-window">[In context](/docs/concepts#previews)</Feature> | Previews render in the running app, not in a separate story or sandbox. |
+| <Feature icon="ban">[Blocked events](/docs/concepts#blocked-events)</Feature> | A preview changes only what components see. The real machine keeps running, and glimse blocks and logs the events that the UI sends during a preview. |
+| <Feature icon="database">[Realistic data](/docs/concepts#context-for-a-preview)</Feature> | Previews use context recorded from earlier visits, context you write as fixtures, or the live context. The panel shows which one it uses. |
+| <Feature icon="eye-off">[No panel in production](/docs/install#before-you-deploy)</Feature> | `<Glimse />` renders nothing in a production build, and the bundler removes the registry and the panel. |
 
 ## Pick an adapter
 

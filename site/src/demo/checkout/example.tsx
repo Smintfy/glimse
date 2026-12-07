@@ -1,8 +1,8 @@
 'use client';
 
-import { InfoIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useAdapter } from '@/components/docs/adapter-tabs';
+import { InfoIcon } from '@/components/icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Checkout as ReducerCheckout } from '@/demo/checkout/reducer/checkout';
@@ -17,7 +17,8 @@ export const checkoutDemoFixtures = [...fixturesInEveryBuild, checkoutReducerFix
 const apps = { xstate: <XStateCheckout />, reducer: <ReducerCheckout /> };
 
 export function CheckoutWindow({ href, sources }: { href: string; sources: DemoSources }) {
-  return <DemoWindow apps={apps} fixtures={checkoutDemoFixtures} href={href} sources={sources} />;
+  // The cart is the tallest step: 588px with the padding. The declined payment is 582px.
+  return <DemoWindow apps={apps} fixtures={checkoutDemoFixtures} href={href} sources={sources} minHeight="min-h-147" />;
 }
 
 type CheckoutExampleProps = { fixturesHref: string; pageHref: string; sources: DemoSources };
@@ -100,8 +101,8 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
           This demo has a <Link href={fixturesHref}>fixture</Link> for each state, so each state has data for a
           preview.
         </p>
-        <Alert className="my-6">
-          <InfoIcon />
+        <Alert variant="info" className="my-block-gap">
+          <InfoIcon variant="fill" />
           <AlertDescription>
             This site builds glimse in development mode for the demo. In your production build,{' '}
             <code>&lt;Glimse /&gt;</code> renders nothing.

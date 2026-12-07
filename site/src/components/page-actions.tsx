@@ -1,7 +1,8 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
 import { useCopy } from '@/components/copy-button';
+import { IconSwap } from '@/components/icon-swap';
+import { CheckIcon, CopyIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
@@ -26,15 +27,15 @@ export function PageActions({
   const { copied, copy: copyText } = useCopy();
 
   return (
-    <div className="-ml-2.5 flex flex-wrap items-center gap-1">
+    <div className="-ml-2 flex flex-wrap items-center gap-1">
       <Button variant="ghost" size="sm" className={action} onClick={() => copyText(copy.text)}>
-        {copied ? <Check /> : <Copy />}
+        <IconSwap swapped={copied} from={<CopyIcon className="size-4" />} to={<CheckIcon className="size-4" />} />
         {copy.label}
         <span className="sr-only" aria-live="polite">
           {copied ? 'Copied' : ''}
         </span>
       </Button>
-      <Separator orientation="vertical" className="bg-input data-vertical:h-4 data-vertical:self-center" />
+      <Separator orientation="vertical" className="data-vertical:h-4 data-vertical:self-center" />
       <Button
         variant="ghost"
         size="sm"
@@ -42,7 +43,7 @@ export function PageActions({
         nativeButton={false}
         render={<a href={markdownHref} target="_blank" rel="noopener" />}
       >
-        <MarkdownIcon />
+        <MarkdownIcon className="size-4" />
         View as Markdown
       </Button>
     </div>

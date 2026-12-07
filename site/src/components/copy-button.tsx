@@ -1,8 +1,9 @@
 'use client';
 
 import { cn } from 'cn';
-import { Check, Copy as CopyIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { IconSwap } from '@/components/icon-swap';
+import { CheckIcon, CopyIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 
 type CopyProps = {
@@ -38,7 +39,7 @@ function Copy({ className, label, read }: CopyProps) {
       aria-live="polite"
       onClick={(event) => copy(read(event.currentTarget))}
     >
-      {copied ? <Check className="size-4" /> : <CopyIcon className="size-4" />}
+      <IconSwap swapped={copied} from={<CopyIcon className="size-4" />} to={<CheckIcon className="size-4" />} />
     </Button>
   );
 }

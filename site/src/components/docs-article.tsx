@@ -25,7 +25,7 @@ function changelogComponents(page: DocsPage): MDXComponents | undefined {
       <AnchorHeading as="h2" {...props}>
         {children}
         {children === next && (
-          <Badge variant="secondary" className="ml-2.5 align-middle">
+          <Badge variant="secondary" className="ml-2 align-middle">
             Not released yet
           </Badge>
         )}
@@ -38,13 +38,16 @@ export async function DocsArticle({ page }: { page: DocsPage }) {
   return (
     <>
       <article className="prose">
-        <header className="mb-8">
-          <h1 className="mb-3">{page.title}</h1>
-          <PageActions
-            copy={page.slug === 'agent-skill' ? { label: 'Copy skill', text: await skillMarkdown() } : { label: 'Copy page', text: await pageMarkdown(page) }}
-            markdownHref={page.markdownHref}
-          />
-        </header>
+        {/* The overview starts with the <Hero> of its content. */}
+        {page.slug !== 'overview' && (
+          <header className="mb-8">
+            <h1 className="mb-3">{page.title}</h1>
+            <PageActions
+              copy={page.slug === 'agent-skill' ? { label: 'Copy skill', text: await skillMarkdown() } : { label: 'Copy page', text: await pageMarkdown(page) }}
+              markdownHref={page.markdownHref}
+            />
+          </header>
+        )}
         <PageAdapterTabsProvider enabled={page.adapterTabs}>
           <page.Content components={changelogComponents(page)} />
         </PageAdapterTabsProvider>

@@ -1,9 +1,9 @@
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { IconComponent } from '@/components/icons';
 import { Label } from '@/components/ui/label';
 import { RadioGroupItem } from '@/components/ui/radio-group';
 
-type RadioCardProps = { value: string; icon: LucideIcon; disabled?: boolean; children: ReactNode };
+type RadioCardProps = { value: string; icon: IconComponent; disabled?: boolean; children: ReactNode };
 
 export function RadioCard({ value, icon: Icon, disabled, children }: RadioCardProps) {
   return (

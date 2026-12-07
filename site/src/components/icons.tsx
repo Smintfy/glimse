@@ -1,0 +1,90 @@
+import type { KubaiIconComponent } from 'kubai-icons-react/line';
+import AppWindow from 'kubai-icons-react/line/icons/app-window';
+import ArrowLeft from 'kubai-icons-react/line/icons/arrow-left';
+import Ban from 'kubai-icons-react/line/icons/ban';
+import Braces from 'kubai-icons-react/line/icons/braces';
+import Check from 'kubai-icons-react/line/icons/check';
+import ChevronDown from 'kubai-icons-react/line/icons/chevron-down';
+import ChevronLeft from 'kubai-icons-react/line/icons/chevron-left';
+import ChevronRight from 'kubai-icons-react/line/icons/chevron-right';
+import CircleAlert from 'kubai-icons-react/line/icons/circle-alert';
+import Code from 'kubai-icons-react/line/icons/code';
+import Copy from 'kubai-icons-react/line/icons/copy';
+import Cube from 'kubai-icons-react/line/icons/cube';
+import Database from 'kubai-icons-react/line/icons/database';
+import Download from 'kubai-icons-react/line/icons/download';
+import ExternalLink from 'kubai-icons-react/line/icons/external-link';
+import EyeOff from 'kubai-icons-react/line/icons/eye-off';
+import Home from 'kubai-icons-react/line/icons/home';
+import Info from 'kubai-icons-react/line/icons/info';
+import Lifebuoy from 'kubai-icons-react/line/icons/lifebuoy';
+import Menu from 'kubai-icons-react/line/icons/menu';
+import Minus from 'kubai-icons-react/line/icons/minus';
+import Monitor from 'kubai-icons-react/line/icons/monitor';
+import Moon from 'kubai-icons-react/line/icons/moon';
+import Pause from 'kubai-icons-react/line/icons/pause';
+import PenTool from 'kubai-icons-react/line/icons/pen-tool';
+import Play from 'kubai-icons-react/line/icons/play';
+import Plus from 'kubai-icons-react/line/icons/plus';
+import Puzzle from 'kubai-icons-react/line/icons/puzzle';
+import RotateCcw from 'kubai-icons-react/line/icons/rotate-ccw';
+import ShoppingBag from 'kubai-icons-react/line/icons/shopping-bag';
+import Sidebar from 'kubai-icons-react/line/icons/sidebar';
+import Store from 'kubai-icons-react/line/icons/store';
+import Sun from 'kubai-icons-react/line/icons/sun';
+import Trash from 'kubai-icons-react/line/icons/trash';
+import Truck from 'kubai-icons-react/line/icons/truck';
+import UserRound from 'kubai-icons-react/line/icons/user-round';
+import X from 'kubai-icons-react/line/icons/x';
+import Zap from 'kubai-icons-react/line/icons/zap';
+import type { ComponentProps, ComponentType } from 'react';
+
+type IconProps = ComponentProps<KubaiIconComponent>;
+
+export type IconComponent = ComponentType<IconProps>;
+
+function siteIcon(Icon: KubaiIconComponent): IconComponent {
+  return function SiteIcon(props: IconProps) {
+    // The "none" trigger removes the hover motion.
+    return <Icon strokeWidth={1.75} trigger="none" {...props} />;
+  };
+}
+
+export const AppWindowIcon = siteIcon(AppWindow);
+export const ArrowLeftIcon = siteIcon(ArrowLeft);
+export const BanIcon = siteIcon(Ban);
+export const BracesIcon = siteIcon(Braces);
+export const CheckIcon = siteIcon(Check);
+export const ChevronDownIcon = siteIcon(ChevronDown);
+export const ChevronLeftIcon = siteIcon(ChevronLeft);
+export const ChevronRightIcon = siteIcon(ChevronRight);
+export const CircleAlertIcon = siteIcon(CircleAlert);
+export const CodeIcon = siteIcon(Code);
+export const CopyIcon = siteIcon(Copy);
+export const CubeIcon = siteIcon(Cube);
+export const DatabaseIcon = siteIcon(Database);
+export const DownloadIcon = siteIcon(Download);
+export const ExternalLinkIcon = siteIcon(ExternalLink);
+export const EyeOffIcon = siteIcon(EyeOff);
+export const HomeIcon = siteIcon(Home);
+export const InfoIcon = siteIcon(Info);
+export const LifebuoyIcon = siteIcon(Lifebuoy);
+export const MenuIcon = siteIcon(Menu);
+export const MinusIcon = siteIcon(Minus);
+export const MonitorIcon = siteIcon(Monitor);
+export const MoonIcon = siteIcon(Moon);
+export const PauseIcon = siteIcon(Pause);
+export const PenToolIcon = siteIcon(PenTool);
+export const PlayIcon = siteIcon(Play);
+export const PlusIcon = siteIcon(Plus);
+export const PuzzleIcon = siteIcon(Puzzle);
+export const RotateCcwIcon = siteIcon(RotateCcw);
+export const ShoppingBagIcon = siteIcon(ShoppingBag);
+export const SidebarIcon = siteIcon(Sidebar);
+export const StoreIcon = siteIcon(Store);
+export const SunIcon = siteIcon(Sun);
+export const TrashIcon = siteIcon(Trash);
+export const TruckIcon = siteIcon(Truck);
+export const UserRoundIcon = siteIcon(UserRound);
+export const XIcon = siteIcon(X);
+export const ZapIcon = siteIcon(Zap);

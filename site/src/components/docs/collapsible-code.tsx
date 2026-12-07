@@ -1,7 +1,7 @@
 'use client';
 
-import { ChevronDownIcon } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
+import { ChevronDownIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 
 // The pre clips its overflow and does not hide it, because hidden makes the pre a scroll container.
@@ -37,7 +37,7 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       data-collapsed={!expanded || undefined}
-      className={`relative mb-[38px] ${preClasses}`}
+      className={`relative mb-[calc(var(--spacing-block-gap)+14px)] ${preClasses}`}
     >
       {children}
       <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 rounded-[min(var(--radius-md),12px)] bg-background">
@@ -51,7 +51,7 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
           {expanded ? 'Show less' : 'Show more'}
           <ChevronDownIcon
             data-icon="inline-end"
-            className="transition-transform duration-200 ease-out group-aria-expanded/toggle:rotate-180 motion-reduce:transition-none"
+            className="size-4 transition-transform duration-200 ease-out group-aria-expanded/toggle:rotate-180 motion-reduce:transition-none"
           />
         </Button>
       </div>

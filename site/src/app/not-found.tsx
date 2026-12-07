@@ -1,16 +1,16 @@
-import { AppWindow, Braces, ChevronRight, Download, House, LifeBuoy } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AppWindowIcon, BracesIcon, ChevronRightIcon, DownloadIcon, HomeIcon, LifebuoyIcon } from '@/components/icons';
 import { checkedHref } from '@/site';
 
 export const metadata: Metadata = { title: 'Page not found' };
 
 const links = [
-  { href: checkedHref('/'), title: 'Overview', description: 'What glimse is, with a live preview', Icon: House },
-  { href: checkedHref('/docs/install'), title: 'Installation', description: 'Package, overlay, and adapters', Icon: Download },
-  { href: checkedHref('/docs/examples'), title: 'Examples', description: 'Checkout and onboarding apps', Icon: AppWindow },
-  { href: checkedHref('/docs/api'), title: 'API', description: 'Props, exports, and types', Icon: Braces },
-  { href: checkedHref('/docs/troubleshooting'), title: 'Troubleshooting', description: 'Warnings, missing machines, and resets', Icon: LifeBuoy },
+  { href: checkedHref('/'), title: 'Overview', description: 'What glimse is, with a live preview', Icon: HomeIcon },
+  { href: checkedHref('/docs/install'), title: 'Installation', description: 'Package, overlay, and adapters', Icon: DownloadIcon },
+  { href: checkedHref('/docs/examples'), title: 'Examples', description: 'Checkout and onboarding apps', Icon: AppWindowIcon },
+  { href: checkedHref('/docs/api'), title: 'API', description: 'Props, exports, and types', Icon: BracesIcon },
+  { href: checkedHref('/docs/troubleshooting'), title: 'Troubleshooting', description: 'Warnings, missing machines, and resets', Icon: LifebuoyIcon },
 ];
 
 export default function NotFound() {
@@ -19,11 +19,10 @@ export default function NotFound() {
       <div className="w-full max-w-md">
         <header className="text-center">
           <h1>Page not found</h1>
-          <p className="mt-4 mb-2 text-muted-foreground">No page has this address. It may have moved.</p>
-          <p className="mb-8 text-muted-foreground">Try one of these pages instead:</p>
+          <p className="mt-4 mb-8 text-muted-foreground">No page has this address. It may have moved.</p>
         </header>
         <nav aria-label="Pages">
-          <ul className="divide-y divide-input overflow-hidden rounded-xl shadow-edge">
+          <ul className="divide-y overflow-hidden rounded-xl shadow-edge">
             {links.map(({ href, title, description, Icon }) => (
               <li key={href}>
                 <Link
@@ -35,7 +34,7 @@ export default function NotFound() {
                     <span className="font-medium text-foreground">{title}</span>
                     <span className="text-muted-foreground">{description}</span>
                   </span>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
               </li>
             ))}

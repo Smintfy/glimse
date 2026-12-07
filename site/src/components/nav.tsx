@@ -1,22 +1,20 @@
 'use client';
 
-import { ArrowUpRight, ChevronRight, MenuIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { DocsSearchButton } from '@/components/docs-search';
-import { Logo } from '@/components/logo';
+import { IconSwap } from '@/components/icon-swap';
+import { MenuIcon, XIcon } from '@/components/icons';
+import { Wordmark } from '@/components/logo';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Separator } from '@/components/ui/separator';
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -29,16 +27,15 @@ import type { NavEntry, NavItem, NavSection, Resource } from '@/site';
 
 const menuId = 'docs-menu';
 
-// With pr-[7px], the chevrons and arrows have the same center as the K key in the search button.
+// Only the text color marks the hover and the current page, so the text aligns with the logo.
 const itemClassName =
-  'h-7.5 pr-[7px] pl-3 text-[13px] font-normal text-secondary-foreground data-active:font-normal transition-[background-color] duration-120 ease-[ease] hover:bg-muted active:bg-muted data-active:hover:bg-accent motion-reduce:transition-none';
+  'h-7 px-0 text-[13px] font-normal text-muted-foreground transition-colors duration-150 ease-out hover:bg-transparent hover:text-foreground active:bg-transparent active:text-foreground data-active:bg-transparent data-active:font-normal data-active:text-foreground data-open:hover:bg-transparent data-open:hover:text-foreground motion-reduce:transition-none';
 
-function NavGroup({ title, children }: { title: string; children: ReactNode }) {
+function NavGroup({ children }: { children: ReactNode }) {
   return (
-    <SidebarGroup className="py-0">
-      <SidebarGroupLabel className="mb-1 h-auto px-3 text-[13px] font-normal text-muted-foreground">{title}</SidebarGroupLabel>
+    <SidebarGroup className="p-0">
       <SidebarGroupContent>
-        <SidebarMenu className="gap-px">{children}</SidebarMenu>
+        <SidebarMenu>{children}</SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
   );
@@ -78,16 +75,12 @@ function Section({ section }: { section: NavSection }) {
     <Collapsible open={open} onOpenChange={setOpen} render={<SidebarMenuItem />}>
       <CollapsibleTrigger render={<SidebarMenuButton size="sm" className={itemClassName} />}>
         <span>{section.title}</span>
-        <ChevronRight
-          aria-hidden
-          className="ml-auto size-3.5 text-muted-foreground transition-transform duration-120 ease-[ease] group-data-panel-open/menu-button:rotate-90 motion-reduce:transition-none"
-        />
       </CollapsibleTrigger>
       <CollapsibleContent
         hiddenUntilFound
         className="h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-150 ease-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none"
       >
-        <SidebarMenuSub className="mt-0.5 mr-0 mb-1 ml-3 translate-x-0 gap-px py-0 pr-0 pl-1">
+        <SidebarMenuSub className="mx-0 translate-x-0 gap-0 border-l-0 py-0 pr-0 pl-6">
           {section.items.map((item) => (
             <SidebarMenuSubItem key={item.href}>
               <PageLink item={item} />
@@ -113,7 +106,7 @@ export function NavMenuButton() {
       aria-controls={menuId}
       onClick={toggleSidebar}
     >
-      {openMobile ? <XIcon aria-hidden /> : <MenuIcon aria-hidden />}
+      <IconSwap swapped={openMobile} from={<MenuIcon />} to={<XIcon />} />
       <span className="sr-only">Menu</span>
     </Button>
   );
@@ -122,39 +115,32 @@ export function NavMenuButton() {
 export function Nav({ entries, resources }: { entries: readonly NavEntry[]; resources: readonly Resource[] }) {
   const { setOpenMobile } = useSidebar();
 
+  // The sidebar is fixed, so it moves with the centered layout of the docs. The 50% of a fixed box is the viewport without the scrollbar.
   return (
-    <Sidebar id={menuId} className="group-data-[side=left]:border-r-0">
-      {/* The bar of the docs shows the logo and the search on small screens. */}
-      <SidebarHeader className="gap-4 px-4 pt-9 pb-0 max-md:hidden">
-        <div className="flex items-center justify-between pr-px pl-3">
-          <div className="flex items-center gap-2">
-            <Link href="/" aria-label="glimse home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
-              <Logo className="size-5" />
-            </Link>
-            <Separator orientation="vertical" className="mx-0.5 bg-input data-vertical:h-4 data-vertical:self-center" />
-            <span className="text-sm text-muted-foreground">Docs</span>
-          </div>
+    <Sidebar id={menuId} className="group-data-[side=left]:border-r-0 data-[side=left]:left-[max(0px,calc(50%-var(--container-7xl)/2))]">
+      {/* The bar of the docs shows the logo on small screens. */}
+      <SidebarHeader className="px-6 pt-nav-inset pb-0 max-md:hidden">
+        {/* With -mr-1.5, the theme icon aligns with the right edge of the menu. */}
+        <div className="-mr-1.5 flex h-nav-row items-center justify-between">
+          <Link href="/" aria-label="glimse home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
+            <Wordmark className="h-3.5 w-14 text-foreground" />
+          </Link>
           <ThemeSwitcher />
         </div>
-        <DocsSearchButton />
       </SidebarHeader>
-      <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-6 px-2 pt-4 pb-10 max-md:px-0">
-        <SidebarGroup className="py-0">
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-px">
-              {entries.map((entry) =>
-                'items' in entry ? (
-                  <Section key={entry.title} section={entry} />
-                ) : (
-                  <SidebarMenuItem key={entry.href}>
-                    <PageLink item={entry} />
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-        <NavGroup title="Resources">
+      <SidebarContent role="navigation" aria-label="Docs" className="scroll-fade-y gap-12 px-6 pt-nav-inset pb-12 max-md:px-4 max-md:pt-4">
+        <NavGroup>
+          {entries.map((entry) =>
+            'items' in entry ? (
+              <Section key={entry.title} section={entry} />
+            ) : (
+              <SidebarMenuItem key={entry.href}>
+                <PageLink item={entry} />
+              </SidebarMenuItem>
+            ),
+          )}
+        </NavGroup>
+        <NavGroup>
           {resources.map((resource) => (
             <SidebarMenuItem key={resource.href}>
               {'headings' in resource ? (
@@ -169,7 +155,6 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
                     {resource.title}
                     {resource.note && <span className="text-muted-foreground"> {resource.note}</span>}
                   </span>
-                  <ArrowUpRight aria-hidden className="ml-auto size-3.5 text-muted-foreground" />
                 </SidebarMenuButton>
               )}
             </SidebarMenuItem>

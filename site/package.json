@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start --port 3200",
     "skill": "next build && node scripts/skill-file.mjs",
-    "test": "next build && node scripts/skill-file.mjs --check",
+    "test": "node scripts/spacing-check.mjs && next build && node scripts/skill-file.mjs --check",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -20,11 +20,10 @@
     "@pierre/highlights": "^0.2.0",
     "@xstate/react": "catalog:",
     "class-variance-authority": "^0.7.1",
-    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "github-slugger": "^2.0.0",
     "glimse": "workspace:*",
-    "lucide-react": "^1.61.0",
+    "kubai-icons-react": "^0.21.1",
     "mdast-util-mdx": "^3.0.0",
     "mdast-util-to-string": "^4.0.0",
     "next": "^16.4.6",

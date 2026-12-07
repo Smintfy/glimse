@@ -12,12 +12,12 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     <ScrollArea
       data-slot="table-container"
       scrollbars="none"
-      className="my-6 w-full rounded-xl shadow-edge"
+      className="my-block-gap w-full rounded-xl shadow-edge"
       viewportClassName="relative overflow-y-hidden! overscroll-x-none focus-visible:ring-inset data-has-overflow-x:scroll-fade-x"
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom", className)}
         {...props}
       />
     </ScrollArea>
@@ -28,7 +28,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-chip [&_tr]:border-b", className)}
+      className={cn("bg-subtle-icon [&_tr]:border-b", className)}
       {...props}
     />
   )
