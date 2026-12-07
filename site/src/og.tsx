@@ -28,14 +28,14 @@ function glyph(width: number, viewBox: string) {
 }
 
 export function homeCard() {
-  return render(<div style={{ ...canvas, alignItems: 'center', justifyContent: 'center' }}>{glyph(72, '12 12 96 96')}</div>);
+  return render(<div style={{ ...canvas, alignItems: 'center', justifyContent: 'center' }}>{glyph(72, '0 0 32 32')}</div>);
 }
 
 export function titleCard(title: string) {
   return render(
     <div style={{ ...canvas, flexDirection: 'column', justifyContent: 'space-between', padding: 64 }}>
-      {/* The logo has the margin of src/app/icon.svg. */}
-      {glyph(96, '-4 -4 128 128')}
+      {/* The box adds a margin of 5 units around the 32-unit logo. */}
+      {glyph(96, '-5 -5 42 42')}
       <div style={{ fontFamily: 'Inter', fontWeight: 500, fontSize: 48, letterSpacing: '-0.025em', lineHeight: 1, color: ink }}>
         {title}
       </div>
