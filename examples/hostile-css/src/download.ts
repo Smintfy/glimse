@@ -1,4 +1,4 @@
-import { defineReducerMachine } from 'kotick/reducer';
+import { defineReducerMachine } from 'glimse/reducer';
 
 export type DownloadState = { status: 'idle' } | { status: 'downloading'; progress: number } | { status: 'done' };
 

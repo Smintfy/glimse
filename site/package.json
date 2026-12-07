@@ -23,7 +23,7 @@
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "github-slugger": "^2.0.0",
-    "kotick": "workspace:*",
+    "glimse": "workspace:*",
     "lucide-react": "^1.61.0",
     "mdast-util-mdx": "^3.0.0",
     "mdast-util-to-string": "^4.0.0",

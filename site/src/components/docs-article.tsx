@@ -1,4 +1,4 @@
-import kotick from 'kotick/package.json';
+import glimse from 'glimse/package.json';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { PageAdapterTabsProvider } from '@/components/docs/adapter-tabs';
@@ -10,13 +10,13 @@ import { pageMarkdown, skillMarkdown } from '@/content/markdown';
 import { AnchorHeading } from '@/mdx-components';
 import type { DocsPage } from '@/site';
 
-/** In the changelog, a first version that is not the version of the kotick package is the next release. */
+/** In the changelog, a first version that is not the version of the glimse package is the next release. */
 function changelogComponents(page: DocsPage): MDXComponents | undefined {
   const next = page.headings[0]?.text;
 
   if (page.slug !== 'changelog') return undefined;
 
-  if (next === undefined || next === kotick.version) return { ReadMore, ReadMoreRest };
+  if (next === undefined || next === glimse.version) return { ReadMore, ReadMoreRest };
 
   return {
     ReadMore,

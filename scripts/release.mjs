@@ -1,11 +1,11 @@
-// Checks the changelog of the docs site, and prepares and makes a release of kotick.
-// The Releasing section of packages/kotick/AGENTS.md describes the steps.
+// Checks the changelog of the docs site, and prepares and makes a release of glimse.
+// The Releasing section of packages/glimse/AGENTS.md describes the steps.
 //
 // The changelog has an H2 for each version, newest first.
-// When the first version is higher than the version in packages/kotick/package.json, it is the next release.
+// When the first version is higher than the version in packages/glimse/package.json, it is the next release.
 //
 // Usage:
-//   node scripts/release.mjs check      check that the changelog agrees with packages/kotick/package.json
+//   node scripts/release.mjs check      check that the changelog agrees with packages/glimse/package.json
 //   node scripts/release.mjs prepare    list the commits since the last release, to write the next release
 //   node scripts/release.mjs release    set the version of the next release in package.json, commit, and tag
 
@@ -15,8 +15,8 @@ import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const changelogPath = 'site/src/content/docs/changelog.mdx';
-const packagePath = 'packages/kotick/package.json';
-const packagePaths = ['packages/kotick', ':!packages/kotick/test', ':!packages/kotick/bench'];
+const packagePath = 'packages/glimse/package.json';
+const packagePaths = ['packages/glimse', ':!packages/glimse/test', ':!packages/glimse/bench'];
 const versionPattern = /^\d+\.\d+\.\d+$/;
 
 function git(...args) {
@@ -99,7 +99,7 @@ function prepare() {
   const { version, next } = checkedState();
   const tag = `v${version}`;
 
-  if (!tagExists(tag)) fail(`No git tag ${tag}. Tag the commit of the ${version} release: git tag -a ${tag} <commit> -m "kotick ${version}"`);
+  if (!tagExists(tag)) fail(`No git tag ${tag}. Tag the commit of the ${version} release: git tag -a ${tag} <commit> -m "glimse ${version}"`);
 
   const commits = git('log', '--reverse', '--format=%h', `${tag}..HEAD`, '--', ...packagePaths).split('\n').filter(Boolean);
 
@@ -109,7 +109,7 @@ function prepare() {
       ? `Next release: ${next.version}, with ${next.items} lines.`
       : `Next release: none. Add a section for it at the top of ${changelogPath}.`,
   );
-  console.log(`\n${commits.length} commits since ${tag} change packages/kotick, without its tests and benchmarks.\n`);
+  console.log(`\n${commits.length} commits since ${tag} change packages/glimse, without its tests and benchmarks.\n`);
 
   for (const commit of commits) {
     const message = git('show', '--no-patch', '--format=%h %s%n%b', commit)
@@ -121,17 +121,17 @@ function prepare() {
     console.log(`${message.join('\n    ').replaceAll(/ +$/gm, '').trimEnd()}\n    Files: ${files.join(', ')}\n`);
   }
 
-  console.log('Follow the steps in the Releasing section of packages/kotick/AGENTS.md to write the lines.');
+  console.log('Follow the steps in the Releasing section of packages/glimse/AGENTS.md to write the lines.');
 }
 
 function tagAndExplain(version) {
-  git('tag', '-a', `v${version}`, '-m', `kotick ${version}`);
+  git('tag', '-a', `v${version}`, '-m', `glimse ${version}`);
 
-  console.log(`✓ Released kotick ${version} in ${git('rev-parse', '--short', 'HEAD')}, tagged v${version}.`);
+  console.log(`✓ Released glimse ${version} in ${git('rev-parse', '--short', 'HEAD')}, tagged v${version}.`);
   console.log('\nTo publish it, run these commands from the repository root:');
-  console.log('  pnpm --filter kotick build');
+  console.log('  pnpm --filter glimse build');
   console.log('  git push --follow-tags');
-  console.log('  cd packages/kotick && pnpm publish');
+  console.log('  cd packages/glimse && pnpm publish');
 }
 
 function release() {
@@ -139,7 +139,7 @@ function release() {
 
   if (!next) {
     if (tagExists(`v${version}`)) {
-      console.log(`kotick ${version} is released already, and v${version} is tagged. To start the next release, run pnpm release:prepare.`);
+      console.log(`glimse ${version} is released already, and v${version} is tagged. To start the next release, run pnpm release:prepare.`);
 
       return;
     }

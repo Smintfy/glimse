@@ -2,7 +2,7 @@
 
 import { LucideProvider, RotateCcw, SquareArrowOutUpRight } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useState } from 'react';
-import { type FixturesInput, Kotick } from 'kotick';
+import { type FixturesInput, Glimse } from 'glimse';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';
@@ -79,7 +79,7 @@ export function DemoWindow({ apps, fixtures, href, sources }: DemoWindowProps) {
           <div key={run} className="mx-auto flex w-full max-w-[360px] flex-1 flex-col">
             <LucideProvider strokeWidth={2}>{apps[adapter]}</LucideProvider>
           </div>
-          <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Kotick portalTarget={dock} fixtures={fixtures} />} />
+          <OverlayDock className="pointer-events-none absolute inset-x-0 top-10 bottom-0" overlay={(dock) => <Glimse portalTarget={dock} fixtures={fixtures} />} />
         </TabsContent>
         <TabsContent value="code" tabIndex={-1} className="absolute inset-0">
           <Tabs value={fileName} onValueChange={setFileName} className="size-full gap-0">

@@ -83,7 +83,7 @@ svg {
 }
 
 /* These rules select the overlay host directly. */
-div[data-kotick-root],
+div[data-glimse-root],
 body > div:last-child {
   display: none !important;
   position: static !important;

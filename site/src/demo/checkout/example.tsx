@@ -103,8 +103,8 @@ export function CheckoutExample({ fixturesHref, pageHref, sources }: CheckoutExa
         <Alert className="my-6">
           <InfoIcon />
           <AlertDescription>
-            This site builds kotick in development mode for the demo. In your production build,{' '}
-            <code>&lt;Kotick /&gt;</code> renders nothing.
+            This site builds glimse in development mode for the demo. In your production build,{' '}
+            <code>&lt;Glimse /&gt;</code> renders nothing.
           </AlertDescription>
         </Alert>
       </div>

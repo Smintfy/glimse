@@ -1,4 +1,4 @@
-import { useMachine } from 'kotick/xstate';
+import { useMachine } from 'glimse/xstate';
 import { formatPrice } from '@/lib/format.ts';
 import { useRenderStats } from '@/lib/renderStats.ts';
 import { checkoutMachine, type CheckoutEvent } from '@/machines/checkout.ts';

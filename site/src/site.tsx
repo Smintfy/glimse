@@ -121,7 +121,7 @@ const changelogItem = docsItem('changelog');
 export const resources: readonly Resource[] = [
   changelogItem,
   { href: repoUrl, title: 'GitHub' },
-  { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
+  { href: 'https://www.npmjs.com/package/glimse', title: 'npm' },
   { href: 'https://x.com/smintfy', title: 'X', note: '(Twitter)' },
 ];
 

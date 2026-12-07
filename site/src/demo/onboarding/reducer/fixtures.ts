@@ -1,4 +1,4 @@
-import { type CompleteFixtures, defineFixtures } from 'kotick/reducer';
+import { type CompleteFixtures, defineFixtures } from 'glimse/reducer';
 import { type Account, emptyAccount, takenWorkspace } from '@/demo/onboarding/account';
 import { onboardingReducerMachine } from '@/demo/onboarding/reducer/machine';
 

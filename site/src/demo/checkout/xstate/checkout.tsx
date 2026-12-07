@@ -1,6 +1,6 @@
 'use client';
 
-import { useMachine } from 'kotick/xstate';
+import { useMachine } from 'glimse/xstate';
 import { Cart, EmptyCart, Payment, Receipt } from '@/components/demo/checkout-screens';
 import { checkoutMachine } from '@/demo/checkout/xstate/machine';
 

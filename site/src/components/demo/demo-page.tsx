@@ -3,7 +3,7 @@
 import { ArrowLeft, LucideProvider, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { type ComponentType, useState } from 'react';
-import { type FixturesInput, Kotick } from 'kotick';
+import { type FixturesInput, Glimse } from 'glimse';
 import { useAdapter } from '@/components/docs/adapter-tabs';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -59,7 +59,7 @@ export function DemoPage({ id, title, backHref }: { id: DemoId; title: string; b
           </LucideProvider>
         </div>
       </main>
-      <Kotick fixtures={fixtures} />
+      <Glimse fixtures={fixtures} />
     </>
   );
 }

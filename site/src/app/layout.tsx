@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kotick.smintfy.com'),
-  title: { default: 'Kotick', template: '%s — Kotick' },
+  title: { default: 'Glimse', template: '%s — Glimse' },
   description: pitch,
 };
 

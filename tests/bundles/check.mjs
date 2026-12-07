@@ -1,14 +1,14 @@
 // Confirms that production builds keep none of the debugger.
 //
-// The fixture app in this directory uses every public export. The script packs kotick as npm publishes it,
+// The fixture app in this directory uses every public export. The script packs glimse as npm publishes it,
 // installs the tarball into a copy of the fixture in a temporary directory, and builds the copy for production with
 // esbuild, Vite, Next.js (Turbopack and webpack) and React Router. It does the same with tests/no-xstate, an app that
-// installs kotick without XState, and runs the builds of tests/no-xstate/check.mjs on it. It builds a third copy with
+// installs glimse without XState, and runs the builds of tests/no-xstate/check.mjs on it. It builds a third copy with
 // Next.js 15, whose minifier removes less unused code than the minifier of Next.js 16. Then it builds the examples,
 // which use the workspace source.
 // In each output, it looks for strings that only the registry, the overlay and the adapters contain.
 // For esbuild and Vite it also compares the JavaScript loaded at startup of each app in PAIRS with the same app written
-// without kotick, and fails when the difference is over the budget of that pair.
+// without glimse, and fails when the difference is over the budget of that pair.
 // It starts the Next.js and React Router builds with their production servers, and compares the answers to requests
 // with literal text. In the Next.js app, a server component and a route handler run the reducer of a machine file.
 //
@@ -33,7 +33,7 @@ import { noXstate } from '../no-xstate/check.mjs';
 import { buildNext, buildReactRouter, check, env, failures, root, rows, run } from './harness.mjs';
 
 /**
- * Each pair is an app that uses one adapter and the same app without kotick, as an esbuild entry and a Vite page.
+ * Each pair is an app that uses one adapter and the same app without glimse, as an esbuild entry and a Vite page.
  * Each pair has its own budget, so one adapter can't use the headroom of the other.
  * The output then names the adapter that grew.
  */
@@ -132,7 +132,7 @@ function compare(name, pair, app, baseline) {
 
 /**
  * Builds both apps of each pair with `buildApp(side, outdir)`, and compares the files that `startup(outdir)` lists.
- * Only the app of a pair has kotick, so only its output gets a row.
+ * Only the app of a pair has glimse, so only its output gets a row.
  */
 function measurePairs(bundler, dir, buildApp, startup) {
   for (const pair of PAIRS) {
@@ -293,7 +293,7 @@ const examples = [
 ];
 
 /**
- * The fixture of this directory with Next.js 15. Version 15.2.6 kept the overlay of kotick 0.1.0 in the client build,
+ * The fixture of this directory with Next.js 15. Version 15.2.6 kept the overlay of glimse 0.1.0 in the client build,
  * and the builds with Next.js 16 did not show this.
  */
 const next15 = {
@@ -303,26 +303,26 @@ const next15 = {
 };
 
 /**
- * Each fixture is a directory with a package.json that installs kotick from kotick.tgz, and the builds to run in it.
+ * Each fixture is a directory with a package.json that installs glimse from glimse.tgz, and the builds to run in it.
  * `dependencies` replaces versions in the package.json of the copy.
  */
 const fixtures = [{ dir: import.meta.dirname, builds }, noXstate, next15];
 
-/** Builds kotick, packs it into `dir` as npm publishes it, and returns the path of the tarball. */
-function packKotick(dir) {
-  run('pnpm', ['--filter', 'kotick', 'build'], root);
-  run('pnpm', ['pack', '--pack-destination', dir], join(root, 'packages/kotick'));
+/** Builds glimse, packs it into `dir` as npm publishes it, and returns the path of the tarball. */
+function packGlimse(dir) {
+  run('pnpm', ['--filter', 'glimse', 'build'], root);
+  run('pnpm', ['pack', '--pack-destination', dir], join(root, 'packages/glimse'));
 
-  return join(dir, readdirSync(dir).find((file) => /^kotick-.*\.tgz$/.test(file)));
+  return join(dir, readdirSync(dir).find((file) => /^glimse-.*\.tgz$/.test(file)));
 }
 
-/** Copies a fixture into `dir`, and installs it with the tarball as kotick. */
+/** Copies a fixture into `dir`, and installs it with the tarball as glimse. */
 function installFixture(fixture, dir, tarball) {
   cpSync(fixture.dir, dir, {
     recursive: true,
     filter: (source) => !/(node_modules|\.next[^/]*|\/out|\/build|check\.mjs|harness\.mjs)$/.test(source),
   });
-  cpSync(tarball, join(dir, 'kotick.tgz'));
+  cpSync(tarball, join(dir, 'glimse.tgz'));
 
   if (fixture.dependencies) {
     const path = join(dir, 'package.json');
@@ -349,12 +349,12 @@ const temporary = [];
 
 try {
   if (selected.length > 0) {
-    const packDir = mkdtempSync(join(tmpdir(), 'kotick-pack-'));
+    const packDir = mkdtempSync(join(tmpdir(), 'glimse-pack-'));
     temporary.push(packDir);
-    const tarball = packKotick(packDir);
+    const tarball = packGlimse(packDir);
 
     for (const fixture of selected) {
-      const dir = mkdtempSync(join(tmpdir(), `kotick-${basename(fixture.dir)}-`));
+      const dir = mkdtempSync(join(tmpdir(), `glimse-${basename(fixture.dir)}-`));
       temporary.push(dir);
       installFixture(fixture, dir, tarball);
       console.log(`\nFixture: ${dir}`);

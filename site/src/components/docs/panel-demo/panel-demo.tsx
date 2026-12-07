@@ -1,6 +1,6 @@
 'use client';
 
-import { type FigurePage, KotickFigure } from 'kotick/figure';
+import { type FigurePage, GlimseFigure } from 'glimse/figure';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { BeatCaption } from '@/components/docs/beat-caption';
@@ -134,7 +134,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     const figureElement = figure.current!;
     const stageElement = stage.current!;
     const cursorElement = cursor.current!;
-    const panel = () => dock.querySelector('[data-kotick-root]')?.shadowRoot ?? null;
+    const panel = () => dock.querySelector('[data-glimse-root]')?.shadowRoot ?? null;
 
     const speed = () => {
       const value = Number(figureElement.dataset.speed);
@@ -240,7 +240,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
           >
             <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: place === 'behind' ? STAGE_WIDTH : APP_WIDTH }}>
               {dock && (
-                <KotickFigure
+                <GlimseFigure
                   key={`${adapter}:${run}`}
                   {...scene.figure}
                   page={toPage(demo.start, adapter)}
@@ -248,7 +248,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
                   portalTarget={dock}
                 >
                   {scene.app}
-                </KotickFigure>
+                </GlimseFigure>
               )}
             </div>
             {/* The dock covers the stage at the scale of the panel, so the overlay keeps the layout of a real page. */}

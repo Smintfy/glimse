@@ -5,12 +5,12 @@ import type { NextConfig } from 'next';
 import { MARKERS } from '../scripts/debug-markers.mjs';
 
 const keepOverlayInProduction = {
-  condition: { path: /packages\/kotick\/src\// },
-  loaders: [path.join(import.meta.dirname, 'kotick-dev-loader.cjs')],
+  condition: { path: /packages\/glimse\/src\// },
+  loaders: [path.join(import.meta.dirname, 'glimse-dev-loader.cjs')],
 };
 
 const config: NextConfig = {
-  transpilePackages: ['kotick'],
+  transpilePackages: ['glimse'],
   async redirects() {
     return [{ source: '/docs', destination: '/', permanent: false }];
   },
@@ -39,12 +39,12 @@ const config: NextConfig = {
 
       if (missing.length > 0) {
         throw new Error(
-          `The client chunks do not have these parts of kotick: ${missing.join(', ')}. ` +
+          `The client chunks do not have these parts of glimse: ${missing.join(', ')}. ` +
             'The demo needs them. Check the *.ts and *.tsx rules in site/next.config.ts.',
         );
       }
 
-      console.log(`✓ The client chunks have all ${Object.keys(MARKERS).length} parts of the kotick debug code`);
+      console.log(`✓ The client chunks have all ${Object.keys(MARKERS).length} parts of the glimse debug code`);
     },
   },
 };

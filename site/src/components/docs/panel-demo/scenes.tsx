@@ -1,7 +1,7 @@
 'use client';
 
-import type { FixtureSet } from 'kotick';
-import { figureReducer, type KotickFigureProps } from 'kotick/figure';
+import type { FixtureSet } from 'glimse';
+import { figureReducer, type GlimseFigureProps } from 'glimse/figure';
 import type { ReactNode } from 'react';
 import type { Adapter } from '@/content/adapters';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
@@ -20,7 +20,7 @@ import { UploadsApp } from './uploads-app';
 /** The app of a stage, and the machines and fixtures that the figure owns. */
 export interface Scene {
   app: ReactNode;
-  figure: Pick<KotickFigureProps, 'machines' | 'reducers' | 'fixtures'>;
+  figure: Pick<GlimseFigureProps, 'machines' | 'reducers' | 'fixtures'>;
 }
 
 /** The set without the fixtures of these leaves, so that the panel shows states with no data. */

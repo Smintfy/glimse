@@ -24,7 +24,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
           <SidebarInset>
             <header className="sticky top-0 z-30 flex h-bar shrink-0 items-center justify-between border-b bg-background px-4 md:hidden">
               <div className="flex items-center gap-2">
-                <Link href="/" aria-label="kotick home" className="rounded-sm">
+                <Link href="/" aria-label="glimse home" className="rounded-sm">
                   <Logo className="size-5" />
                 </Link>
                 <Separator orientation="vertical" className="mx-0.5 bg-input data-vertical:h-4 data-vertical:self-center" />

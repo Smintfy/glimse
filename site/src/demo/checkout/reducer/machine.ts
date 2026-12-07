@@ -1,4 +1,4 @@
-import { defineReducerMachine } from 'kotick/reducer';
+import { defineReducerMachine } from 'glimse/reducer';
 import {
   type Card,
   type CheckoutEvent,

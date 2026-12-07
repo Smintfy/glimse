@@ -6,7 +6,7 @@ import { checkedHref } from '@/site';
 export const metadata: Metadata = { title: 'Page not found' };
 
 const links = [
-  { href: checkedHref('/'), title: 'Overview', description: 'What kotick is, with a live preview', Icon: House },
+  { href: checkedHref('/'), title: 'Overview', description: 'What glimse is, with a live preview', Icon: House },
   { href: checkedHref('/docs/install'), title: 'Installation', description: 'Package, overlay, and adapters', Icon: Download },
   { href: checkedHref('/docs/examples'), title: 'Examples', description: 'Checkout and onboarding apps', Icon: AppWindow },
   { href: checkedHref('/docs/api'), title: 'API', description: 'Props, exports, and types', Icon: Braces },

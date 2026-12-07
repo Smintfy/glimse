@@ -1,4 +1,4 @@
-import { defineFixtures } from 'kotick/xstate';
+import { defineFixtures } from 'glimse/xstate';
 import { emptyAccount, takenWorkspace } from '@/demo/onboarding/account';
 import { type OnboardingContext, onboardingMachine } from '@/demo/onboarding/xstate/machine';
 

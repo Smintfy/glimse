@@ -1,4 +1,4 @@
-import { useSelector } from 'kotick/xstate';
+import { useSelector } from 'glimse/xstate';
 import { useRenderStats } from '@/lib/renderStats.ts';
 import { sessionActor } from '@/machines/session.ts';
 

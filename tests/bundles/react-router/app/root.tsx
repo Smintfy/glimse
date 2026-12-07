@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
-import { Kotick } from 'kotick';
+import { Glimse } from 'glimse';
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
@@ -12,7 +12,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
-        <Kotick fixtures={() => import('../../src/fixtures')} />
+        <Glimse fixtures={() => import('../../src/fixtures')} />
         <ScrollRestoration />
         <Scripts />
       </body>

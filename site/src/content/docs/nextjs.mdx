@@ -1,29 +1,29 @@
 export const metadata = {
   title: 'Next.js',
-  description: 'Use kotick in the App Router, with server components, and in the Pages Router.',
+  description: 'Use glimse in the App Router, with server components, and in the Pages Router.',
 };
 
-`kotick` and `kotick/xstate` start with `'use client'`, so you can import them in the App Router.
+`glimse` and `glimse/xstate` start with `'use client'`, so you can import them in the App Router.
 
 ## Server components
 
-- A server component can render `<Kotick />`.
-- A server component cannot give a function to a client component, so it cannot give the `fixtures` loader. Render `<Kotick fixtures={…} />` in a client component:
+- A server component can render `<Glimse />`.
+- A server component cannot give a function to a client component, so it cannot give the `fixtures` loader. Render `<Glimse fixtures={…} />` in a client component:
 
   ```tsx
   // src/components/dev-tools.tsx
   'use client';
 
-  import { Kotick } from 'kotick';
+  import { Glimse } from 'glimse';
 
   const fixtures = process.env.NODE_ENV !== 'production' ? () => import('@/debug/fixtures') : undefined;
 
   export function DevTools() {
-    return <Kotick fixtures={fixtures} />;
+    return <Glimse fixtures={fixtures} />;
   }
   ```
 
-- Call `useMachineReducer` only in client components. `kotick/reducer` has no directive, so a server component or a route handler can import a machine file and call `machine.reducer`. For example, a server component can make the initial state from the URL, and give it to the client component as a prop:
+- Call `useMachineReducer` only in client components. `glimse/reducer` has no directive, so a server component or a route handler can import a machine file and call `machine.reducer`. For example, a server component can make the initial state from the URL, and give it to the client component as a prop:
 
   ```tsx
   // src/app/feedback/page.tsx
@@ -40,8 +40,8 @@ export const metadata = {
   }
   ```
 
-- Call the hooks of `kotick/xstate` and `createActorContext()` only in client components, as with `@xstate/react`.
-- On the server, kotick does nothing. The overlay renders nothing, and no instance registers. The overlay mounts after hydration, so it does not cause hydration errors.
+- Call the hooks of `glimse/xstate` and `createActorContext()` only in client components, as with `@xstate/react`.
+- On the server, glimse does nothing. The overlay renders nothing, and no instance registers. The overlay mounts after hydration, so it does not cause hydration errors.
 
 ## Root layout
 
@@ -66,12 +66,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ## Pages Router
 
-kotick also works in the Pages Router. Render `<Kotick />` in `pages/_app.tsx`, so that it stays mounted when the page changes:
+glimse also works in the Pages Router. Render `<Glimse />` in `pages/_app.tsx`, so that it stays mounted when the page changes:
 
 ```tsx
 // src/pages/_app.tsx
 import type { AppProps } from 'next/app';
-import { Kotick } from 'kotick';
+import { Glimse } from 'glimse';
 
 const fixtures = process.env.NODE_ENV !== 'production' ? () => import('@/debug/fixtures') : undefined;
 
@@ -79,7 +79,7 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Component {...pageProps} />
-      <Kotick fixtures={fixtures} />
+      <Glimse fixtures={fixtures} />
     </>
   );
 }

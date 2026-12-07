@@ -3,7 +3,7 @@
 // A low-fidelity sketch of a list of uploads. Each row runs its own instance of the upload machine,
 // so the panel shows one machine with three instances, and a preview changes only one row.
 
-import { useMachineReducer } from 'kotick/reducer';
+import { useMachineReducer } from 'glimse/reducer';
 import { Check, X } from 'lucide-react';
 import { Crossfade } from '@/components/docs/crossfade';
 import { initialUpload, type UploadState, uploadMachine } from './upload-machine';

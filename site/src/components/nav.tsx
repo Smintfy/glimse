@@ -128,7 +128,7 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
       <SidebarHeader className="gap-4 px-4 pt-9 pb-0 max-md:hidden">
         <div className="flex items-center justify-between pr-px pl-3">
           <div className="flex items-center gap-2">
-            <Link href="/" aria-label="kotick home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
+            <Link href="/" aria-label="glimse home" className="rounded-sm" onClick={() => setOpenMobile(false)}>
               <Logo className="size-5" />
             </Link>
             <Separator orientation="vertical" className="mx-0.5 bg-input data-vertical:h-4 data-vertical:self-center" />

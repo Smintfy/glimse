@@ -3,8 +3,8 @@
 // A low-fidelity sketch of the checkout demo. It runs the real checkout machine of each adapter,
 // so the panel lists the same machines and states, and a preview changes the sketch.
 
-import { useMachineReducer } from 'kotick/reducer';
-import { useMachine } from 'kotick/xstate';
+import { useMachineReducer } from 'glimse/reducer';
+import { useMachine } from 'glimse/xstate';
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';

@@ -1,6 +1,6 @@
-import { Kotick } from 'kotick';
-import { useMachineReducer } from 'kotick/reducer';
-import { useMachine } from 'kotick/xstate';
+import { Glimse } from 'glimse';
+import { useMachineReducer } from 'glimse/reducer';
+import { useMachine } from 'glimse/xstate';
 import { downloadMachine } from '@/download.ts';
 import { playerMachine } from '@/player.ts';
 
@@ -66,7 +66,7 @@ export function App() {
 
       <Download />
 
-      <Kotick />
+      <Glimse />
     </>
   );
 }

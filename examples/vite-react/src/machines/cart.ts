@@ -1,5 +1,5 @@
 import { assign, setup } from 'xstate';
-import { createActorContext } from 'kotick/xstate';
+import { createActorContext } from 'glimse/xstate';
 import type { LineItem, Product } from '@/lib/products.ts';
 
 type CartContents = { items: LineItem[] };

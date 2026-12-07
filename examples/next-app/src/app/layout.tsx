@@ -5,7 +5,7 @@ import { Nav } from '@/components/nav';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'kotick · Next.js',
+  title: 'glimse · Next.js',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -13,7 +13,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <header className="app-header">
-          <strong>kotick</strong>
+          <strong>glimse</strong>
           <Nav />
         </header>
         <main className="page">{children}</main>

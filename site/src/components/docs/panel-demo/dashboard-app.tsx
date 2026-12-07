@@ -3,7 +3,7 @@
 // A low-fidelity sketch of a dashboard. Each card that loads data and the invite dialog run their own reducer machine,
 // so the Pick tool frames each of them, and a preview changes only that part of the sketch.
 
-import { useMachineReducer } from 'kotick/reducer';
+import { useMachineReducer } from 'glimse/reducer';
 import { Check, CircleAlert } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';

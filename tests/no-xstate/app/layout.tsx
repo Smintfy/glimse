@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { Kotick } from 'kotick';
+import { Glimse } from 'glimse';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
         {children}
-        <Kotick />
+        <Glimse />
       </body>
     </html>
   );

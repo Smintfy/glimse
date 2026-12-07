@@ -1,6 +1,6 @@
 'use client';
 
-import { useMachine } from 'kotick/xstate';
+import { useMachine } from 'glimse/xstate';
 import { signupMachine } from '@/machines/signup';
 
 export function SignupForm() {

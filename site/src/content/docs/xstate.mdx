@@ -2,16 +2,16 @@ import { costs } from '@/content/costs';
 
 export const metadata = {
   title: 'XState machines',
-  description: 'Connect XState v5 machines through kotick/xstate, and preview each state in place.',
+  description: 'Connect XState v5 machines through glimse/xstate, and preview each state in place.',
 };
 
-`kotick/xstate` connects XState v5 machines to kotick. It exports all the functions of `@xstate/react`, with the same names and signatures, so in your components you change only the import.
+`glimse/xstate` connects XState v5 machines to glimse. It exports all the functions of `@xstate/react`, with the same names and signatures, so in your components you change only the import.
 
 ```ts
-import { connect, defineFixtures, useMachine, useSelector } from 'kotick/xstate';
+import { connect, defineFixtures, useMachine, useSelector } from 'glimse/xstate';
 ```
 
-The adapter uses the `xstate` and `@xstate/react` of your app. kotick does not install them. See [Requirements](/docs/install#requirements) for the versions.
+The adapter uses the `xstate` and `@xstate/react` of your app. glimse does not install them. See [Requirements](/docs/install#requirements) for the versions.
 
 ## Quick start
 
@@ -23,7 +23,7 @@ Actors that you create outside React, for example in a module, need one more ste
 
 ```ts
 import { createActor } from 'xstate';
-import { connect } from 'kotick/xstate';
+import { connect } from 'glimse/xstate';
 import { sessionMachine } from '@/machines/session';
 
 export const sessionActor = connect(createActor(sessionMachine).start(), { id: 'session' });
@@ -33,7 +33,7 @@ Use the actor that `connect()` returns everywhere in the app, for example with `
 
 ## Prevent imports from @xstate/react
 
-A component that imports a hook from `@xstate/react` continues to work, but the panel does not list its machine. To find these imports, add the `no-restricted-imports` rule to your linter. `kotick/xstate` exports all the functions of `@xstate/react`, so the rule can block the whole package. For ESLint:
+A component that imports a hook from `@xstate/react` continues to work, but the panel does not list its machine. To find these imports, add the `no-restricted-imports` rule to your linter. `glimse/xstate` exports all the functions of `@xstate/react`, so the rule can block the whole package. For ESLint:
 
 ```js
 // eslint.config.js
@@ -44,7 +44,7 @@ export default [
         'error',
         {
           name: '@xstate/react',
-          message: 'Import the XState hooks from kotick/xstate, so that the panel lists the machine.',
+          message: 'Import the XState hooks from glimse/xstate, so that the panel lists the machine.',
         },
       ],
     },
@@ -56,7 +56,7 @@ Oxlint has the same rule, with the same options.
 
 ## Nested and parallel states
 
-A state of an XState machine can contain child states. A state without child states is a leaf. kotick identifies a state by the dot path to its leaf, such as `payment.error`:
+A state of an XState machine can contain child states. A state without child states is a leaf. glimse identifies a state by the dot path to its leaf, such as `payment.error`:
 
 ```
 checkout
@@ -79,7 +79,7 @@ The rules in [Previews](/docs/concepts#previews) apply. An XState machine adds t
 - **The preview is a real XState snapshot.** `matches()`, `hasTag()`, `can()`, and `status` work as usual.
 - **You can preview one region of a parallel machine.** The regions that you did not select keep their real state.
 - **The real actor continues to run.** Timers, invoked promises, and callbacks continue in it.
-- **A state without a recording or a fixture uses the live context.** kotick logs a warning, because the live context often does not fit the state. To give the state its own context, visit it in the app or write a [fixture](/docs/fixtures) for it.
+- **A state without a recording or a fixture uses the live context.** glimse logs a warning, because the live context often does not fit the state. To give the state its own context, visit it in the app or write a [fixture](/docs/fixtures) for it.
 - **Events from machines are blocked too.** The events that `sendTo()`, `forwardTo()`, and delayed events send to a previewed actor go to the event log, as the events from the UI do.
 
 ## Child actors
@@ -92,19 +92,19 @@ The hooks and `createActorContext` take one more option, `debug`. `connect()` ta
 
 - To give an instance a name in the panel, set `label`, as in `debug: { label: 'Checkout (modal)' }`. A label helps when a machine has more than one instance.
 - To give a machine an id that its definition does not have, set `id`. The panel, the recordings, and the fixtures then find the machine by this id.
-- To keep an actor out of kotick, set `disabled: true`.
+- To keep an actor out of glimse, set `disabled: true`.
 
-Give each machine an `id` in its definition when you can. Without one, kotick makes an id that changes when you add or remove states or context keys. See [The debug option](/docs/api#the-debug-option) for the type, and for what XState does with `debug` in production builds.
+Give each machine an `id` in its definition when you can. Without one, glimse makes an id that changes when you add or remove states or context keys. See [The debug option](/docs/api#the-debug-option) for the type, and for what XState does with `debug` in production builds.
 
 ## Production builds
 
-In production builds, the hooks of `kotick/xstate` are the hooks of `@xstate/react`, and `connect()` returns the actor that you give it. The bundler removes the rest of the adapter. [Choose an adapter](/docs/concepts#choose-an-adapter) shows the size that the adapter adds.
+In production builds, the hooks of `glimse/xstate` are the hooks of `@xstate/react`, and `connect()` returns the actor that you give it. The bundler removes the rest of the adapter. [Choose an adapter](/docs/concepts#choose-an-adapter) shows the size that the adapter adds.
 
 ## Performance in development
 
-The adapter adds work in development. It registers each actor, records its context, and passes snapshots through a proxy. These numbers come from the [benchmarks](https://github.com/Smintfy/kotick/blob/main/packages/kotick/bench/overhead.bench.tsx) in the kotick repository, which run in jsdom with StrictMode. Compare the rows, not the absolute times.
+The adapter adds work in development. It registers each actor, records its context, and passes snapshots through a proxy. These numbers come from the [benchmarks](https://github.com/Smintfy/kotick/blob/main/packages/glimse/bench/overhead.bench.tsx) in the glimse repository, which run in jsdom with StrictMode. Compare the rows, not the absolute times.
 
-| Work | `@xstate/react` | `kotick/xstate` |
+| Work | `@xstate/react` | `glimse/xstate` |
 |---|---|---|
 | A transition that renders a `useMachine` component again | 27 µs | 34 µs |
 | Mount and unmount 50 rows, each with `useMachine` | 1.0 ms | 2.1 ms |

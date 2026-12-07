@@ -1,15 +1,15 @@
 export const metadata = {
   title: 'Reducer machines',
-  description: 'Declare a useReducer union as a machine through kotick/reducer, and preview each state in place.',
+  description: 'Declare a useReducer union as a machine through glimse/reducer, and preview each state in place.',
 };
 
-If a component keeps a union of states in `useReducer`, declare the reducer as a machine with `kotick/reducer`. kotick then lists every state of the machine and previews any of them in place.
+If a component keeps a union of states in `useReducer`, declare the reducer as a machine with `glimse/reducer`. glimse then lists every state of the machine and previews any of them in place.
 
 ```ts
-import { defineFixtures, defineReducerMachine, useMachineReducer } from 'kotick/reducer';
+import { defineFixtures, defineReducerMachine, useMachineReducer } from 'glimse/reducer';
 ```
 
-An app that uses only `kotick/reducer` does not need `xstate` or `@xstate/react`. Install `kotick` alone.
+An app that uses only `glimse/reducer` does not need `xstate` or `@xstate/react`. Install `glimse` alone.
 
 ## Quick start
 
@@ -80,7 +80,7 @@ As a machine, each state lists the events that it accepts. The search moves from
 
 ```ts
 // src/machines/search.ts
-import { defineReducerMachine } from 'kotick/reducer';
+import { defineReducerMachine } from 'glimse/reducer';
 
 export type SearchState =
   | { status: 'idle' }
@@ -141,11 +141,11 @@ A machine follows five rules. TypeScript checks rules 1 and 3, and each fixture 
    - A transition that keeps the name of the state keeps the effect running. A batch of events that leaves the state and enters it again runs the cleanup and starts the effect again.
    - React's rules for effects apply. When the component mounts, StrictMode starts the effect, runs its cleanup, and starts it again.
    - `input()` returns the newest input that the component gave the hook. So an effect can call the router, a client from React context, or a callback prop.
-5. **Async work is in the machine.** Start a request in the `effect` of a state, and give its result to `send`. kotick never blocks the `send` of a machine effect.
+5. **Async work is in the machine.** Start a request in the `effect` of a state, and give its result to `send`. glimse never blocks the `send` of a machine effect.
 
-   During a preview, kotick blocks each event that the component dispatches, and does not replay the events after the release. So a click handler that dispatches `SUBMIT`, awaits `submitOrder()`, and then dispatches `RESOLVE` loses `RESOLVE` if a preview is open when the response comes. After the release, the machine stays in `loading`. A component `useEffect` that dispatches the result has the same problem, and it also runs for a previewed state.
+   During a preview, glimse blocks each event that the component dispatches, and does not replay the events after the release. So a click handler that dispatches `SUBMIT`, awaits `submitOrder()`, and then dispatches `RESOLVE` loses `RESOLVE` if a preview is open when the response comes. After the release, the machine stays in `loading`. A component `useEffect` that dispatches the result has the same problem, and it also runs for a previewed state.
 
-These rules are public API. A change to a rule, to the arguments of a handler or an effect, or to the order of start and cleanup is a breaking change. While kotick is 0.x, a breaking change bumps the minor version, and never the patch version.
+These rules are public API. A change to a rule, to the arguments of a handler or an effect, or to the order of start and cleanup is a breaking change. While glimse is 0.x, a breaking change bumps the minor version, and never the patch version.
 
 ## Use the machine
 
@@ -153,7 +153,7 @@ These rules are public API. A change to a rule, to the arguments of a handler or
 
 ```tsx
 // src/components/search-box.tsx
-import { useMachineReducer } from 'kotick/reducer';
+import { useMachineReducer } from 'glimse/reducer';
 import { useSearchClient } from '@/lib/search-client';
 import { searchMachine } from '@/machines/search';
 
@@ -172,7 +172,7 @@ export function SearchBox({ onHits }: { onHits(hits: string[]): void }) {
 
 `options.input` is the value that `input()` returns in the effects. Declare its type as the third type argument of `defineReducerMachine`, and the hook then requires it. For `searchMachine`, an input without `onHits` does not compile. The object is new on each render, but the search does not restart, because the effect reads the input through `input()` when it needs it. A new input never restarts an effect.
 
-`options.debug` names the instance in the panel, or keeps it out of kotick. See [useMachineReducer()](/docs/api#usemachinereducer).
+`options.debug` names the instance in the panel, or keeps it out of glimse. See [useMachineReducer()](/docs/api#usemachinereducer).
 
 Each component that calls the hook is one instance. Do not give `machine.reducer` to `useReducer` in a component. The state then changes, but no effect runs, and the panel does not list the component.
 
@@ -182,16 +182,16 @@ The rules in [Previews](/docs/concepts#previews) apply. A reducer machine adds t
 
 - **A state needs a recording or a fixture.** The live state object fits only the state that the machine is in, so the panel greys out the other states until they have data.
 - **The previewed state runs no machine effect.** The effect of the real state continues to run, and its `send` reaches the machine.
-- **kotick checks only the name of the state.** A recording from before you added a field to a state does not have that field.
+- **glimse checks only the name of the state.** A recording from before you added a field to a state does not have that field.
 
 ## Production builds
 
 Production builds keep `defineReducerMachine` and `useMachineReducer` as a small runtime around React's `useReducer` and `useEffect`. The runtime runs your transitions and effects. The bundler removes the registry, the panel, the recordings, and the fixtures. `defineFixtures` stays only if production code imports it. [Choose an adapter](/docs/concepts#choose-an-adapter) shows the size of the runtime.
 
 - A server component or a route handler can import a machine file and call `machine.reducer`. Only `useMachineReducer` is client code.
-- The runtime calls only built-in functions that every browser that runs React has, such as `Object.freeze` and `Object.is`. After the bundler removes the development code, the runtime uses only ES2020 syntax. A build for an older browser must transpile `kotick`.
+- The runtime calls only built-in functions that every browser that runs React has, such as `Object.freeze` and `Object.is`. After the bundler removes the development code, the runtime uses only ES2020 syntax. A build for an older browser must transpile `glimse`.
 - The development code in the same files uses ES2021 syntax, such as `??=`. The bundler must parse that code before it removes it.
 
-## Remove kotick
+## Remove glimse
 
-To remove kotick, write a reducer that picks the handler by the name of the state and the type of the event, and a `useEffect` that runs the effect of the state. The handlers and the effects are plain functions, so they move as they are.
+To remove glimse, write a reducer that picks the handler by the name of the state and the type of the event, and a `useEffect` that runs the effect of the state. The handlers and the effects are plain functions, so they move as they are.
