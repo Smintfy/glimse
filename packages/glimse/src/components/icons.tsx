@@ -1,57 +1,63 @@
 import type { ReactNode } from 'react';
 
-interface IconProps {
-  size?: number;
+/** 18px in the toolbar, 16px in the panel, and 12px in a small control or beside 11px text. */
+type IconSize = 12 | 16 | 18;
+
+/** The width of every outline on the screen, in px, at each icon size. */
+const STROKE = 1.5;
+
+interface SvgProps {
+  size: IconSize;
+  /** The width of the square that the paths are drawn on. The icon scales it to the size. */
+  grid?: number;
   className?: string;
+  children: ReactNode;
 }
 
-function Svg({ size = 18, box = `0 0 ${size} ${size}`, className, children }: IconProps & { box?: string; children: ReactNode }) {
+function Svg({ size, grid = size, className, children }: SvgProps) {
   return (
-    <svg width={size} height={size} viewBox={box} fill="none" className={className} aria-hidden="true" focusable="false">
+    <svg width={size} height={size} viewBox={`0 0 ${grid} ${grid}`} fill="none" className={className} aria-hidden="true" focusable="false">
       {children}
     </svg>
   );
 }
 
-/** A line icon on a 16px grid. */
-function Line({ size = 16, className, children }: IconProps & { children: ReactNode }) {
+/** The stroke scales with the grid, so its width in grid units is the one that shows STROKE px at the size. */
+function Outline({ size, grid = size, className, children }: SvgProps) {
   return (
-    <Svg size={size} box="0 0 16 16" className={className}>
-      <g stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+    <Svg size={size} grid={grid} className={className}>
+      <g stroke="currentColor" strokeWidth={(STROKE * grid) / size} strokeLinecap="round" strokeLinejoin="round">
         {children}
       </g>
     </Svg>
   );
 }
 
-// The tools of the toolbar are solid. The small icons of the panel are lines.
-
-/** The mark of glimse. */
-export function SealIcon() {
+/** The mark of glimse. The dot is at the center of the ring, and the CSS moves it toward the slot of the toolbar. */
+export function GlimseIcon() {
   return (
-    <Svg box="8 8 104 104">
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M12 60A16 16 0 0 1 28 44L60 44A16 16 0 0 1 76 60L76 92A16 16 0 0 1 60 108L28 108A16 16 0 0 1 12 92zM76 12a32 32 0 1 0 0 64 32 32 0 0 0 0-64z"
-      />
+    <Svg size={18} grid={34}>
+      <g fill="currentColor">
+        <path fillRule="evenodd" d="M17 1.31a15.69 15.69 0 1 0 0 31.38 15.69 15.69 0 1 0 0-31.38zm0 3.78a11.91 11.91 0 1 0 0 23.82 11.91 11.91 0 1 0 0-23.82z" />
+        <circle className="glimse-dot" cx={17} cy={17} r={5.97} />
+      </g>
     </Svg>
   );
 }
 
-/** An arrow of the pointer, for the Pick tool. */
+/** An arrow of the pointer, for the Pick tool. The outline rounds the corners of the solid arrow. */
 export function CursorIcon() {
   return (
-    <Svg>
-      <path d="M3.6 3.1 15 7.7l-4.7 1.9-1.9 4.7z" fill="currentColor" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" />
-    </Svg>
+    <Outline size={18}>
+      <path d="M3.6 3.1 15 7.7l-4.7 1.9-1.9 4.7z" fill="currentColor" />
+    </Outline>
   );
 }
 
 /** A switch that is on. The knob is a hole, so it takes the color of the button under it. */
 export function SwitchIcon() {
   return (
-    <Svg>
+    <Svg size={18}>
       <path
         fillRule="evenodd"
         fill="currentColor"
@@ -63,7 +69,7 @@ export function SwitchIcon() {
 
 export function GearIcon() {
   return (
-    <Svg size={20}>
+    <Svg size={18} grid={20}>
       <path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -76,52 +82,50 @@ export function GearIcon() {
 
 export function GlobeIcon() {
   return (
-    <Svg>
-      <g stroke="currentColor" strokeWidth={1.25}>
-        <circle cx={9} cy={9} r={6.4} />
-        <ellipse cx={9} cy={9} rx={2.7} ry={6.4} />
-        <path d="M2.9 6.9h12.2M2.9 11.1h12.2" />
-      </g>
-    </Svg>
+    <Outline size={18}>
+      <circle cx={9} cy={9} r={6.4} />
+      <ellipse cx={9} cy={9} rx={2.7} ry={6.4} />
+      <path d="M2.9 6.9h12.2M2.9 11.1h12.2" />
+    </Outline>
   );
 }
 
 export function CloseIcon() {
   return (
-    <Svg>
-      <path d="m5 5 8 8m0-8-8 8" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" />
-    </Svg>
+    <Outline size={18}>
+      <path d="m5 5 8 8m0-8-8 8" />
+    </Outline>
   );
 }
 
 export function BackIcon() {
   return (
-    <Svg size={16}>
-      <path d="M9.75 3.75 5.5 8l4.25 4.25" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
+    <Outline size={16}>
+      <path d="M9.75 3.75 5.5 8l4.25 4.25" />
+    </Outline>
   );
 }
 
 export function ForwardIcon() {
   return (
-    <Svg size={16}>
-      <path d="M6.25 3.75 10.5 8l-4.25 4.25" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
+    <Outline size={16}>
+      <path d="M6.25 3.75 10.5 8l-4.25 4.25" />
+    </Outline>
   );
 }
 
 /** It points down. CSS turns it to the right for a closed row. */
 export function ChevronIcon() {
   return (
-    <Svg size={12}>
-      <path d="m2.75 4.5 3.25 3.25L9.25 4.5" stroke="currentColor" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
+    <Outline size={12}>
+      <path d="m2.75 4.5 3.25 3.25L9.25 4.5" />
+    </Outline>
   );
 }
 
 export function InfoIcon() {
   return (
-    <Svg>
+    <Svg size={16} grid={18}>
       <path fillRule="evenodd" fill="currentColor" d="M9 2a7 7 0 1 1 0 14A7 7 0 0 1 9 2Zm-.85 3.6v4.6h1.7V5.6h-1.7Zm.85 5.9a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
     </Svg>
   );
@@ -129,7 +133,7 @@ export function InfoIcon() {
 
 export function WarnIcon() {
   return (
-    <Svg size={14}>
+    <Svg size={16} grid={14}>
       <path
         fillRule="evenodd"
         fill="currentColor"
@@ -139,62 +143,63 @@ export function WarnIcon() {
   );
 }
 
-export function LockIcon({ className }: IconProps) {
+/** 12px at the end of a row, and 16px as the icon of a note. */
+export function LockIcon({ size, className }: { size: 12 | 16; className?: string }) {
   return (
-    <Svg size={12} className={className}>
-      <path d="M3.9 5.4V4a2.1 2.1 0 0 1 4.2 0v1.4" stroke="currentColor" strokeWidth={1.3} />
-      <rect x={2.4} y={5.2} width={7.2} height={5.4} rx={1.2} fill="currentColor" />
-    </Svg>
+    <Outline size={size} grid={12} className={className}>
+      <path d="M3.9 5.4V4a2.1 2.1 0 0 1 4.2 0v1.4" />
+      <rect x={2.4} y={5.2} width={7.2} height={5.4} rx={1.2} fill="currentColor" stroke="none" />
+    </Outline>
   );
 }
 
 /** The arrows of a picker. */
 export function PickerIcon() {
   return (
-    <Line size={12}>
+    <Outline size={12} grid={16}>
       <path d="M5.25 6.25L8 3.5l2.75 2.75M5.25 9.75L8 12.5l2.75-2.75" />
-    </Line>
+    </Outline>
   );
 }
 
 export function CopyIcon() {
   return (
-    <Line>
+    <Outline size={16}>
       <rect x="5.5" y="5.5" width="8" height="8" rx="1.75" />
       <path d="M10.5 5.5V4.25A1.75 1.75 0 0 0 8.75 2.5h-4.5A1.75 1.75 0 0 0 2.5 4.25v4.5c0 .97.78 1.75 1.75 1.75H5.5" />
-    </Line>
+    </Outline>
   );
 }
 
 export function BracesIcon() {
   return (
-    <Line>
+    <Outline size={16}>
       <path d="M6 2.75c-1.25 0-1.75.6-1.75 1.75v1.75c0 .9-.5 1.5-1.5 1.75 1 .25 1.5.85 1.5 1.75v1.75c0 1.15.5 1.75 1.75 1.75M10 2.75c1.25 0 1.75.6 1.75 1.75v1.75c0 .9.5 1.5 1.5 1.75-1 .25-1.5.85-1.5 1.75v1.75c0 1.15-.5 1.75-1.75 1.75" />
-    </Line>
+    </Outline>
   );
 }
 
 export function CheckIcon() {
   return (
-    <Line>
+    <Outline size={16}>
       <path d="M3.5 8.5l3 3 6-7" />
-    </Line>
+    </Outline>
   );
 }
 
 export function AlertIcon() {
   return (
-    <Line>
+    <Outline size={16}>
       <path d="M8 2.5l6 10.5H2L8 2.5zM8 6.75v2.75M8 11.25v.01" />
-    </Line>
+    </Outline>
   );
 }
 
 /** An arrow from a parent to its child. */
 export function ChildIcon() {
   return (
-    <Line size={14}>
+    <Outline size={16} grid={14}>
       <path d="M4 3.5v4.25a1.5 1.5 0 0 0 1.5 1.5H12M9.5 6.75L12 9.25l-2.5 2.5" />
-    </Line>
+    </Outline>
   );
 }

@@ -1,3 +1,5 @@
+import type { Box } from './snap';
+
 /**
  * The ratio of the drawn size of an element to its layout size.
  * It is not 1 when an ancestor has a transform, such as a docs figure that scales the overlay.
@@ -9,6 +11,14 @@ export function scaleOf(element: HTMLElement): number {
 
   // jsdom and a hidden element have no layout size, and an element at `scale(0)` has no drawn size.
   return layout > 0 && drawn > 0 ? drawn / layout : 1;
+}
+
+/** A box in client px, as CSS px of `element` from its top left corner. */
+export function boxIn(element: HTMLElement, box: DOMRectReadOnly): Box {
+  const area = element.getBoundingClientRect();
+  const scale = scaleOf(element);
+
+  return { x: (box.x - area.x) / scale, y: (box.y - area.y) / scale, width: box.width / scale, height: box.height / scale };
 }
 
 /**

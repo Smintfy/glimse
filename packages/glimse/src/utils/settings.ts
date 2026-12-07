@@ -1,5 +1,6 @@
 import { isId } from '../core/ids';
 import type { Position } from '../types';
+import { isPickPlace, type PickPlace } from './beside';
 import { isFreeSpot, isPosition, type Placement } from './position';
 import { isTheme, type Theme } from './theme';
 
@@ -17,6 +18,8 @@ export interface Settings {
    * same, so an app that changes its default isn't overruled by a choice made against the old one.
    */
   positionDefault?: Position;
+  /** Unset opens the panel beside the component, as `beside` does. */
+  pick?: PickPlace;
   /** Unset follows the operating system, as `system` does. */
   theme?: Theme;
   /**
@@ -32,6 +35,7 @@ interface StoredSettings {
   panel?: unknown;
   position?: unknown;
   positionDefault?: unknown;
+  pick?: unknown;
   theme?: unknown;
   machine?: unknown;
 }
@@ -65,7 +69,7 @@ function readSettings(): Settings {
   }
 
   if (!isStoredSettings(payload)) return {};
-  const { open, panel, position, positionDefault, theme, machine } = payload;
+  const { open, panel, position, positionDefault, pick, theme, machine } = payload;
   const settings: Settings = {};
 
   if (open === true || open === false) settings.open = open;
@@ -77,6 +81,8 @@ function readSettings(): Settings {
     settings.position = isPosition(position) ? position : { corner: position.corner, x: position.x, y: position.y };
     settings.positionDefault = positionDefault;
   }
+
+  if (isPickPlace(pick)) settings.pick = pick;
 
   if (isTheme(theme)) settings.theme = theme;
 

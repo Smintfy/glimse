@@ -2,7 +2,7 @@ import type { RegistrySnapshot } from '../types';
 import { DOCS_URL } from '../utils/docs';
 import type { MachineGroup } from '../utils/model';
 import { InfoIcon, LockIcon } from './icons';
-import { Dot, Empty, moveRowFocus, Scroller } from './kit';
+import { Empty, moveRowFocus, Scroller } from './kit';
 import { ReleaseFooter } from './release';
 
 interface MachineListProps {
@@ -61,7 +61,6 @@ function MachineRow({ group, previewing, onOpen }: { group: MachineGroup; previe
       data-quiet={group.childrenOnly || undefined}
       onClick={() => onOpen(group.machineId)}
     >
-      {previewing && <Dot state="preview" />}
       <span className="name" data-part="row-name" data-full="">
         {group.machineId}
       </span>
@@ -81,7 +80,7 @@ function MachineRow({ group, previewing, onOpen }: { group: MachineGroup; previe
           , previewing
         </span>
       )}
-      {group.childrenOnly && <LockIcon className="row-end" />}
+      {group.childrenOnly && <LockIcon size={12} className="row-end" />}
     </button>
   );
 }

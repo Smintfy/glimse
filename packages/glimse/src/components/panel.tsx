@@ -3,8 +3,8 @@ import { useFullText } from '../hooks/use-full-text';
 import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
 import type { InstanceEntry, MachineGroup, PanelPage } from '../utils/model';
-import { BackIcon, PickerIcon } from './icons';
-import { ChoiceSelect, Count, Dot } from './kit';
+import { BackIcon, CloseIcon, PickerIcon } from './icons';
+import { ChoiceSelect, Count, PreviewDot } from './kit';
 import { Hinted } from './tip';
 
 interface PanelProps {
@@ -109,9 +109,11 @@ interface MachineHeaderProps {
   overrides: RegistrySnapshot['overrides'];
   onBack(): void;
   onPickInstance(instanceKey: string): void;
+  /** Undefined for the panel at the toolbar, which the toolbar closes. */
+  onClose: (() => void) | undefined;
 }
 
-export function MachineHeader({ group, instance, overrides, onBack, onPickInstance }: MachineHeaderProps) {
+export function MachineHeader({ group, instance, overrides, onBack, onPickInstance, onClose }: MachineHeaderProps) {
   return (
     <>
       <BackButton target="back" label="Machines" onBack={onBack} />
@@ -121,6 +123,13 @@ export function MachineHeader({ group, instance, overrides, onBack, onPickInstan
         </h2>
         <InstanceControl group={group} instance={instance} overrides={overrides} onPick={onPickInstance} />
       </div>
+      {onClose && (
+        <Hinted target="close" label="Close" side="below" align="end">
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close" data-part="close">
+            <CloseIcon />
+          </button>
+        </Hinted>
+      )}
     </>
   );
 }
@@ -151,7 +160,7 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
 
     return (
       <span className="instance" data-static="">
-        {previewing && <Dot state="preview" />}
+        {previewing && <PreviewDot />}
         <span className="instance-text">{name}</span>
         {status}
       </span>
@@ -160,7 +169,7 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
 
   return (
     <span className="instance">
-      {previewing && <Dot state="preview" />}
+      {previewing && <PreviewDot />}
       {name !== undefined && <span className="instance-text">{name}</span>}
       {/* The control shows the number alone after the title. In its menu each option is a full label. */}
       <span className="ordinal" data-alone={name === undefined ? '' : undefined}>

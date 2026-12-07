@@ -45,11 +45,9 @@ export function InstanceLabel({ name, ordinal }: InstanceLabelProps) {
   );
 }
 
-/** `live` is the state that the machine is in. `hidden` is a live state that a preview covers. `preview` is a state that a preview shows. */
-export type DotState = 'live' | 'hidden' | 'preview';
-
-export function Dot({ state }: { state: DotState | undefined }) {
-  return <span className="dot" data-state={state} />;
+/** The sign of a machine or an instance that a preview shows. */
+export function PreviewDot() {
+  return <span className="dot" />;
 }
 
 /** One choice of a `ChoiceSelect`. A choice that is off shows in the menu, and the user cannot select it. */

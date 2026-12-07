@@ -24,7 +24,7 @@ You can drag the tile to a different place. The [Dock setting](#settings) sets w
 - **Snap**, the default: the tile goes to the nearest corner or center of an edge. After a fast drag, the tile continues in the direction of the drag.
 - **Free**: the tile stays where you release it, also after a reload. If you release it past an edge of the window, it goes back 8px inside the window.
 
-You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new position. At the center of the left or right edge, the toolbar is vertical, and the panel opens beside it. A free toolbar is always horizontal. In the bottom half of the window, the panel opens above the toolbar. In the top half, the panel opens below it.
+You can also drag the open toolbar. The panel goes away during the drag, and shows again at the new position. A panel beside a [picked](#pick) component stays where it is. At the center of the left or right edge, the toolbar is vertical, and the panel opens beside it. A free toolbar is always horizontal. In the bottom half of the window, the panel opens above the toolbar. In the top half, the panel opens below it.
 
 ## Toolbar
 
@@ -34,8 +34,8 @@ The open toolbar has four tools, and a button that closes it. In a corner, that 
 
 | Tool | Action |
 |---|---|
-| **Pick a machine** | Starts a pick. Click a part of the app to open the page of its machine. See [Pick](#pick). A second click stops the pick. |
-| **Machines** | Hides the panel, and shows it again. On the settings page, it goes to the machines again. The tool shows a blue dot while a preview is on and the panel does not show the machines. |
+| **Pick a machine** | Starts a pick. Click a part of the app to open the page of its machine. The pick goes on, so you can click a different part. A second click stops the pick, and the page stays where it is. See [Pick](#pick). |
+| **Machines** | Hides the panel, and shows it again. On the settings page, it goes to the machines again. During a pick, it stops the pick and shows the machines panel. A panel beside a picked component stays there. The tool shows a blue dot while a preview is on and the panel does not show the machines. |
 | **Settings** | Opens the [settings page](#settings). A second click hides the panel. |
 | **Documentation** | Opens these docs in a new tab. |
 | **Close** | Closes the toolbar and the panel, and shows the tile again. A hidden panel shows again the next time that the toolbar opens. |
@@ -50,9 +50,20 @@ Use **Pick a machine** to find the machine of a part of the app, with no search 
 
 1. Click **Pick a machine** in the toolbar. The panel goes away, and the app gets no clicks until the pick stops.
 2. Move the pointer over the app. A blue frame shows the component that owns a machine, with the name of the instance above it.
-3. Click the framed component. The panel opens the page of that instance on **States**.
+3. Click the framed component. The panel opens the page of that instance on **States**, beside the component. The pick goes on.
+4. Click **Pick a machine** again. The pick stops, and the app gets clicks again. The panel stays beside the component.
 
-To stop the pick, press <Kbd>Esc</Kbd>, click a part of the app that has no frame, or click **Pick a machine** again. The overlay then shows what it showed before the pick.
+During a pick, click a different framed component to open its machine. The panel closes the page, and opens the page of the other component.
+
+The panel opens on the left of the component. When the left side has no room, the panel opens on the right. When neither side has room, the panel opens at the toolbar. The top of the panel aligns with the top of the component. When the page scrolls, or a preview changes the component, the panel moves with the component.
+
+The panel moves to the toolbar when it shows a different page, such as after **Back** or a different instance. To always open the page at the toolbar, set [Pick opens](#settings) to **Toolbar**.
+
+To stop the pick, click **Pick a machine** again, click a part of the app that has no frame, or press <Kbd>Esc</Kbd>. If you did not pick a machine, the overlay then shows what it showed before the pick. If you picked a machine, the page stays where it is, and only <Kbd>Esc</Kbd> closes it. **Machines** also stops the pick, and shows the machines panel. A panel beside a component stays there.
+
+A panel beside a component has a close button at the right end of its header. Click it to close the panel. If the pick is on, the pick also stops. To show the panel again, click **Machines**. The panel then opens at the toolbar. When no pick is on, <Kbd>Esc</Kbd> does not close the panel. It releases all previews.
+
+To pick again, click **Pick a machine** while the panel shows beside a component. The pick starts, and the panel stays. Click a different component to open its page.
 
 The frame shows the nearest component up the tree that calls a glimse hook, such as `useMachine()` or `useMachineReducer()`. So the frame shows the machine of a child component, not the machine of its parent. If one component calls two hooks, the frame shows the first one.
 
@@ -71,7 +82,7 @@ The toolbar opens the panel on the machine list. The header shows the number of 
 
 - The number of instances, such as `x2`, when the machine has more than one.
 - `child` and a lock, when all the instances of the machine are child actors.
-- A blue dot, while an instance of the machine is previewed.
+- A gray fill, while an instance of the machine is previewed. The id of a machine with no preview is muted.
 
 While a preview is on, **Release all** at the bottom of the list releases every preview. The number after it is the number of previewed states.
 
@@ -90,8 +101,8 @@ The page has three tabs, **States**, **Context**, and **Events**. The panel has 
 <PanelDemo id="states" />
 
 - Select a leaf to preview it. Select the leaf again to release the preview. In a parallel XState machine, you can preview one leaf of each region at the same time.
+- The leaves that the app shows have the text color. The other leaves, and the compound and parallel states, are muted. A leaf that you selected for a preview has a gray fill.
 - Select a compound or parallel state to collapse or expand it.
-- The dot before a leaf shows its status. A white dot is the state that the machine is in. A blue dot is a state that a preview shows. A ring is the state that the machine is in while a preview covers it.
 - The marks after a leaf show the context that a preview of it can use. **R** is recorded context, and **F** is a fixture. A leaf with no mark has no recording and no fixture. During a preview, the mark of the context source in use is filled.
 - A child machine shows a note with the name of its parent, and you cannot preview its states. A machine with child actors shows a **Children** list under the tree. Select a child to open its page.
 - For a [reducer machine](/docs/reducer), a state with no recording and no fixture is greyed out, and you cannot select it. The live context belongs to another state, so a preview cannot use it. A note above the tree names these states. Another note shows when the machine is in a state that its definition does not declare.
@@ -126,12 +137,13 @@ An event from a different instance shows the name of that instance. An event tha
 
 ## Settings
 
-The **Settings** tool opens the settings page. On this page, you can select the dock, the position and the theme of the toolbar and the panel. A drag of the tile or the toolbar changes the position.
+The **Settings** tool opens the settings page. On this page, you can select the dock and the position of the toolbar, the place where a pick opens the panel, and the theme. A drag of the tile or the toolbar changes the position.
 
 | Setting | Action |
 |---|---|
 | **Dock** | **Snap** keeps the toolbar at a corner or at the center of an edge. **Free** keeps the toolbar where you drop it. When you select **Free**, the toolbar stays at the same place on the screen. When you select **Snap**, the toolbar goes to the nearest corner or center of an edge. |
 | **Position** | Moves the toolbar to a corner or to the center of an edge. In Free dock, the setting shows **Custom**. When you select a position, the dock changes to Snap. |
+| **Pick opens** | **Beside**, the default, opens the page of a [picked](#pick) machine beside its component. When there is no room beside the component, that pick opens the page at the toolbar, and the setting does not change. **Toolbar** always opens the page at the toolbar. |
 | **Theme** | **System** follows the light or dark theme of your operating system. **Light** and **Dark** keep one theme on every page. |
 
 Click **Keyboard shortcuts** to see the keyboard shortcuts of the overlay, with the keys for your system. Click **Back** to go back to the settings.
@@ -149,7 +161,7 @@ Click **Keyboard shortcuts** to see the keyboard shortcuts of the overlay, with 
 | <Kbd>←</Kbd> / <Kbd>→</Kbd> | Machine page | Go to the previous or next tab |
 | <Kbd>↑</Kbd> / <Kbd>↓</Kbd> | Machine page | Go to the previous or next event |
 | <Kbd>[</Kbd> / <Kbd>]</Kbd> | Machine page | Go to the previous or next machine |
-| <Kbd>Esc</Kbd> | Anywhere, during a pick | Stop the pick |
+| <Kbd>Esc</Kbd> | Anywhere, during a pick | Stop the pick, and close the page that the pick opened |
 | <Kbd>Esc</Kbd> | Toolbar and panel | Release all previews |
 
 The table shows the keys for your system. On macOS, <Kbd>Home</Kbd> and <Kbd>End</Kbd> also work. On a machine page, the keys for a state work while **States** shows. The keys for a tab work while the focus is on a tab. The keys for an event work while the focus is on an event.

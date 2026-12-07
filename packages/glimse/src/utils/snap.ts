@@ -125,7 +125,7 @@ export function cornerIn(spot: FreeSpot, frameHeight: number): Corner {
   return `${bottom ? 'bottom' : 'top'}-${horizontal === 'left' ? 'left' : 'right'}`;
 }
 
-function clamp(value: number, least: number, most: number): number {
+export function clamp(value: number, least: number, most: number): number {
   return Math.max(least, Math.min(most, value));
 }
 

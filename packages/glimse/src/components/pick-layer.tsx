@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { useLatest } from '../hooks/use-latest';
 import type { OverlayHost } from '../utils/host';
-import type { InstanceEntry } from '../utils/model';
+import type { InstanceEntry, PickEnd } from '../utils/model';
 import { boxOf, findOwner } from '../utils/owner';
 import { scaleOf } from '../utils/scale';
 
@@ -13,7 +13,7 @@ const FRAME_GAP = 4;
 
 interface Hit {
   entry: InstanceEntry;
-  nodes: readonly Element[];
+  nodes(): readonly Element[];
   frame: Frame | undefined;
 }
 
@@ -30,9 +30,10 @@ interface PickLayerProps {
   host: OverlayHost;
   /** The instance with this id, if the registry has it. */
   find(instanceId: string): InstanceEntry | undefined;
-  onPick(entry: InstanceEntry): void;
-  /** Ends the pick with no machine. */
-  onEnd(): void;
+  /** `nodes` gives the elements of the component that owns the instance, found again on each call. */
+  onPick(entry: InstanceEntry, nodes: () => readonly Element[]): void;
+  /** Ends the pick with no new machine: Esc, or a click that hits no machine. */
+  onEnd(end: PickEnd): void;
 }
 
 /**
@@ -49,7 +50,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       // Before the overlay's own Esc, which releases the previews.
       event.preventDefault();
-      end.current();
+      end.current('escape');
     };
 
     window.addEventListener('keydown', onKeyDown, true);
@@ -60,7 +61,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
   const framed = hit !== undefined;
   useEffect(() => {
     if (!framed) return;
-    const follow = (): void => setHit((current) => current && { ...current, frame: frameOf(current.nodes, layerRef.current) });
+    const follow = (): void => setHit((current) => current && { ...current, frame: frameOf(current.nodes(), layerRef.current) });
     window.addEventListener('scroll', follow, { capture: true, passive: true });
     window.addEventListener('resize', follow);
 
@@ -78,7 +79,7 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       if (host.host.contains(element)) continue;
       const found = findOwner(element, find);
 
-      if (found) return { entry: found.owner, nodes: found.nodes, frame: frameOf(found.nodes, layer) };
+      if (found) return { entry: found.owner, nodes: found.nodes, frame: frameOf(found.nodes(), layer) };
     }
 
     return undefined;
@@ -95,8 +96,8 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       onClick={(event) => {
         const found = hitAt(event);
 
-        if (found) onPick(found.entry);
-        else onEnd();
+        if (found) onPick(found.entry, found.nodes);
+        else onEnd('miss');
       }}
     >
       {hit?.frame && (

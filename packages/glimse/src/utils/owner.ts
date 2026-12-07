@@ -33,8 +33,11 @@ interface Hook {
 export interface Owner<T> {
   /** What `lookup` gave for the instance id. */
   owner: T;
-  /** The nearest DOM elements of the component. A component can return a fragment, so it can have more than one. */
-  nodes: Element[];
+  /**
+   * The nearest DOM elements of the component. A component can return a fragment, so it can have more than one.
+   * Each call finds them again, because a render of the component can replace them.
+   */
+  nodes(): Element[];
 }
 
 /**
@@ -50,7 +53,7 @@ export function findOwner<T>(element: Element, lookup: (instanceId: string) => T
       for (let hook = fiber.memoizedState; isHook(hook); hook = hook.next) {
         const owner = isOwnerMark(hook.memoizedState) ? lookup(hook.memoizedState[OWNER]) : undefined;
 
-        if (owner !== undefined) return { owner, nodes: nodesOf(fiber) };
+        if (owner !== undefined) return { owner, nodes: () => nodesOf(fiber) };
       }
     }
   } catch {

@@ -19,6 +19,7 @@ import { useSystemTheme } from '../hooks/use-system-theme';
 import { useTooltips } from '../hooks/use-tooltips';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { GlimseProps, Registry } from '../types';
+import type { PanelAnchor } from '../utils/beside';
 import type { OverlayHost } from '../utils/host';
 import {
   findInstance,
@@ -26,6 +27,8 @@ import {
   isPick,
   NEXT_SHELL,
   panelOf,
+  pickToolShell,
+  showsBeside,
   type Control,
   type InstanceEntry,
   type MachineGroup,
@@ -37,6 +40,7 @@ import {
 import { isPosition, isSlot, layoutOf, type FreeSpot, type Placement } from '../utils/position';
 import { resolvePlacement, type Settings, type SettingsStore } from '../utils/settings';
 import { eventOrigin, formatShortcut, isShortcutText, isTyping, matchesShortcut, parseShortcut } from '../utils/shortcut';
+import { anchorOf, Beside } from './beside';
 import { MachineList } from './machine-list';
 import { MachinePage } from './machine-page';
 import { ListHeader, MachineHeader, Panel, SettingsHeader, ShortcutsHeader } from './panel';
@@ -71,6 +75,7 @@ export function Overlay(props: OverlayProps) {
   const position = useLayoutPosition(rootRef, placement);
   // The stored placement applies while the prop stays the one that the user moved away from.
   const moveTo = (next: Placement): void => update({ position: next, positionDefault: defaultPosition });
+  const pick = settings.pick ?? 'beside';
   const theme = settings.theme ?? 'system';
   const systemTheme = useSystemTheme();
 
@@ -83,7 +88,17 @@ export function Overlay(props: OverlayProps) {
 
   const [instanceKey, setInstanceKey] = useState<string>();
   const [tab, setTab] = useState<Tab>(props.defaultTab ?? 'states');
-  const machinesPage = machinesPageOf(groups, { machineId: settings.machine, instanceKey, tab });
+
+  // A panel compares the page with the page that it keeps for its exit, so the page keeps its identity until it changes.
+  const machinesPage = useMemo(
+    () => machinesPageOf(groups, { machineId: settings.machine, instanceKey, tab }),
+    [groups, settings.machine, instanceKey, tab],
+  );
+
+  const [anchor, setAnchor] = useState<PanelAnchor>();
+  const anchored = anchor !== undefined && showsBeside(shell, machinesPage, anchor.key);
+
+  if (anchor !== undefined && !anchored) setAnchor(undefined);
   // Like the machine page, the shortcuts page stays when the panel closes, until the page of the app reloads.
   const [settingsKind, setSettingsKind] = useState<'settings' | 'shortcuts'>('settings');
   const settingsPage: PanelPage = { kind: settingsKind };
@@ -99,9 +114,10 @@ export function Overlay(props: OverlayProps) {
     onMove: moveTo,
   });
 
-  // A panel goes away while the toolbar moves, and comes back from the new position.
-  const machinesPresence = usePresence(panel === 'machines' && !drag.moving);
-  const settingsPresence = usePresence(panel === 'settings' && !drag.moving);
+  // A panel at the toolbar goes away while the toolbar moves, and comes back from the new position.
+  // A change between the toolbar and the component is the exit of one machines panel and the entrance of the other.
+  const machinesPresence = usePresence(panel === 'machines' && !anchored && !drag.moving, machinesPage);
+  const settingsPresence = usePresence(panel === 'settings' && !drag.moving, settingsKind);
   const { onPanel, focusWithPage } = usePanelFocus(panelId, host, page);
 
   function openMachine(machineId: string): void {
@@ -124,6 +140,9 @@ export function Overlay(props: OverlayProps) {
     const entry = findInstance(groups, key);
 
     if (!entry) return;
+
+    // Another instance moves the panel from the component to the toolbar, so focus goes with it.
+    if (anchored) focusWithPage();
 
     if (entry.handle.machineId !== settings.machine) update({ machine: entry.handle.machineId });
     setInstanceKey(key);
@@ -155,6 +174,8 @@ export function Overlay(props: OverlayProps) {
     if (isPick(next)) {
       setUnstored(next);
 
+      if (patch) update(patch);
+
       return;
     }
 
@@ -162,11 +183,19 @@ export function Overlay(props: OverlayProps) {
     update({ open: next !== 'tile', panel: next === 'toolbar' ? false : undefined, ...patch });
   }
 
-  function pickMachine(entry: InstanceEntry): void {
+  function pickMachine(entry: InstanceEntry, nodes: () => readonly Element[]): void {
     setTab('states');
     setInstanceKey(entry.key);
-    go('panel', 'pick', { machine: entry.handle.machineId });
+
+    // The same instance again keeps its anchor, so its panel does not close and open again.
+    if (!(anchored && anchor.key === entry.key)) setAnchor(pick === 'beside' ? anchorOf(rootRef.current, entry.key, nodes) : undefined);
+    go('picked', 'pick', { machine: entry.handle.machineId });
+    // A click on the pick layer takes focus from the panel, so each pick of a machine moves focus into its page, as when the panel shows.
+    onPanel(true, 'pick');
   }
+
+  // Machines shows the panel again, so focus goes to it.
+  const closeSidePanel = (): void => go('toolbar', 'machines');
 
   const toggle = useLatest(() => press('corner', 'shortcut'));
   useEffect(() => {
@@ -193,7 +222,7 @@ export function Overlay(props: OverlayProps) {
     registry.release();
   }
 
-  function pageView(page: PanelPage): PageView {
+  function pageView(page: PanelPage, onClose: (() => void) | undefined): PageView {
     switch (page.kind) {
       case 'machines':
         return {
@@ -219,6 +248,8 @@ export function Overlay(props: OverlayProps) {
               placement={placement}
               onPosition={moveTo}
               onDock={drag.redock}
+              pick={pick}
+              onPick={(next) => update({ pick: next })}
               theme={theme}
               onTheme={(next) => update({ theme: next })}
               onShortcuts={() => showSettingsPage('shortcuts')}
@@ -239,6 +270,7 @@ export function Overlay(props: OverlayProps) {
               overrides={snapshot.overrides}
               onBack={back}
               onPickInstance={pickInstance}
+              onClose={onClose}
             />
           ),
           body: (
@@ -257,8 +289,12 @@ export function Overlay(props: OverlayProps) {
     }
   }
 
-  function renderPanel(page: PanelPage, { ref, closing }: ReturnType<typeof usePresence>): ReactNode {
-    const view = pageView(page);
+  function renderPanel(
+    page: PanelPage,
+    { ref, closing }: Pick<ReturnType<typeof usePresence>, 'ref' | 'closing'>,
+    onClose?: () => void,
+  ): ReactNode {
+    const view = pageView(page, onClose);
 
     return (
       <Panel id={closing ? undefined : panelId} panelRef={ref} page={page.kind} closing={closing} header={view.header}>
@@ -285,7 +321,7 @@ export function Overlay(props: OverlayProps) {
           host={host}
           find={(instanceId) => byInstanceId.get(instanceId)}
           onPick={pickMachine}
-          onEnd={() => go(NEXT_SHELL[shell].pick, 'pick')}
+          onEnd={(end) => go(NEXT_SHELL[shell][end], 'pick')}
         />
       )}
       <TipProvider value={tips.shown}>
@@ -300,13 +336,18 @@ export function Overlay(props: OverlayProps) {
             moving={drag.moving}
             handlers={drag.handlers}
             onPress={press}
-            onPick={shell === 'tile' ? undefined : () => go(NEXT_SHELL[shell].pick, 'pick')}
+            onPick={shell === 'tile' ? undefined : () => go(pickToolShell(shell, anchored), 'pick')}
           />
           <div className="panels">
-            {machinesPresence.mounted && renderPanel(machinesPage, machinesPresence)}
-            {settingsPresence.mounted && renderPanel(settingsPage, settingsPresence)}
+            {machinesPresence.shown && renderPanel(machinesPresence.shown, machinesPresence)}
+            {settingsPresence.shown && renderPanel({ kind: settingsPresence.shown }, settingsPresence)}
           </div>
         </div>
+        <Beside
+          anchor={anchored ? anchor : undefined}
+          page={machinesPage}
+          render={(shown, presence) => renderPanel(shown, presence, closeSidePanel)}
+        />
       </TipProvider>
     </div>
   );

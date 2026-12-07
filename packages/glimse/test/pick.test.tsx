@@ -137,7 +137,10 @@ async function hover(target: Element): Promise<void> {
 }
 
 async function pickAt(target: Element): Promise<void> {
-  fireEvent.click(pointAt(target), { clientX: 10, clientY: 10 });
+  const found = pointAt(target);
+  // In a browser, a press on the layer takes the focus from the overlay, because the layer takes no focus. jsdom moves no focus.
+  focused(HTMLElement)?.blur();
+  fireEvent.click(found, { clientX: 10, clientY: 10 });
   await flush();
 }
 
@@ -160,6 +163,45 @@ function seen() {
   return { ...toolbar(), layer: layer() !== null, machine: shownMachine() };
 }
 
+/** jsdom has no layout, so the test gives the root of the overlay the width of a wide window. Then a pick has room for a side panel. */
+function widen(): void {
+  const root = overlay().querySelector('[data-position]');
+
+  if (!(root instanceof HTMLElement)) throw new Error('The overlay has no root.');
+  Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => 1200 });
+}
+
+/** Where each panel shows: `beside` and the side of the component, or `toolbar`. jsdom removes a closing panel at once. */
+function panels(): string[] {
+  return [...overlay().querySelectorAll('section[aria-label="Glimse"]')].map((panel) => {
+    const beside = panel.closest<HTMLElement>('[data-part="beside"]');
+
+    return beside ? `beside ${beside.dataset.side}` : 'toolbar';
+  });
+}
+
+/** What the overlay shows after a step, with the place of each panel. */
+function seenBeside() {
+  return { ...seen(), panels: panels() };
+}
+
+/** The name of the overlay element with focus, or its role when it has no name. */
+function focusName(): string {
+  const element = focused(HTMLElement);
+
+  return element?.getAttribute('aria-label') ?? element?.getAttribute('role') ?? 'none';
+}
+
+/** Clicks an overlay control. In a browser, the press also puts focus on the control. jsdom moves no focus. */
+async function pressWithFocus(selector: string): Promise<void> {
+  const control = overlay().querySelector<HTMLElement>(selector);
+
+  if (!control) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  control.focus();
+  fireEvent.click(control);
+  await flush();
+}
+
 /** Presses Esc on the Pick tool, where the focus is after a click on it. */
 async function escape(): Promise<void> {
   const tool = overlay().querySelector('[data-tool="pick"]');
@@ -169,7 +211,7 @@ async function escape(): Promise<void> {
   await flush();
 }
 
-test('the Pick tool frames the component of a machine under the pointer, and a click opens the page of that machine', async () => {
+test('the Pick tool frames the component of a machine under the pointer, and a click opens the page of that machine while the pick goes on', async () => {
   const light = createLight();
   await mount(<Light machine={light} name="Hall" />);
   place(region('Hall'), new DOMRect(100, 200, 300, 80));
@@ -189,7 +231,7 @@ test('the Pick tool frames the component of a machine under the pointer, and a c
   }).toEqual({
     picking: { on: ['Pick a machine'], dots: [], page: 'none', layer: true, machine: 'none' },
     framed: { name: light.id, side: 'above', box: '96px 196px 308px 88px' },
-    picked: { on: ['Machines'], dots: [], page: 'machine', layer: false, machine: light.id },
+    picked: { on: ['Pick a machine'], dots: [], page: 'machine', layer: true, machine: light.id },
     tabs: { selected: ['States'], shown: ['states'] },
     focus: 'treeitem',
   });
@@ -212,25 +254,240 @@ test.each([
       return { id: door.id, app: [<Door key="a" machine={door} name="First" />, <Door key="b" machine={door} name="Second" />] };
     },
   },
-])('with two instances of one $adapter machine, each component opens its own instance', async ({ app }) => {
+])('with two instances of one $adapter machine, one pick opens the instance of each component in turn', async ({ app }) => {
   const { id, app: parts } = app();
   await mount(<>{parts}</>);
   await show(id);
   const keys = instanceKeys();
-  const picked: Record<string, { framed: ReturnType<typeof frame>; key: string }> = {};
+  const picked: Record<string, { framed: ReturnType<typeof frame>; key: string; layer: boolean }> = {};
+
+  await pressTool('Pick a machine');
 
   for (const name of ['Second', 'First']) {
     place(region(name), new DOMRect(0, name === 'First' ? 100 : 300, 200, 100));
-    await pressTool('Pick a machine');
     await hover(button(name));
     const framed = frame();
     await pickAt(button(name));
-    picked[name] = { framed, key: shownKey() };
+    picked[name] = { framed, key: shownKey(), layer: layer() !== null };
   }
 
   expect(picked).toEqual({
-    Second: { framed: { name: `${id} 2`, side: 'above', box: '0px 296px 204px 108px' }, key: keys[1] },
-    First: { framed: { name: `${id} 1`, side: 'above', box: '0px 96px 204px 108px' }, key: keys[0] },
+    Second: { framed: { name: `${id} 2`, side: 'above', box: '0px 296px 204px 108px' }, key: keys[1], layer: true },
+    First: { framed: { name: `${id} 1`, side: 'above', box: '0px 96px 204px 108px' }, key: keys[0], layer: true },
+  });
+});
+
+describe('the end of a pick after a machine', () => {
+  test.each([
+    {
+      end: 'the Pick tool',
+      run: () => pressTool('Pick a machine'),
+      after: (id: string) => ({ on: ['Machines'], dots: [], page: 'machine', layer: false, machine: id }),
+    },
+    {
+      end: 'a click on no machine',
+      run: () => pickAt(screen.getByText('Plain text')),
+      after: (id: string) => ({ on: ['Machines'], dots: [], page: 'machine', layer: false, machine: id }),
+    },
+    { end: 'Esc', run: escape, after: () => ({ on: [], dots: [], page: 'none', layer: false, machine: 'none' }) },
+  ])('$end ends the pick the same way from the toolbar alone and from the machine list', async ({ run, after }) => {
+    const light = createLight();
+    const ended: Record<string, { from: string; after: ReturnType<typeof seen> }> = {};
+
+    // A stored hidden panel opens the toolbar alone. The other start forgets the machine of the pick before it.
+    for (const [start, stored] of [
+      ['toolbar', { v: 1, open: true, panel: false }],
+      ['list', { v: 1, open: true }],
+    ] as const) {
+      localStorage.setItem('glimse:ui', JSON.stringify(stored));
+
+      const { unmount } = await mount(
+        <>
+          <p>Plain text</p>
+          <Light machine={light} name="Hall" />
+        </>,
+      );
+
+      const from = toolbar().page;
+      await pressTool('Pick a machine');
+      await pickAt(button('Hall'));
+      await run();
+      ended[start] = { from, after: seen() };
+      unmount();
+    }
+
+    expect(ended).toEqual({
+      toolbar: { from: 'none', after: after(light.id) },
+      list: { from: 'machines', after: after(light.id) },
+    });
+  });
+
+  test.each([
+    {
+      control: 'Machines',
+      after: (id: string) => ({ on: ['Machines'], dots: [], page: 'machine', layer: false, machine: id }),
+    },
+    {
+      control: 'Settings',
+      after: () => ({ on: ['Settings'], dots: ['Machines'], page: 'settings', layer: false, machine: 'none' }),
+    },
+  ] as const)('$control ends the pick as it does from the toolbar', async ({ control, after }) => {
+    const door = createDoor();
+    await mount(<Door machine={door} name="Front" />);
+    await preview(door.id, ['open']);
+    await pressTool('Machines');
+
+    await pressTool('Pick a machine');
+    const picking = seen();
+    await pickAt(button('Front'));
+    // The panel shows the picked page, so the dot of the preview leaves Machines.
+    const picked = seen();
+    await pressTool(control);
+
+    expect({ picking, picked, after: seen() }).toEqual({
+      picking: { on: ['Pick a machine'], dots: ['Machines'], page: 'none', layer: true, machine: 'none' },
+      picked: { on: ['Pick a machine'], dots: [], page: 'machine', layer: true, machine: door.id },
+      after: after(door.id),
+    });
+  });
+
+  test('a second pick moves focus into the tree of the new page', async () => {
+    const light = createLight();
+    const door = createDoor();
+    await mount(
+      <>
+        <Light machine={light} name="Hall" />
+        <Door machine={door} name="Front" />
+      </>,
+    );
+    const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
+
+    await pressTool('Pick a machine');
+    await pickAt(button('Hall'));
+    const first = { machine: shownMachine(), focus: focusedLeaf() };
+    await pickAt(button('Front'));
+
+    expect({ first, second: { machine: shownMachine(), focus: focusedLeaf() } }).toEqual({
+      first: { machine: light.id, focus: 'off' },
+      second: { machine: door.id, focus: 'closed' },
+    });
+  });
+});
+
+describe('with room beside the picked component', () => {
+  test.each([
+    {
+      end: 'the Pick tool',
+      run: () => pressTool('Pick a machine'),
+      after: (id: string) => ({ on: ['Machines'], dots: [], page: 'machine', layer: false, machine: id, panels: ['beside left'] }),
+    },
+    {
+      end: 'a click on no machine',
+      run: () => pickAt(screen.getByText('Plain text')),
+      after: (id: string) => ({ on: ['Machines'], dots: [], page: 'machine', layer: false, machine: id, panels: ['beside left'] }),
+    },
+    {
+      end: 'Esc',
+      run: escape,
+      after: () => ({ on: [], dots: [], page: 'none', layer: false, machine: 'none', panels: [] }),
+    },
+  ])('$end ends the pick, and only Esc closes the side panel', async ({ run, after }) => {
+    const light = createLight();
+    await mount(
+      <>
+        <p>Plain text</p>
+        <Light machine={light} name="Hall" />
+      </>,
+    );
+    widen();
+    place(region('Hall'), new DOMRect(600, 200, 300, 80));
+
+    await pressTool('Pick a machine');
+    await pickAt(button('Hall'));
+    const picked = seenBeside();
+    await run();
+
+    expect({ picked, after: seenBeside() }).toEqual({
+      picked: { on: ['Pick a machine'], dots: [], page: 'machine', layer: true, machine: light.id, panels: ['beside left'] },
+      after: after(light.id),
+    });
+  });
+
+  test.each([
+    { pick: 'on', before: async () => {} },
+    { pick: 'stopped', before: () => pressTool('Pick a machine') },
+  ])('with the pick $pick, the close button of the side panel ends on the toolbar alone and puts focus on Machines', async ({ before }) => {
+    const light = createLight();
+    await mount(<Light machine={light} name="Hall" />);
+    widen();
+    place(region('Hall'), new DOMRect(600, 200, 300, 80));
+    const closeButtons = () => overlay().querySelectorAll('[data-part="close"]').length;
+
+    await pressTool('Pick a machine');
+    await pickAt(button('Hall'));
+    await before();
+    await pressWithFocus('[data-part="beside"] [data-part="close"]');
+    const closed = { ...seenBeside(), focus: focusName() };
+    await pressTool('Machines');
+
+    expect({ closed, shown: { ...seenBeside(), closeButtons: closeButtons() } }).toEqual({
+      closed: { on: [], dots: [], page: 'none', layer: false, machine: 'none', panels: [], focus: 'Machines' },
+      // Machines shows the page at the toolbar, which has no close button.
+      shown: { on: ['Machines'], dots: [], page: 'machine', layer: false, machine: light.id, panels: ['toolbar'], closeButtons: 0 },
+    });
+  });
+
+  test('the Pick tool on a side panel starts a pick that keeps the panel and the focus, and a pick of another component swaps the panels', async () => {
+    const light = createLight();
+    const door = createDoor();
+    await mount(
+      <>
+        <Light machine={light} name="Hall" />
+        <Door machine={door} name="Front" />
+      </>,
+    );
+    widen();
+    place(region('Hall'), new DOMRect(600, 100, 300, 80));
+    place(region('Front'), new DOMRect(100, 300, 300, 80));
+
+    await pressTool('Pick a machine');
+    await pickAt(button('Hall'));
+    await pressTool('Pick a machine');
+    await pressWithFocus('[data-tool="pick"]');
+    const resumed = { ...seenBeside(), focus: focusName() };
+    await pickAt(button('Front'));
+
+    expect({ resumed, swapped: seenBeside() }).toEqual({
+      resumed: {
+        on: ['Pick a machine'],
+        dots: [],
+        page: 'machine',
+        layer: true,
+        machine: light.id,
+        panels: ['beside left'],
+        focus: 'Pick a machine',
+      },
+      swapped: { on: ['Pick a machine'], dots: [], page: 'machine', layer: true, machine: door.id, panels: ['beside right'] },
+    });
+  });
+
+  test('Esc with no pick releases the previews, and the side panel stays', async () => {
+    const door = createDoor();
+    await mount(<Door machine={door} name="Front" />);
+    await preview(door.id, ['open']);
+    widen();
+    place(region('Front'), new DOMRect(600, 200, 300, 80));
+
+    await pressTool('Pick a machine');
+    await pickAt(button('Front'));
+    await pressTool('Pick a machine');
+    const before = { ...seenBeside(), previews: previewCount() };
+    await escape();
+
+    expect({ before, after: { ...seenBeside(), previews: previewCount() } }).toEqual({
+      before: { on: ['Machines'], dots: [], page: 'machine', layer: false, machine: door.id, panels: ['beside left'], previews: '1' },
+      after: { on: ['Machines'], dots: [], page: 'machine', layer: false, machine: door.id, panels: ['beside left'], previews: '' },
+    });
   });
 });
 

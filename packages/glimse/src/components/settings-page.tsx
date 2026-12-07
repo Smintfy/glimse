@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import type { Position } from '../types';
+import { PICK_PLACES, type PickPlace } from '../utils/beside';
 import { dockOf, DOCKS, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
 import { THEMES, type Theme } from '../utils/theme';
@@ -25,6 +26,10 @@ const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ va
 
 /** A free toolbar is at no slot. The Position select shows that state, and the user cannot select it. */
 const CUSTOM_CHOICE: Choice<'custom'> = { value: 'custom', label: 'Custom', disabled: true };
+
+const PICK_LABELS: Record<PickPlace, string> = { beside: 'Beside', toolbar: 'Toolbar' };
+
+const PICK_CHOICES: readonly Choice<PickPlace>[] = PICK_PLACES.map((value) => ({ value, label: PICK_LABELS[value] }));
 
 const THEME_LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
 
@@ -62,13 +67,18 @@ interface SettingsPageProps {
   onPosition(position: Position): void;
   /** The user selects a dock. The toolbar stays where it is on the screen, or goes to the nearest slot. */
   onDock(dock: Dock): void;
+  pick: PickPlace;
+  onPick(pick: PickPlace): void;
   theme: Theme;
   onTheme(theme: Theme): void;
   onShortcuts(): void;
 }
 
-/** The dock, the position and the theme of the toolbar and the panel, and a row that opens the keyboard shortcuts. */
-export function SettingsPage({ placement, onPosition, onDock, theme, onTheme, onShortcuts }: SettingsPageProps) {
+/**
+ * The dock, the position and the theme of the toolbar and the panel, the place where a pick opens the panel, and a row
+ * that opens the keyboard shortcuts.
+ */
+export function SettingsPage({ placement, onPosition, onDock, pick, onPick, theme, onTheme, onShortcuts }: SettingsPageProps) {
   const position = isSlot(placement) ? placement : 'custom';
 
   return (
@@ -84,6 +94,7 @@ export function SettingsPage({ placement, onPosition, onDock, theme, onTheme, on
               if (next !== 'custom') onPosition(next);
             }}
           />
+          <SelectRow label="Pick opens" value={pick} choices={PICK_CHOICES} onSelect={onPick} />
           <SelectRow label="Theme" value={theme} choices={THEME_CHOICES} onSelect={onTheme} />
           <hr className="separator" />
           <button type="button" className="row" data-part="shortcuts" onClick={onShortcuts}>

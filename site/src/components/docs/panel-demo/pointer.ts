@@ -19,6 +19,8 @@ export interface Scene {
   speed(): number;
   /** False with reduced motion: the cursor jumps. */
   motion(): boolean;
+  /** Waits until the reader wants the demo to play and the element shows whole in the part of the frame that the viewport shows. */
+  hold(element: Element): Promise<void>;
 }
 
 export class MissingTargetError extends Error {}
@@ -69,6 +71,8 @@ export function createPointer(scene: Scene) {
   /** The cursor position in the logical px of the stage. */
   let at = { x: 0, y: 0 };
   let hovered: { element: Element; root: Node } | undefined;
+  /** The pick layer that the last `point` or `pick` step moved over. A pick goes on after a machine, so the layer stays. */
+  let overLayer: Element | undefined;
 
   const pause = (ms: number) => scene.clock.sleep(ms / scene.speed(), signal);
 
@@ -146,6 +150,14 @@ export function createPointer(scene: Scene) {
     return { x: (clientX - stage.x) / ratio, y: (clientY - stage.y) / ratio };
   }
 
+  /** The client point of the cursor. The reader can scroll the page at any time, so each event reads the point when it fires. */
+  function here() {
+    const stage = scene.stage.getBoundingClientRect();
+    const ratio = scale();
+
+    return { clientX: stage.x + at.x * ratio, clientY: stage.y + at.y * ratio };
+  }
+
   function place(point: Point): void {
     at = point;
     scene.cursor.style.transform = `translate(${point.x}px, ${point.y}px)`;
@@ -217,26 +229,36 @@ export function createPointer(scene: Scene) {
     element.dispatchEvent(pointerEvent('pointerout', { clientX: 0, clientY: 0 }, { relatedTarget: scene.stage }));
   }
 
-  async function arrive(target: Target, random: Random): Promise<{ element: Element; point: { clientX: number; clientY: number } }> {
-    const { element, box } = await resolve(target);
-    unhover();
-    const spot = landing(box, random);
-    const end = toStage(spot.x, spot.y);
-    await travel(end, Math.min(box.width, box.height) / scale(), random);
-    // The reader can scroll the page during the travel, so the client point comes from the stage point after it.
-    const stage = scene.stage.getBoundingClientRect();
-    const ratio = scale();
-    const point = { clientX: stage.x + end.x * ratio, clientY: stage.y + end.y * ratio };
-    hover(element, point);
-
-    return { element, point };
+  /** A real pointer leaves the pick layer when it moves onto the panel, so the frame goes away. */
+  function leaveLayer(): void {
+    overLayer?.dispatchEvent(pointerEvent('pointerout', { clientX: 0, clientY: 0 }, { relatedTarget: scene.stage }));
+    overLayer = undefined;
   }
 
-  async function press(element: Element, act: () => void): Promise<void> {
+  async function arrive(target: Target, random: Random): Promise<Element> {
+    const { element, box } = await resolve(target);
+    unhover();
+
+    if (target.in === 'panel') leaveLayer();
+    const spot = landing(box, random);
+    await travel(toStage(spot.x, spot.y), Math.min(box.width, box.height) / scale(), random);
+    hover(element, here());
+
+    return element;
+  }
+
+  /**
+   * The player waits for the target before the step, but the reader can scroll the page during the step.
+   * So the press waits for `target` again before it acts.
+   * The Pick tool reads `elementsFromPoint`, which finds nothing outside the viewport.
+   * A preview scrolls its row into view, which scrolls the page if the viewport cuts the row.
+   */
+  async function press(element: Element, act: () => void, target: Element = element): Promise<void> {
     const root = hovered?.element === element ? hovered.root : element.getRootNode();
     setOnPath(element, root, ACTIVE_ATTRIBUTE, true);
     scene.cursor.dataset.pressed = '';
     await pause(PRESS_MS);
+    await scene.hold(target);
     act();
     setOnPath(element, root, ACTIVE_ATTRIBUTE, false);
     delete scene.cursor.dataset.pressed;
@@ -261,19 +283,22 @@ export function createPointer(scene: Scene) {
 
   async function point(step: Extract<Step, { do: 'point' | 'pick' }>, random: Random): Promise<void> {
     await withLiveApp(async () => {
-      const { point: spot } = await arrive(step.at, random);
+      const target = await arrive(step.at, random);
       const { element: layer } = await resolve(step.through);
-      layer.dispatchEvent(pointerEvent('pointermove', spot));
+      await scene.hold(target);
+      layer.dispatchEvent(pointerEvent('pointermove', here()));
+      overLayer = layer;
 
       if (step.do === 'pick') {
         await pause(400);
-        await press(layer, () => layer.dispatchEvent(mouseEvent('click', spot)));
+        await press(layer, () => layer.dispatchEvent(mouseEvent('click', here())), target);
       }
     });
   }
 
   async function drag(step: Extract<Step, { do: 'drag' }>, random: Random): Promise<void> {
-    const { element: bar, point: from } = await arrive(step.from, random);
+    const bar = await arrive(step.from, random);
+    const from = here();
     unhover();
     const stage = scene.stage.getBoundingClientRect();
     const to = { clientX: stage.x + step.to.x * stage.width, clientY: stage.y + step.to.y * stage.height };
@@ -301,7 +326,7 @@ export function createPointer(scene: Scene) {
   }
 
   async function choose(step: Extract<Step, { do: 'choose' }>, random: Random): Promise<void> {
-    const { element } = await arrive(step.on, random);
+    const element = await arrive(step.on, random);
 
     if (!(element instanceof HTMLSelectElement)) throw new MissingTargetError(`${describeTarget(step.on)} is not a select`);
     const { option } = step;
@@ -334,9 +359,9 @@ export function createPointer(scene: Scene) {
 
           return;
         case 'click': {
-          const { element, point: spot } = await arrive(step.on, random);
+          const element = await arrive(step.on, random);
           await pause(dwell(random));
-          await press(element, () => click(element, spot));
+          await press(element, () => click(element, here()));
 
           return;
         }

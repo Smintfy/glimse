@@ -284,6 +284,28 @@ describe('settings', () => {
     });
   });
 
+  test('the Pick opens select on the settings page stores where a pick opens the panel, and a reload keeps it', async () => {
+    const { unmount } = render(<Glimse defaultOpen />);
+    await flush();
+    await pressTool('Settings');
+    const choices = [...settingSelect('Pick opens').options].map((option) => option.textContent);
+    const before = setting('Pick opens');
+    await choose('Pick opens', 'toolbar');
+    const after = { setting: setting('Pick opens'), saved: stored() };
+    unmount();
+
+    render(<Glimse />);
+    await flush();
+    await pressTool('Settings');
+
+    expect({ choices, before, after, reloaded: setting('Pick opens') }).toEqual({
+      choices: ['Beside', 'Toolbar'],
+      before: { value: 'beside', shown: 'Beside' },
+      after: { setting: { value: 'toolbar', shown: 'Toolbar' }, saved: { v: 1, open: true, pick: 'toolbar' } },
+      reloaded: { value: 'toolbar', shown: 'Toolbar' },
+    });
+  });
+
   // The test setup of an app can give the page a matchMedia with only a part of the browser API.
   test.each([
     { gives: 'a list with only the old listener methods', list: { matches: false, addListener() {}, removeListener() {} }, theme: 'light' },
@@ -316,7 +338,7 @@ describe('settings', () => {
     test.each([
       [
         'invalid fields next to valid ones',
-        '{"v":1,"open":true,"position":"middle","positionDefault":"bottom-right","theme":"blue","machine":""}',
+        '{"v":1,"open":true,"position":"middle","positionDefault":"bottom-right","pick":"nowhere","theme":"blue","machine":""}',
         { open: true, corner: 'bottom-right' },
         { v: 1, open: false },
       ],

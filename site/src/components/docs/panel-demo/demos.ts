@@ -122,7 +122,7 @@ const tile = (): Demo => ({
 const pick = (): Demo => ({
   title: 'Pick a machine in the app',
   height: MACHINE_PAGE_HEIGHT,
-  place: 'behind',
+  place: 'right',
   start: 'machines',
   beats: [
     { caption: 'Click Pick a machine. The panel goes away.', steps: [{ do: 'click', on: tool('pick') }] },
@@ -131,8 +131,12 @@ const pick = (): Demo => ({
       steps: [{ do: 'point', at: checkout, through: pickLayer }],
     },
     {
-      caption: 'Click the framed component to open the page of its machine.',
+      caption: 'Click the framed component. The page of its machine opens beside it, and the pick goes on.',
       steps: [{ do: 'pick', at: checkout, through: pickLayer }],
+    },
+    {
+      caption: 'Click Pick a machine again. The pick stops, and the panel stays beside the component.',
+      steps: [{ do: 'click', on: tool('pick') }],
     },
   ],
 });
@@ -301,7 +305,12 @@ const dashboard = (): Demo => {
         hold: 1600,
       },
       {
-        steps: [{ do: 'click', on: back }, { do: 'wait', ms: 700 }, { do: 'click', on: panel('button[data-row="release"]') }],
+        steps: [
+          { do: 'click', on: tool('pick') },
+          { do: 'click', on: back },
+          { do: 'wait', ms: 700 },
+          { do: 'click', on: panel('button[data-row="release"]') },
+        ],
         hold: 1800,
       },
     ],

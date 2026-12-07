@@ -609,41 +609,34 @@ describe('the state tree', () => {
     });
   });
 
-  test('a dot marks the state that the app is in, the state that a preview shows, and the live state that a preview covers', async () => {
+  test('the status of a leaf names the state that the app is in, the state that a preview shows, and the live state that a preview covers, and the leaves that the app shows are marked', async () => {
     const machine = createCheckoutMachine();
     const fixtures = [defineFixtures(machine, { 'payment.error': { context: { note: 'fixture' } } })];
     await mount(<Checkout machine={machine} />, { fixtures });
     await show(machine.id);
 
-    const dots = () =>
-      Object.fromEntries(
-        [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
-          leaf.dataset.leaf,
-          [
-            leaf.querySelector<HTMLElement>('[data-state]')?.dataset.state ?? 'none',
-            ...[...leaf.querySelectorAll('[data-kind][data-used]')].map((mark) => `uses ${mark.getAttribute('data-kind')}`),
-          ].join(', '),
-        ]),
+    const used = () =>
+      [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].flatMap((leaf) =>
+        [...leaf.querySelectorAll('[data-kind][data-used]')].map((mark) => `${leaf.dataset.leaf} uses ${mark.getAttribute('data-kind')}`),
       );
 
-    const live = dots();
+    const shown = () => [...overlay().querySelectorAll<HTMLElement>('[data-leaf][data-shown]')].map((leaf) => leaf.dataset.leaf);
+
+    const live = { announced: announced(), used: used(), shown: shown() };
     await preview(machine.id, ['payment.error']);
-    expect({ live, previewing: { dots: dots(), announced: announced() } }).toEqual({
+    expect({ live, previewing: { announced: announced(), used: used(), shown: shown() } }).toEqual({
       live: {
-        'shipping.standard': 'live',
-        'shipping.express': 'none',
-        'payment.editing': 'live',
-        'payment.error': 'none',
-        'payment.success': 'none',
+        announced: {
+          'shipping.standard': 'live, recorded context',
+          'shipping.express': 'no recorded or fixture context',
+          'payment.editing': 'live, recorded context',
+          'payment.error': 'fixture',
+          'payment.success': 'no recorded or fixture context',
+        },
+        used: [],
+        shown: ['shipping.standard', 'payment.editing'],
       },
       previewing: {
-        dots: {
-          'shipping.standard': 'live',
-          'shipping.express': 'none',
-          'payment.editing': 'hidden',
-          'payment.error': 'preview, uses fixture',
-          'payment.success': 'none',
-        },
         announced: {
           'shipping.standard': 'shown in the preview, live, recorded context',
           'shipping.express': 'no recorded or fixture context',
@@ -651,6 +644,8 @@ describe('the state tree', () => {
           'payment.error': 'previewed, fixture',
           'payment.success': 'no recorded or fixture context',
         },
+        used: ['payment.error uses fixture'],
+        shown: ['shipping.standard', 'payment.error'],
       },
     });
   });

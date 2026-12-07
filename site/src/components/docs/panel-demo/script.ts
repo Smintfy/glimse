@@ -47,8 +47,11 @@ export type Demo = {
   start: FigureStart;
   /** The default is `checkout`. */
   scene?: SceneId;
-  /** The place of the app on the stage. The default is the place of the scene. */
-  place?: 'beside' | 'behind';
+  /**
+   * The place of the app on the stage. The default is the place of the scene.
+   * `right` puts the app at the right of the stage, so a pick has room to open the panel on the left of the component.
+   */
+  place?: 'beside' | 'behind' | 'right';
   /** Steps that run before the scene shows, with no cursor travel and no waits. */
   setup?: readonly Step[];
 } & ({ captions?: true; beats: readonly CaptionedBeat[] } | { captions: false; beats: readonly Beat[] });

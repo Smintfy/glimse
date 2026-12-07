@@ -10,7 +10,7 @@ import { createClock } from './clock';
 import { DemoCursor } from './cursor';
 import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
 import { fadeThrough } from './fade-through';
-import { createGate, play } from './player';
+import { createGate, inBand, play } from './player';
 import { createPointer } from './pointer';
 import { scenes } from './scenes';
 import type { FigureStart } from './script';
@@ -134,6 +134,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     const figureElement = figure.current!;
     const stageElement = stage.current!;
     const cursorElement = cursor.current!;
+    const frameElement = frame.current!;
     const panel = () => dock.querySelector('[data-glimse-root]')?.shadowRoot ?? null;
 
     const speed = () => {
@@ -151,6 +152,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
       clock,
       speed,
       motion: () => !reducedMotion(),
+      hold: (element) => gate.wait(() => inBand(frameElement, element.getBoundingClientRect()), signal),
     });
 
     const wake = () => gate.wake();
@@ -159,7 +161,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     window.addEventListener('resize', wake, { passive: true, signal });
     document.addEventListener('visibilitychange', wake, { signal });
     const shown = new IntersectionObserver(wake, { threshold: [0, 0.25, 0.5, 0.75, 1] });
-    shown.observe(frame.current!);
+    shown.observe(frameElement);
     signal.addEventListener('abort', () => shown.disconnect(), { once: true });
 
     // The stage fades out before the new scene mounts and fades in after it, so the reset of the app and the panel does not show.
@@ -190,7 +192,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
       gate,
       clock,
       signal,
-      frame: frame.current!,
+      frame: frameElement,
       cursor: cursorElement,
       speed,
       remount,
@@ -218,7 +220,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     <figure
       ref={figure}
       aria-label={`Demo: ${demo.title}`}
-      className="not-prose my-6"
+      className="not-prose my-block-gap"
       data-panel-demo={id}
       data-status={state.status}
       data-beat={beat}
@@ -231,14 +233,20 @@ export function PanelDemo({ id }: { id: DemoId }) {
           <AdapterSwitch />
         </div>
       )}
-      <div ref={frame} className="relative overflow-hidden rounded-2xl bg-card shadow-edge" style={{ height: demo.height * scale }}>
+      <div ref={frame} className="relative overflow-hidden rounded-xl bg-card shadow-edge" style={{ height: demo.height * scale }}>
         {mounted && (
           <div
             ref={stage}
             className="absolute top-0 left-0 origin-top-left"
             style={{ width: STAGE_WIDTH, height: demo.height, transform: scale === 1 ? undefined : `scale(${scale})` }}
           >
-            <div ref={app} inert aria-hidden className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: place === 'behind' ? STAGE_WIDTH : APP_WIDTH }}>
+            <div
+              ref={app}
+              inert
+              aria-hidden
+              className="absolute inset-y-0 overflow-hidden"
+              style={{ left: place === 'right' ? STAGE_WIDTH - APP_WIDTH : 0, width: place === 'behind' ? STAGE_WIDTH : APP_WIDTH }}
+            >
               {dock && (
                 <GlimseFigure
                   key={`${adapter}:${run}`}

@@ -4,7 +4,7 @@ import type { DataAvailability, Override, RegistrySnapshot, StateNodeInfo } from
 import type { InstanceEntry, StateWarnings } from '../utils/model';
 import { scrollIntoArea } from '../utils/scale';
 import { ChevronIcon, ChildIcon, LockIcon, WarnIcon } from './icons';
-import { Dot, InstanceLabel, Note, Scroller, useScrollerRef, type DotState } from './kit';
+import { InstanceLabel, Note, Scroller, useScrollerRef } from './kit';
 import { ReleaseFooter } from './release';
 import { Tip } from './tip';
 
@@ -59,7 +59,7 @@ export function StatesTab(props: StatesTabProps) {
         {(!canPreview || warnings.undeclared || warnings.noData.length > 0) && (
           <div className="notes">
             {!canPreview && (
-              <Note icon={<LockIcon />} part="hint">
+              <Note icon={<LockIcon size={16} />} part="hint">
                 {parent ? (
                   <>
                     This child of <InstanceLabel name={parent.name} ordinal={parent.ordinal} /> is read-only.
@@ -253,13 +253,11 @@ function TreeNode({ node, depth, tree }: { node: StateNodeInfo; depth: number; t
       style={style}
       data-leaf={node.id}
       data-filled={filled || undefined}
+      data-shown={requested || filled || (live && !covered) || undefined}
       data-unavailable={unavailable || undefined}
       data-tip={unavailable ? tip : undefined}
       onClick={() => onSelect(node.id)}
     >
-      <span className="slot">
-        <Dot state={dotOf({ requested, filled, live, covered })} />
-      </span>
       <span className="key" data-part="key" data-full="">
         {node.key}
       </span>
@@ -276,22 +274,6 @@ function TreeNode({ node, depth, tree }: { node: StateNodeInfo; depth: number; t
       {unavailable && <Tip target={tip} label="No data to preview. Visit this state, or add a fixture." side="above" align="end" />}
     </li>
   );
-}
-
-interface LeafState {
-  requested: boolean;
-  filled: boolean;
-  live: boolean;
-  covered: boolean;
-}
-
-/** A leaf that the preview shows from another region, and that the machine is not in, has the dot of the preview and no fill. */
-function dotOf({ requested, filled, live, covered }: LeafState): DotState | undefined {
-  if (requested || (filled && !live)) return 'preview';
-
-  if (!live) return undefined;
-
-  return covered ? 'hidden' : 'live';
 }
 
 const MARKS = { recorded: 'R', fixture: 'F' } as const;

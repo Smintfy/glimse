@@ -2,9 +2,9 @@ import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { Position } from '../types';
 import { DOCS_URL } from '../utils/docs';
-import { isPick, type Control, type Shell } from '../utils/model';
+import { isPick, panelOf, type Control, type Shell } from '../utils/model';
 import { layoutOf, type Layout } from '../utils/position';
-import { CloseIcon, CursorIcon, GearIcon, GlobeIcon, SealIcon, SwitchIcon } from './icons';
+import { CloseIcon, CursorIcon, GearIcon, GlimseIcon, GlobeIcon, SwitchIcon } from './icons';
 import { Tip } from './tip';
 
 type ToolId = Control | 'docs';
@@ -76,7 +76,7 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
       onClick={() => onPress('corner')}
     >
       <span className="swap" data-on={!open || undefined}>
-        <SealIcon />
+        <GlimseIcon />
       </span>
       <span className="swap" data-on={open || undefined}>
         <CloseIcon />
@@ -110,7 +110,7 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
       >
         <SwitchIcon />
         {/* A preview is on, and the panel does not show its machine. */}
-        {previews > 0 && open && shell !== 'panel' && <span className="tool-dot" data-part="dot" />}
+        {previews > 0 && open && panelOf(shell) !== 'machines' && <span className="tool-dot" data-part="dot" />}
       </button>
       <button
         type="button"

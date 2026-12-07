@@ -327,3 +327,12 @@ describe('on the tile page', () => {
     expect({ closed, open: tile?.getAttribute('aria-expanded') }).toEqual({ closed: 'false', open: 'true' });
   });
 });
+
+describe('on the settings page', () => {
+  test('shows the pick prop in the Pick opens select', async () => {
+    const root = await renderFigure({ page: { kind: 'settings' }, pick: 'toolbar' });
+    const select = root.querySelector<HTMLSelectElement>('select[aria-label="Pick opens"]');
+
+    expect(select?.value).toEqual('toolbar');
+  });
+});

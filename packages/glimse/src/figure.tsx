@@ -11,6 +11,7 @@ import { createInstance } from './reducer/dev-hook';
 import { RegistryScope } from './shared-hooks/registry-scope';
 import type { MachineEvent, ReducerMachine } from './reducer/machine';
 import type { DataSource, FixtureSet, Position, Registry } from './types';
+import type { PickPlace } from './utils/beside';
 import type { Tab } from './utils/model';
 import type { Settings, SettingsStore } from './utils/settings';
 import { isMachineActor } from './xstate/actor';
@@ -35,6 +36,8 @@ export interface GlimseFigureProps {
   fixtures?: readonly FixtureSet[];
   page: FigurePage;
   position?: Position;
+  /** Unset opens a pick beside the component, as `beside` does. */
+  pick?: PickPlace;
   portalTarget: Element | ShadowRoot;
   /** An app for the figure. Its glimse hooks register in the registry of the figure, so the panel previews it. */
   children?: ReactNode;
@@ -56,7 +59,7 @@ export interface FigureReducer {
  * The real panel, open on one page, for the docs.
  * It has its own registry, so it shows only its own machines and the machines of its children.
  * It reads and writes no storage.
- * It reads `machines`, `reducers`, `fixtures` and `page` when it mounts. Give it a new `key` to show others.
+ * It reads `machines`, `reducers`, `fixtures`, `page` and `pick` when it mounts. Give it a new `key` to show others.
  * It does not stop clicks or keys. The page around it must make it read-only, for example with `inert`.
  */
 export function GlimseFigure(props: GlimseFigureProps): ReactNode {
@@ -109,10 +112,10 @@ export function figureReducer<State extends object, Event extends MachineEvent, 
   };
 }
 
-function createScene({ machines = [], reducers = [], fixtures, page }: GlimseFigureProps) {
+function createScene({ machines = [], reducers = [], fixtures, page, pick }: GlimseFigureProps) {
   const registry = createRegistry({ recordings: 'memory', fixtures });
   // A figure of the docs keeps the dark theme, whatever the theme of the visitor's system.
-  const seed: Settings = { theme: 'dark', machine: page.kind === 'machine' ? page.machineId : undefined };
+  const seed: Settings = { pick, theme: 'dark', machine: page.kind === 'machine' ? page.machineId : undefined };
 
   // A change stays in the overlay's state only.
   const settings: SettingsStore = { read: () => seed, write: () => {} };
