@@ -112,13 +112,14 @@ function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: Prim
       data-view={sketch.view}
       value={sketch}
       keyOf={({ view }) => (withHeading(view) ? 'heading' : viewGroups[view])}
-      className="w-61 rounded-xl bg-background p-4 shadow-edge"
+      pop
+      className="w-61 overflow-clip rounded-xl bg-background p-4 shadow-edge"
     >
       {(shown) =>
         withHeading(shown.view) ? (
           <div className="grid gap-3">
             <Heading />
-            <Crossfade value={shown} keyOf={({ view }) => viewGroups[view]}>
+            <Crossfade value={shown} keyOf={({ view }) => viewGroups[view]} pop>
               {body}
             </Crossfade>
           </div>

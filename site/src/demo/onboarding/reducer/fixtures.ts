@@ -13,7 +13,7 @@ export const onboardingReducerFixtures = defineFixtures(onboardingReducerMachine
   role: { step: 'role', account: withRole },
   workspace: { step: 'workspace', account: withRole },
   creatingWorkspace: { step: 'creatingWorkspace', account: withWorkspace },
-  workspaceFailed: { step: 'workspaceFailed', account: { ...withRole, workspace: takenWorkspace }, error: `The name ${takenWorkspace} is taken` },
+  workspaceFailed: { step: 'workspaceFailed', account: { ...withRole, workspace: takenWorkspace }, error: `The name ${takenWorkspace} is taken. Enter a different name` },
   invite: { step: 'invite', account: { ...withWorkspace, email: 'mary@example.com', invites: ['charles@example.com'] } },
   done: { step: 'done', account: { ...withWorkspace, invites: ['charles@example.com', 'mary@example.com'] } },
 } satisfies CompleteFixtures<typeof onboardingReducerMachine>);

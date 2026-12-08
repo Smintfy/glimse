@@ -104,7 +104,7 @@ const tile = (): Demo => ({
       caption: 'Drag the tile to a different place. The tile goes to the nearest corner or center of an edge.',
       steps: [{ do: 'drag', from: panel('[data-part="toolbar"]'), to: { x: 0.12, y: 0.12 } }],
     },
-    { caption: 'Click the tile. The panel opens beside the toolbar.', steps: [{ do: 'click', on: corner }] },
+    { caption: 'Click the tile. The panel opens below the toolbar.', steps: [{ do: 'click', on: corner }] },
     {
       caption: 'Hold the pointer on a tool to see its name.',
       steps: [
@@ -159,7 +159,7 @@ const machines = (adapter: Adapter): Demo => {
         steps: [{ do: 'click', on: leaf('error') }, { do: 'wait', ms: 900 }, { do: 'click', on: panel('button[aria-label="Back"]') }],
       },
       {
-        caption: 'A blue dot shows on a machine with a preview. Release all releases every preview.',
+        caption: 'A machine with a preview has a gray fill. Release all releases every preview.',
         steps: [{ do: 'move', to: row('checkout') }, { do: 'wait', ms: 1000 }, { do: 'click', on: panel('button[data-row="release"]') }],
       },
     ],
@@ -188,10 +188,6 @@ const states = (adapter: Adapter): Demo => {
       {
         caption: 'Select a leaf to preview it. The app shows that state.',
         steps: [{ do: 'click', on: leaf('processing') }, { do: 'wait', ms: 1000 }, { do: 'click', on: leaf('error') }],
-      },
-      {
-        caption: 'The ring is the state that the machine is in. The blue dot is the preview.',
-        steps: [{ do: 'move', to: leaf('cart') }],
       },
       {
         caption: 'R is a recording and F is a fixture. A preview uses one of them as its context.',

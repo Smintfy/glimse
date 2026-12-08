@@ -97,7 +97,7 @@ function CartHeader() {
 
 export function EmptyCart({ send }: { send: Send }) {
   return (
-    <div className="grid gap-6 text-sm font-medium">
+    <div className="grid gap-6 text-sm font-normal">
       <CartHeader />
       <div className="grid justify-items-center gap-3 rounded-lg px-4 py-10 shadow-edge text-center">
         <ShoppingBagIcon className="size-5 text-muted-foreground" />
@@ -112,7 +112,7 @@ export function EmptyCart({ send }: { send: Send }) {
 
 export function Cart({ items, shipping, send }: OrderProps & { send: Send }) {
   return (
-    <div className="grid gap-6 text-sm font-medium">
+    <div className="grid gap-6 text-sm font-normal">
       <CartHeader />
 
       <ul aria-label="Cart" className="grid gap-3">
@@ -209,7 +209,7 @@ export function Payment({ items, shipping, card, busy, failed, error, canBack, c
 
   return (
     <form
-      className="grid gap-6 text-sm font-medium"
+      className="grid gap-6 text-sm font-normal"
       onSubmit={(event) => {
         event.preventDefault();
         send({ type: 'PAY' });
@@ -290,7 +290,7 @@ export function Payment({ items, shipping, card, busy, failed, error, canBack, c
 
 export function Receipt({ items, shipping, receiptId }: OrderProps & { receiptId?: string }) {
   return (
-    <div role="status" className="grid gap-6 text-sm font-medium">
+    <div role="status" className="grid gap-6 text-sm font-normal">
       <span className="grid size-11 place-items-center rounded-full bg-accent text-foreground">
         <CheckIcon className="size-5" />
       </span>

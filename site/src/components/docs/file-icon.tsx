@@ -1,4 +1,4 @@
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { JavaScriptLogo } from '@/components/logo/javascript';
 import { ReactLogo } from '@/components/logo/react';
 import { TypeScriptLogo } from '@/components/logo/typescript';

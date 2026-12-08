@@ -23,8 +23,8 @@ const LEAST_WIDTH = 200;
 /** A name this near to the top of the panel has its tip under it, so that the edge of the panel does not cut the tip. */
 const TOP_BAND = 56;
 
-/** The parts that hold one name: a row of a list, of the tree or of the events, a button, and the header. */
-const HOLDER = '[data-full], [data-leaf], [data-part="node"], summary, button, header';
+/** The parts that hold one name: a row of a list, of the tree or of the events, a state of the tree, a button, and the header. */
+const HOLDER = '[data-full], [data-leaf], [data-group], [data-part="node"], summary, button, header';
 
 /** The element with the `data-full` mark in the part that holds `target`. */
 function markOf(target: EventTarget | null): HTMLElement | undefined {
@@ -45,6 +45,23 @@ export function useFullText() {
   const hovered = useRef<HTMLElement>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const shown = full !== undefined;
+  // Esc closes the full text that shows, and the overlay gets no Esc for it, which would release the previews.
+  useEffect(() => {
+    if (!shown) return;
+
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      hovered.current = undefined;
+      setFull(undefined);
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [shown]);
 
   function hide(): void {
     clearTimeout(timer.current);

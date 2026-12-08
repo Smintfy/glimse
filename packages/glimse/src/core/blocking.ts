@@ -18,7 +18,7 @@ export function blockIfPreviewing(
 
   if (!isLoggableEvent(event)) {
     console.warn(
-      `[glimse] Dropped an event without a string type sent to "${override.instanceKey}" during a preview.`,
+      `[glimse] Dropped an event without a string type sent to "${override.instanceKey}" during a preview. Send each event as an object with a string type, such as { type: 'SUBMIT' }.`,
       event,
     );
 

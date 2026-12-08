@@ -29,9 +29,13 @@
   color-scheme: dark;
 
   /* Ten colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
-  --surface: #1e1e1e;
-  --text: #eaeaea;
-  --muted: #a8a8a8;
+  /*
+   * The surface is two steps lighter than a dark page (oklch 0.26 0 0), so the panel floats above the app.
+   * The text and the muted text are --foreground and --muted-foreground of the dark theme of the docs site, in hex.
+   */
+  --surface: #242424;
+  --text: #f3f3f3;
+  --muted: #a9a9a9;
 
   /*
    * Three steps of the text color.
@@ -46,7 +50,11 @@
 
   /* The sky-600 of Tailwind, the link and focus color of the docs site in the light theme. */
   --blue: #0084d1;
+  /* White text on --blue is 4:1, so text on blue has this darker blue, at 4.5:1. */
+  --blue-solid: #007bc7;
   --on-blue: #ffffff;
+  /* The sky-500 of the focus ring of the docs site in the dark theme. --blue is under 3:1 on a dark fill. */
+  --focus: #00a6f4;
   --warn: #f0b429;
   --danger: #ff8177;
   --tip: #000000;
@@ -67,8 +75,10 @@
   --warn: #8a5a00;
   --danger: #cf222e;
 
-  --json-string: #16816b;
-  --json-number: #c46524;
+  --focus: var(--blue);
+
+  --json-string: #117e68;
+  --json-number: #b3550b;
 
   /*
    * The line is a ring outside the edge, under the shadow, with a 1px contact shadow and a lighter soft shadow.
@@ -238,7 +248,7 @@
   }
 
   & :where(:focus-visible) {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--focus);
     outline-offset: 1px;
   }
 
@@ -588,7 +598,7 @@
   left: 0;
   padding: 2px 6px;
   border-radius: 4px;
-  background: var(--blue);
+  background: var(--blue-solid);
   color: var(--on-blue);
   font: 400 11px/16px var(--mono);
   white-space: nowrap;
@@ -781,13 +791,6 @@
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  /* A click or a drag on a control selects no text. */
-  user-select: none;
-
-  /* The text that a developer copies: the id of the machine, the path of the page, a note, the context, and the details of an event. */
-  & :is(.title[data-code], .path, .note, .json, .details) {
-    user-select: text;
-  }
 
   /* A machine page has one height, so no tab and no row moves when the content changes. */
   &[data-page='machine'] {
@@ -1010,7 +1013,7 @@
   }
 
   &:is(:has(:focus-visible)) {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--focus);
     outline-offset: 1px;
   }
 
@@ -1022,10 +1025,6 @@
     padding: 0;
     background: none;
     color: var(--muted);
-
-    & > .dot {
-      align-self: center;
-    }
   }
 }
 
@@ -1088,10 +1087,6 @@
   max-width: 110px;
 }
 
-.instance > .dot {
-  margin: 0 2px 0 1px;
-}
-
 .instance-text {
   min-width: 0;
   overflow: hidden;
@@ -1142,16 +1137,9 @@
   width: 4px;
   border-radius: 2px;
   background: color-mix(in srgb, var(--text) 26%, transparent);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
 
-  @media (hover: hover) and (pointer: fine) {
-    .scroll-area:hover > & {
-      opacity: 1;
-    }
-  }
-
+  /* The thumb is the only cue that a list scrolls, also on touch. The scroll area hides it when nothing overflows. */
   &[hidden] {
     display: none;
   }
@@ -1390,6 +1378,18 @@
   }
 }
 
+/* A state with states in it takes focus as a whole, but its ring goes around its own row, not around the rows inside it. */
+[data-group] {
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible > .node {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
 .slot {
   display: grid;
   flex: none;
@@ -1425,6 +1425,11 @@
     transition: color 150ms ease;
   }
 
+  /* The weight marks the leaf that the app shows for a reader who cannot tell the two text colors apart. */
+  .leaf[data-shown] > & {
+    font-weight: 500;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     :is(.group, .leaf:not([data-shown], [aria-disabled='true'])):hover > & {
       color: var(--text);
@@ -1434,15 +1439,6 @@
 
 .leaf[aria-selected='true'] {
   background: var(--fill);
-}
-
-.dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--blue);
-  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--blue) 32%, transparent);
 }
 
 /* The marks are at the end of the row. A mark that is alone is at the end too, so no row has an empty place after its mark. */
@@ -1587,7 +1583,7 @@
   }
 
   &:is(:has(:focus-visible)) {
-    outline: 2px solid var(--blue);
+    outline: 2px solid var(--focus);
     outline-offset: 1px;
   }
 }
@@ -1897,7 +1893,7 @@
   transition-delay: 0ms !important;
 }
 
-/* Reduced motion keeps the fades and the color changes, and stops each movement, each change of size and the blur of the panel. */
+/* Reduced motion keeps the fades and the color changes, and stops each movement, each change of size and each blur. */
 @media (prefers-reduced-motion: reduce) {
   .root :is(.bar, .tabs-on, .glimse-dot) {
     transition: none !important;
@@ -1914,10 +1910,54 @@
 
   .root .panel {
     translate: none !important;
+  }
+
+  .root :is(.panel, .tool, .swap) {
     filter: none !important;
   }
 
   .root :is(.slot, .json-slot) svg {
     transition: none;
+  }
+}
+
+/*
+ * Forced colors remove each box shadow, so a surface gets a border in place of its ring.
+ * A control that is on, and a previewed row, get the system highlight in place of the gray fill.
+ */
+@media (forced-colors: active) {
+  .root :is(.bar, .panel, .tag, .mark, .keycap),
+  .tip,
+  .full-text {
+    border: 1px solid CanvasText;
+  }
+
+  .root .pick-frame {
+    border: 2px solid Highlight;
+  }
+
+  .root :is(.tool[aria-pressed='true'], .leaf[aria-selected='true'], .row[data-preview], .tabs-on > .tab) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+
+    & * {
+      color: inherit;
+    }
+  }
+
+  /* The browser does not adjust these rows, so their focus outline, drawn inside the Highlight fill, gets a system color here. */
+  .root :is(.leaf[aria-selected='true'], .row[data-preview]) {
+    outline-color: HighlightText;
+  }
+
+  /* A used mark is only in a selected leaf, so it takes the inverse colors of that leaf. */
+  .root .leaf[aria-selected='true'] .mark {
+    border-color: currentColor;
+
+    &[data-used] {
+      background: HighlightText;
+      color: Highlight;
+    }
   }
 }

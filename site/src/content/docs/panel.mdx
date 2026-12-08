@@ -55,6 +55,8 @@ Use **Pick a machine** to find the machine of a part of the app, with no search 
 
 During a pick, click a different framed component to open its machine. The panel closes the page, and opens the page of the other component.
 
+To pick with the keyboard, start the pick, and then press <Kbd>↓</Kbd> or <Kbd>↑</Kbd>. The frame goes to each component that owns a machine, in the order of the page. Press <Kbd>Enter</Kbd> to open the machine of the framed component. A screen reader says the name of each framed instance. After the pick opens a machine, the focus is in the panel, and the arrows move in the states of the machine. To frame a different component, move the focus out of the panel first, for example to the toolbar.
+
 The panel opens on the left of the component. When the left side has no room, the panel opens on the right. When neither side has room, the panel opens at the toolbar. The top of the panel aligns with the top of the component. When the page scrolls, or a preview changes the component, the panel moves with the component.
 
 The panel moves to the toolbar when it shows a different page, such as after **Back** or a different instance. To always open the page at the toolbar, set [Pick opens](#settings) to **Toolbar**.
@@ -90,7 +92,7 @@ While a preview is on, **Release all** at the bottom of the list releases every 
 
 Select a machine to open its page. The header shows the id of the machine. **Back**, the arrow before the id, goes to the machine list again.
 
-For a machine with more than one instance, the header has an instance picker after the id. It shows the number of the instance, and its `debug.label` if it has one. Select the picker to show a different instance. A blue dot shows in the picker while the selected instance is previewed. For a machine with one instance, the `debug.label` of the instance shows in the same place, if it has one.
+For a machine with more than one instance, the header has an instance picker after the id. It shows the number of the instance, and its `debug.label` if it has one. Select the picker to show a different instance. For a machine with one instance, the `debug.label` of the instance shows in the same place, if it has one.
 
 The page has three tabs, **States**, **Context**, and **Events**. The panel has the same size on each tab.
 
@@ -101,8 +103,8 @@ The page has three tabs, **States**, **Context**, and **Events**. The panel has 
 <PanelDemo id="states" />
 
 - Select a leaf to preview it. Select the leaf again to release the preview. In a parallel XState machine, you can preview one leaf of each region at the same time.
-- The leaves that the app shows have the text color. The other leaves, and the compound and parallel states, are muted. A leaf that you selected for a preview has a gray fill.
-- Select a compound or parallel state to collapse or expand it.
+- The leaves that the app shows have the text color and a heavier weight. The other leaves, and the compound and parallel states, are muted. A leaf that you selected for a preview has a gray fill.
+- Select a compound or parallel state to collapse or expand it. With the keyboard, press <Kbd>←</Kbd> to collapse it and <Kbd>→</Kbd> to expand it, or press <Kbd>Enter</Kbd>.
 - The marks after a leaf show the context that a preview of it can use. **R** is recorded context, and **F** is a fixture. A leaf with no mark has no recording and no fixture. During a preview, the mark of the context source in use is filled.
 - A child machine shows a note with the name of its parent, and you cannot preview its states. A machine with child actors shows a **Children** list under the tree. Select a child to open its page.
 - For a [reducer machine](/docs/reducer), a state with no recording and no fixture is greyed out, and you cannot select it. The live context belongs to another state, so a preview cannot use it. A note above the tree names these states. Another note shows when the machine is in a state that its definition does not declare.
@@ -123,7 +125,7 @@ The tab has two copy buttons:
 - **Copy JSON** copies the state of the instance. The JSON has the machine id, the instance, the leaves, the preview, and the context. The instance is `checkout` for a machine with one instance, and `checkout 2` for the second of two or more.
 - **Copy context** copies the context that the tab shows. For a reducer machine, that is the state object, which `defineFixtures` takes as a fixture. For an XState machine, it is the value of `context` in a fixture.
 
-After a copy, the button shows a check mark for two seconds. If the browser refuses the copy, the button shows **Copy failed**.
+After a copy, the button shows a check mark for two seconds. If the browser refuses the copy, the button shows **Not copied. Allow clipboard access.**
 
 ### Events
 
@@ -157,12 +159,15 @@ Click **Keyboard shortcuts** to see the keyboard shortcuts of the overlay, with 
 | <Shortcut mac="⌘↑" other={['Home']} /> / <Shortcut mac="⌘↓" other={['End']} /> | Machine list | Go to the first or last row |
 | <Kbd>↑</Kbd> / <Kbd>↓</Kbd> | Machine page | Go to the previous or next state |
 | <Shortcut mac="⌘↑" other={['Home']} /> / <Shortcut mac="⌘↓" other={['End']} /> | Machine page | Go to the first or last state |
-| <Kbd>Enter</Kbd> | Machine page | Preview or release the state |
+| <Kbd>Enter</Kbd> | Machine page | Preview or release the leaf, or collapse or expand the compound or parallel state |
+| <Kbd>←</Kbd> / <Kbd>→</Kbd> | Machine page, on a state | Collapse or expand the state. On a collapsed state or a leaf, <Kbd>←</Kbd> goes to the state that holds it. On an expanded state, <Kbd>→</Kbd> goes to its first state |
 | <Kbd>←</Kbd> / <Kbd>→</Kbd> | Machine page | Go to the previous or next tab |
 | <Kbd>↑</Kbd> / <Kbd>↓</Kbd> | Machine page | Go to the previous or next event |
 | <Kbd>[</Kbd> / <Kbd>]</Kbd> | Machine page | Go to the previous or next machine |
-| <Kbd>Esc</Kbd> | Anywhere, during a pick | Stop the pick, and close the page that the pick opened |
-| <Kbd>Esc</Kbd> | Toolbar and panel | Release all previews |
+| <Kbd>↑</Kbd> / <Kbd>↓</Kbd> | During a pick, outside the panel | Frame the previous or next component that owns a machine |
+| <Kbd>Enter</Kbd> | During a pick, outside the panel | Open the machine of the framed component |
+| <Kbd>Esc</Kbd> | Anywhere, during a pick | Stop the pick, and close the page that the pick opened. If a tooltip shows, the first <Kbd>Esc</Kbd> closes it |
+| <Kbd>Esc</Kbd> | Toolbar and panel | Close the tooltip that shows. With no tooltip, release all previews |
 
 The table shows the keys for your system. On macOS, <Kbd>Home</Kbd> and <Kbd>End</Kbd> also work. On a machine page, the keys for a state work while **States** shows. The keys for a tab work while the focus is on a tab. The keys for an event work while the focus is on an event.
 

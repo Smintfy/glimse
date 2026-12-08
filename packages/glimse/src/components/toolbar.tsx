@@ -52,11 +52,18 @@ interface ToolbarProps {
 export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dragging, moving, handlers, onPress, onPick }: ToolbarProps) {
   const open = shell !== 'tile';
   const toolsRef = useRef<HTMLDivElement>(null);
+  const cornerRef = useRef<HTMLButtonElement>(null);
   const cornerTipId = useId();
 
   // React 18 has no inert prop, so the attribute is set on the element.
   useIsomorphicLayoutEffect(() => {
-    toolsRef.current?.toggleAttribute('inert', !open);
+    const tools = toolsRef.current;
+
+    if (!tools) return;
+
+    // A tool that turns inert loses its focus to <body>, so the focus goes to the corner button first.
+    if (!open && tools.matches(':focus-within')) cornerRef.current?.focus();
+    tools.toggleAttribute('inert', !open);
   }, [open]);
 
   const count = previews === 0 ? 'Glimse' : `Glimse, ${previews} preview${previews === 1 ? '' : 's'}`;
@@ -64,6 +71,7 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
   const corner = (
     <button
       key="corner"
+      ref={cornerRef}
       type="button"
       className="tool corner"
       // The name stays the same while the toolbar is open, and aria-expanded says that it is open.
@@ -151,10 +159,20 @@ export function Toolbar({ shell, position, previews, shortcutLabel, panelId, dra
       </div>
       {open ? (
         <>
-          <Tip target="pick" label="Pick a machine in the app" side="away" style={at('pick')} />
+          {/* A horizontal bar has Pick near its left end and, when its corner is on the left, Documentation at its right end.
+              A centered tooltip of these tools can pass the edge of the window, so it starts or ends at the end of the bar. */}
+          {end === 'bottom' ? (
+            <Tip target="pick" label="Pick a machine in the app" side="away" style={at('pick')} />
+          ) : (
+            <Tip target="pick" label="Pick a machine in the app" side="away" align="start" />
+          )}
           <Tip target="machines" label={shell === 'panel' ? 'Hide the panel' : 'Machines'} side="away" style={at('machines')} />
           <Tip target="settings" label="Settings" side="away" style={at('settings')} />
-          <Tip target="docs" label="Documentation" side="away" style={at('docs')} />
+          {end === 'left' ? (
+            <Tip target="docs" label="Documentation" side="away" align="end" />
+          ) : (
+            <Tip target="docs" label="Documentation" side="away" style={at('docs')} />
+          )}
           {end === 'bottom' ? (
             <Tip id={cornerTipId} target="corner" label="Close" keys={shortcutLabel} side="away" style={at('corner')} />
           ) : (

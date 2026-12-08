@@ -17,7 +17,7 @@ import { isId, isLeafId } from './ids';
 import { liveContextOf } from './live-context';
 import { createRecordingStore, defaultStorage } from './recording';
 import { VERSION } from './version';
-import { warnOnce } from './warn-once';
+import { REPORT, warnOnce } from './warn-once';
 
 export const REGISTRY_KEY = '__GLIMSE_REGISTRY__';
 
@@ -207,7 +207,9 @@ export function createRegistry(options: RegistryOptions): Registry {
 
   function register(handle: MachineHandle): () => void {
     if (!isValidHandle(handle)) {
-      console.warn("[glimse] Can't register a machine without a non-empty machineId and instanceId.");
+      console.warn(
+        `[glimse] Can't register a machine without a non-empty machineId and instanceId. Give the machine a non-empty id. If it has one, report this as a bug in glimse.`,
+      );
 
       return noop;
     }
@@ -254,7 +256,7 @@ export function createRegistry(options: RegistryOptions): Registry {
       try {
         return fn();
       } catch (error) {
-        console.warn(`[glimse] Releasing the preview of "${key}": ${method}() threw.`, error);
+        console.warn(`[glimse] Releasing the preview of "${key}": ${method}() threw. ${REPORT}`, error);
 
         return undefined;
       }
@@ -368,13 +370,13 @@ export function createRegistry(options: RegistryOptions): Registry {
     const handle = registeredHandle(instanceKey);
 
     if (!handle) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": no machine is registered under that key.`);
+      console.warn(`[glimse] Can't preview "${instanceKey}": no machine is registered under that key. ${REPORT}`);
 
       return;
     }
 
     if (!handle.capabilities?.preview) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": its adapter doesn't support previews.`);
+      console.warn(`[glimse] Can't preview "${instanceKey}": its adapter doesn't support previews. ${REPORT}`);
 
       return;
     }
@@ -382,7 +384,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     const given: unknown[] = Array.isArray(target?.leaves) ? target.leaves : [];
 
     if (given.length === 0) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": no leaves were given.`);
+      console.warn(`[glimse] Can't preview "${instanceKey}": no leaves were given. ${REPORT}`);
 
       return;
     }
@@ -392,7 +394,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     try {
       valid = validLeaves(handle);
     } catch (error) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": describe() threw.`, error);
+      console.warn(`[glimse] Can't preview "${instanceKey}": describe() threw. ${REPORT}`, error);
 
       return;
     }
@@ -411,13 +413,13 @@ export function createRegistry(options: RegistryOptions): Registry {
 
       if (asked.length === 0) {
         const verb = plural ? 'are not leaf states' : 'is not a leaf state';
-        console.warn(`[glimse] Can't preview "${instanceKey}": ${list} ${verb} of "${handle.machineId}".`);
+        console.warn(`[glimse] Can't preview "${instanceKey}": ${list} ${verb} of "${handle.machineId}". ${REPORT}`);
 
         return;
       }
 
       const what = `not ${plural ? 'leaf states' : 'a leaf state'} of "${handle.machineId}"`;
-      console.warn(`[glimse] Ignoring ${list} in the preview of "${instanceKey}": ${what}.`);
+      console.warn(`[glimse] Ignoring ${list} in the preview of "${instanceKey}": ${what}. ${REPORT}`);
     }
 
     let leaves: unknown;
@@ -425,21 +427,21 @@ export function createRegistry(options: RegistryOptions): Registry {
     try {
       leaves = handle.normalizeTarget([...asked]);
     } catch (error) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": normalizeTarget() threw.`, error);
+      console.warn(`[glimse] Can't preview "${instanceKey}": normalizeTarget() threw. ${REPORT}`, error);
 
       return;
     }
 
     if (!isPreviewLeaves(leaves)) {
       console.warn(
-        `[glimse] Can't preview "${instanceKey}": normalizeTarget() didn't return the requested and filled leaves.`,
+        `[glimse] Can't preview "${instanceKey}": normalizeTarget() didn't return the requested and filled leaves. ${REPORT}`,
       );
 
       return;
     }
 
     if (leaves.requested.length === 0) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": normalizeTarget() kept none of the requested leaves.`);
+      console.warn(`[glimse] Can't preview "${instanceKey}": normalizeTarget() kept none of the requested leaves. ${REPORT}`);
 
       return;
     }
@@ -450,7 +452,7 @@ export function createRegistry(options: RegistryOptions): Registry {
     try {
       resolved = resolveContext(handle, explicit, leaves);
     } catch (error) {
-      console.warn(`[glimse] Can't preview "${instanceKey}": getContext() threw.`, error);
+      console.warn(`[glimse] Can't preview "${instanceKey}": getContext() threw. ${REPORT}`, error);
 
       return;
     }
@@ -468,13 +470,13 @@ export function createRegistry(options: RegistryOptions): Registry {
     let held: string | undefined;
 
     if (source === 'live' && explicit !== 'live') {
-      const message = `[glimse] No recorded or fixture context for ${shown}, so the preview uses the live context.`;
+      const message = `[glimse] No recorded or fixture context for ${shown}, so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 
       // Only a preview on the default order takes the fixtures that register later.
       if (explicit === undefined && fixtureLoads.size > 0) held = message;
       else console.warn(message);
     } else if (explicit !== undefined && source !== explicit) {
-      console.warn(`[glimse] No ${explicit} context for ${shown}, so the preview uses the ${source} context.`);
+      console.warn(`[glimse] No ${explicit} context for ${shown}, so the preview uses the ${source} context. ${explicit === 'fixture' ? 'Write a fixture for the state' : 'Visit the state in the app'} to add one.`);
     }
 
     // Before the listeners are notified, because a listener can preview the instance again.
@@ -703,7 +705,7 @@ export function getPageRegistry(): Registry {
  */
 function refusal(shown: string, explicit: DataSource | undefined): string {
   if (explicit === 'live') {
-    return `[glimse] Can't preview ${shown} with the live context, because it belongs to another state.`;
+    return `[glimse] Can't preview ${shown} with the live context, because it belongs to another state. Select Recorded or Fixture as the source.`;
   }
 
   return (

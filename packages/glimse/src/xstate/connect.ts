@@ -42,7 +42,7 @@ function existing<TActor extends AnyActorRef>(proxy: TActor, options: DebugOptio
   if (options?.id === undefined && options?.label === undefined) return proxy;
   warnOnce(
     proxy,
-    `[glimse] connect() was given an actor that a hook already registers, so it keeps the hook's id and label.`,
+    `[glimse] connect() was given an actor that a hook already registers, so it keeps the hook's id and label. Remove the connect() call, and set debug on the hook.`,
   );
 
   return proxy;

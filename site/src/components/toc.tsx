@@ -53,7 +53,7 @@ export function Toc({ items }: { items: readonly NavItem[] }) {
                 <a
                   href={`#${heading.id}`}
                   data-active={heading.id === active || undefined}
-                  className={`-ml-px block border-l border-transparent py-1 text-muted-foreground no-underline hover:text-foreground data-active:border-primary data-active:text-foreground ${heading.depth === 3 ? 'pl-8' : 'pl-4'}`}
+                  className={`-ml-px block border-l border-transparent py-1.25 text-muted-foreground no-underline hover:text-foreground data-active:border-primary data-active:text-foreground ${heading.depth === 3 ? 'pl-8' : 'pl-4'}`}
                 >
                   {heading.text}
                 </a>

@@ -19,15 +19,24 @@ const LEAVE_BLUR = 'transition-[opacity,filter,translate] -translate-y-0.5 opaci
  * A small vertical movement hides the overlap of the two items.
  * `blur` adds a small blur to it. Use it only on text and small icons, because a blur on a large part looks wrong.
  * The current item comes first in DOM order, so a query finds its elements before the elements of the leaving item.
+ * `pop` gives the leaving item no space in the cell, so the grid gets the height of the new item in the same frame.
+ * A taller leaving item then goes out of the grid, so clip it on the grid or on a parent of the grid.
  */
 export function Crossfade<T>({
   value,
   keyOf,
   children,
   blur = false,
+  pop = false,
   className = '',
   ...props
-}: Omit<ComponentProps<'div'>, 'children'> & { value: T; keyOf(value: T): string; children(value: T): ReactNode; blur?: boolean }) {
+}: Omit<ComponentProps<'div'>, 'children'> & {
+  value: T;
+  keyOf(value: T): string;
+  children(value: T): ReactNode;
+  blur?: boolean;
+  pop?: boolean;
+}) {
   const key = keyOf(value);
   const [last, setLast] = useState<Item<T>>({ key, value });
   const [leaving, setLeaving] = useState<Item<T>>();
@@ -52,7 +61,7 @@ export function Crossfade<T>({
   }
 
   return (
-    <div {...props} className={`grid ${className}`}>
+    <div {...props} className={`grid ${pop ? 'relative' : ''} ${className}`}>
       <div
         key={key}
         className={changed ? `${ITEM} ${blur ? ENTER_BLUR : ENTER} ${ENTER_TIMING}` : ITEM}
@@ -68,7 +77,7 @@ export function Crossfade<T>({
           key={leaving.key}
           inert
           aria-hidden
-          className={`${ITEM} ${blur ? LEAVE_BLUR : LEAVE} pointer-events-none duration-200 ease-out motion-reduce:hidden`}
+          className={`${ITEM} ${pop ? 'absolute inset-x-0 top-0' : ''} ${blur ? LEAVE_BLUR : LEAVE} pointer-events-none duration-200 ease-out motion-reduce:hidden`}
           onTransitionEnd={end}
           onTransitionCancel={end}
         >

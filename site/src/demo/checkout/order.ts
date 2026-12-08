@@ -57,7 +57,7 @@ export function expiryProblem(expiry: string, now = new Date()): string | undefi
 
   const firstDayAfterExpiryMonth = new Date(year, month);
 
-  if (firstDayAfterExpiryMonth <= now) return 'The card has expired';
+  if (firstDayAfterExpiryMonth <= now) return 'The card has expired. Use a card with a later expiry date';
 
   return undefined;
 }

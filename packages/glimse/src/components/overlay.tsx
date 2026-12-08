@@ -154,6 +154,21 @@ export function Overlay(props: OverlayProps) {
     pickInstance(key);
   }
 
+  // Release all and Clear all leave the page when they act. Focus on one of them goes to the page first, not to <body>.
+  function leaveFooter(): void {
+    if (host.shadow.activeElement?.closest('footer')) focusWithPage();
+  }
+
+  function releaseAll(): void {
+    leaveFooter();
+    registry.release();
+  }
+
+  function clearLog(): void {
+    leaveFooter();
+    registry.clearLog();
+  }
+
   function cycleMachine(step: 1 | -1): void {
     if (machinesPage.kind !== 'machine' || groups.length < 2) return;
     const index = groups.indexOf(machinesPage.group);
@@ -219,7 +234,7 @@ export function Overlay(props: OverlayProps) {
 
     if (isTyping(event.target)) return;
     event.preventDefault();
-    registry.release();
+    releaseAll();
   }
 
   function pageView(page: PanelPage, onClose: (() => void) | undefined): PageView {
@@ -236,7 +251,7 @@ export function Overlay(props: OverlayProps) {
                 setTab('states');
                 openMachine(machineId);
               }}
-              onReleaseAll={() => registry.release()}
+              onReleaseAll={releaseAll}
             />
           ),
         };
@@ -283,6 +298,8 @@ export function Overlay(props: OverlayProps) {
               onTab={setTab}
               onOpenInstance={openInstance}
               onCycleMachine={cycleMachine}
+              onReleaseAll={releaseAll}
+              onClearLog={clearLog}
             />
           ),
         };

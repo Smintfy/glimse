@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from 'react';
+import { REPORT } from '../core/warn-once';
 import type { MachineHandle } from '../types';
 
 /**
@@ -14,7 +15,7 @@ export function useHandleUpdates(handle: MachineHandle | undefined): void {
     try {
       unsubscribe = handle.subscribe(() => update());
     } catch (error) {
-      console.warn(`[glimse] Can't follow "${handle.machineId}#${handle.instanceId}": subscribe() threw.`, error);
+      console.warn(`[glimse] Can't follow "${handle.machineId}#${handle.instanceId}": subscribe() threw. ${REPORT}`, error);
     }
 
     // A change between the render and this effect would otherwise go unseen.

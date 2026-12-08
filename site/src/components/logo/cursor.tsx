@@ -1,4 +1,4 @@
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 
 /** The Cursor mark from Simple Icons (CC0). */
 function CursorLogo({ className, ...props }: React.ComponentProps<'svg'>) {

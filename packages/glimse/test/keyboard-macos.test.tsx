@@ -58,10 +58,14 @@ test('the tooltips and Settings write the shortcuts as macOS does', async () => 
       'In: Machine page',
       'Previous or next state: ↑ ↓',
       'First or last state: ⌘↑ ⌘↓',
-      'Preview or release the state: Enter',
+      'Preview, release, collapse or expand the state: Enter',
+      'Collapse or expand the state: ← →',
       'Previous or next machine: [ ]',
+      'In: During a pick, outside the panel',
+      'Previous or next component: ↑ ↓',
+      'Open the machine of the frame: Enter',
       'In: Toolbar and panel',
-      'Release all previews: Esc',
+      'Close the tooltip, or release all previews: Esc',
     ],
   });
 });

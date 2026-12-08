@@ -158,7 +158,7 @@ function machineOutput(
 
     return resolveOutput(root.output, context, doneEvent, self);
   } catch (error) {
-    console.warn(`[glimse] The output of "${machine.id}" couldn't be computed for the preview.`, error);
+    console.warn(`[glimse] The output of "${machine.id}" couldn't be computed for the preview, so snapshot.output is undefined. Write a fixture with the full context, or make output accept this context.`, error);
 
     return undefined;
   }

@@ -353,7 +353,7 @@ export function blockedEvents(): string[] {
 /**
  * Clicks Copy JSON or Copy context on the Context tab, and returns the text it copied and the status it showed.
  * jsdom has no clipboard and no execCommand, so the overlay copies through a textarea in its shadow root and
- * shows "Copy failed". A MutationObserver reads the textarea before the overlay removes it.
+ * shows "Not copied. Allow clipboard access.". A MutationObserver reads the textarea before the overlay removes it.
  */
 export async function copy(
 	name: "Copy JSON" | "Copy context" = "Copy JSON",

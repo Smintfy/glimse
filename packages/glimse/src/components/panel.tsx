@@ -4,7 +4,7 @@ import { usePathname } from '../hooks/use-pathname';
 import type { RegistrySnapshot } from '../types';
 import type { InstanceEntry, MachineGroup, PanelPage } from '../utils/model';
 import { BackIcon, CloseIcon, PickerIcon } from './icons';
-import { ChoiceSelect, Count, PreviewDot } from './kit';
+import { ChoiceSelect, Count } from './kit';
 import { Hinted } from './tip';
 
 interface PanelProps {
@@ -160,8 +160,9 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
 
     return (
       <span className="instance" data-static="">
-        {previewing && <PreviewDot />}
-        <span className="instance-text">{name}</span>
+        <span className="instance-text" data-full="">
+          {name}
+        </span>
         {status}
       </span>
     );
@@ -169,8 +170,11 @@ function InstanceControl({ group, instance, overrides, onPick }: InstanceControl
 
   return (
     <span className="instance">
-      {previewing && <PreviewDot />}
-      {name !== undefined && <span className="instance-text">{name}</span>}
+      {name !== undefined && (
+        <span className="instance-text" data-full="">
+          {name}
+        </span>
+      )}
       {/* The control shows the number alone after the title. In its menu each option is a full label. */}
       <span className="ordinal" data-alone={name === undefined ? '' : undefined}>
         {instance.ordinal}

@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { type ReactNode, useState } from 'react';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
@@ -41,7 +41,7 @@ function InstallBlock({
       <div className="flex items-center gap-2 rounded-xl bg-accent py-2 pr-2 pl-3">
         {commands.map(({ manager, code }) => (
           <TabsContent key={manager} value={manager} className="min-w-0 overflow-x-auto">
-            <code className="m-0 bg-transparent p-0 text-[13px] whitespace-nowrap shadow-none">{code}</code>
+            <code className="m-0 bg-transparent p-0 text-ui whitespace-nowrap shadow-none">{code}</code>
           </TabsContent>
         ))}
         <CopyButton text={current?.text ?? ''} className="ml-auto" />

@@ -129,7 +129,7 @@ function startPayment(machine: PaymentMachine) {
 }
 
 function liveWarning(leaves: string, key: string) {
-  return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context.`;
+  return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 }
 
 test('events sent during a preview are blocked and listed, newest first, and reach the actor again after the release', async () => {
@@ -260,7 +260,7 @@ describe('events that are not objects with a string type', () => {
       real: 'editing',
       warnings: [
         liveWarning('processing', key),
-        `[glimse] Dropped an event without a string type sent to "${key}" during a preview. { type: 42 }`,
+        `[glimse] Dropped an event without a string type sent to "${key}" during a preview. Send each event as an object with a string type, such as { type: 'SUBMIT' }. { type: 42 }`,
       ],
     });
   });

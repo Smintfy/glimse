@@ -71,7 +71,7 @@ export function StatesTab(props: StatesTabProps) {
             )}
             {warnings.undeclared && (
               <Note tone="warn" icon={<WarnIcon />} part="states-warning">
-                The machine is in a state that its definition does not declare. The console names the state.
+                The machine is in a state that its definition does not declare. The console names the state. Add it to the states of the machine, or correct the handler that returns it.
               </Note>
             )}
             {warnings.noData.length > 0 && (
@@ -198,7 +198,15 @@ function TreeNode({ node, depth, tree }: { node: StateNodeInfo; depth: number; t
     const style: DepthStyle = { '--depth': depth };
 
     return (
-      <li role="treeitem" aria-level={depth + 1} aria-expanded={open}>
+      // The label names the state alone. Without it, the name of the row would also hold the rows inside it.
+      <li
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-expanded={open}
+        aria-label={node.key}
+        tabIndex={tree.cursor === node.id ? 0 : -1}
+        data-group={node.id}
+      >
         <div className="node group" style={style} data-part="node" onClick={() => tree.onToggle(node.id)}>
           <span className="slot">
             <ChevronIcon />

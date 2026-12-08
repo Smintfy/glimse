@@ -143,7 +143,7 @@ describe('an override that the app can’t show', () => {
   function ended(source: string): string {
     return (
       `[glimse] Ended the preview of "success" on "${shownKey()}", because its ${source} context isn't in the ` +
-      `"success" state. An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this.`
+      `"success" state. An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this. Install one version of glimse, and make each fixture set with defineFixtures().`
     );
   }
 

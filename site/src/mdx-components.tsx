@@ -1,11 +1,11 @@
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { AdapterTab, AdapterTabs, PageAdapterTabs } from '@/components/docs/adapter-tabs';
 import { AgentPromptBlock } from '@/components/docs/agent-prompt';
 import { CodeBlock, HighlightedCode } from '@/components/docs/code-block';
-import { AgentSetup } from '@/components/docs/get-started';
+import { Agent, AgentSetup } from '@/components/docs/get-started';
 import { Hero } from '@/components/docs/hero';
 import { AppWindowIcon, BanIcon, DatabaseIcon, EyeOffIcon, type IconComponent } from '@/components/icons';
 import { AdapterInstallTabs, type InstallCommand, InstallTabs } from '@/components/docs/install-tabs';
@@ -38,7 +38,7 @@ export function AnchorHeading({ as: Tag, id, children }: ComponentProps<'h2'> & 
 /** Each `###` heading in the children starts a step. The step number shows in a circle on the line at the left. */
 function Steps({ children }: { children: ReactNode }) {
   return (
-    <div className="ml-3 border-l pl-(--steps-indent) [--steps-indent:24px] [counter-reset:step] [&>h3]:step">
+    <div className="ml-3 border-l pl-(--steps-indent) [--steps-indent:--spacing(6)] [counter-reset:step] [&>h3]:step">
       {children}
     </div>
   );
@@ -153,6 +153,7 @@ const components = {
   AdapterTabs,
   AdapterTab,
   PageAdapterTabs,
+  Agent,
   AgentPrompt,
   GetStarted,
   Hero,

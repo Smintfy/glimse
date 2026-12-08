@@ -2,14 +2,24 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import { useLatest } from '../hooks/use-latest';
 import type { OverlayHost } from '../utils/host';
 import type { InstanceEntry, PickEnd } from '../utils/model';
-import { boxOf, findOwner } from '../utils/owner';
+import { boxOf, findOwner, type Owner } from '../utils/owner';
 import { scaleOf } from '../utils/scale';
+import { eventOrigin, isElement, isTyping } from '../utils/shortcut';
 
 /** The height of the name over the frame and its 4px gap. Under it, the name goes below the frame. */
 const NAME_SPACE = 24;
 
 /** The space between the component and the frame, so the ring of the frame does not cover the edge of the component. */
 const FRAME_GAP = 4;
+
+/** The keys that frame the next or the previous component with a machine. */
+const STEPS = new Map<string, 1 | -1>([
+  ['ArrowDown', 1],
+  ['ArrowUp', -1],
+]);
+
+/** What a screen reader hears when a pick starts. Each pointer user can also pick with these keys. */
+const KEYS_HINT = 'Press the down or up arrow to frame each component with a machine, and Enter to open its machine.';
 
 interface Hit {
   entry: InstanceEntry;
@@ -43,20 +53,63 @@ interface PickLayerProps {
 export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const [hit, setHit] = useState<Hit>();
-  const end = useLatest(onEnd);
+  const [said, setSaid] = useState('');
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
+  // A status region announces a change of its text, not the text that it mounts with.
+  useEffect(() => setSaid(KEYS_HINT), []);
+
+  const onKey = useLatest((event: KeyboardEvent): void => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+
+    if (event.key === 'Escape') {
+      // A full-text tip closes first, as a tooltip does. Its listener starts after this one when the pick opened the panel.
+      if (host.shadow.querySelector('[data-part="full-text"]')) return;
       // Before the overlay's own Esc, which releases the previews.
       event.preventDefault();
-      end.current('escape');
-    };
+      onEnd('escape');
 
+      return;
+    }
+
+    const step = STEPS.get(event.key);
+    const layer = layerRef.current;
+
+    // The panel and the text fields keep their own keys.
+    if ((step === undefined && event.key !== 'Enter') || !layer || keepsKeys(event)) return;
+
+    if (step === undefined) {
+      if (!hit) return;
+      event.preventDefault();
+      onPick(hit.entry, hit.nodes);
+
+      return;
+    }
+
+    event.preventDefault();
+    // The page can mount and unmount components between two presses, so each press looks again.
+    const owners = ownersOn(layer.ownerDocument, host.host, find);
+
+    if (owners.length === 0) {
+      setHit(undefined);
+      setSaid('No component on the page shows a machine.');
+
+      return;
+    }
+
+    const index = hit ? owners.findIndex((owner) => owner.owner.key === hit.entry.key) : -1;
+    const next = index === -1 ? (step === 1 ? 0 : owners.length - 1) : (index + step + owners.length) % owners.length;
+    const { owner, nodes } = owners[next];
+    nodes()[0]?.scrollIntoView?.({ block: 'nearest' });
+    setHit({ entry: owner, nodes, frame: frameOf(nodes(), layer) });
+    setSaid(`${owner.label}, ${next + 1} of ${owners.length}`);
+  });
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => onKey.current(event);
     window.addEventListener('keydown', onKeyDown, true);
 
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [end]);
+  }, [onKey]);
 
   const framed = hit !== undefined;
   useEffect(() => {
@@ -112,8 +165,34 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
           </span>
         </span>
       )}
+      <span className="sr-only" role="status">
+        {said}
+      </span>
     </div>
   );
+}
+
+/** Whether the key belongs to the panel of the overlay or to a text field, and not to the pick. */
+function keepsKeys(event: KeyboardEvent): boolean {
+  return isTyping(eventOrigin(event)) || event.composedPath().some((node) => isElement(node) && node.matches('.panel'));
+}
+
+/** Each component of the page that shows a machine, once, in the order of the document. A component that shows nothing is left out. */
+function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string) => InstanceEntry | undefined): Owner<InstanceEntry>[] {
+  const seen = new Set<string>();
+  const owners: Owner<InstanceEntry>[] = [];
+
+  for (const element of doc.body.querySelectorAll('*')) {
+    if (overlayHost.contains(element)) continue;
+    const found = findOwner(element, find);
+
+    if (!found || seen.has(found.owner.key)) continue;
+    seen.add(found.owner.key);
+
+    if (boxOf(found.nodes())) owners.push(found);
+  }
+
+  return owners;
 }
 
 function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | undefined {

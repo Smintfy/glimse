@@ -31,7 +31,7 @@ export default function NotFound() {
                 >
                   <Icon className="mt-0.5 size-4 shrink-0 self-start text-foreground" aria-hidden="true" />
                   <span className="grid min-w-0 flex-1">
-                    <span className="font-medium text-foreground">{title}</span>
+                    <span className="font-normal text-foreground">{title}</span>
                     <span className="text-muted-foreground">{description}</span>
                   </span>
                   <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

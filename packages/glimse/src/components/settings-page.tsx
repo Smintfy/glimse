@@ -51,9 +51,12 @@ function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
     { where: 'Machine list', keys: ends, action: 'First or last row' },
     { where: 'Machine page', keys: ['↑', '↓'], action: 'Previous or next state' },
     { where: 'Machine page', keys: ends, action: 'First or last state' },
-    { where: 'Machine page', keys: ['Enter'], action: 'Preview or release the state' },
+    { where: 'Machine page', keys: ['Enter'], action: 'Preview, release, collapse or expand the state' },
+    { where: 'Machine page', keys: ['←', '→'], action: 'Collapse or expand the state' },
     { where: 'Machine page', keys: ['[', ']'], action: 'Previous or next machine' },
-    { where: 'Toolbar and panel', keys: ['Esc'], action: 'Release all previews' },
+    { where: 'During a pick, outside the panel', keys: ['↑', '↓'], action: 'Previous or next component' },
+    { where: 'During a pick, outside the panel', keys: ['Enter'], action: 'Open the machine of the frame' },
+    { where: 'Toolbar and panel', keys: ['Esc'], action: 'Close the tooltip, or release all previews' },
   ];
 
   if (shortcutLabel === undefined) return rows;

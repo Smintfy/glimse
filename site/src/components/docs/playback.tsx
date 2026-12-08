@@ -22,7 +22,7 @@ export function usePlayback() {
  */
 export function PlaybackButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
   return (
-    <div className="absolute top-2 right-2 z-10 flex rounded-[min(var(--radius-md),12px)] bg-card">
+    <div className="absolute top-2 right-2 z-10 flex rounded-control bg-card">
       <Button
         variant="ghost"
         size="icon-sm"

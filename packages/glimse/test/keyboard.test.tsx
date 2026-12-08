@@ -14,6 +14,7 @@ import {
   panel,
   pressTool,
   preview,
+  previewCount,
   show,
   shownMachine,
   tabs,
@@ -57,8 +58,18 @@ function focusedInOverlay(): HTMLElement {
   return found;
 }
 
-function focusedLeaf(): string {
-  return focused(HTMLElement)?.dataset.leaf ?? 'none';
+/** The id of the row of the tree with focus: a leaf, or a state with states in it. */
+function focusedState(): string {
+  const row = focused(HTMLElement);
+
+  return row?.dataset.leaf ?? row?.dataset.group ?? 'none';
+}
+
+/** The keys of the states with states in them that are open. */
+function openStates(): string {
+  return [...overlay().querySelectorAll<HTMLElement>('[role="treeitem"][aria-expanded="true"]')]
+    .map((state) => state.getAttribute('aria-label'))
+    .join(', ');
 }
 
 function tabStop(): HTMLElement {
@@ -71,7 +82,7 @@ function tabStop(): HTMLElement {
 
 function tabStops(): string {
   return [...overlay().querySelectorAll<HTMLElement>('[role="treeitem"][tabindex="0"]')]
-    .map((stop) => stop.dataset.leaf)
+    .map((stop) => stop.dataset.leaf ?? stop.dataset.group)
     .join(', ');
 }
 
@@ -188,7 +199,7 @@ describe('focus', () => {
     pay.focus();
 
     await press(ALT_S, pay);
-    const opened = { open: isOpen(), focus: focusedLeaf() };
+    const opened = { open: isOpen(), focus: focusedState() };
     await press(ALT_S, focusedInOverlay());
     expect({ opened, closed: { open: isOpen(), focus: document.activeElement?.textContent } }).toEqual({
       opened: { open: true, focus: 'shipping.standard' },
@@ -212,7 +223,7 @@ describe('focus', () => {
     await press({ key: 'ArrowDown' }, focusedInOverlay());
 
     await click(focusedInOverlay());
-    const opened = { machine: shownMachine(), focus: focusedLeaf() };
+    const opened = { machine: shownMachine(), focus: focusedState() };
     await click(control('button[aria-label="Back"]'));
     const back = focusedRow();
     await pressTool('Settings');
@@ -259,6 +270,24 @@ describe('focus', () => {
     expect(seen).toEqual([toggle.id, 'Machines: Machines', `Machines: ${toggle.id}`, 'Settings: settings', 'Settings: Settings']);
   });
 
+  test('a control that goes away with its press, Release all or a tool that the shortcut hides, moves focus to the tree or the corner button', async () => {
+    const toggle = createToggleMachine();
+    await mount(<Run machine={toggle} />);
+    await preview(toggle.id, ['on']);
+    const release = control('[data-row="release"]');
+    release.focus();
+
+    await click(release);
+    const released = { role: focused(HTMLElement)?.getAttribute('role') ?? 'none', state: focusedState() };
+    control('[data-tool="settings"]').focus();
+    await press(ALT_S, focusedInOverlay());
+
+    expect({ released, closed: { open: isOpen(), focus: focused(HTMLElement)?.dataset.tool ?? 'none' } }).toEqual({
+      released: { role: 'treeitem', state: 'on' },
+      closed: { open: false, focus: 'corner' },
+    });
+  });
+
   test('a click on another page leaves focus outside the panel where it is', async () => {
     const machine = createCheckoutMachine();
     await mount(
@@ -278,7 +307,7 @@ describe('focus', () => {
 });
 
 describe('in the panel', () => {
-  test('arrows, Home and End move through the leaves, Enter previews or releases one, and Escape releases all', async () => {
+  test('arrows, Home and End move through the rows, Enter previews or releases a leaf, and Escape releases all', async () => {
     const checkout = createCheckoutMachine();
     const toggle = createToggleMachine();
     await mount(
@@ -295,7 +324,7 @@ describe('in the panel', () => {
     const step = (key: string) => {
       const bubble = control('button[aria-expanded]').getAttribute('aria-label');
 
-      return `${key}: focus ${focusedLeaf()}, stops ${tabStops()}, previewed [${panel().previewed}], ${bubble}`;
+      return `${key}: focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed}], ${bubble}`;
     };
 
     const steps = [step('start')];
@@ -312,6 +341,7 @@ describe('in the panel', () => {
       ['Enter'],
       ['Enter'],
       ['Home'],
+      ['ArrowDown'],
       ['Enter'],
       ['Escape'],
     ];
@@ -324,40 +354,63 @@ describe('in the panel', () => {
     expect(steps).toEqual([
       'start: focus shipping.standard, stops shipping.standard, previewed [], Glimse, 1 preview active',
       'ArrowDown: focus shipping.express, stops shipping.express, previewed [], Glimse, 1 preview active',
-      'ArrowDown: focus payment.editing, stops payment.editing, previewed [], Glimse, 1 preview active',
+      'ArrowDown: focus payment, stops payment, previewed [], Glimse, 1 preview active',
       'ArrowUp: focus shipping.express, stops shipping.express, previewed [], Glimse, 1 preview active',
       'ArrowDown on select: focus shipping.express, stops shipping.express, previewed [], Glimse, 1 preview active',
       'Enter on button: focus shipping.express, stops shipping.express, previewed [], Glimse, 1 preview active',
       'End: focus payment.success, stops payment.success, previewed [], Glimse, 1 preview active',
       'Enter: focus payment.success, stops payment.success, previewed [payment.success], Glimse, 2 previews active',
       'Enter: focus payment.success, stops payment.success, previewed [], Glimse, 1 preview active',
-      'Home: focus shipping.standard, stops shipping.standard, previewed [], Glimse, 1 preview active',
+      'Home: focus shipping, stops shipping, previewed [], Glimse, 1 preview active',
+      'ArrowDown: focus shipping.standard, stops shipping.standard, previewed [], Glimse, 1 preview active',
       'Enter: focus shipping.standard, stops shipping.standard, previewed [shipping.standard], Glimse, 2 previews active',
       'Escape: focus shipping.standard, stops shipping.standard, previewed [], Glimse',
     ]);
   });
 
-  test('arrows, Home and End skip the leaves of a collapsed state, and the tab stop moves off them', async () => {
+  test('a state with states in it is a row: ← closes it or goes to its state, → opens it or goes into it, and Enter toggles it', async () => {
     const checkout = createCheckoutMachine();
     await mount(<Run machine={checkout} />);
     await show(checkout.id);
     await toggleState('shipping');
     tabStop().focus();
 
-    const seen = [`start: ${focusedLeaf()}`];
+    const seen = [`start: ${focusedState()}, open [${openStates()}]`];
 
-    for (const key of ['ArrowUp', 'End', 'ArrowDown', 'Home']) {
+    for (const key of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'Enter', 'End', 'ArrowLeft']) {
       await press({ key }, focusedInOverlay());
-      seen.push(`${key}: ${focusedLeaf()}`);
+      seen.push(`${key}: ${focusedState()}, open [${openStates()}]`);
     }
 
     expect(seen).toEqual([
-      'start: payment.editing',
-      'ArrowUp: payment.editing',
-      'End: payment.success',
-      'ArrowDown: payment.success',
-      'Home: payment.editing',
+      'start: shipping, open [payment]',
+      'ArrowDown: payment, open [payment]',
+      'ArrowUp: shipping, open [payment]',
+      'ArrowRight: shipping, open [shipping, payment]',
+      'ArrowRight: shipping.standard, open [shipping, payment]',
+      'ArrowLeft: shipping, open [shipping, payment]',
+      'ArrowLeft: shipping, open [payment]',
+      'Enter: shipping, open [shipping, payment]',
+      'End: payment.success, open [shipping, payment]',
+      'ArrowLeft: payment, open [shipping, payment]',
     ]);
+  });
+
+  test('Enter that releases the leaf with focus keeps the tab stop on that leaf', async () => {
+    const checkout = createCheckoutMachine();
+    await mount(<Run machine={checkout} />);
+    await preview(checkout.id, ['payment.error']);
+    // The page opens again with the previewed leaf as its tab stop, before a click or a key moves the tab stop.
+    await pressTool('Machines');
+    await show(checkout.id);
+    tabStop().focus();
+    const before = `focus ${focusedState()}, stops ${tabStops()}`;
+    await press({ key: 'Enter' }, focusedInOverlay());
+
+    expect({ before, after: `focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed}]` }).toEqual({
+      before: 'focus payment.error, stops payment.error',
+      after: 'focus payment.error, stops payment.error, previewed []',
+    });
   });
 
   test('arrows, Home and End move through the rows of the machine list', async () => {
@@ -439,6 +492,33 @@ describe('in the panel', () => {
     ]);
   });
 
+  test('Esc closes a tooltip that shows, and only a second Esc releases the previews', async () => {
+    const toggle = createToggleMachine();
+    await mount(<Run machine={toggle} />);
+    await preview(toggle.id, ['on']);
+    const tool = control('[data-tool="settings"]');
+    // The tooltip shows after the pointer rests on the tool for 400 ms.
+    fireEvent.pointerOver(tool, { pointerType: 'mouse' });
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    await flush();
+
+    const seen = () => ({
+      tip: overlay().querySelector('[role="tooltip"][data-open]')?.getAttribute('data-for') ?? 'none',
+      previews: previewCount(),
+    });
+
+    const shown = seen();
+    await press({ key: 'Escape' }, tool);
+    const first = seen();
+    await press({ key: 'Escape' }, tool);
+
+    expect({ shown, first, second: seen() }).toEqual({
+      shown: { tip: 'settings', previews: '1' },
+      first: { tip: 'none', previews: '1' },
+      second: { tip: 'none', previews: '' },
+    });
+  });
+
   test('[ and ] show the previous and next machine, wrap around, and keep focus on the tab stop of the tree', async () => {
     const checkout = createCheckoutMachine();
     const toggle = createToggleMachine();
@@ -464,7 +544,7 @@ describe('in the panel', () => {
 
     for (const key of [']', '[', '[']) {
       await press({ key }, focusedInOverlay());
-      seen.push(`${key}: ${shownMachine()} at ${focusedLeaf()}`);
+      seen.push(`${key}: ${shownMachine()} at ${focusedState()}`);
     }
 
     expect(seen).toEqual([

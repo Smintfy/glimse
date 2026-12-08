@@ -77,7 +77,7 @@ export async function readFixtures(input: FixturesInput): Promise<FixtureSet[]> 
   try {
     result = isLoader(input) ? await input() : input;
   } catch (error) {
-    console.warn('[glimse] The fixtures loader failed.', error);
+    console.warn('[glimse] The fixtures loader failed. Correct the error that follows. Until you do, glimse has no fixtures.', error);
 
     return [];
   }
@@ -96,7 +96,7 @@ export async function readFixtures(input: FixturesInput): Promise<FixtureSet[]> 
   const sets = result.filter(isFixtureSet);
 
   if (sets.length < result.length) {
-    console.warn('[glimse] Ignoring fixture entries that are not sets from defineFixtures().');
+    console.warn('[glimse] Ignoring fixture entries that are not sets from defineFixtures(). Make each entry with defineFixtures().');
   }
 
   return sets;

@@ -40,7 +40,7 @@ type StepFrameProps = {
 
 function StepFrame({ index, title, lead, back, actions, children }: StepFrameProps) {
   return (
-    <div className="flex flex-1 flex-col gap-6 text-sm font-medium">
+    <div className="flex flex-1 flex-col gap-6 text-sm font-normal">
       <div className="grid gap-1">
         <p aria-hidden className="m-0 mb-2 text-[13px] font-normal text-muted-foreground">
           Step {index + 1} of {stepCount}
@@ -101,7 +101,7 @@ export function ProfileStep({ account, canNext, send }: { account: Account; canN
           send({ type: 'NEXT' });
         }}
       >
-        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-accent font-medium text-foreground">
+        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-accent font-normal text-foreground">
           {initialsOf(account.name) || <UserRoundIcon className="size-4 text-muted-foreground" />}
         </span>
         <div className="grid gap-2">
@@ -198,7 +198,7 @@ export function WorkspaceStep({ account, busy, failed, error, canBack, canCreate
           onChange={(event) => send({ type: 'UPDATE_WORKSPACE', workspace: event.target.value })}
         />
         <p id="onboarding-workspace-hint" className={`m-0 text-[13px] font-normal ${failed ? 'text-destructive' : 'text-muted-foreground'}`}>
-          {failed ? `${error ?? 'Could not create the workspace'}.` : `Any name works. The name ${takenWorkspace} is taken.`}
+          {failed ? `${error ?? 'The workspace was not created. Try again'}.` : `Any name works. The name ${takenWorkspace} is taken.`}
         </p>
       </form>
     </StepFrame>
@@ -276,7 +276,7 @@ export function Done({ account }: { account: Account }) {
   const sent = invites.length === 0 ? 'You can invite teammates later.' : `We sent ${invites.length === 1 ? '1 invite' : `${invites.length} invites`}.`;
 
   return (
-    <div role="status" className="my-auto grid justify-items-center gap-6 text-center text-sm font-medium">
+    <div role="status" className="my-auto grid justify-items-center gap-6 text-center text-sm font-normal">
       <span className="grid size-11 place-items-center rounded-full bg-accent text-foreground">
         <CheckIcon className="size-5" />
       </span>

@@ -55,7 +55,7 @@ export const onboardingMachine = setup({
             onDone: '#onboarding-xstate.invite',
             onError: {
               target: 'error',
-              actions: assign({ error: ({ event }) => (event.error instanceof Error ? event.error.message : 'Could not create the workspace') }),
+              actions: assign({ error: ({ event }) => (event.error instanceof Error ? event.error.message : 'The workspace was not created. Try again') }),
             },
           },
         },

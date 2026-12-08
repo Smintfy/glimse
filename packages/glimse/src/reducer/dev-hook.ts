@@ -99,11 +99,11 @@ function endedPreview<State, Event extends MachineEvent, Key extends keyof State
   const name = String(override.requested[0]);
   const ended = `[glimse] Ended the preview of "${name}" on "${override.instanceKey}"`;
 
-  if (!isDeclared(machine, name)) return `${ended}, because "${machine.id}" has no state "${name}".`;
+  if (!isDeclared(machine, name)) return `${ended}, because "${machine.id}" has no state "${name}". Make each fixture set with defineFixtures() from glimse/reducer.`;
 
   return (
     `${ended}, because its ${override.source} context isn't in the "${name}" state. ` +
-    "An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this."
+    "An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this. Install one version of glimse, and make each fixture set with defineFixtures()."
   );
 }
 
@@ -175,7 +175,7 @@ export function useDevMachineReducer<
     const state = String(name);
     warnOnce(
       `undeclared:${machine.id}:${state}`,
-      `[glimse] "${machine.id}" is in "${state}", which its definition doesn't declare.`,
+      `[glimse] "${machine.id}" is in "${state}", which its definition doesn't declare. Add it to the states of the machine, or correct the handler or the initial state that returns it.`,
     );
   }, [registry, key, machine, real]);
   // The app shows the real state for an override that previewState() refuses, so this effect ends that override.

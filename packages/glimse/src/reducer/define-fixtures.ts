@@ -46,8 +46,8 @@ export function defineFixtures<State extends object, Event extends MachineEvent,
     if (process.env.NODE_ENV !== 'production') {
       console.warn(
         declared
-          ? `[glimse] The fixture of "${name}" on "${machine.id}" isn't in the "${name}" state, so the set leaves it out.`
-          : `[glimse] "${machine.id}" has no state "${name}", so the set leaves its fixture out.`,
+          ? `[glimse] The fixture of "${name}" on "${machine.id}" isn't in the "${name}" state, so the set leaves it out. Give it the "${name}" state, the name of its key.`
+          : `[glimse] "${machine.id}" has no state "${name}", so the set leaves its fixture out. Use a state of the machine as the key.`,
       );
     }
   }

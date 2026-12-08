@@ -103,7 +103,7 @@ describe('an edit to the machine, as Fast Refresh makes it', () => {
       before: { status: 'error', orderId: 'o1', message: 'declined' },
       after: { status: 'error', orderId: 'o1', message: 'declined' },
       states: ['idle', 'loading', 'success'],
-      output: { warn: [`[glimse] "${machine.id}" is in "error", which its definition doesn't declare.`], error: [] },
+      output: { warn: [`[glimse] "${machine.id}" is in "error", which its definition doesn't declare. Add it to the states of the machine, or correct the handler or the initial state that returns it.`], error: [] },
     });
   });
 });

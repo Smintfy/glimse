@@ -8,13 +8,14 @@ export function PropsTable({ children }: { children: ReactNode }) {
     <Accordion multiple hiddenUntilFound className="block">
       <Table className="min-w-140 table-fixed [--prop-column:28%]">
         <TableHeader>
+          {/* The chevrons are the first column, so they show also when a narrow screen cuts the end of the table. */}
           <TableRow>
-            <TableHead className="w-(--prop-column)">Prop</TableHead>
-            <TableHead className="w-[38%]">Type</TableHead>
-            <TableHead>Default</TableHead>
             <TableHead className="w-11">
               <span className="sr-only">Details</span>
             </TableHead>
+            <TableHead className="w-(--prop-column)">Prop</TableHead>
+            <TableHead className="w-[38%]">Type</TableHead>
+            <TableHead>Default</TableHead>
           </TableRow>
         </TableHeader>
         {children}
@@ -50,6 +51,9 @@ export function Prop({ name, type, detailedType = type, default: defaultValue, c
     <AccordionItem id={id} value={name} render={<TableBody />} className="border-b last:border-b-0">
       <TableRow className="relative border-b-0">
         <TableCell>
+          <RowTrigger label={name} />
+        </TableCell>
+        <TableCell>
           <code>{name}</code>
         </TableCell>
         <TableCell>
@@ -58,15 +62,12 @@ export function Prop({ name, type, detailedType = type, default: defaultValue, c
         <TableCell>
           <DefaultValue value={defaultValue} />
         </TableCell>
-        <TableCell>
-          <RowTrigger label={name} />
-        </TableCell>
       </TableRow>
       <TableRow className="border-b-0">
         <TableCell colSpan={4} className="h-auto p-0 first:pl-0 last:pr-0">
           <AccordionContent className="pt-2 pb-4 text-xs leading-5">
             {/* Inline code has a 2 px margin and a 6 px padding. The text moves 8 px right, so it starts where the letters of the code start. A chip at the start of a value moves back, so it stays in its column. A line of 20 px is the line of a table cell, so a long chip wraps as it does in a cell. */}
-            <dl className="grid grid-cols-[var(--prop-column)_minmax(0,1fr)] items-baseline gap-y-2 [--code-inset:8px] [&_dd]:pr-4 [&_dd]:pl-[calc(--spacing(2)+var(--code-inset))] [&_dd>a:first-child>code]:-ml-1.5 [&_dd>code:first-child]:-ml-1.5 [&_dt]:pr-2 [&_dt]:pl-[calc(--spacing(4)+var(--code-inset))] [&_dt]:tracking-normal [&_dt]:text-muted-foreground [&_p]:m-0">
+            <dl className="grid grid-cols-[calc(var(--spacing)*11)_var(--prop-column)_minmax(0,1fr)] [&_dt]:col-start-2 [&_dd]:col-start-3 items-baseline gap-y-2 [--code-inset:--spacing(2)] [&_dd]:pr-4 [&_dd]:pl-[calc(--spacing(2)+var(--code-inset))] [&_dd>a:first-child>code]:-ml-1.5 [&_dd>code:first-child]:-ml-1.5 [&_dt]:pr-2 [&_dt]:pl-[calc(--spacing(2)+var(--code-inset))] [&_dt]:tracking-normal [&_dt]:text-muted-foreground [&_p]:m-0">
               <dt>Name</dt>
               <dd>
                 <a href={`#${id}`}>

@@ -788,7 +788,7 @@ describe('Copy JSON', () => {
             context: { note: 'live' },
           }),
         ],
-        status: 'Copy failed',
+        status: 'Not copied. Allow clipboard access.',
       },
       previewing: {
         copied: [
@@ -800,10 +800,10 @@ describe('Copy JSON', () => {
             context: { note: 'live' },
           }),
         ],
-        status: 'Copy failed',
+        status: 'Not copied. Allow clipboard access.',
       },
       // The tooltip of the button shows the status for 2 s, and the button keeps its name.
-      labels: ['Copy JSON: Copy failed', 'Copy context: Copy context'],
+      labels: ['Copy JSON: Not copied. Allow clipboard access.', 'Copy context: Copy context'],
       later: ['Copy JSON: Copy JSON', 'Copy context: Copy context'],
     });
   });

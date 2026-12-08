@@ -45,11 +45,6 @@ export function InstanceLabel({ name, ordinal }: InstanceLabelProps) {
   );
 }
 
-/** The sign of a machine or an instance that a preview shows. */
-export function PreviewDot() {
-  return <span className="dot" />;
-}
-
 /** One choice of a `ChoiceSelect`. A choice that is off shows in the menu, and the user cannot select it. */
 export interface Choice<T extends string> {
   value: T;

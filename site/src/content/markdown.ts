@@ -193,6 +193,8 @@ function storyFigure({ title, beats }: { title: string; beats: readonly { captio
 
 const jsx = {
   AdapterTabs: adapterTabs,
+  // The Markdown copy keeps the agent name and leaves out the logo.
+  Agent: (element) => stringAttribute(element, 'name'),
   AgentPrompt: () =>
     adapters.map(({ id, entry }) => `With \`${entry}\`:\n\n\`\`\`text\n${agentPrompt(id, siteOrigin)}\n\`\`\``).join('\n\n'),
   // The Markdown copy has the page title, so it shows only the intro of the hero.

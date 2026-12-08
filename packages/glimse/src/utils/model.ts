@@ -163,6 +163,31 @@ export function toggleLeaf(requested: readonly string[] | undefined, leaf: strin
   return kept.length === 0 ? { action: 'release' } : { action: 'preview', leaves: kept };
 }
 
+/** A row of the state tree: a leaf, or a compound or parallel state that opens and closes. */
+export interface TreeRow {
+  id: string;
+  /** The id of the state that holds the row, if any. */
+  parent: string | undefined;
+  group: boolean;
+}
+
+/** The rows that the keyboard moves through, in tree order, without the rows inside a collapsed state. */
+export function shownRows(
+  nodes: readonly StateNodeInfo[],
+  collapsed: ReadonlySet<string>,
+  parent?: string,
+  into: TreeRow[] = [],
+): TreeRow[] {
+  for (const node of nodes) {
+    const group = node.type !== 'atomic' && node.type !== 'final';
+    into.push({ id: node.id, parent, group });
+
+    if (group && !collapsed.has(node.id)) shownRows(node.children ?? [], collapsed, node.id, into);
+  }
+
+  return into;
+}
+
 /** In tree order, without the leaves inside a collapsed compound or parallel state. */
 export function shownLeaves(
   nodes: readonly StateNodeInfo[],

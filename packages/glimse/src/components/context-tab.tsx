@@ -15,6 +15,9 @@ const SOURCES: readonly Choice<DataSource>[] = [
  * Copy JSON copies the shown instance, which is no fixture.
  * Copy context copies the shown context alone, so a fixture file can take it as it is.
  */
+/** A copy fails when the page has no clipboard access, so the status names that fix. */
+const COPY_FAILED = 'Not copied. Allow clipboard access.';
+
 const COPY_ACTIONS = {
   json: { name: 'Copy JSON', copied: 'JSON copied', icon: <BracesIcon /> },
   context: { name: 'Copy context', copied: 'Context copied', icon: <CopyIcon /> },
@@ -60,7 +63,7 @@ export function ContextTab({ context, override, available, copyStatus, onSource,
             />
           ))}
           <span className="sr-only" role="status">
-            {copyStatus && (copyStatus.ok ? COPY_ACTIONS[copyStatus.action].copied : 'Copy failed')}
+            {copyStatus && (copyStatus.ok ? COPY_ACTIONS[copyStatus.action].copied : COPY_FAILED)}
           </span>
         </div>
         <Scroller>
@@ -110,7 +113,7 @@ function CopyButton({ action, status, onClick }: CopyButtonProps) {
   return (
     <Hinted
       target={`copy:${action}`}
-      label={status === undefined ? name : status ? 'Copied' : 'Copy failed'}
+      label={status === undefined ? name : status ? 'Copied' : COPY_FAILED}
       tone={status === false ? 'danger' : undefined}
       side="below"
       align="end"

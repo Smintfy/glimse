@@ -340,7 +340,7 @@ export function StateDiagram() {
           button={
             <span
               data-part="button"
-              className="flex h-[1.6em] items-center justify-center rounded-[0.4em] bg-foreground text-[0.7em] font-medium text-background transition-[scale,background-color] duration-100 ease-out-strong data-pressed:scale-[0.96] data-pressed:bg-foreground/80"
+              className="flex h-[1.6em] items-center justify-center rounded-[0.4em] bg-foreground text-[0.7em] font-normal text-background transition-[scale,background-color] duration-100 ease-out-strong data-pressed:scale-[0.96] data-pressed:bg-foreground/80"
             >
               <ButtonFace busy={view.button === 'busy'} label={labels[state] ?? ''} />
             </span>

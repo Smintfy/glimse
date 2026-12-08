@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { BeatCaption } from '@/components/docs/beat-caption';
 import { Figure } from '@/components/docs/figure';
@@ -115,7 +115,7 @@ export function FlagSwitches() {
               view={view}
               className={cn('text-[19px] transition-shadow duration-200', !state && 'ring-1 ring-destructive/40')}
               button={
-                <span className="flex h-[1.6em] items-center justify-center rounded-[0.4em] bg-foreground text-[0.7em] font-medium text-background">
+                <span className="flex h-[1.6em] items-center justify-center rounded-[0.4em] bg-foreground text-[0.7em] font-normal text-background">
                   <ButtonFace busy={view.button === 'busy'} label={flags.error ? 'Retry' : 'Load'} />
                 </span>
               }

@@ -106,6 +106,7 @@ export type Resource = NavItem | ExternalLink;
 
 export const repoUrl = 'https://github.com/Smintfy/kotick';
 
+const overviewItem: NavItem = { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings };
 const changelogItem = docsItem('changelog');
 const agentSkillItem = docsItem('agent-skill');
 
@@ -130,7 +131,7 @@ function docsItem(slug: DocsSlug): NavItem {
 }
 
 export const navEntries: readonly NavEntry[] = [
-  { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings },
+  overviewItem,
   {
     title: 'Get started',
     defaultOpen: true,
@@ -158,8 +159,8 @@ export const nav: readonly NavItem[] = [
   ...resources.filter((resource) => 'headings' in resource),
 ];
 
-/** The pages with an "On this page" list. The headings of the changelog are only its versions, and the agent skill shows no list, so the two have no list. */
-export const tocItems: readonly NavItem[] = nav.filter((item) => item !== changelogItem && item !== agentSkillItem);
+/** The pages with an "On this page" list. The overview and the agent skill show no list. The headings of the changelog are only its versions, so it has no list. */
+export const tocItems: readonly NavItem[] = nav.filter((item) => item !== overviewItem && item !== changelogItem && item !== agentSkillItem);
 
 const ids = new Map(nav.map(({ href, headings }) => [href, new Set(headings.map(({ id }) => id))]));
 

@@ -121,8 +121,8 @@ describe('a set from JavaScript, which no type checks', () => {
       submitted: { status: 'loading', orderId: 'o1' },
       output: {
         warn: [
-          `[glimse] The fixture of "success" on "${machine.id}" isn't in the "success" state, so the set leaves it out.`,
-          `[glimse] "${machine.id}" has no state "paused", so the set leaves its fixture out.`,
+          `[glimse] The fixture of "success" on "${machine.id}" isn't in the "success" state, so the set leaves it out. Give it the "success" state, the name of its key.`,
+          `[glimse] "${machine.id}" has no state "paused", so the set leaves its fixture out. Use a state of the machine as the key.`,
         ],
         error: [],
       },

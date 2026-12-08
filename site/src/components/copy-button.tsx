@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { IconSwap } from '@/components/icon-swap';
 import { CheckIcon, CopyIcon } from '@/components/icons';
@@ -50,7 +50,7 @@ export function CopyButton({ text, label = 'Copy command', className }: { text: 
 
 export function CopyCodeButton() {
   return (
-    <div className="absolute top-2 right-2 flex rounded-[min(var(--radius-md),12px)] bg-background opacity-0 transition-opacity duration-120 ease-[ease] group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
+    <div className="absolute top-2 right-2 flex rounded-control [background:linear-gradient(var(--accent),var(--accent)),var(--background)] opacity-0 transition-opacity duration-120 ease-[ease] group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
       <Copy label="Copy code" read={(button) => button.closest('figure')?.querySelector('pre')?.textContent ?? ''} />
     </div>
   );

@@ -81,7 +81,7 @@ function checkoutMarks(changes: Record<string, string[]> = {}) {
 const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses the live context.';
 
 function liveWarning(leaves: string, key: string) {
-  return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context.`;
+  return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 }
 
 /** A warning that comes with an error prints the error's stack after its first line. */
@@ -219,7 +219,7 @@ describe('the fixtures prop', () => {
     expect({ marks: marks(), warnings: output.warn }).toEqual({
       marks: checkoutMarks({ done: ['fixture'] }),
       warnings: [
-        '[glimse] Ignoring fixture entries that are not sets from defineFixtures().',
+        '[glimse] Ignoring fixture entries that are not sets from defineFixtures(). Make each entry with defineFixtures().',
         '[glimse] Ignoring fixture set at index 0: machineId must be a non-empty string.',
         `[glimse] Ignoring fixture set "${machine.id}": states must be an object keyed by leaf id.`,
         `[glimse] Ignoring fixture "paying.card.idle" for "${machine.id}": expected an object with a context.`,
@@ -584,7 +584,7 @@ describe('the live-context warning while a lazy loader is pending', () => {
       loading: [],
       marks: checkoutMarks(),
       failed: [
-        '[glimse] The fixtures loader failed. TypeError: Failed to fetch dynamically imported module',
+        '[glimse] The fixtures loader failed. Correct the error that follows. Until you do, glimse has no fixtures. TypeError: Failed to fetch dynamically imported module',
         liveWarning('done', shownKey()),
       ],
     });

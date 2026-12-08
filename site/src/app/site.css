@@ -46,7 +46,7 @@
 @utility step {
   position: relative;
   counter-increment: step;
-  margin-bottom: 16px;
+  margin-bottom: --spacing(4);
 
   /* The top margin goes through the top of <Steps>, so the line of the steps starts at the first number. */
   &:first-child {
@@ -57,12 +57,13 @@
     content: counter(step);
     position: absolute;
     /* Half the line height of an h3. The lh unit gives the line height of this smaller text. */
-    top: calc(var(--text-base) * 0.6 - 12px);
-    left: calc(-1 * var(--steps-indent) - 12.5px);
+    top: calc(var(--text-base) * 0.6 - --spacing(3));
+    /* The 24px number is on the center of the 1px line of the steps. */
+    left: calc(-1 * var(--steps-indent) - (--spacing(6) + 1px) / 2);
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: --spacing(6);
+    height: --spacing(6);
     border-radius: var(--radius-lg);
     /* The accent is translucent. The page background below it hides the line of the steps. */
     background: linear-gradient(var(--accent), var(--accent)), var(--background);
@@ -83,10 +84,12 @@
   --shadow-edge:
     var(--shadow-hairline),
     0 1px 2px var(--shadow-drop);
+  --shadow-tab-mark:
+    0 0 0 1px var(--tab-mark-ring),
+    0 1px 2px var(--shadow-drop);
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --spacing-bar: 56px;
   /* The spacing of the docs text. Blocks are code, tables, figures and alerts. */
   /* Do not give a token the name of a Tailwind keyword, such as block or flex. With --spacing-block, the inline-block class also set a 24px width. */
@@ -100,9 +103,21 @@
   --spacing-nav-row: 28px;
   --spacing-nav-start: calc(var(--spacing-nav-inset) * 2 + var(--spacing-nav-row));
   --spacing-column-top: 48px;
-  /* The text uses one weight, 450. Size and color show emphasis. Only the headings use 500. */
+  /* The text uses one weight, 450. Size and color show emphasis. Only the headings use the medium weight, 500. */
   --font-weight-normal: 450;
-  --font-weight-medium: 450;
+  --font-weight-medium: 500;
+  /* The size of the small text of the controls, the navigation and the code. */
+  --text-ui: 13px;
+  --leading-body: 1.6;
+  --leading-heading: 1.2;
+  /* The body text of the docs is a little tighter than the headings. */
+  --tracking-body: -0.005em;
+  --tracking-heading: -0.015em;
+  --container-content: 600px;
+  /* The sidebar and the table of contents have the same width. */
+  --container-sidebar: 200px;
+  /* This value puts the center of an inline icon on the center of the lowercase letters. */
+  --icon-baseline: -0.125em;
   /* Strong curves for motion: ease-out for an element that comes in or goes out, ease-in-out for movement on the screen. */
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
@@ -120,16 +135,21 @@
   --secondary: var(--accent);
   --secondary-foreground: oklch(0.321 0 0);
   --muted: oklch(0 0 0 / 0.025);
-  --muted-foreground: oklch(0.556 0 0);
-  --link: --theme(--color-sky-600);
+  /* Muted text, links and the code colors are 4.5:1 or more on the darkest tint that they show on: #f0f0f0 for muted text, #f5f5f5 for code,
+     and #f4f4f4 for the code colors that the panel shares. */
+  --muted-foreground: oklch(0.536 0 0);
+  --link: --theme(--color-sky-700);
   --accent: oklch(0 0 0 / 0.04);
   --subtle-icon: oklch(0 0 0 / 0.03);
   --inline-code: oklch(0 0 0 / 0.06);
+  /* The inline code of an info alert has the color of its icon. */
+  --inline-code-info: --alpha(var(--color-sky-600) / 12%);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0 0 0 / 0.06);
   --input: oklch(0 0 0 / 0.1);
-  --input-strong: var(--input);
+  /* The edge of a control: an input, a radio and a stepper. It is 3:1 on the page. --input stays for edges that only decorate. */
+  --input-strong: oklch(0 0 0 / 0.42);
   --input-hover: oklch(0 0 0 / 0.2);
   --ring: --theme(--color-sky-600);
   --radius: 0.375rem;
@@ -144,42 +164,50 @@
   /* The hover fill of the outline button. It must be opaque. Chrome paints the edge shadow 1px under an opaque background,
      and a transparent fill shows that 1px as a thicker ring while the color changes. The mix is the same color as 4% black on the background. */
   --hover: color-mix(in srgb, var(--background), black 4%);
+  /* The mark of the active tab and its ring. In the light theme, the mark has the page color and the edge.
+     In the dark theme, the mark is lighter than the track, so the drop shadow under it shows depth and not a dark halo. */
+  --tab-mark: var(--background);
+  --tab-mark-ring: var(--input);
   --overlay: oklch(0 0 0 / 0.1);
   --shadow-drop: oklch(0 0 0 / 0.05);
   --code-foreground: oklch(0.337 0.016 270.896);
-  --code-comment: oklch(0.622 0.015 262.356);
-  --code-punctuation: oklch(0.569 0.021 265.87);
+  --code-comment: oklch(0.545 0.015 262.356);
+  --code-punctuation: oklch(0.546 0.021 265.87);
   --code-keyword: oklch(0.53 0.189 308.576);
-  --code-string: oklch(0.541 0.097 174.378);
+  --code-string: oklch(0.532 0.097 174.378);
   --code-function: oklch(0.528 0.136 253.646);
-  --code-constant: oklch(0.609 0.1423 50.463);
+  --code-constant: oklch(0.557 0.1423 50.463);
   --code-tag: oklch(0.553 0.157 7.226);
 }
 
+/* The page is lifted off black, so the surfaces and the fills stay visible. */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.946 0 0);
-  --card: oklch(0.191 0 0);
+  --background: oklch(0.18 0 0);
+  --foreground: oklch(0.965 0 0);
+  --card: oklch(0.215 0 0);
   --popover: var(--card);
-  --secondary-foreground: oklch(0.814 0 0);
-  --muted: oklch(1 0 0 / 0.04);
-  --muted-foreground: oklch(0.65 0 0);
+  --secondary-foreground: oklch(0.87 0 0);
+  --muted: oklch(1 0 0 / 0.035);
+  --muted-foreground: oklch(0.735 0 0);
   --link: --theme(--color-sky-400);
-  --accent: oklch(1 0 0 / 0.06);
+  --accent: oklch(1 0 0 / 0.065);
   --subtle-icon: oklch(1 0 0 / 0.05);
-  --inline-code: oklch(1 0 0 / 0.08);
+  --inline-code: oklch(1 0 0 / 0.085);
+  --inline-code-info: --alpha(var(--color-sky-400) / 16%);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 0.08);
-  --input: oklch(1 0 0 / 0.13);
-  --input-strong: oklch(1 0 0 / 0.22);
-  --input-hover: oklch(1 0 0 / 0.34);
+  --border: oklch(1 0 0 / 0.09);
+  --input: oklch(1 0 0 / 0.14);
+  --input-strong: oklch(1 0 0 / 0.34);
+  --input-hover: oklch(1 0 0 / 0.32);
   --ring: --theme(--color-sky-500);
   --hover: color-mix(in srgb, var(--background), white 6%);
+  --tab-mark: oklch(1 0 0 / 0.07);
+  --tab-mark-ring: oklch(1 0 0 / 0.24);
   --overlay: oklch(0 0 0 / 0.6);
   --shadow-drop: oklch(0 0 0 / 0.5);
   --code-foreground: oklch(0.876 0.008 271.318);
-  --code-comment: oklch(0.602 0.016 264.445);
+  --code-comment: oklch(0.625 0.016 264.445);
   --code-punctuation: oklch(0.663 0.02 265.914);
   --code-keyword: oklch(0.756 0.128 305.992);
   --code-string: oklch(0.764 0.11 172.65);
@@ -207,6 +235,7 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-strong: var(--input-strong);
   --color-ring: var(--ring);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -217,6 +246,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-hover: var(--hover);
+  --color-tab-mark: var(--tab-mark);
   --color-overlay: var(--overlay);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -225,6 +255,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* The radius of the small controls. It stops at 12px and 10px when the base radius is large. */
+  --radius-control: min(var(--radius-md), 12px);
+  --radius-control-xs: min(var(--radius-md), 10px);
+  --color-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+  --color-scrollbar-thumb: color-mix(in oklab, var(--muted-foreground) 35%, var(--background));
+  --color-scrollbar-thumb-hover: color-mix(in oklab, var(--muted-foreground) 70%, var(--background));
   --font-heading: var(--font-sans);
 }
 
@@ -238,7 +274,7 @@
   }
 
   :root {
-    font: var(--font-weight-normal) 16px/1.6 var(--font-sans);
+    font: var(--font-weight-normal) var(--text-base) / var(--leading-body) var(--font-sans);
     @apply bg-background text-secondary-foreground;
 
     /* A device with no touch input has no pull to refresh, so the page does not bounce at its top and bottom. The sideways overscroll stays, because a swipe goes back or forward in the history. */
@@ -273,16 +309,16 @@
 
   /* The body text of the docs is a little tighter. Headings, navigation, controls, and demos keep their own tracking. */
   .prose :where(p, li, figcaption, blockquote, dd, td, th, [data-slot="alert-description"]):not(.not-prose *) {
-    letter-spacing: -0.005em;
+    letter-spacing: var(--tracking-body);
   }
 
   h1,
   h2,
   h3 {
-    line-height: 1.2;
+    line-height: var(--leading-heading);
     font-size: var(--text-base);
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--tracking-heading);
     color: var(--foreground);
   }
 
@@ -296,21 +332,26 @@
   }
 
   h3 {
-    margin: var(--spacing-h3) 0 8px;
+    margin: var(--spacing-h3) 0 --spacing(2);
   }
 
   b,
   strong {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-normal);
     color: var(--foreground);
   }
 
   :where(h1, h2, h3, [data-slot="accordion-item"])[id] {
-    scroll-margin-top: 24px;
+    scroll-margin-top: --spacing(6);
   }
 
   p {
     margin: 0 0 var(--spacing-text);
+  }
+
+  /* Every underline of the site is dotted: the links of the docs, and the underline utility of the components. */
+  :where(*) {
+    text-decoration-style: dotted;
   }
 
   main :where(p, li, td) a {
@@ -332,12 +373,30 @@
   }
 
   :not(pre) > code {
-    padding: 2px 6px;
-    margin-inline: 2px;
+    padding: --spacing(0.5) --spacing(1.5);
+    margin-inline: --spacing(0.5);
     background: var(--inline-code);
     border-radius: var(--radius-md);
     font-size: var(--text-xs);
     letter-spacing: 0;
+    /* A long token breaks, so that it does not make the page wider than a phone. */
+    overflow-wrap: break-word;
+  }
+
+  /* Forced colors remove each box shadow, so an edge drawn as a shadow gets a border there. The normal themes do not change. */
+  @media (forced-colors: active) {
+    .shadow-edge {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+/* Forced colors remove the fill and the shadow that mark the active tab, and every tab trigger has a border there. The active tab gets the system highlight. Outside the layers, so the utilities of a tab do not override it. */
+@media (forced-colors: active) {
+  [data-slot="tabs-trigger"][data-active] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }
 
@@ -374,7 +433,7 @@
 
   :root {
     --code-padding: calc(var(--spacing) * 4);
-    --line-number-width: 16px;
+    --line-number-width: --spacing(4);
     --code-gutter: calc(var(--line-number-width) + 2 * var(--code-padding));
   }
 
@@ -385,7 +444,7 @@
 
     & :is(ul, ol):not(.not-prose *) {
       margin: 0 0 var(--spacing-text);
-      padding-left: 24px;
+      padding-left: --spacing(6);
     }
 
     /* The marker is a hyphen. The spaces after it set the gap to the text, because a marker keeps its white space. */
@@ -403,7 +462,7 @@
     }
 
     & li:not(.not-prose *) {
-      margin-block: 4px;
+      margin-block: --spacing(1);
     }
 
     & li:not(.not-prose *)::marker {
@@ -411,7 +470,7 @@
     }
 
     & li > p:not(.not-prose *) {
-      margin-bottom: 8px;
+      margin-bottom: --spacing(2);
     }
   }
 }

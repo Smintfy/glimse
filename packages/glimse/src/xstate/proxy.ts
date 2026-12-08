@@ -168,7 +168,7 @@ function createBinding(actor: MachineActor, registry: Registry): Binding {
       } catch (error) {
         // An override made for another handle under this key, such as the actor HMR replaced, can name states this
         // machine doesn't have, or no longer has side by side. The real snapshot shows until the registry releases it.
-        console.warn(`[glimse] Can't show the preview of "${key}" on this actor; showing its real state.`, error);
+        console.warn(`[glimse] Can't show the preview of "${key}" on this actor; showing its real state. Release the preview, and select the state again.`, error);
       }
 
       forced = { override, base, children: EMPTY_CHILDREN, snapshot: base };

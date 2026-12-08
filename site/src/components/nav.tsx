@@ -29,7 +29,7 @@ const menuId = 'docs-menu';
 
 // Only the text color marks the hover and the current page, so the text aligns with the logo.
 const itemClassName =
-  'h-7 px-0 text-[13px] font-normal text-muted-foreground transition-colors duration-150 ease-out hover:bg-transparent hover:text-foreground active:bg-transparent active:text-foreground data-active:bg-transparent data-active:font-normal data-active:text-foreground data-open:hover:bg-transparent data-open:hover:text-foreground motion-reduce:transition-none';
+  'h-7 px-0 text-ui font-normal max-md:h-8 max-md:text-sm text-muted-foreground transition-colors duration-150 ease-out hover:bg-transparent hover:text-foreground active:bg-transparent active:text-foreground data-active:bg-transparent data-active:font-normal data-active:text-foreground data-open:hover:bg-transparent data-open:hover:text-foreground motion-reduce:transition-none';
 
 function NavGroup({ children }: { children: ReactNode }) {
   return (

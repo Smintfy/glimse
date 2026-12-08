@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { liveContextFits } from '../core/live-context';
 import { useHandleUpdates } from '../hooks/use-handle-updates';
 import type { DataAvailability, DataSource, Registry, RegistrySnapshot, StateNodeInfo } from '../types';
@@ -8,12 +8,13 @@ import {
   attempt,
   canPreviewLeaf,
   findInstance,
-  shownLeaves,
+  shownRows,
   stateWarnings,
   toggleLeaf,
   type InstanceEntry,
   type MachineGroup,
   type Tab,
+  type TreeRow,
 } from '../utils/model';
 import { isElement, isTyping, moveIndex, moveOf, type Move } from '../utils/shortcut';
 import { ContextTab, type CopyAction, type CopyStatus } from './context-tab';
@@ -36,6 +37,8 @@ interface MachinePageProps {
   /** Shows another instance from a Children button. */
   onOpenInstance(instanceKey: string): void;
   onCycleMachine(step: 1 | -1): void;
+  onReleaseAll(): void;
+  onClearLog(): void;
 }
 
 export function MachinePage(props: MachinePageProps) {
@@ -52,7 +55,8 @@ export function MachinePage(props: MachinePageProps) {
 
   if (collapse.key !== key) setCollapse({ key, groups: NONE_COLLAPSED });
   const collapsed = collapse.groups;
-  const leaves = useMemo(() => shownLeaves(nodes, collapsed), [nodes, collapsed]);
+  const rows = useMemo(() => shownRows(nodes, collapsed), [nodes, collapsed]);
+  const leaves = useMemo(() => rows.filter((row) => !row.group).map((row) => row.id), [rows]);
   // Read on every render: the handle's updates re-render the page, the registry snapshot doesn't change for them.
   const active = new Set<string>(attempt(() => handle.getActiveLeaves(), []));
   const liveContext = attempt(() => handle.getContext(), undefined);
@@ -62,12 +66,16 @@ export function MachinePage(props: MachinePageProps) {
 
   const [cursorState, setCursor] = useState<string>();
 
+  // The tab stop of the tree: a leaf, or a state that holds leaves, so the keyboard also reaches a tree whose states are all closed.
   const cursor =
-    cursorState !== undefined && leaves.includes(cursorState)
+    cursorState !== undefined && rows.some((row) => row.id === cursorState)
       ? cursorState
       : (override?.requested.find((leaf) => leaves.includes(leaf)) ??
         leaves.find((leaf) => active.has(leaf)) ??
-        leaves[0]);
+        leaves[0] ??
+        rows[0]?.id);
+
+  const cursorRow = rows.find((row) => row.id === cursor);
 
   const baseId = useId();
   const pageRef = useRef<HTMLDivElement>(null);
@@ -103,19 +111,60 @@ export function MachinePage(props: MachinePageProps) {
     setCollapse({ key, groups: next });
   }
 
-  function moveCursor(move: Move): void {
-    if (leaves.length === 0) return;
-    const leaf = leaves[moveIndex(cursor === undefined ? -1 : leaves.indexOf(cursor), leaves.length, move)];
-    setCursor(leaf);
+  // A click on a state moves the tab stop to it, as the click moves focus to it.
+  function clickGroup(id: string): void {
+    setCursor(id);
+    toggleGroup(id);
+  }
+
+  function focusRow(id: string): void {
+    setCursor(id);
     // Focus follows at once, before React re-renders the roving tab stop.
-    const items = pageRef.current?.querySelectorAll<HTMLElement>('[data-leaf]') ?? [];
+    const items = pageRef.current?.querySelectorAll<HTMLElement>('[data-leaf], [data-group]') ?? [];
 
     for (const item of items) {
-      if (item.dataset.leaf === leaf) {
+      if ((item.dataset.leaf ?? item.dataset.group) === id) {
         item.focus();
-        item.scrollIntoView?.({ block: 'nearest' });
+        // The item of a state also holds its open children. Scroll its own row, which can be out of view while the item covers the area.
+        const row = item.dataset.group === undefined ? item : item.querySelector(':scope > [data-part="node"]');
+        row?.scrollIntoView?.({ block: 'nearest' });
       }
     }
+  }
+
+  function moveCursor(move: Move): void {
+    if (rows.length === 0) return;
+    focusRow(rows[moveIndex(rows.findIndex((row) => row.id === cursor), rows.length, move)].id);
+  }
+
+  /**
+   * The keys of a tree: → opens a closed state, and on an open state goes to its first row.
+   * ← closes an open state, and on any other row goes to the state that holds the row.
+   */
+  function stepInto(row: TreeRow, right: boolean): void {
+    const open = row.group && !collapsed.has(row.id);
+
+    if (right) {
+      const first = rows[rows.indexOf(row) + 1];
+
+      if (!row.group) return;
+
+      if (!open) toggleGroup(row.id);
+      else if (first?.parent === row.id) focusRow(first.id);
+
+      return;
+    }
+
+    if (open) toggleGroup(row.id);
+    else if (row.parent !== undefined) focusRow(row.parent);
+  }
+
+  // The row with the focus is the tab stop, so a preview that ends under the focus does not move the tab stop away from it.
+  function onFocus(event: FocusEvent<HTMLElement>): void {
+    const { target } = event;
+    const id = target.dataset.leaf ?? target.dataset.group;
+
+    if (id !== undefined) setCursor(id);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
@@ -139,12 +188,21 @@ export function MachinePage(props: MachinePageProps) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
 
     switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowLeft':
+        if (control || tab !== 'states' || !target.closest('[role="tree"]') || !cursorRow) return;
+        event.preventDefault();
+        stepInto(cursorRow, event.key === 'ArrowRight');
+
+        return;
       case 'Enter':
         if (control || tab !== 'states' || target.closest('button, a, summary')) return;
 
-        if (cursor === undefined) return;
+        if (!cursorRow) return;
         event.preventDefault();
-        preview(cursor);
+
+        if (cursorRow.group) toggleGroup(cursorRow.id);
+        else preview(cursorRow.id);
 
         return;
       case '[':
@@ -192,7 +250,7 @@ export function MachinePage(props: MachinePageProps) {
 
   return (
     // Focusable, so a click on a blank part of the page keeps its keys working.
-    <div className="page" ref={pageRef} data-instance={key} tabIndex={-1} onKeyDown={onKeyDown}>
+    <div className="page" ref={pageRef} data-instance={key} tabIndex={-1} onFocus={onFocus} onKeyDown={onKeyDown}>
       <Tabs tab={tab} baseId={baseId} events={snapshot.log.length} onSelect={props.onTab} />
       {panel(
         'states',
@@ -205,9 +263,9 @@ export function MachinePage(props: MachinePageProps) {
           canPreview={canPreview}
           parent={parent}
           childInstances={children}
-          onReleaseAll={() => registry.release()}
+          onReleaseAll={props.onReleaseAll}
           onSelectLeaf={selectLeaf}
-          onToggleGroup={toggleGroup}
+          onToggleGroup={clickGroup}
           onSelectInstance={props.onOpenInstance}
           snapshot={snapshot}
           data={data}
@@ -230,7 +288,7 @@ export function MachinePage(props: MachinePageProps) {
       )}
       {panel(
         'events',
-        <EventsTab entries={snapshot.log} instanceKey={key} labelOf={labelOf} onClear={() => registry.clearLog()} />,
+        <EventsTab entries={snapshot.log} instanceKey={key} labelOf={labelOf} onClear={props.onClearLog} />,
       )}
     </div>
   );

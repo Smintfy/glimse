@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { type ComponentProps, type ReactNode, useState } from 'react';
 import { type FixturesInput, Glimse } from 'glimse';
 import { CopyButton } from '@/components/copy-button';

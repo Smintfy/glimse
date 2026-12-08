@@ -158,7 +158,7 @@ test('the warning on the States tab says when the machine is in a state that its
   await show(machine.id);
 
   expect(stateWarnings()).toEqual([
-    'The machine is in a state that its definition does not declare. The console names the state.',
+    'The machine is in a state that its definition does not declare. The console names the state. Add it to the states of the machine, or correct the handler that returns it.',
     'success has no data to preview. Visit it in the app, or add it to defineFixtures().',
   ]);
 });
@@ -219,9 +219,9 @@ describe('Copy context', () => {
 
     // jsdom has no clipboard, so the status always says the copy failed.
     expect({ live, previewing, labels: copyButtons() }).toEqual({
-      live: { copied: [JSON.stringify({ status: 'loading', orderId: 'o1' }, null, 2)], status: 'Copy failed' },
-      previewing: { copied: [JSON.stringify({ status: 'idle' }, null, 2)], status: 'Copy failed' },
-      labels: ['Copy JSON: Copy JSON', 'Copy context: Copy failed'],
+      live: { copied: [JSON.stringify({ status: 'loading', orderId: 'o1' }, null, 2)], status: 'Not copied. Allow clipboard access.' },
+      previewing: { copied: [JSON.stringify({ status: 'idle' }, null, 2)], status: 'Not copied. Allow clipboard access.' },
+      labels: ['Copy JSON: Copy JSON', 'Copy context: Not copied. Allow clipboard access.'],
     });
   });
 

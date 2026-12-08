@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import { hasKeyboardFocus } from '../utils/focus';
+import { useLatest } from './use-latest';
 import { isElement } from '../utils/shortcut';
 
 /** The time that the pointer rests on a control before its tooltip shows. */
@@ -26,6 +27,21 @@ export function useTooltips() {
   const warmUntil = useRef(0);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const hide = useLatest(() => show(undefined, true));
+  // Esc closes a tooltip that shows, and the overlay gets no Esc for it, which would release the previews.
+  // The overlay mounts before the pick layer, so this runs before the Esc of a pick too.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.defaultPrevented || visible.current === undefined) return;
+      event.preventDefault();
+      hide.current();
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [hide]);
 
   function show(target: string | undefined, instant: boolean): void {
     clearTimeout(timer.current);

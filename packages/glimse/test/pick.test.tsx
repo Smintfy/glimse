@@ -590,6 +590,96 @@ test.each([1, 2])('the frame covers each element of a fragment, also the last of
   expect(frame()).toEqual({ name: light.id, side: 'above', box: `96px 96px 308px ${notes * 50 + 48}px` });
 });
 
+describe('with the keyboard', () => {
+  test('↓ and ↑ frame each component with a machine in the order of the page and wrap around, a status names it, and Enter opens its machine', async () => {
+    const hall = createLight();
+    const front = createDoor();
+    await mount(
+      <>
+        <Light machine={hall} name="Hall" />
+        <Door machine={front} name="Front" />
+      </>,
+    );
+    place(region('Hall'), new DOMRect(100, 100, 300, 80));
+    place(region('Front'), new DOMRect(100, 300, 300, 80));
+
+    await pressTool('Pick a machine');
+    const found = layer();
+    const tool = overlay().querySelector('[data-tool="pick"]');
+
+    if (!found || !tool) throw new Error('The Pick tool is off.');
+    place(found, VIEWPORT);
+    const status = () => found.querySelector('[role="status"]')?.textContent;
+    const steps = [{ key: 'start', frame: frame(), status: status() }];
+
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp']) {
+      fireEvent.keyDown(tool, { key });
+      await flush();
+      steps.push({ key, frame: frame(), status: status() });
+    }
+
+    fireEvent.keyDown(tool, { key: 'Enter' });
+    await flush();
+
+    const hallFrame = { name: hall.id, side: 'above', box: '96px 96px 308px 88px' };
+    const frontFrame = { name: front.id, side: 'above', box: '96px 296px 308px 88px' };
+    expect({ steps, picked: seen() }).toEqual({
+      steps: [
+        {
+          key: 'start',
+          frame: 'none',
+          status: 'Press the down or up arrow to frame each component with a machine, and Enter to open its machine.',
+        },
+        { key: 'ArrowDown', frame: hallFrame, status: `${hall.id}, 1 of 2` },
+        { key: 'ArrowDown', frame: frontFrame, status: `${front.id}, 2 of 2` },
+        { key: 'ArrowDown', frame: hallFrame, status: `${hall.id}, 1 of 2` },
+        { key: 'ArrowUp', frame: frontFrame, status: `${front.id}, 2 of 2` },
+      ],
+      picked: { on: ['Pick a machine'], dots: [], page: 'machine', layer: true, machine: front.id },
+    });
+  });
+
+  test('a text field of the page and the panel keep their arrows', async () => {
+    const hall = createLight();
+    const front = createDoor();
+    await mount(
+      <>
+        <Light machine={hall} name="Hall" />
+        <Door machine={front} name="Front" />
+        <input aria-label="Search" />
+      </>,
+    );
+    place(region('Hall'), new DOMRect(100, 100, 300, 80));
+    place(region('Front'), new DOMRect(100, 300, 300, 80));
+
+    await pressTool('Pick a machine');
+    const found = layer();
+    const tool = overlay().querySelector('[data-tool="pick"]');
+
+    if (!found || !tool) throw new Error('The Pick tool is off.');
+    place(found, VIEWPORT);
+    fireEvent.keyDown(screen.getByLabelText('Search'), { key: 'ArrowDown' });
+    await flush();
+    const inField = frame();
+
+    fireEvent.keyDown(tool, { key: 'ArrowDown' });
+    await flush();
+    fireEvent.keyDown(tool, { key: 'Enter' });
+    await flush();
+    const state = overlay().querySelector('[role="treeitem"]');
+
+    if (!state) throw new Error('The machine page shows no state.');
+    fireEvent.keyDown(state, { key: 'ArrowDown' });
+    await flush();
+
+    expect({ inField, inPanel: frame(), machine: shownMachine() }).toEqual({
+      inField: 'none',
+      inPanel: { name: hall.id, side: 'above', box: '96px 96px 308px 88px' },
+      machine: hall.id,
+    });
+  });
+});
+
 describe('the nearest owner', () => {
   test('the machine of a child component wins over the machine of its parent', async () => {
     const light = createLight();

@@ -1,3 +1,6 @@
+/** The next step of a message about a bug in glimse. */
+export const REPORT = 'Reload the page. If this message shows again, report it as a bug in glimse.';
+
 const warnedKeys = new Set<string>();
 const warnedObjects = new WeakSet<WeakKey>();
 

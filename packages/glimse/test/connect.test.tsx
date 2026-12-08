@@ -273,7 +273,7 @@ describe('an actor that a hook runs', () => {
   const SYSTEM_ID = 'toggle';
 
   const HOOK_ACTOR_WARNING =
-    "[glimse] connect() was given an actor that a hook already registers, so it keeps the hook's id and label.";
+    "[glimse] connect() was given an actor that a hook already registers, so it keeps the hook's id and label. Remove the connect() call, and set debug on the hook.";
 
   type ToggleMachine = ReturnType<typeof createToggleMachine>;
 

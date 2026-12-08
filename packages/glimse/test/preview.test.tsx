@@ -151,7 +151,7 @@ function listActions(): string[] {
 const LIVE_WARNING = 'No recording or fixture for this state, so the preview uses the live context.';
 
 function liveWarning(leaves: string, key: string) {
-  return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context.`;
+  return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 }
 
 type CartContext = { items: number[] };
@@ -628,7 +628,7 @@ describe('an actor that moves on during a preview', () => {
       source: 'recorded',
       filled: ['paying.shipping.express'],
       warnings: [
-        `[glimse] No fixture context for "paying.card.error" on "${key}", so the preview uses the recorded context.`,
+        `[glimse] No fixture context for "paying.card.error" on "${key}", so the preview uses the recorded context. Write a fixture for the state to add one.`,
       ],
     });
   });
@@ -918,7 +918,7 @@ describe('a machine that Fast Refresh replaces', () => {
       fireEvent.change(screen.getByLabelText('note'), { target: { value: 'typed before the edit' } });
       await preview(id, [...leaves]);
       await clearBlockedEvents();
-      const unshowable = `[glimse] Can't show the preview of "${shownKey()}" on this actor; showing its real state. Error: ${error}`;
+      const unshowable = `[glimse] Can't show the preview of "${shownKey()}" on this actor; showing its real state. Release the preview, and select the state again. Error: ${error}`;
       const before = output.warn.length;
 
       rendered.length = 0;
