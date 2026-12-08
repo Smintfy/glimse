@@ -18,13 +18,20 @@ export const metadata = {
 - During a pick, <Kbd>Esc</Kbd> stops the pick and closes the page that the pick opened. **Machines** also stops the pick. For a script, `aria-pressed` of **Machines** is `"false"` during a pick.
 - On the **States** tab, a leaf has no status dot. The leaves that the app shows have the text color and a heavier weight, and the other leaves are muted. A leaf that you selected for a preview has a gray fill, not a blue fill. See [States](/docs/panel#states).
 - On the **States** tab, the keyboard also goes to the compound and parallel states. <Kbd>←</Kbd> and <Kbd>→</Kbd> collapse and expand a state, and so does <Kbd>Enter</Kbd>. Before, the keys went only to the leaves, so the keyboard could not open a collapsed state. See [Keyboard](/docs/panel#keyboard).
-- During a pick, <Kbd>↓</Kbd> and <Kbd>↑</Kbd> frame each component that owns a machine, and <Kbd>Enter</Kbd> opens its machine. See [Pick](/docs/panel#pick).
+- During a pick, <Kbd>↓</Kbd> and <Kbd>↑</Kbd> frame each component that owns a machine, and <Kbd>Enter</Kbd> opens its machine. These keys work outside the panel. A screen reader says the name of each framed instance. See [Pick](/docs/panel#pick).
 - <Kbd>Esc</Kbd> closes a tooltip that shows before it releases the previews.
-- The console messages of glimse for errors now say what to do. An internal error asks you to reload the page, and to report it if it shows again. If a test of your app matches a message in full, update it. See [Troubleshooting](/docs/troubleshooting).
+- After **Release all** or **Clear all**, the focus stays in the panel. When the toolbar closes while a tool has the focus, the focus goes to the tile. Before, in both cases the focus went to the start of the page.
+- The tooltips of **Pick a machine** and **Documentation** stay inside the window when the toolbar is near an edge of the window. Before, the edge could cut them.
+- The console messages of glimse for errors now say what to do. So does the note on the **States** tab about a state that the definition of the machine does not declare. An internal error asks you to reload the page, and to report it if it shows again. If a test of your app matches a message in full, update it. See [Troubleshooting](/docs/troubleshooting).
 - When the browser refuses a copy of the context, the button shows **Not copied. Allow clipboard access.** Before, it showed **Copy failed**.
+- You can select all the text of the panel, such as a state, the id of a machine, or the type of an event, and copy it. Before, a drag on the panel selected only the id of a machine, a path, a note, the context, and the details of an event.
+- A list that scrolls always shows its scroll thumb. Before, the thumb showed only while the pointer was on the list, and never on a touch screen.
 - In the machine list, a previewed machine has a gray fill, not a blue dot. The header of a machine page has no blue dot either. The id of a machine with no preview is muted. See [Machine list](/docs/panel#machine-list).
-- The overlay uses the blue of the docs site. The JSON on the **Context** tab has the colors of the code blocks of the docs, and a key has the text color.
+- A `debug.label` that is too long for the header of a machine page shows in full when the pointer rests on it.
+- The overlay uses the blue of the docs site. In the dark theme, the panel is a little lighter, so it stands out from a dark page, and its text and its focus ring have the colors of the dark theme of the docs. The JSON on the **Context** tab has the colors of the code blocks of the docs, and a key has the text color.
 - The tile shows the glimse mark, a ring with a dot. While the toolbar snaps to a position, the dot points to that position.
+- With reduced motion on, the tools and the button at the corner of the toolbar no longer blur when the toolbar opens or closes.
+- In forced colors mode, such as a contrast theme of Windows, the toolbar, the panel, the tooltips, and the frame of a pick have a border. A pressed tool, the selected tab, a previewed leaf, and a previewed machine have the highlight color of the system.
 
 ## 0.2.1
 
