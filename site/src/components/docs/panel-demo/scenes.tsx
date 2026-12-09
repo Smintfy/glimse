@@ -1,7 +1,7 @@
 'use client';
 
-import type { FixtureSet } from 'kotick';
-import { figureReducer, type KotickFigureProps } from 'kotick/figure';
+import type { FixtureSet } from 'glimse';
+import { figureReducer, type GlimseFigureProps } from 'glimse/figure';
 import type { ReactNode } from 'react';
 import type { Adapter } from '@/content/adapters';
 import { checkoutReducerFixtures } from '@/demo/checkout/reducer/fixtures';
@@ -20,7 +20,7 @@ import { UploadsApp } from './uploads-app';
 /** The app of a stage, and the machines and fixtures that the figure owns. */
 export interface Scene {
   app: ReactNode;
-  figure: Pick<KotickFigureProps, 'machines' | 'reducers' | 'fixtures'>;
+  figure: Pick<GlimseFigureProps, 'machines' | 'reducers' | 'fixtures' | 'pick'>;
 }
 
 /** The set without the fixtures of these leaves, so that the panel shows states with no data. */
@@ -41,7 +41,7 @@ const onboarding: Record<Adapter, Scene['figure']> = {
 
 /**
  * `perAdapter` is false for a scene that is the same for each adapter. Its figure shows no adapter menu.
- * `place` is the place of the app on the stage: `beside` the panel, or `behind` it.
+ * `place` is the place of the app on the stage: `beside` the panel, or `behind` it. A demo can also put it at the `right`.
  * An app behind the panel fills the stage, and the panel covers a part of it, as on a real page.
  */
 export const scenes: Record<SceneId, { perAdapter: boolean; place: 'beside' | 'behind'; build(adapter: Adapter): Scene }> = {
@@ -61,7 +61,8 @@ export const scenes: Record<SceneId, { perAdapter: boolean; place: 'beside' | 'b
   dashboard: {
     perAdapter: false,
     place: 'behind',
-    build: () => ({ app: <DashboardApp />, figure: { fixtures: dashboardFixtures } }),
+    // The picked Invite button owns a dialog at the center of the stage, and a panel beside the button covers it.
+    build: () => ({ app: <DashboardApp />, figure: { fixtures: dashboardFixtures, pick: 'toolbar' } }),
   },
   uploads: {
     perAdapter: false,

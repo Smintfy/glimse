@@ -1,9 +1,9 @@
 'use client';
 
-// Uses every runtime export of kotick/reducer, with src/reducer-machine.ts, as an app does.
+// Uses every runtime export of glimse/reducer, with src/reducer-machine.ts, as an app does.
 // The production build must keep only a small runtime over src/reducer-baseline.tsx.
 
-import { useMachineReducer } from 'kotick/reducer';
+import { useMachineReducer } from 'glimse/reducer';
 import { toggleReducerMachine } from './reducer-machine';
 
 export function ReducerDemo() {

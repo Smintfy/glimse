@@ -1,7 +1,7 @@
 'use client';
 
-import { ChevronDownIcon } from 'lucide-react';
 import { type ComponentType, createContext, type ReactNode, use, useSyncExternalStore } from 'react';
+import { ChevronDownIcon } from '@/components/icons';
 import { ReactLogo } from '@/components/logo/react';
 import { StatelyLogo } from '@/components/logo/stately';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,7 @@ const logos: Record<Adapter, ComponentType<{ className?: string }>> = {
 };
 
 // One choice for the whole site, so each tab group and each demo shows the adapter that the reader selected last.
-const storageKey = 'kotick-docs:adapter';
+const storageKey = 'glimse-docs:adapter';
 const listeners = new Set<() => void>();
 let chosen: Adapter | undefined;
 
@@ -78,11 +78,11 @@ export function useInlineSwitch(): boolean {
 }
 
 // The underline of the active tab sits on this divider, which spans the content column.
-const tabBar = 'border-b border-input pb-0.5';
+const tabBar = 'border-b pb-0.5';
 
 function AdapterTabList() {
   return (
-    <TabsList variant="line" aria-label="Adapter" className="gap-5">
+    <TabsList variant="line" aria-label="Adapter" className="gap-6">
       {adapters.map(({ id, label }) => {
         const Logo = logos[id];
 
@@ -109,7 +109,8 @@ export function PageAdapterTabs() {
 }
 
 /** The adapter menu alone, for a box whose content changes with the adapter. */
-export function AdapterSwitch() {
+/** `align` is the edge of the switch that the menu lines up with. Use the edge on the side of the page where the switch is. */
+export function AdapterSwitch({ align = 'end' }: { align?: 'start' | 'end' }) {
   const [adapter, setAdapter] = useAdapter();
   const { label } = adapters.find(({ id }) => id === adapter) ?? adapters[0];
   const Logo = logos[adapter];
@@ -120,9 +121,9 @@ export function AdapterSwitch() {
         <span className="sr-only">Adapter: </span>
         <Logo className="size-4" />
         {label}
-        <ChevronDownIcon className="size-3.5 text-muted-foreground" />
+        <ChevronDownIcon className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-(--anchor-width)">
+      <DropdownMenuContent align={align} className="w-auto min-w-(--anchor-width)">
         <DropdownMenuRadioGroup value={adapter} onValueChange={setAdapter}>
           {adapters.map(({ id, label }) => {
             const ItemLogo = logos[id];

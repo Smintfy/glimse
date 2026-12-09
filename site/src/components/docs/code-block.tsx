@@ -1,8 +1,9 @@
 import { codeToTokens, isSupportedLanguage, type Lang, type ThemedToken } from '@pierre/highlights';
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { type ComponentProps, Fragment, isValidElement, type ReactNode } from 'react';
 import { CopyButton, CopyCodeButton } from '@/components/copy-button';
 import { codeTheme } from '@/components/docs/code-theme';
+import { codeSurface } from '@/components/docs/code-surface';
 import { CollapsibleCode } from '@/components/docs/collapsible-code';
 import { FileIcon } from '@/components/docs/file-icon';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -49,7 +50,7 @@ export function HighlightedPre({ text, lang, className }: { text: string; lang: 
   return (
     <pre
       data-line-numbers={(lang !== 'plain' && text.includes('\n')) || undefined}
-      className={cn('m-0 w-max min-w-full p-(--code-padding) text-[13px] leading-[1.6]', className)}
+      className={cn('m-0 w-max min-w-full p-(--code-padding) text-ui leading-body', className)}
     >
       <code>
         <HighlightedCode text={text} lang={lang} />
@@ -74,21 +75,22 @@ export function CodeBlock({ children }: ComponentProps<'pre'>) {
   const code = (
     <ScrollArea
       scrollbars="none"
-      className={cn('overflow-clip', fileName ? 'rounded-b-xl' : 'rounded-xl shadow-edge')}
+      className={cn('overflow-clip', fileName ? 'rounded-b-xl' : cn('rounded-xl', codeSurface))}
       viewportClassName="overflow-y-hidden! overscroll-x-none focus-visible:ring-inset data-has-overflow-x:scroll-fade-x"
     >
       {/* On a touch screen the copy button is always on the code. The padding lets a long first line scroll out from below it. */}
-      <HighlightedPre text={shown} lang={lang} className={fileName ? undefined : '[@media(hover:none)]:pr-11'} />
+      <HighlightedPre text={shown} lang={lang} className={fileName ? undefined : '[@media(hover:none)]:pr-12'} />
     </ScrollArea>
   );
 
   if (fileName) {
     return (
-      <figure className="my-6 rounded-xl shadow-edge">
-        <figcaption className="flex items-center gap-2 border-b border-input p-2">
-          <span className="flex min-w-0 items-center gap-2 pl-2 text-[13px] text-muted-foreground">
-            <FileIcon name={fileName} className="size-3.5" />
-            <span className="truncate">{fileName}</span>
+      <figure className={cn('my-block-gap rounded-xl', codeSurface)}>
+        <figcaption className="flex items-center gap-2 p-2">
+          <span className="flex min-w-0 items-center gap-2 pl-2 text-ui text-muted-foreground">
+            <FileIcon name={fileName} className="size-3" />
+            {/* A long name wraps, so its end is never cut. */}
+            <span className="wrap-anywhere">{fileName}</span>
           </span>
           <CopyButton text={shown} label={`Copy ${fileName.split('/').at(-1)}`} className="ml-auto" />
         </figcaption>
@@ -98,7 +100,7 @@ export function CodeBlock({ children }: ComponentProps<'pre'>) {
   }
 
   return (
-    <figure className="group relative my-6">
+    <figure className="group relative my-block-gap">
       {collapsible ? <CollapsibleCode>{code}</CollapsibleCode> : code}
       <CopyCodeButton />
     </figure>

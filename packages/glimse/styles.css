@@ -1,0 +1,1962 @@
+/*
+ * The overlay is in a shadow root, so these rules reach only the overlay, and short class names are safe.
+ * Sizes are in px, never rem, because the page sets the root font size.
+ *
+ * One light or dark surface, one gray for a control that is on or a previewed row, and one blue for focus, Pick and the preview dot.
+ * No gradient, no rim light and no colored shadow.
+ */
+
+/*
+ * Page styles can reach the host element, so :host resets it with !important.
+ * Across the shadow boundary, the shadow root's !important declarations beat the page's.
+ */
+:host {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+}
+
+/*
+ * The colors of the dark theme.
+ * The tooltips and the full text of a cut name are dark in both themes, so this rule gives them these colors too.
+ */
+.root,
+.tip,
+.full-text {
+  color-scheme: dark;
+
+  /* Ten colors, and three steps of the text color. Each other color of the overlay is a mix of two of these. */
+  /*
+   * The surface is two steps lighter than a dark page (oklch 0.26 0 0), so the panel floats above the app.
+   * The text and the muted text are --foreground and --muted-foreground of the dark theme of the docs site, in hex.
+   */
+  --surface: #242424;
+  --text: #f3f3f3;
+  --muted: #a9a9a9;
+
+  /*
+   * Three steps of the text color.
+   * They have no color of their own, so a step on a step is nearer to the text color than a step on the surface.
+   * A count on a row under the pointer shows for that reason.
+   * A line has the step of the fill, and an outline has the step of the strong fill.
+   * This rule mixes the steps from the text color of each element, so a tooltip keeps dark steps in the light theme.
+   */
+  --well: color-mix(in srgb, var(--text) 5%, transparent);
+  --fill: color-mix(in srgb, var(--text) 10%, transparent);
+  --fill-strong: color-mix(in srgb, var(--text) 20%, transparent);
+
+  /* The sky-600 of Tailwind, the link and focus color of the docs site in the light theme. */
+  --blue: #0084d1;
+  /* White text on --blue is 4:1, so text on blue has this darker blue, at 4.5:1. */
+  --blue-solid: #007bc7;
+  --on-blue: #ffffff;
+  /* The sky-500 of the focus ring of the docs site in the dark theme. --blue is under 3:1 on a dark fill. */
+  --focus: #00a6f4;
+  --warn: #f0b429;
+  --danger: #ff8177;
+  --tip: #000000;
+
+  /* --code-string and --code-constant of the docs site, in hex. A key has the text color, as in the code blocks of the docs. */
+  --json-string: #5cc9ab;
+  --json-number: #eb9c62;
+}
+
+/* The blue, the text on the blue and the tooltips are the same in both themes, so this rule does not set them. */
+.root[data-theme='light'] {
+  color-scheme: light;
+
+  --surface: #ffffff;
+  --text: #1e1e1e;
+  --muted: #666666;
+
+  --warn: #8a5a00;
+  --danger: #cf222e;
+
+  --focus: var(--blue);
+
+  --json-string: #117e68;
+  --json-number: #b3550b;
+
+  /*
+   * The line is a ring outside the edge, under the shadow, with a 1px contact shadow and a lighter soft shadow.
+   * A line inside a white surface is lighter than the shadow next to it, and the two make a muddy edge.
+   */
+  --shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 20px -4px rgb(0 0 0 / 0.12);
+}
+
+.root {
+  /* The fonts of the system. The overlay ships no font, so it adds no request and no weight to the page of the app. */
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /*
+   * Three heights. Parts of one kind have one height: a row of a list, of the tree, of the events and of the settings, a tab
+   * and Release all. A control in a well: the source, a chip, an icon button. A line of the context.
+   */
+  --row: 28px;
+  --control: 24px;
+  --line: 20px;
+
+  /* The long side of the open bar, and the width of a panel. A free stack keeps each of them inside the window. */
+  --bar-length: 179px;
+  --panel-width: 320px;
+
+  /*
+   * One soft shadow under each surface, and a 1px line inside its edge.
+   * On a page of about the color of the surface, the line shows where the surface ends.
+   * The overlay cannot read the colors of the page, so the line is there on each page.
+   */
+  --shadow: inset 0 0 0 1px var(--fill), 0 6px 20px -4px rgb(0 0 0 / 0.22);
+
+  /* A strong ease-out: the change starts at once, so the control answers the press. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+  font: 400 13px/18px var(--sans);
+  letter-spacing: 0;
+  text-align: left;
+  /* "all" on the host leaves the direction alone, so the root sets it. */
+  direction: ltr;
+  pointer-events: none;
+  -webkit-font-smoothing: antialiased;
+
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  & :is(.bar-host, .panel, .pick-layer) {
+    pointer-events: auto;
+  }
+
+  /*
+   * The stack is as high as the root, so its height is known, and a panel can shrink to the space that the bar leaves.
+   * The direction of the stack keeps the bar at its corner or at the center of its edge.
+   */
+  & > .stack {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    max-width: calc(100% - 32px);
+    margin: 16px;
+  }
+
+  &[data-position$='left'] > .stack {
+    left: 0;
+  }
+
+  &[data-position$='right'] > .stack {
+    right: 0;
+  }
+
+  &[data-position$='center'] > .stack {
+    right: 0;
+    left: 0;
+  }
+
+  /*
+   * A free stack has the bar at the offsets of its spot, and the corner rules lay it out.
+   * The clamps keep the open bar 8px inside a window that became smaller after the drop.
+   * The spot has its height from the top edge or from the bottom edge, and `--top` is the space over the 40px bar for each.
+   * In a shorter window, the bar can be in the other half of the window than at the drop.
+   * A script then gives the root the corner of that half, and the bar stays at `--top` while the panel changes its side.
+   *
+   * The stack is as wide as the window less 8px at each side.
+   * The bar and the panel each have a margin from the near side of the stack, which `--bar-x` and `--panel-x` give.
+   * Only the two children use them, because 100% is the width of the stack there.
+   * The panel starts at the near end of the bar.
+   * In a window with no room for it there, the panel moves to the side and keeps its width.
+   */
+  &[data-dock='free'] > .stack {
+    --bar-x: clamp(0px, var(--free-x) - 8px, 100% - var(--bar-length));
+    --panel-x: min(var(--bar-x), max(0px, 100% - var(--panel-width)));
+    --top: clamp(8px, var(--free-top, calc(100% - var(--free-bottom) - 40px)), 100% - 48px);
+    right: 8px;
+    left: 8px;
+    max-width: none;
+    margin: 0;
+  }
+
+  &[data-dock='free'][data-position^='bottom'] > .stack {
+    top: 8px;
+    bottom: calc(100% - var(--top) - 40px);
+  }
+
+  &[data-dock='free'][data-position^='top'] > .stack {
+    top: var(--top);
+    bottom: 8px;
+  }
+
+  &[data-dock='free'][data-position$='left'] > .stack {
+    & > .bar-host {
+      margin-left: var(--bar-x);
+    }
+
+    & > .panels {
+      margin-left: var(--panel-x);
+    }
+  }
+
+  &[data-dock='free'][data-position$='right'] > .stack {
+    & > .bar-host {
+      margin-right: var(--bar-x);
+    }
+
+    & > .panels {
+      margin-right: var(--panel-x);
+    }
+  }
+
+  & :where(button, select) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  & :where(h2, h3, p, ul, ol, dl, dt, dd) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    list-style: none;
+  }
+
+  & :where(code, kbd) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--mono);
+    font-size: inherit;
+  }
+
+  & :where(:focus) {
+    outline: none;
+  }
+
+  & :where(:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  & :where([hidden]) {
+    display: none;
+  }
+
+  & :where(summary) {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  & summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+/*
+ * Layout. The bar is at a corner or at the center of an edge, and the panel opens on the side of the bar that is away from the edge of the window.
+ * At the center of a side, the bar is vertical at the middle of the edge, and the panel opens beside it.
+ */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+
+  [data-position^='bottom'] > & {
+    flex-direction: column-reverse;
+  }
+
+  [data-position$='right'] > & {
+    align-items: flex-end;
+  }
+
+  [data-position$='center'] > & {
+    align-items: center;
+  }
+
+  [data-position$='left'] > & {
+    align-items: flex-start;
+  }
+
+  [data-position='center-left'] > & {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  [data-position='center-right'] > & {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+}
+
+/*
+ * The panels are in one cell next to the bar, so a panel that opens and a panel that closes are at one place.
+ * The cell has no minimum size, so in a short window the panel shrinks to the space that the bar leaves.
+ */
+.panels {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  max-width: 100%;
+  max-height: 380px;
+
+  /* A panel that is shorter than the cell is at the side of the bar. */
+  [data-position^='bottom'] & {
+    align-items: end;
+  }
+
+  [data-position^='top'] & {
+    align-items: start;
+  }
+
+  /* Beside a vertical bar, the cell is as high as the stack, and the panel is at the middle of it, next to the bar. */
+  [data-bar='column'] & {
+    align-self: stretch;
+    align-items: center;
+    max-height: none;
+  }
+}
+
+/* The bar. Closed, it is a tile that shows only its corner button. */
+
+.bar-host {
+  position: relative;
+  flex: none;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  touch-action: none;
+  user-select: none;
+  /* The exit is faster than the entrance. */
+  transition:
+    width 160ms var(--ease-out),
+    height 160ms var(--ease-out);
+
+  /* At the center of an edge, the corner button is at the right end, and the bar grows from its center. */
+  :is([data-position$='right'], [data-position$='center']) & {
+    justify-content: flex-end;
+  }
+
+  /* At the center of a side, the bar is vertical, with its corner button at the bottom. */
+  [data-bar='column'] & {
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .bar-host[data-open] > & {
+    width: var(--bar-length);
+    transition-duration: 220ms;
+  }
+
+  [data-bar='column'] .bar-host[data-open] > & {
+    width: 40px;
+    height: var(--bar-length);
+  }
+
+  /* The bar changes its shape at once when a drag takes it to a position with the other shape. */
+  &[data-moving] {
+    transition: none;
+  }
+
+  &[data-dragging],
+  &[data-dragging] * {
+    cursor: grabbing;
+  }
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: 2px;
+
+  [data-bar='column'] & {
+    flex-direction: column;
+  }
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: var(--fill-strong);
+  opacity: 0;
+  transition: opacity 80ms ease;
+
+  .bar-host[data-open] & {
+    opacity: 1;
+    transition: opacity 160ms ease 60ms;
+  }
+
+  [data-bar='column'] & {
+    width: 16px;
+    height: 1px;
+  }
+}
+
+.tool {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  color: var(--text);
+  text-decoration: none;
+  /* The fill shows at once under the pointer, and fades when the pointer goes. */
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--fill);
+      transition-duration: 0ms, 160ms;
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+    transform: scale(0.95);
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--fill);
+  }
+
+  /* A tool that changes what the pointer does. */
+  &[data-accent][aria-pressed='true'] {
+    background: var(--blue);
+    color: var(--on-blue);
+  }
+}
+
+/*
+ * The tools come into focus together while the bar gets wider, and go out together. They keep their size.
+ * The blur is the blur of the mark and the cross of the corner button.
+ */
+.tools > .tool {
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    background-color 150ms ease,
+    transform 160ms var(--ease-out),
+    opacity 80ms ease,
+    filter 80ms ease;
+
+  .bar-host[data-open] & {
+    opacity: 1;
+    filter: none;
+    transition:
+      background-color 150ms ease,
+      transform 160ms var(--ease-out),
+      opacity 160ms ease 40ms,
+      filter 160ms ease 40ms;
+  }
+}
+
+.bar-host[data-open] .corner {
+  color: var(--muted);
+}
+
+/* The mark and the cross change places. A small blur hides the moment when both show. */
+.swap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  scale: 0.8;
+  filter: blur(2px);
+  transition:
+    opacity 160ms ease,
+    scale 160ms var(--ease-out),
+    filter 160ms ease;
+
+  &[data-on] {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+  }
+}
+
+/*
+ * The dot of the mark points to the slot of the toolbar. It moves 3.4 units of the 34-unit mark, as the dot of the logo does.
+ * At a corner, it moves 2.4 units on each axis, so that the distance stays the same.
+ * The px of a transform on an SVG element are units of the mark.
+ * A free toolbar has no slot, so its dot stays at the center.
+ */
+.glimse-dot {
+  transition: transform 300ms var(--ease-out);
+}
+
+.root:not([data-dock='free']) {
+  &[data-position='top-left'] .glimse-dot {
+    transform: translate(-2.4px, -2.4px);
+  }
+
+  &[data-position='top-center'] .glimse-dot {
+    transform: translate(0, -3.4px);
+  }
+
+  &[data-position='top-right'] .glimse-dot {
+    transform: translate(2.4px, -2.4px);
+  }
+
+  &[data-position='center-left'] .glimse-dot {
+    transform: translate(-3.4px, 0);
+  }
+
+  &[data-position='center-right'] .glimse-dot {
+    transform: translate(3.4px, 0);
+  }
+
+  &[data-position='bottom-left'] .glimse-dot {
+    transform: translate(-2.4px, 2.4px);
+  }
+
+  &[data-position='bottom-center'] .glimse-dot {
+    transform: translate(0, 3.4px);
+  }
+
+  &[data-position='bottom-right'] .glimse-dot {
+    transform: translate(2.4px, 2.4px);
+  }
+}
+
+/* A preview is on, and the panel that shows it is closed. */
+.tool-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* The Pick tool. The layer takes the pointer from the app, and the frame shows the component of a machine. */
+
+.pick-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.pick-frame {
+  position: absolute;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  box-shadow: inset 0 0 0 2px var(--blue);
+  pointer-events: none;
+}
+
+.pick-name {
+  position: absolute;
+  left: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--blue-solid);
+  color: var(--on-blue);
+  font: 400 11px/16px var(--mono);
+  white-space: nowrap;
+
+  [data-side='above'] > & {
+    bottom: calc(100% + 4px);
+  }
+
+  [data-side='below'] > & {
+    top: calc(100% + 4px);
+  }
+
+  [data-side='inside'] > & {
+    top: 4px;
+    left: 4px;
+  }
+}
+
+/* Tooltips. The first one waits and fades in. The next ones show at once. */
+
+.host {
+  position: relative;
+  display: inline-flex;
+}
+
+.footer-host {
+  display: flex;
+  width: 100%;
+}
+
+.tip {
+  position: absolute;
+  z-index: 10;
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  max-width: 216px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--tip);
+  box-shadow: inset 0 0 0 1px var(--fill-strong);
+  color: var(--text);
+  font: 400 11px/16px var(--sans);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.97;
+  transition:
+    opacity 125ms var(--ease-out),
+    scale 125ms var(--ease-out);
+
+  &[data-open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  [data-tips='instant'] & {
+    transition-duration: 0ms;
+  }
+
+  & kbd {
+    flex: none;
+    color: var(--muted);
+    font: inherit;
+  }
+
+  &[data-tone='danger'] {
+    color: var(--danger);
+  }
+
+  &[data-side='above'] {
+    bottom: calc(100% + 6px);
+    transform-origin: bottom;
+  }
+
+  &[data-side='below'] {
+    top: calc(100% + 6px);
+    transform-origin: top;
+  }
+
+  &[data-side='left'] {
+    top: 50%;
+    right: calc(100% + 8px);
+    translate: 0 -50%;
+    transform-origin: right;
+  }
+
+  &[data-side='right'] {
+    top: 50%;
+    left: calc(100% + 8px);
+    translate: 0 -50%;
+    transform-origin: left;
+  }
+
+  [data-position^='bottom'] &[data-side='away'] {
+    bottom: calc(100% + 8px);
+    transform-origin: bottom;
+  }
+
+  [data-position='center-left'] &[data-side='away'] {
+    left: calc(100% + 8px);
+    transform-origin: left;
+  }
+
+  [data-position='center-right'] &[data-side='away'] {
+    right: calc(100% + 8px);
+    transform-origin: right;
+  }
+
+  [data-position^='top'] &[data-side='away'] {
+    top: calc(100% + 8px);
+    transform-origin: top;
+  }
+
+  .host > &:is([data-side='above'], [data-side='below']) {
+    &[data-align='center'] {
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    &[data-align='start'] {
+      left: 0;
+    }
+
+    &[data-align='end'] {
+      right: 0;
+    }
+  }
+
+  /* A tooltip of the bar has its place in an inline style: the distance from the corner end of the bar to its tool. */
+  .bar-host > &[data-align='center'][data-side='away'] {
+    :is([data-position$='right'], [data-position$='center']) & {
+      translate: 50% 0;
+    }
+
+    [data-position$='left'] & {
+      translate: -50% 0;
+    }
+
+    /* A vertical bar has the distance from its bottom end. */
+    [data-bar='column'] & {
+      translate: 0 50%;
+    }
+  }
+
+  .bar-host > &[data-align='start'] {
+    left: 0;
+  }
+
+  .bar-host > &[data-align='end'] {
+    right: 0;
+  }
+}
+
+/* The full text of a name that an ellipsis cuts. It is in the panel, over the row of the name. */
+.full-text {
+  position: absolute;
+  z-index: 10;
+  width: max-content;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--tip);
+  box-shadow: inset 0 0 0 1px var(--fill-strong);
+  color: var(--text);
+  font: 400 11px/16px var(--mono);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  translate: 0 calc(-100% - 4px);
+  transition: opacity 125ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[data-under] {
+    translate: 0 4px;
+  }
+}
+
+/* The panel. */
+
+.panel {
+  /* The tip with the full text of a cut name has its place from the panel. */
+  position: relative;
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  width: var(--panel-width);
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+
+  /* A machine page has one height, so no tab and no row moves when the content changes. */
+  &[data-page='machine'] {
+    height: 380px;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/*
+ * The panel grows from the bar, and moves away from the bar. Its exit is faster than its entrance.
+ * A hidden panel is 4px nearer to the bar than a panel that shows.
+ */
+.panel {
+  --hidden-offset: 0 4px;
+
+  transition-property: opacity, scale, translate, filter;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.98;
+    translate: var(--hidden-offset);
+    filter: blur(2px);
+  }
+
+  &[data-closing] {
+    opacity: 0;
+    scale: 0.98;
+    translate: var(--hidden-offset);
+    filter: blur(2px);
+    pointer-events: none;
+    transition-duration: 120ms;
+  }
+
+  [data-position^='top'] & {
+    --hidden-offset: 0 -4px;
+  }
+}
+
+[data-position='bottom-right'] .panel {
+  transform-origin: calc(100% - 20px) 100%;
+}
+
+[data-position='bottom-left'] .panel {
+  transform-origin: 20px 100%;
+}
+
+[data-position='top-right'] .panel {
+  transform-origin: calc(100% - 20px) 0;
+}
+
+[data-position='top-left'] .panel {
+  transform-origin: 20px 0;
+}
+
+[data-position='top-center'] .panel {
+  transform-origin: 50% 0;
+}
+
+[data-position='bottom-center'] .panel {
+  transform-origin: 50% 100%;
+}
+
+[data-position='center-right'] .panel {
+  --hidden-offset: 4px 0;
+
+  max-height: min(380px, 100%);
+  transform-origin: 100% 50%;
+}
+
+[data-position='center-left'] .panel {
+  --hidden-offset: -4px 0;
+
+  max-height: min(380px, 100%);
+  transform-origin: 0 50%;
+}
+
+/*
+ * The machines panel beside the component that a pick opened it from. A script gives it its place in the root on each frame.
+ * It is a grid of one cell, as the cell of the panels is, so in a short window the panel shrinks to the height of the root.
+ * The panel grows from the side near the component, and a hidden panel is 4px nearer to the component.
+ * These rules are more specific than the rules of each position, which make the panel grow from the toolbar.
+ */
+.beside {
+  position: absolute;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: var(--panel-width);
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+
+  &[data-side='left'] > .panel {
+    --hidden-offset: 4px 0;
+
+    transform-origin: 100% 22px;
+  }
+
+  &[data-side='right'] > .panel {
+    --hidden-offset: -4px 0;
+
+    transform-origin: 0 22px;
+  }
+}
+
+.header {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  /* The content is one row high, with 8px over and under it, as a row in the list. So a page with one row has the same height over and under the line. */
+  box-sizing: content-box;
+  height: var(--row);
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--fill);
+
+  & > .host:first-child {
+    margin-right: -4px;
+    margin-left: -5px;
+  }
+
+  & > .host:last-child {
+    margin-right: -5px;
+    margin-left: -4px;
+  }
+}
+
+/*
+ * The title and the parts after it. Text of a different size is on the baseline of the title: the path, a label that is not a control.
+ * A part with a box is at the center: a count, the select of the instance.
+ */
+.heading {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: baseline;
+  min-width: 0;
+  /* The line of the title. A box that is higher goes out of it by the same amount on each side, so the title stays at the center of the header. */
+  height: 20px;
+
+  & > :is(.count, .instance:not([data-static])) {
+    align-self: center;
+  }
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  font: 400 13px/20px var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-code] {
+    font: 400 13px/20px var(--mono);
+  }
+}
+
+/* A long path loses its start, because its end says where the user is. */
+.path {
+  min-width: 0;
+  max-width: 62%;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--muted);
+  direction: rtl;
+  font: 400 11px/16px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--fill-strong);
+  color: var(--text);
+  font: 400 11px/16px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.instance {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  max-width: 45%;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--fill);
+  color: var(--text);
+  font: 400 11px/16px var(--mono);
+  transition: background-color 150ms ease;
+
+  & select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    appearance: none;
+  }
+
+  & svg {
+    flex: none;
+    color: var(--muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not([data-static]) {
+      background: var(--fill-strong);
+      transition-duration: 0ms;
+    }
+  }
+
+  &:is(:has(:focus-visible)) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  /* A label that is not a control has no box. Its baseline is the baseline of its text, also when a dot is before the text. */
+  &[data-static] {
+    gap: 6px;
+    align-items: baseline;
+    height: auto;
+    padding: 0;
+    background: none;
+    color: var(--muted);
+  }
+}
+
+/* The label of an instance: its name, and its number after it when its machine has more than one instance. */
+.instance-label {
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* In a sentence the label is text, so that a long name can go to the next line. */
+.note .instance-label {
+  display: inline;
+}
+
+/* The number of an instance. It is muted after a name, and it has the color of the text when it is the whole label. */
+.ordinal {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--mono);
+
+  &[data-alone] {
+    color: inherit;
+  }
+
+  /* In a sentence the number is a part of the name, so it has the color of the name. */
+  .note & {
+    color: var(--text);
+  }
+
+  .event-row & {
+    font-size: 11px;
+  }
+}
+
+.instance-label-name {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* In a sentence the name goes to the next line with the text. */
+  .note & {
+    color: var(--text);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .event-row & {
+    color: var(--muted);
+    font-size: 11px;
+  }
+}
+
+.event-row > .instance-label {
+  flex: none;
+  max-width: 110px;
+}
+
+.instance-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  /* A machine page takes the focus so that its keys work. It shows no ring for that. */
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/* Scroll areas. */
+
+.scroll-area {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroller {
+  /* The offset parent of the rows, so that the tree can measure where a row is. */
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  pointer-events: none;
+
+  /* The thumb is the only cue that a list scrolls, also on touch. The scroll area hides it when nothing overflows. */
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* Rows of the machine list. */
+
+.list {
+  display: grid;
+  /* The column has no least width, so a long name is cut and does not make the row wider than the panel. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: var(--row);
+  padding: 0 8px;
+  border-radius: 6px;
+  text-align: left;
+
+  /* A machine row changes only the color of its name, as a leaf of the state tree. */
+  @media (hover: hover) and (pointer: fine) {
+    &:not([data-row='machine']):hover {
+      background: var(--fill);
+    }
+  }
+
+  &:not([data-row='machine']):active {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &[data-preview] {
+    background: var(--fill);
+  }
+
+  & > svg {
+    flex: none;
+    color: var(--muted);
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  [data-quiet] > & {
+    color: var(--muted);
+  }
+
+  /* A machine that no preview shows is muted, as a leaf that the app does not show. */
+  [data-row='machine']:not([data-preview]) > & {
+    color: var(--muted);
+    transition: color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-row='machine']:not([data-preview]):hover > & {
+      color: var(--text);
+    }
+  }
+}
+
+.times {
+  flex: none;
+  margin-left: -2px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.tag {
+  flex: none;
+  max-width: 96px;
+  height: 16px;
+  padding: 0 4px;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--fill-strong);
+  color: var(--muted);
+  font: 400 11px/16px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > .row-end {
+  margin-left: auto;
+}
+
+.footer {
+  flex: none;
+  padding: 6px 8px;
+  border-top: 1px solid var(--fill);
+}
+
+.footer-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: var(--row);
+  padding: 0 8px;
+  border-radius: 6px;
+  text-align: left;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--fill);
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* Tabs. */
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--fill);
+
+  &:not([data-ready]) > .tab[aria-selected='true'] {
+    background: var(--fill);
+    color: var(--text);
+  }
+}
+
+.tab {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: var(--row);
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+  /* A tab keeps its size under a press. Its fill is a different element, which would not get smaller with it. */
+  transition: color 150ms ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--text);
+    }
+  }
+}
+
+.tabs-on {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 4px;
+  /* The same padding as the tabs under it, so its labels are over theirs. */
+  padding: 6px 8px;
+  /* The gray of the fill, with no alpha. This list is over the idle labels, and a fill with alpha lets them show through its own labels. */
+  background: color-mix(in srgb, var(--text) 10%, var(--surface));
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  transition: clip-path 200ms var(--ease-out);
+
+  & > .tab {
+    color: var(--text);
+  }
+}
+
+.tab-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  /* The three tabs stay in the page, so a tab keeps its scroll position and its open rows. */
+  &[hidden] {
+    display: none;
+  }
+
+  /* The well and a note are 8px from the edge of the panel. A footer row under them has the margins of its own. */
+  & > .well {
+    margin: 8px;
+  }
+
+  & > .note {
+    margin: 8px 8px 0;
+  }
+}
+
+/* The state tree. */
+
+.tree {
+  padding: 8px;
+
+  /* A gap between rows, so that the fill of a previewed row and the fill under the pointer do not touch. */
+  & li + li,
+  & ul {
+    margin-top: 2px;
+  }
+}
+
+.node {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  height: var(--row);
+  /* A level is 20px. After the third level it is 8px, so that a deep tree keeps room for its names. */
+  padding: 0 8px 0 calc(8px + min(var(--depth), 3) * 20px + max(var(--depth) - 3, 0) * 8px);
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+/* A state with states in it takes focus as a whole, but its ring goes around its own row, not around the rows inside it. */
+[data-group] {
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible > .node {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+.slot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+
+  & svg {
+    transition: rotate 150ms var(--ease-out);
+  }
+
+  [aria-expanded='false'] > .node > & svg,
+  details:not([open]) > summary > & svg {
+    rotate: -90deg;
+  }
+}
+
+.key {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  [data-unavailable] > & {
+    color: var(--muted);
+  }
+
+  /* A group, and a leaf that the app does not show, are muted, as a tab that is not selected. A hover changes only the text color, as on a tab. */
+  :is(.group, .leaf:not([data-shown])) > & {
+    color: var(--muted);
+    transition: color 150ms ease;
+  }
+
+  /* The weight marks the leaf that the app shows for a reader who cannot tell the two text colors apart. */
+  .leaf[data-shown] > & {
+    font-weight: 500;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.group, .leaf:not([data-shown], [aria-disabled='true'])):hover > & {
+      color: var(--text);
+    }
+  }
+}
+
+.leaf[aria-selected='true'] {
+  background: var(--fill);
+}
+
+/* The marks are at the end of the row. A mark that is alone is at the end too, so no row has an empty place after its mark. */
+.marks {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--fill-strong);
+  color: var(--muted);
+  font: 400 11px/16px var(--mono);
+
+  &[data-used] {
+    background: var(--fill-strong);
+    box-shadow: none;
+    color: var(--text);
+  }
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.note {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  min-width: 0;
+
+  /* A long name in the text has no place to break, so it breaks at any letter. */
+  & > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--well);
+  color: var(--muted);
+
+  & > svg {
+    flex: none;
+    margin-top: 1px;
+  }
+
+  & code {
+    color: var(--text);
+  }
+
+  &[data-tone='warn'] {
+    background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    color: var(--warn);
+
+    & code {
+      color: inherit;
+    }
+  }
+}
+
+.children {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 8px;
+  border-top: 1px solid var(--fill);
+}
+
+.children-title {
+  padding: 4px 8px;
+  color: var(--muted);
+  font: 400 11px/16px var(--sans);
+}
+
+.quiet {
+  padding: 16px;
+  color: var(--muted);
+}
+
+/* The context and the blocked events are in a well. */
+
+.well {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 8px;
+  background: var(--well);
+}
+
+.well-bar {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  padding: 8px 8px 4px;
+}
+
+/* A native select over a label, such as the context source and the settings. */
+.picker {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  height: var(--control);
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--text);
+  transition: background-color 150ms ease;
+
+  & select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    appearance: none;
+  }
+
+  & svg {
+    flex: none;
+    color: var(--muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not([data-static]) {
+      background: var(--fill);
+      transition-duration: 0ms;
+    }
+  }
+
+  &:is(:has(:focus-visible)) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: 5px;
+  color: var(--muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--fill);
+      color: var(--text);
+      transition-duration: 0ms, 0ms, 160ms;
+    }
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &[data-status='ok'] {
+    color: var(--text);
+  }
+
+  &[data-status='failed'] {
+    color: var(--danger);
+  }
+}
+
+.json {
+  padding: 4px 12px 12px 8px;
+  font: 400 13px / var(--line) var(--mono);
+}
+
+/*
+ * A long key or value goes to the next line, under the start of its key. So the context never scrolls to the side.
+ * A level is 16px. After the fourth level it is 6px, so that a deep value keeps room for its text.
+ */
+.json-row {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-left: calc(16px + min(var(--depth), 4) * 16px + max(var(--depth) - 4, 0) * 6px);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.json-slot {
+  position: absolute;
+  top: 0;
+  left: calc(min(var(--depth), 4) * 16px + max(var(--depth) - 4, 0) * 6px);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: var(--line);
+  color: var(--muted);
+
+  & svg {
+    transition: rotate 150ms var(--ease-out);
+  }
+
+  details:not([open]) > summary > & svg {
+    rotate: -90deg;
+  }
+}
+
+.json-key {
+  color: var(--text);
+}
+
+/* A real space is after the colon, so that copied text has it. */
+.json-colon {
+  color: var(--muted);
+}
+
+.json-value {
+  color: var(--text);
+
+  &[data-type='string'] {
+    color: var(--json-string);
+  }
+
+  &[data-type='number'] {
+    color: var(--json-number);
+  }
+
+  &:is([data-type='boolean'], [data-type='null']) {
+    color: var(--json-number);
+  }
+
+  &:is([data-type='undefined'], [data-type='special'], [data-type='summary']) {
+    color: var(--muted);
+  }
+
+  &[data-type='special'] {
+    font-style: italic;
+  }
+}
+
+.events {
+  padding: 5px 8px 8px;
+}
+
+.event {
+  /* The fill of a row under the pointer stays clear of the line. */
+  padding: 3px 0;
+  border-bottom: 1px solid var(--fill);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.event-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  height: var(--row);
+  padding: 0 4px;
+  border-radius: 6px;
+  text-align: left;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--fill);
+    }
+  }
+
+  &:active {
+    background: var(--fill);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.event-type {
+  /* A long type takes the space of the payload, and then it is cut. */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payload {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 2px 8px 10px 26px;
+  font: 400 11px/16px var(--sans);
+
+  & dt {
+    color: var(--muted);
+  }
+
+  & dd {
+    display: grid;
+    color: var(--muted);
+    font-family: var(--mono);
+    overflow-wrap: anywhere;
+  }
+}
+
+.empty {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  margin: auto 0;
+  padding: 26px 24px 30px;
+  color: var(--muted);
+  text-align: center;
+
+  & > svg {
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  & p {
+    max-width: 24ch;
+    line-height: 18px;
+  }
+
+  & a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.empty-title {
+  color: var(--text);
+}
+
+/* Settings. */
+
+.settings {
+  padding: 0 16px 12px;
+}
+
+/* The settings page has rows and no group labels, so it has the space of a list above and under them. */
+.settings-menu {
+  padding-block: 8px;
+}
+
+.settings-group {
+  padding: 12px 0 4px;
+  color: var(--muted);
+  font: 400 11px/16px var(--sans);
+}
+
+.setting {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--row);
+
+  /*
+   * A filled trigger, as the select of the instance is.
+   * The triggers have one width, which fits the longest position, so their edges line up in a column.
+   */
+  & > .picker {
+    justify-content: space-between;
+    width: 124px;
+    height: var(--control);
+    padding: 0 6px 0 8px;
+    background: var(--fill);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--fill-strong);
+      }
+    }
+  }
+}
+
+/* The rows of the settings menu have a gap, so the filled triggers stand apart. */
+.settings-menu > .setting + .setting {
+  margin-top: 8px;
+}
+
+/* A row that opens a page of the settings. Its text lines up with the text of the settings. */
+.settings > .row {
+  justify-content: space-between;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+}
+
+/* The line between two parts of the settings. It goes from edge to edge of the panel, as the line under the header does. */
+.separator {
+  height: 1px;
+  margin: 8px -16px;
+  border: 0;
+  background: var(--fill);
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.keycap {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--fill-strong);
+  color: var(--muted);
+  font: 400 11px/16px var(--sans);
+}
+
+/* A change that a key starts has no transition. A shortcut that the user repeats must not wait for one. */
+.root[data-input='key'] :is(.bar, .divider, .tool, .swap, .panel, .tabs-on, .tip, .full-text) {
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}
+
+/* Reduced motion keeps the fades and the color changes, and stops each movement, each change of size and each blur. */
+@media (prefers-reduced-motion: reduce) {
+  .root :is(.bar, .tabs-on, .glimse-dot) {
+    transition: none !important;
+  }
+
+  /* Lightning CSS drops scale from a rule that also sets transform, so each property has its own rule. */
+  .root :is(.tool, .tab, .icon-button) {
+    transform: none !important;
+  }
+
+  .root :is(.panel, .tip, .swap) {
+    scale: 1 !important;
+  }
+
+  .root .panel {
+    translate: none !important;
+  }
+
+  .root :is(.panel, .tool, .swap) {
+    filter: none !important;
+  }
+
+  .root :is(.slot, .json-slot) svg {
+    transition: none;
+  }
+}
+
+/*
+ * Forced colors remove each box shadow, so a surface gets a border in place of its ring.
+ * A control that is on, and a previewed row, get the system highlight in place of the gray fill.
+ */
+@media (forced-colors: active) {
+  .root :is(.bar, .panel, .tag, .mark, .keycap),
+  .tip,
+  .full-text {
+    border: 1px solid CanvasText;
+  }
+
+  .root .pick-frame {
+    border: 2px solid Highlight;
+  }
+
+  .root :is(.tool[aria-pressed='true'], .leaf[aria-selected='true'], .row[data-preview], .tabs-on > .tab) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+
+    & * {
+      color: inherit;
+    }
+  }
+
+  /* The browser does not adjust these rows, so their focus outline, drawn inside the Highlight fill, gets a system color here. */
+  .root :is(.leaf[aria-selected='true'], .row[data-preview]) {
+    outline-color: HighlightText;
+  }
+
+  /* A used mark is only in a selected leaf, so it takes the inverse colors of that leaf. */
+  .root .leaf[aria-selected='true'] .mark {
+    border-color: currentColor;
+
+    &[data-used] {
+      background: HighlightText;
+      color: Highlight;
+    }
+  }
+}

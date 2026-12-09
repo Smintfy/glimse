@@ -1,6 +1,6 @@
 'use client';
 
-import { useMachineReducer } from 'kotick/reducer';
+import { useMachineReducer } from 'glimse/reducer';
 import { type FeedbackState, feedbackMachine, ratings } from '@/machines/feedback';
 
 export function FeedbackForm({ initial }: { initial: FeedbackState }) {

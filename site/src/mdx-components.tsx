@@ -1,11 +1,13 @@
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import type { MDXComponents } from 'mdx/types';
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { AdapterTab, AdapterTabs, PageAdapterTabs } from '@/components/docs/adapter-tabs';
 import { AgentPromptBlock } from '@/components/docs/agent-prompt';
 import { CodeBlock, HighlightedCode } from '@/components/docs/code-block';
-import { GetStartedActions } from '@/components/docs/get-started';
+import { Agent, AgentSetup } from '@/components/docs/get-started';
+import { Hero } from '@/components/docs/hero';
+import { AppWindowIcon, BanIcon, DatabaseIcon, EyeOffIcon, type IconComponent } from '@/components/icons';
 import { AdapterInstallTabs, type InstallCommand, InstallTabs } from '@/components/docs/install-tabs';
 import { Prop, PropsTable } from '@/components/docs/props-table';
 import { Shortcut } from '@/components/docs/shortcut';
@@ -14,9 +16,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { Adapter } from '@/content/adapters';
 import { packageManagers } from '@/content/package-managers';
 import { currentOrigin } from '@/content/current-origin';
-import { CheckoutExample } from '@/demo/checkout/example';
+import { CheckoutExample, CheckoutWindow } from '@/demo/checkout/example';
+import { OnboardingWindow } from '@/demo/onboarding/example';
 import { demoSources } from '@/components/demo/source';
-import { checkedHref, demoHref } from '@/site';
+import { checkedHref, type DemoId, demoHref } from '@/site';
 
 function DocLink({ href = '', children }: ComponentProps<'a'>) {
   return href.startsWith('/') ? <Link href={href}>{children}</Link> : <a href={href}>{children}</a>;
@@ -35,7 +38,7 @@ export function AnchorHeading({ as: Tag, id, children }: ComponentProps<'h2'> & 
 /** Each `###` heading in the children starts a step. The step number shows in a circle on the line at the left. */
 function Steps({ children }: { children: ReactNode }) {
   return (
-    <div className="ml-3 border-l pl-(--steps-indent) [--steps-indent:20px] [counter-reset:step] sm:[--steps-indent:28px] [&>h3]:step">
+    <div className="ml-3 border-l pl-(--steps-indent) [--steps-indent:--spacing(6)] [counter-reset:step] [&>h3]:step">
       {children}
     </div>
   );
@@ -75,8 +78,35 @@ function AgentPrompt() {
   return <AgentPromptBlock origin={currentOrigin()} />;
 }
 
+// The install command and the agent prompt below the hero, in two rows.
 function GetStarted() {
-  return <GetStartedActions origin={currentOrigin()} installHref={checkedHref('/docs/install')} />;
+  return (
+    <div className="mt-6 mb-16 grid gap-8">
+      <InstallTabs commands={installCommands('glimse')} className="my-0" />
+      <AgentSetup origin={currentOrigin()} />
+    </div>
+  );
+}
+
+const featureIcons = {
+  'app-window': AppWindowIcon,
+  ban: BanIcon,
+  database: DatabaseIcon,
+  'eye-off': EyeOffIcon,
+} satisfies Record<string, IconComponent>;
+
+/** A feature name with an icon on its first line. */
+function Feature({ icon, children }: { icon: keyof typeof featureIcons; children: ReactNode }) {
+  const Icon = featureIcons[icon];
+
+  return (
+    <span className="flex gap-2">
+      <span className="flex h-lh shrink-0 items-center">
+        <Icon className="size-4 text-foreground" />
+      </span>
+      <span>{children}</span>
+    </span>
+  );
 }
 
 function SiteLink({ path }: { path: `/${string}` }) {
@@ -89,6 +119,15 @@ function CheckoutDemo() {
   return (
     <CheckoutExample fixturesHref={checkedHref('/docs/fixtures')} pageHref={demoHref('checkout')} sources={demoSources('checkout')} />
   );
+}
+
+const exampleWindows = { checkout: CheckoutWindow, onboarding: OnboardingWindow } satisfies Record<DemoId, typeof CheckoutWindow>;
+
+/** The window of an example: the app beside the real overlay, and the source of its files. */
+function ExampleWindow({ id }: { id: DemoId }) {
+  const Window = exampleWindows[id];
+
+  return <Window href={demoHref(id)} sources={demoSources(id)} />;
 }
 
 const components = {
@@ -114,10 +153,14 @@ const components = {
   AdapterTabs,
   AdapterTab,
   PageAdapterTabs,
+  Agent,
   AgentPrompt,
   GetStarted,
+  Hero,
+  Feature,
   SiteLink,
   CheckoutDemo,
+  ExampleWindow,
   PropsTable,
   Prop,
   Steps,

@@ -3,11 +3,11 @@
 // A low-fidelity sketch of the checkout demo. It runs the real checkout machine of each adapter,
 // so the panel lists the same machines and states, and a preview changes the sketch.
 
-import { useMachineReducer } from 'kotick/reducer';
-import { useMachine } from 'kotick/xstate';
-import { Check } from 'lucide-react';
+import { useMachineReducer } from 'glimse/reducer';
+import { useMachine } from 'glimse/xstate';
 import type { ReactNode } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';
+import { CheckIcon } from '@/components/icons';
 import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
 import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
@@ -112,13 +112,14 @@ function SkeletonCheckout({ sketch, send }: { sketch: Sketch; send: (event: Prim
       data-view={sketch.view}
       value={sketch}
       keyOf={({ view }) => (withHeading(view) ? 'heading' : viewGroups[view])}
-      className="w-61 rounded-xl bg-background p-4 shadow-edge"
+      pop
+      className="w-61 overflow-clip rounded-xl bg-background p-4 shadow-edge"
     >
       {(shown) =>
         withHeading(shown.view) ? (
           <div className="grid gap-3">
             <Heading />
-            <Crossfade value={shown} keyOf={({ view }) => viewGroups[view]}>
+            <Crossfade value={shown} keyOf={({ view }) => viewGroups[view]} pop>
               {body}
             </Crossfade>
           </div>
@@ -253,7 +254,7 @@ function Success() {
   return (
     <div className="grid justify-items-center gap-3 py-2">
       <span className="grid size-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        <Check className="size-5" strokeWidth={2.5} />
+        <CheckIcon className="size-5" strokeWidth={2.5} />
       </span>
       <div className="grid justify-items-center gap-1.5">
         <span className="block h-2.5 w-24 rounded-full bg-foreground/25" />

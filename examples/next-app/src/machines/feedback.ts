@@ -1,6 +1,6 @@
-import { defineReducerMachine } from 'kotick/reducer';
+import { defineReducerMachine } from 'glimse/reducer';
 
-// kotick/reducer has no 'use client' directive, so server components can import this file and call feedbackMachine.reducer.
+// glimse/reducer has no 'use client' directive, so server components can import this file and call feedbackMachine.reducer.
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 

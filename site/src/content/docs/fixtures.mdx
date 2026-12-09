@@ -9,15 +9,15 @@ Fixtures give context to the states that you have not visited yet, such as an er
 
 ## Define fixtures
 
-Put them in a file of their own, and give `<Kotick />` a loader for that file. Each adapter exports its own `defineFixtures`:
+Put them in a file of their own, and give `<Glimse />` a loader for that file. Each adapter exports its own `defineFixtures`:
 
 <AdapterTabs>
   <AdapterTab adapter="reducer">
-    `defineFixtures` from `kotick/reducer` takes a state object for each state that you list. A fixture is a whole state of its own name, so its discriminant is the name of its key:
+    `defineFixtures` from `glimse/reducer` takes a state object for each state that you list. A fixture is a whole state of its own name, so its discriminant is the name of its key:
 
     ```ts
     // src/debug/fixtures.ts
-    import { defineFixtures, type CompleteFixtures } from 'kotick/reducer';
+    import { defineFixtures, type CompleteFixtures } from 'glimse/reducer';
     import { searchMachine } from '@/machines/search';
 
     const fixtures = [
@@ -35,11 +35,11 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
   </AdapterTab>
 
   <AdapterTab adapter="xstate">
-    `defineFixtures` from `kotick/xstate` takes a `context` for each leaf that you list:
+    `defineFixtures` from `glimse/xstate` takes a `context` for each leaf that you list:
 
     ```ts
     // src/debug/fixtures.ts
-    import { defineFixtures } from 'kotick/xstate';
+    import { defineFixtures } from 'glimse/xstate';
     import { checkoutMachine } from '@/machines/checkout';
 
     const items = [{ id: 'sku_1', name: 'Linen tote', price: 2400, qty: 2 }];
@@ -62,12 +62,12 @@ Put them in a file of their own, and give `<Kotick />` a loader for that file. E
 The loader has a development check, which removes the fixtures and their import from production builds. This check is for Vite:
 
 ```tsx
-import { Kotick } from 'kotick';
+import { Glimse } from 'glimse';
 
 const fixtures = import.meta.env.DEV ? () => import('@/debug/fixtures') : undefined;
 
 export function DevTools() {
-  return <Kotick fixtures={fixtures} />;
+  return <Glimse fixtures={fixtures} />;
 }
 ```
 
@@ -81,9 +81,9 @@ These rules apply to both adapters:
 
 - A fixture set applies to each instance of its machine.
 - The loader runs after the page loads.
-- Put the loader in a `const` at module scope, as the examples do. A function that you make during render is new on each render, and kotick calls it again each time.
+- Put the loader in a `const` at module scope, as the examples do. A function that you make during render is new on each render, and glimse calls it again each time.
 - You can give an array of sets in place of a loader. Then the sets are in your main bundle, in production too. Use a loader with a development check to keep them out.
-- `kotick/reducer` and `kotick/xstate` both export `defineFixtures`. A file with sets for both adapters imports one of them under another name, for example `import { defineFixtures as defineReducerFixtures } from 'kotick/reducer'`.
+- `glimse/reducer` and `glimse/xstate` both export `defineFixtures`. A file with sets for both adapters imports one of them under another name, for example `import { defineFixtures as defineReducerFixtures } from 'glimse/reducer'`.
 
 Each adapter adds its own rules:
 
@@ -99,7 +99,7 @@ Each adapter adds its own rules:
     - The keys are leaf ids. TypeScript checks them against the states of the machine, and `context` against the context type of the machine.
     - A fixture set also applies to copies from `machine.provide()`, and to machines that `debug.id` renames.
     - A preview that started before the loader finished changes to the fixture when it arrives. Such a preview logs the warning about the live context only if the loader gives no fixture for it.
-    - In a parallel preview, the first leaf that has a fixture gives the context. kotick checks the leaves that you selected first, in order, and then the leaves of the other regions.
+    - In a parallel preview, the first leaf that has a fixture gives the context. glimse checks the leaves that you selected first, in order, and then the leaves of the other regions.
     - **Copy context** in the panel copies the context of the shown state as JSON. The JSON is the value of `context` in a fixture.
   </AdapterTab>
 </AdapterTabs>

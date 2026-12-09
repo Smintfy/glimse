@@ -1,4 +1,4 @@
-import kotick from 'kotick/package.json';
+import glimse from 'glimse/package.json';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { PageAdapterTabsProvider } from '@/components/docs/adapter-tabs';
@@ -10,13 +10,13 @@ import { pageMarkdown, skillMarkdown } from '@/content/markdown';
 import { AnchorHeading } from '@/mdx-components';
 import type { DocsPage } from '@/site';
 
-/** In the changelog, a first version that is not the version of the kotick package is the next release. */
+/** In the changelog, a first version that is not the version of the glimse package is the next release. */
 function changelogComponents(page: DocsPage): MDXComponents | undefined {
   const next = page.headings[0]?.text;
 
   if (page.slug !== 'changelog') return undefined;
 
-  if (next === undefined || next === kotick.version) return { ReadMore, ReadMoreRest };
+  if (next === undefined || next === glimse.version) return { ReadMore, ReadMoreRest };
 
   return {
     ReadMore,
@@ -25,7 +25,7 @@ function changelogComponents(page: DocsPage): MDXComponents | undefined {
       <AnchorHeading as="h2" {...props}>
         {children}
         {children === next && (
-          <Badge variant="secondary" className="ml-2.5 align-middle">
+          <Badge variant="secondary" className="ml-2 align-middle">
             Not released yet
           </Badge>
         )}
@@ -38,13 +38,16 @@ export async function DocsArticle({ page }: { page: DocsPage }) {
   return (
     <>
       <article className="prose">
-        <header className="mb-8">
-          <h1 className="mb-3">{page.title}</h1>
-          <PageActions
-            copy={page.slug === 'agent-skill' ? { label: 'Copy skill', text: await skillMarkdown() } : { label: 'Copy page', text: await pageMarkdown(page) }}
-            markdownHref={page.markdownHref}
-          />
-        </header>
+        {/* The overview starts with the <Hero> of its content. */}
+        {page.slug !== 'overview' && (
+          <header className="mb-8">
+            <h1 className="mb-3">{page.title}</h1>
+            <PageActions
+              copy={page.slug === 'agent-skill' ? { label: 'Copy skill', text: await skillMarkdown() } : { label: 'Copy page', text: await pageMarkdown(page) }}
+              markdownHref={page.markdownHref}
+            />
+          </header>
+        )}
         <PageAdapterTabsProvider enabled={page.adapterTabs}>
           <page.Content components={changelogComponents(page)} />
         </PageAdapterTabsProvider>

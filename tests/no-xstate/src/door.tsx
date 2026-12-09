@@ -1,6 +1,6 @@
 'use client';
 
-import { defineReducerMachine, useMachineReducer } from 'kotick/reducer';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
 
 type DoorState = { status: 'closed' } | { status: 'opening' } | { status: 'open'; openedAt: number };
 

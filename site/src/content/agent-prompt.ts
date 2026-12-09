@@ -10,9 +10,9 @@ export const siteOrigin = 'https://kotick.smintfy.com';
 export function agentPrompt(adapter: Adapter, origin: string): string {
   const { entry } = adapters.find(({ id }) => id === adapter) ?? adapters[0];
 
-  return `Read ${origin}/install.md and follow it to set up kotick in this project with the ${entry} adapter.`;
+  return `Read ${origin}/install.md and follow it to set up glimse in this project with the ${entry} adapter.`;
 }
 
 export function skillInstallCommand(origin: string): string {
-  return `curl -fsSL ${origin}/skill.md --create-dirs -o .claude/skills/kotick/SKILL.md`;
+  return `curl -fsSL ${origin}/skill.md --create-dirs -o .claude/skills/glimse/SKILL.md`;
 }

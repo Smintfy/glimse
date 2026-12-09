@@ -1,6 +1,6 @@
 'use client';
 
-import { useMachine } from 'kotick/xstate';
+import { useMachine } from 'glimse/xstate';
 import { Done, InviteStep, ProfileStep, RoleStep, WorkspaceStep } from '@/components/demo/onboarding-steps';
 import { onboardingMachine } from '@/demo/onboarding/xstate/machine';
 

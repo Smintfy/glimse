@@ -72,7 +72,7 @@ const middleY = (top + boxHeight + bottom) / 2;
 
 export function ArchitectureDiagram({ caption }: { caption: string }) {
   return (
-    <Figure caption={caption} className="overflow-x-auto px-4 py-10">
+    <Figure caption={caption} className="overflow-x-auto px-4 py-12">
       <svg viewBox="0 20 640 200" className="mx-auto block w-full min-w-[440px] max-w-[560px]" aria-hidden>
         <Node {...component} />
         <Node {...proxy} />

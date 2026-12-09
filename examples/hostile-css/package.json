@@ -13,7 +13,7 @@
     "@xstate/react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "kotick": "workspace:*",
+    "glimse": "workspace:*",
     "xstate": "catalog:"
   },
   "devDependencies": {

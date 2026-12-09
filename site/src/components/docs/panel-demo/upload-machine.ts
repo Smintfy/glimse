@@ -1,6 +1,6 @@
 // The machine of each row of the uploads sketch. Three rows make three instances of one machine.
 
-import { type CompleteFixtures, defineFixtures, defineReducerMachine } from 'kotick/reducer';
+import { type CompleteFixtures, defineFixtures, defineReducerMachine } from 'glimse/reducer';
 import { uploadId } from './demos';
 
 export type UploadState = { status: 'uploading'; progress: number } | { status: 'done' } | { status: 'failed'; message: string };

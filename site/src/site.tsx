@@ -4,6 +4,7 @@ import * as agentSkill from '@/content/docs/agent-skill.mdx';
 import * as api from '@/content/docs/api.mdx';
 import * as changelog from '@/content/docs/changelog.mdx';
 import * as concepts from '@/content/docs/concepts.mdx';
+import * as examples from '@/content/docs/examples.mdx';
 import * as faq from '@/content/docs/faq.mdx';
 import * as fixtures from '@/content/docs/fixtures.mdx';
 import * as howItWorks from '@/content/docs/how-it-works.mdx';
@@ -49,19 +50,8 @@ const docs = [
 
 type DocsSlug = (typeof docs)[number][0];
 
-const examplesHeadings = [
-  { id: 'checkout', text: 'Checkout', depth: 2 },
-  { id: 'onboarding', text: 'Onboarding', depth: 2 },
-] as const satisfies readonly Heading[];
-
-export type ExampleId = (typeof examplesHeadings)[number]['id'];
-
-export const examplesPage = {
-  href: '/docs/examples',
-  title: 'Examples',
-  description: 'Apps with the real overlay docked beside them, and the source of their machines and fixtures.',
-  headings: examplesHeadings,
-} as const satisfies NavItem & { description: string };
+/** The examples page has its own route beside the demo pages under /docs/examples, so it is not in `docs`, the list of the [slug] route. */
+export const examplesPage = docsPage('examples', examples, '/docs/examples', '/docs/examples.md');
 
 export const demos = [
   { id: 'checkout', title: 'Checkout', backHref: '/docs/examples#checkout' },
@@ -116,29 +106,36 @@ export type Resource = NavItem | ExternalLink;
 
 export const repoUrl = 'https://github.com/Smintfy/kotick';
 
+const overviewItem: NavItem = { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings };
 const changelogItem = docsItem('changelog');
+const agentSkillItem = docsItem('agent-skill');
 
 export const resources: readonly Resource[] = [
   changelogItem,
   { href: repoUrl, title: 'GitHub' },
-  { href: 'https://www.npmjs.com/package/kotick', title: 'npm' },
+  { href: 'https://www.npmjs.com/package/glimse', title: 'npm' },
   { href: 'https://x.com/smintfy', title: 'X', note: '(Twitter)' },
 ];
+
+/** The nav data of a page. The sidebar is a client component, so it cannot get the MDX content of the page. */
+function navItem({ href, title, headings }: NavItem): NavItem {
+  return { href, title, headings };
+}
 
 function docsItem(slug: DocsSlug): NavItem {
   const page = findPage(slug);
 
   if (!page) throw new Error(`No docs page has the slug ${slug}.`);
 
-  return { href: page.href, title: page.title, headings: page.headings };
+  return navItem(page);
 }
 
 export const navEntries: readonly NavEntry[] = [
-  { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings },
+  overviewItem,
   {
     title: 'Get started',
     defaultOpen: true,
-    items: [docsItem('install'), docsItem('agent-skill'), docsItem('concepts'), examplesPage],
+    items: [docsItem('install'), agentSkillItem, docsItem('concepts'), navItem(examplesPage)],
   },
   {
     title: 'Guides',
@@ -162,17 +159,8 @@ export const nav: readonly NavItem[] = [
   ...resources.filter((resource) => 'headings' in resource),
 ];
 
-/** The pages with an "On this page" list. The headings of the changelog are only its versions, so it has no list. */
-export const tocItems: readonly NavItem[] = nav.filter((item) => item !== changelogItem);
-
-/** A group of pages in the search dialog. The group of the top-level sidebar rows has no title. */
-export type SearchGroup = { title?: string; items: readonly NavItem[] };
-
-export const searchGroups: readonly SearchGroup[] = [
-  { items: navEntries.flatMap((entry) => ('items' in entry ? [] : [entry])) },
-  ...navEntries.flatMap((entry) => ('items' in entry ? [entry] : [])),
-  { title: 'Resources', items: resources.filter((resource) => 'headings' in resource) },
-];
+/** The pages with an "On this page" list. The overview and the agent skill show no list. The headings of the changelog are only its versions, so it has no list. */
+export const tocItems: readonly NavItem[] = nav.filter((item) => item !== overviewItem && item !== changelogItem && item !== agentSkillItem);
 
 const ids = new Map(nav.map(({ href, headings }) => [href, new Set(headings.map(({ id }) => id))]));
 
@@ -187,7 +175,7 @@ function brokenLink(href: string): string | undefined {
   return undefined;
 }
 
-const problems = [['overview', overview] as const, ...docs].flatMap(([slug, { links }]) =>
+const problems = [['overview', overview] as const, ['examples', examples] as const, ...docs].flatMap(([slug, { links }]) =>
   links.flatMap((href) => {
     const problem = brokenLink(href);
 

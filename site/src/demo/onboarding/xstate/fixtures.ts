@@ -1,4 +1,4 @@
-import { defineFixtures } from 'kotick/xstate';
+import { defineFixtures } from 'glimse/xstate';
 import { emptyAccount, takenWorkspace } from '@/demo/onboarding/account';
 import { type OnboardingContext, onboardingMachine } from '@/demo/onboarding/xstate/machine';
 
@@ -14,7 +14,7 @@ export const onboardingFixtures = [
     role: { context: withRole },
     'workspace.editing': { context: withRole },
     'workspace.creating': { context: withWorkspace },
-    'workspace.error': { context: { ...withRole, workspace: takenWorkspace, error: `The name ${takenWorkspace} is taken` } },
+    'workspace.error': { context: { ...withRole, workspace: takenWorkspace, error: `The name ${takenWorkspace} is taken. Enter a different name` } },
     invite: { context: { ...withWorkspace, email: 'mary@example.com', invites: ['charles@example.com'] } },
     done: { context: { ...withWorkspace, invites: ['charles@example.com', 'mary@example.com'] } },
   }),

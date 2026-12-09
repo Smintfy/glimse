@@ -1,13 +1,13 @@
 {
-  "name": "kotick-repo",
+  "name": "glimse-repo",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
-    "dev": "pnpm --parallel --filter kotick --filter vite-react dev",
-    "dev:hostile-css": "pnpm --parallel --filter kotick --filter hostile-css dev",
-    "dev:next": "pnpm --parallel --filter kotick --filter next-app dev",
-    "dev:site": "pnpm --parallel --filter kotick --filter site dev",
+    "dev": "pnpm --parallel --filter glimse --filter vite-react dev",
+    "dev:hostile-css": "pnpm --parallel --filter glimse --filter hostile-css dev",
+    "dev:next": "pnpm --parallel --filter glimse --filter next-app dev",
+    "dev:site": "pnpm --parallel --filter glimse --filter site dev",
     "test": "pnpm lint && node scripts/release.mjs check && pnpm -r test",
     "release:prepare": "node scripts/release.mjs prepare",
     "release": "node scripts/release.mjs release",

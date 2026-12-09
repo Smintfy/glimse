@@ -1,11 +1,11 @@
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none mx-0.5 inline-flex w-fit min-w-5 items-center justify-center gap-1 rounded-[5px] bg-accent px-[5px] py-0.5 font-mono text-xs select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background [&_svg:not([class*='size-'])]:size-3",
+        "pointer-events-none mx-0.5 inline-flex w-fit min-w-5 items-center justify-center gap-1 rounded-md bg-(--inline-code) px-1.5 py-0.5 font-mono text-xs tracking-normal select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background [&_svg:not([class*='size-'])]:size-3",
         className
       )}
       {...props}

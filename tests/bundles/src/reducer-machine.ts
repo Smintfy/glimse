@@ -1,4 +1,4 @@
-import { defineReducerMachine } from 'kotick/reducer';
+import { defineReducerMachine } from 'glimse/reducer';
 
 type ToggleState = { status: 'off'; count: number } | { status: 'on'; count: number };
 

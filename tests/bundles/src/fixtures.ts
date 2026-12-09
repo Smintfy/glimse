@@ -1,5 +1,5 @@
-import { defineFixtures as defineReducerFixtures } from 'kotick/reducer';
-import { defineFixtures } from 'kotick/xstate';
+import { defineFixtures as defineReducerFixtures } from 'glimse/reducer';
+import { defineFixtures } from 'glimse/xstate';
 import { toggleReducerMachine } from './reducer-machine';
 import { toggleMachine } from './toggle';
 

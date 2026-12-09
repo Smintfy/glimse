@@ -1,6 +1,6 @@
 'use client';
 
-import { useMachineReducer } from 'kotick/reducer';
+import { useMachineReducer } from 'glimse/reducer';
 import { Cart, EmptyCart, Payment, Receipt } from '@/components/demo/checkout-screens';
 import { isCardComplete } from '@/demo/checkout/order';
 import { checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';

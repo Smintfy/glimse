@@ -1,6 +1,7 @@
-import { ArrowLeft, Check, type LucideIcon, Minus, Plus, ShoppingBag, Store, Trash2, Truck, Zap } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import { RadioCard } from '@/components/demo/radio-card';
+import { IconSwap } from '@/components/icon-swap';
+import { ArrowLeftIcon, CheckIcon, type IconComponent, MinusIcon, PlusIcon, ShoppingBagIcon, StoreIcon, TrashIcon, TruckIcon, ZapIcon } from '@/components/icons';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,10 +23,10 @@ type Send = (event: CheckoutEvent) => void;
 type OrderProps = { items: LineItem[]; shipping: Shipping };
 
 const shippingOptions = [
-  { key: 'standard', label: 'Standard', fee: 0, Icon: Truck, event: { type: 'SHIP_STANDARD' } },
-  { key: 'express', label: 'Express', fee: 1500, Icon: Zap, event: { type: 'SHIP_EXPRESS' } },
-  { key: 'pickup', label: 'Pickup', fee: 0, Icon: Store, event: { type: 'SHIP_PICKUP' } },
-] as const satisfies ReadonlyArray<{ key: Shipping; label: string; fee: number; Icon: LucideIcon; event: CheckoutEvent }>;
+  { key: 'standard', label: 'Standard', fee: 0, Icon: TruckIcon, event: { type: 'SHIP_STANDARD' } },
+  { key: 'express', label: 'Express', fee: 1500, Icon: ZapIcon, event: { type: 'SHIP_EXPRESS' } },
+  { key: 'pickup', label: 'Pickup', fee: 0, Icon: StoreIcon, event: { type: 'SHIP_PICKUP' } },
+] as const satisfies ReadonlyArray<{ key: Shipping; label: string; fee: number; Icon: IconComponent; event: CheckoutEvent }>;
 
 const optionOf = (shipping: Shipping) => shippingOptions.find((option) => option.key === shipping) ?? shippingOptions[0];
 
@@ -88,7 +89,7 @@ function Summary({ items, shipping, withItems = false }: OrderProps & { withItem
 function CartHeader() {
   return (
     <div className="grid gap-1">
-      <h3 className="m-0 text-base font-medium">Checkout</h3>
+      <h3 className="m-0 text-base">Checkout</h3>
       <p className="m-0 font-normal text-muted-foreground">Check the cart, then select the shipping.</p>
     </div>
   );
@@ -96,10 +97,10 @@ function CartHeader() {
 
 export function EmptyCart({ send }: { send: Send }) {
   return (
-    <div className="grid gap-6 text-sm font-medium">
+    <div className="grid gap-6 text-sm font-normal">
       <CartHeader />
       <div className="grid justify-items-center gap-3 rounded-lg px-4 py-10 shadow-edge text-center">
-        <ShoppingBag className="size-5 text-muted-foreground" />
+        <ShoppingBagIcon className="size-5 text-muted-foreground" />
         <p className="m-0 font-normal text-muted-foreground">Your cart is empty.</p>
         <Button variant="outline" onClick={() => send({ type: 'RESTORE_ITEMS' })}>
           Add the items again
@@ -111,7 +112,7 @@ export function EmptyCart({ send }: { send: Send }) {
 
 export function Cart({ items, shipping, send }: OrderProps & { send: Send }) {
   return (
-    <div className="grid gap-6 text-sm font-medium">
+    <div className="grid gap-6 text-sm font-normal">
       <CartHeader />
 
       <ul aria-label="Cart" className="grid gap-3">
@@ -130,7 +131,7 @@ export function Cart({ items, shipping, send }: OrderProps & { send: Send }) {
                   title={item.qty > 1 ? 'Remove one' : 'Remove from the cart'}
                   onClick={() => send(less)}
                 >
-                  {item.qty > 1 ? <Minus /> : <Trash2 />}
+                  <IconSwap swapped={item.qty <= 1} from={<MinusIcon />} to={<TrashIcon />} />
                 </Button>
                 <output aria-live="polite" className="w-6 text-center tabular-nums">
                   {item.qty}
@@ -143,7 +144,7 @@ export function Cart({ items, shipping, send }: OrderProps & { send: Send }) {
                   disabled={item.qty >= maxQty}
                   onClick={() => send({ type: 'SET_QTY', id: item.id, qty: item.qty + 1 })}
                 >
-                  <Plus />
+                  <PlusIcon />
                 </Button>
               </div>
               <span className="w-16 text-right tabular-nums">{formatPrice(item.price * item.qty)}</span>
@@ -208,7 +209,7 @@ export function Payment({ items, shipping, card, busy, failed, error, canBack, c
 
   return (
     <form
-      className="grid gap-6 text-sm font-medium"
+      className="grid gap-6 text-sm font-normal"
       onSubmit={(event) => {
         event.preventDefault();
         send({ type: 'PAY' });
@@ -223,11 +224,11 @@ export function Payment({ items, shipping, card, busy, failed, error, canBack, c
           disabled={!canBack}
           onClick={() => send({ type: 'BACK' })}
         >
-          <ArrowLeft />
+          <ArrowLeftIcon />
           Cart
         </Button>
         <div className="grid gap-1">
-          <h3 className="m-0 text-base font-medium">Payment</h3>
+          <h3 className="m-0 text-base">Payment</h3>
           <p className="m-0 font-normal text-muted-foreground">Enter the card details.</p>
         </div>
       </div>
@@ -289,12 +290,12 @@ export function Payment({ items, shipping, card, busy, failed, error, canBack, c
 
 export function Receipt({ items, shipping, receiptId }: OrderProps & { receiptId?: string }) {
   return (
-    <div role="status" className="grid gap-6 text-sm font-medium">
+    <div role="status" className="grid gap-6 text-sm font-normal">
       <span className="grid size-11 place-items-center rounded-full bg-accent text-foreground">
-        <Check className="size-5" />
+        <CheckIcon className="size-5" />
       </span>
       <div className="grid gap-1">
-        <h3 className="m-0 text-base font-medium">Payment complete</h3>
+        <h3 className="m-0 text-base">Payment complete</h3>
         <p className="m-0 font-normal text-muted-foreground">
           Your receipt is <code>{receiptId}</code>.
         </p>

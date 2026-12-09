@@ -1,23 +1,23 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    // The fade mask is on the viewport, because a mask on the root also hides its shadow.
+    // The fade mask is on the viewport, so the fill of the root stays under the faded edge.
     // The fade applies only while the table overflows. A scroll-driven animation that finished keeps its value after the overflow stops, so the fade stays when a scrolled table becomes wider than its content.
     // The viewport is the containing block of positioned content in the cells, such as an sr-only header label. Thus, it clips that content, and the content does not widen the page.
     <ScrollArea
       data-slot="table-container"
       scrollbars="none"
-      className="my-6 w-full rounded-xl shadow-edge"
+      className="my-block-gap w-full rounded-xl bg-accent"
       viewportClassName="relative overflow-y-hidden! overscroll-x-none focus-visible:ring-inset data-has-overflow-x:scroll-fade-x"
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom", className)}
         {...props}
       />
     </ScrollArea>
@@ -28,7 +28,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-chip [&_tr]:border-b", className)}
+      className={cn("[&_tr]:border-b", className)}
       {...props}
     />
   )
@@ -49,7 +49,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+        "border-t bg-muted/50 font-normal [&>tr]:last:border-b-0",
         className
       )}
       {...props}
@@ -75,7 +75,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle first:pl-4 last:pr-4 font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-2 text-left align-middle first:pl-4 last:pr-4 font-normal whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

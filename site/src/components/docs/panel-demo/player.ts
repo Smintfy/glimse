@@ -92,7 +92,7 @@ function targetOf(step: Step): Target | undefined {
 }
 
 /** True when the box lies inside the part of the frame that the viewport shows. */
-function inBand(frame: HTMLElement, box: DOMRect): boolean {
+export function inBand(frame: HTMLElement, box: DOMRect): boolean {
   const shown = frame.getBoundingClientRect();
   const top = Math.max(0, shown.top);
   const bottom = Math.min(window.innerHeight, shown.bottom);

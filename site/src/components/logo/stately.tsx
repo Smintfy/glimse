@@ -1,4 +1,4 @@
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 
 function StatelyLogo({ className, ...props }: React.ComponentProps<'svg'>) {
   return (

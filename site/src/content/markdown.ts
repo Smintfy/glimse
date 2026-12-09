@@ -17,7 +17,7 @@ import { agentPrompt, siteOrigin, skillInstallCommand } from '@/content/agent-pr
 import { costs } from '@/content/costs';
 import { packageManagers } from '@/content/package-managers';
 import { skill } from '@/content/skill';
-import { demoHref, findPage } from '@/site';
+import { demoHref, findDemo, findPage } from '@/site';
 
 type JsxElement = MdxJsxFlowElement | MdxJsxTextElement;
 
@@ -193,10 +193,16 @@ function storyFigure({ title, beats }: { title: string; beats: readonly { captio
 
 const jsx = {
   AdapterTabs: adapterTabs,
+  // The Markdown copy keeps the agent name and leaves out the logo.
+  Agent: (element) => stringAttribute(element, 'name'),
   AgentPrompt: () =>
     adapters.map(({ id, entry }) => `With \`${entry}\`:\n\n\`\`\`text\n${agentPrompt(id, siteOrigin)}\n\`\`\``).join('\n\n'),
+  // The Markdown copy has the page title, so it shows only the intro of the hero.
+  Hero: childrenMarkdown,
+  // The Markdown copy keeps the feature name and leaves out the icon.
+  Feature: childrenMarkdown,
   GetStarted: () =>
-    `To set up kotick, follow [Installation](${siteOrigin}/docs/install). A coding agent can do the setup for you from ${siteOrigin}/install.md.`,
+    `To set up glimse, follow [Installation](${siteOrigin}/docs/install). A coding agent can do the setup for you from ${siteOrigin}/install.md.`,
   SiteLink: (element) => `${siteOrigin}${stringAttribute(element, 'path')}`,
   SkillInstallCommand: () => `\`\`\`bash\n${skillInstallCommand(siteOrigin)}\n\`\`\``,
   SkillSection: skillSection,
@@ -223,6 +229,13 @@ const jsx = {
   div: childrenMarkdown,
   CheckoutDemo: () =>
     `The [checkout demo](${demoHref('checkout')}) runs the real overlay beside a checkout app, with a version for each adapter.`,
+  ExampleWindow: (element) => {
+    const demo = findDemo(stringAttribute(element, 'id'));
+
+    if (!demo) throw new Error(`<ExampleWindow> has no demo "${stringAttribute(element, 'id')}".`);
+
+    return `The [${demo.title.toLowerCase()} demo](${demoHref(demo.id)}) runs the real overlay beside the app, with a version for each adapter.`;
+  },
   ArchitectureDiagram: figure,
   FlagSwitches: () =>
     storyFigure({

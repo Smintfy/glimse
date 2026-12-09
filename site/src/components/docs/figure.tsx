@@ -1,4 +1,4 @@
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import type { ComponentProps, ReactNode } from 'react';
 
 /**
@@ -16,8 +16,8 @@ export function Figure({
   'className' | 'children'
 >) {
   return (
-    <figure className="not-prose my-6" {...props}>
-      <div className={cn('rounded-2xl bg-card shadow-edge', className)}>{children}</div>
+    <figure className="not-prose my-block-gap" {...props}>
+      <div className={cn('rounded-xl bg-card shadow-edge', className)}>{children}</div>
       {caption !== undefined && <figcaption className="mt-3 text-xs text-muted-foreground">{caption}</figcaption>}
       {footer}
     </figure>

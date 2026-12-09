@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { BeatCaption, splitCode } from '@/components/docs/beat-caption';
@@ -147,7 +147,7 @@ export function PreviewTimeline() {
           data-sketches
           className={cn(
             'grid rounded-[0.7em] text-[16px] outline-2 outline-offset-2 transition-[outline-color] duration-200 motion-reduce:transition-none',
-            preview ? 'outline-blue-500' : 'outline-transparent',
+            preview ? 'outline-sky-600' : 'outline-transparent',
           )}
         >
           {/* One sketch, so the card, the heading and the button stay, and only the parts that change crossfade. */}
@@ -209,11 +209,11 @@ function LaneBar({ segments, at }: { segments: readonly Segment[]; at: number })
               data-current={isCurrent}
               className={cn(
                 'absolute inset-y-0 overflow-hidden rounded-md',
-                segment.preview ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : 'bg-accent',
+                segment.preview ? 'bg-sky-600/15 text-sky-700 dark:text-sky-300' : 'bg-accent',
                 !segment.preview && (isCurrent ? 'text-foreground' : 'text-muted-foreground'),
                 // The ring is on an overlay, because an inset shadow paints below the text that the playhead cuts.
                 isCurrent && "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-[1.5px] after:ring-inset after:content-['']",
-                isCurrent && (segment.preview ? 'after:ring-blue-500' : 'after:ring-foreground'),
+                isCurrent && (segment.preview ? 'after:ring-sky-600' : 'after:ring-foreground'),
               )}
               // A gap of 2 px between two segments, in place of a border. The segment at the playhead ends 4 px before it.
               style={{

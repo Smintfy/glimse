@@ -34,6 +34,6 @@ export async function saveWorkspace(workspace: string): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 800));
 
   if (workspace.trim().toLowerCase() === takenWorkspace.toLowerCase()) {
-    throw new Error(`The name ${workspace.trim()} is taken`);
+    throw new Error(`The name ${workspace.trim()} is taken. Enter a different name`);
   }
 }
