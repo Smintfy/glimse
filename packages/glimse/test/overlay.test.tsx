@@ -407,7 +407,7 @@ describe('the toolbar', () => {
     expect({ closed, open: tools(), docs: [docs?.href, docs?.target, docs?.rel] }).toEqual({
       closed: ['Pick a machine', 'Machines', 'Settings', 'Documentation'],
       open: [],
-      docs: ['https://kotick.smintfy.com/docs', '_blank', 'noreferrer'],
+      docs: ['https://glimse.smintfy.com/docs', '_blank', 'noreferrer'],
     });
   });
 
@@ -676,7 +676,7 @@ describe('the state tree', () => {
       machines: [],
       title: 'No machines yet',
       text: 'Read the documentation to get started.',
-      link: 'https://kotick.smintfy.com/docs',
+      link: 'https://glimse.smintfy.com/docs',
     });
   });
 });

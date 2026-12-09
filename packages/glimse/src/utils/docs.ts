@@ -1,1 +1,1 @@
-export const DOCS_URL = 'https://kotick.smintfy.com/docs';
+export const DOCS_URL = 'https://glimse.smintfy.com/docs';

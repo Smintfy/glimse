@@ -15,7 +15,7 @@ glimse supports `useReducer` machines through `glimse/reducer`, and XState v5 ma
 - **Realistic data.** Previews use context recorded from earlier visits, context you write as fixtures, or the live context. The panel shows which one it uses.
 - **No panel in production.** `<Glimse />` renders nothing in a production build, and the bundler removes the registry and the panel.
 
-The docs are at [kotick.smintfy.com](https://kotick.smintfy.com).
+The docs are at [glimse.smintfy.com](https://glimse.smintfy.com).
 
 ## Install
 
@@ -73,7 +73,7 @@ glimse uses the versions of these packages that your app has:
    + const [state, dispatch] = useMachineReducer(searchMachine, { status: 'idle' });
    ```
 
-   [Convert a switch reducer](https://kotick.smintfy.com/docs/reducer#convert-a-switch-reducer) shows how to convert a reducer into a machine.
+   [Convert a switch reducer](https://glimse.smintfy.com/docs/reducer#convert-a-switch-reducer) shows how to convert a reducer into a machine.
 
    For XState machines, import the XState hooks from `glimse/xstate` instead of `@xstate/react`:
 
@@ -82,31 +82,31 @@ glimse uses the versions of these packages that your app has:
    + import { useMachine, useSelector, createActorContext } from 'glimse/xstate';
    ```
 
-   The hooks have the same names and signatures as in `@xstate/react`. Actors that you create outside React also need `connect()`, as [Actors outside React](https://kotick.smintfy.com/docs/xstate#actors-outside-react) shows. To find the old imports, add the lint rule in [Prevent imports from @xstate/react](https://kotick.smintfy.com/docs/xstate#prevent-imports-from-xstatereact).
+   The hooks have the same names and signatures as in `@xstate/react`. Actors that you create outside React also need `connect()`, as [Actors outside React](https://glimse.smintfy.com/docs/xstate#actors-outside-react) shows. To find the old imports, add the lint rule in [Prevent imports from @xstate/react](https://glimse.smintfy.com/docs/xstate#prevent-imports-from-xstatereact).
 
 3. Start the dev server, and click the tile in the bottom-right corner, or press <kbd>Alt</kbd>+<kbd>S</kbd> (<kbd>⌥S</kbd> on macOS). The panel lists each machine that runs on the page. Select a machine to see its states. Select a state to preview it, and select it again to release it.
 
 ## Before you deploy
 
-You do not have to remove `<Glimse />` or change the imports before you deploy. In a production build, `<Glimse />` renders nothing, and the bundler removes the registry and the panel. [Choose an adapter](https://kotick.smintfy.com/docs/concepts#choose-an-adapter) shows what each adapter keeps, and its size.
+You do not have to remove `<Glimse />` or change the imports before you deploy. In a production build, `<Glimse />` renders nothing, and the bundler removes the registry and the panel. [Choose an adapter](https://glimse.smintfy.com/docs/concepts#choose-an-adapter) shows what each adapter keeps, and its size.
 
 Check two things in your build:
 
 - The bundler must replace `process.env.NODE_ENV` with `"production"`. Vite, Next.js (webpack and Turbopack), and React Router do this. With esbuild, add `--define:process.env.NODE_ENV='"production"'`.
-- The fixtures loader must have a development check, as in the [Fixtures](https://kotick.smintfy.com/docs/fixtures) examples. Without the check, the build makes a fixtures chunk that the app never loads.
+- The fixtures loader must have a development check, as in the [Fixtures](https://glimse.smintfy.com/docs/fixtures) examples. Without the check, the build makes a fixtures chunk that the app never loads.
 
 ## Documentation
 
-The main pages of the [docs](https://kotick.smintfy.com):
+The main pages of the [docs](https://glimse.smintfy.com):
 
-- [Concepts](https://kotick.smintfy.com/docs/concepts) explains state machines, the terms that the panel uses, and how to choose an adapter.
-- [How glimse works](https://kotick.smintfy.com/docs/how-it-works) explains the registry, the adapters, and the overlay.
-- [Reducer machines](https://kotick.smintfy.com/docs/reducer) and [XState machines](https://kotick.smintfy.com/docs/xstate) are the guides for the two adapters.
-- [Fixtures](https://kotick.smintfy.com/docs/fixtures) gives context to the states that you have not visited.
-- [Next.js](https://kotick.smintfy.com/docs/nextjs) covers the App Router, server components, and the Pages Router.
-- [API](https://kotick.smintfy.com/docs/api) lists the props of `<Glimse />` and the exports of each entry.
-- [Troubleshooting](https://kotick.smintfy.com/docs/troubleshooting) lists each console message, with its cause and fix.
-- [Limitations](https://kotick.smintfy.com/docs/limitations) lists what glimse cannot do in this version.
+- [Concepts](https://glimse.smintfy.com/docs/concepts) explains state machines, the terms that the panel uses, and how to choose an adapter.
+- [How glimse works](https://glimse.smintfy.com/docs/how-it-works) explains the registry, the adapters, and the overlay.
+- [Reducer machines](https://glimse.smintfy.com/docs/reducer) and [XState machines](https://glimse.smintfy.com/docs/xstate) are the guides for the two adapters.
+- [Fixtures](https://glimse.smintfy.com/docs/fixtures) gives context to the states that you have not visited.
+- [Next.js](https://glimse.smintfy.com/docs/nextjs) covers the App Router, server components, and the Pages Router.
+- [API](https://glimse.smintfy.com/docs/api) lists the props of `<Glimse />` and the exports of each entry.
+- [Troubleshooting](https://glimse.smintfy.com/docs/troubleshooting) lists each console message, with its cause and fix.
+- [Limitations](https://glimse.smintfy.com/docs/limitations) lists what glimse cannot do in this version.
 
 ## License
 
