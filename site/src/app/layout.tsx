@@ -10,7 +10,7 @@ import '@/app/site.css';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://kotick.smintfy.com'),
+  metadataBase: new URL('https://glimse.smintfy.com'),
   title: { default: 'Glimse', template: '%s — Glimse' },
   description: pitch,
 };

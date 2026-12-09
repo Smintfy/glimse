@@ -19,7 +19,7 @@ Use only the API in this file. Do not guess the API of glimse from XState or oth
 
 In a project without TypeScript, leave out the type arguments, `satisfies`, the interfaces, the type annotations, and the `type` imports. Keep the empty first call of `defineReducerMachine()({ … })`.
 
-To set up glimse in a project that does not have it, do the steps at https://kotick.smintfy.com/install.md. If the installed glimse package has an API that this skill does not show, read the type declarations in `node_modules/glimse/dist`. They show the API of the installed version.
+To set up glimse in a project that does not have it, do the steps at https://glimse.smintfy.com/install.md. If the installed glimse package has an API that this skill does not show, read the type declarations in `node_modules/glimse/dist`. They show the API of the installed version.
 
 ## Select the adapter
 
