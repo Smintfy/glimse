@@ -10,7 +10,7 @@ function PagerLink({ item, direction }: { item: NavItem; direction: 'previous' |
     <Link
       href={item.href}
       rel={next ? 'next' : 'prev'}
-      className={`flex items-center gap-4 rounded-xl shadow-edge px-4 py-3 text-inherit no-underline transition-[background-color] duration-120 ease-[ease] hover:bg-hover motion-reduce:transition-none ${next ? 'flex-row-reverse text-left sm:col-start-2' : 'text-right'}`}
+      className={`flex items-center gap-4 rounded-xl bg-background shadow-edge px-4 py-3 text-inherit no-underline transition-[background-color] duration-120 ease-[ease] hover:bg-hover motion-reduce:transition-none ${next ? 'flex-row-reverse text-left sm:col-start-2' : 'text-right'}`}
     >
       <Icon className="size-4 shrink-0" />
       <span className="min-w-0 flex-1 font-normal">

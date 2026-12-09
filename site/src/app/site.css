@@ -103,9 +103,10 @@
   --spacing-nav-row: 28px;
   --spacing-nav-start: calc(var(--spacing-nav-inset) * 2 + var(--spacing-nav-row));
   --spacing-column-top: 48px;
-  /* The text uses one weight, 450. Size and color show emphasis. Only the headings use the medium weight, 500. */
+  /* The text uses the weight 450. Size and color show most emphasis. The headings use the medium weight, 500, and bold text in a sentence uses the strong weight, 550. */
   --font-weight-normal: 450;
   --font-weight-medium: 500;
+  --font-weight-strong: 550;
   /* The size of the small text of the controls, the navigation and the code. */
   --text-ui: 13px;
   --leading-body: 1.6;
@@ -340,7 +341,7 @@
 
   b,
   strong {
-    font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-strong);
     color: var(--foreground);
   }
 
