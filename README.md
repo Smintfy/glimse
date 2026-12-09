@@ -6,7 +6,7 @@
 
 A React dev overlay that previews any state of your state machines in the running app. It has an adapter for `useReducer` machines, `glimse/reducer`, and one for XState v5 machines, `glimse/xstate`.
 
-The docs are at [kotick.smintfy.com](https://kotick.smintfy.com). For installation and usage, see the [package README](packages/glimse/README.md).
+The docs are at [glimse.smintfy.com](https://glimse.smintfy.com). For installation and usage, see the [package README](packages/glimse/README.md).
 
 ## Repository
 
@@ -16,7 +16,7 @@ The docs are at [kotick.smintfy.com](https://kotick.smintfy.com). For installati
 | `examples/vite-react` | Vite and React Router. One page for each way to read a machine: `useMachine`, `createActorContext`, `useActor`, `connect()` in the header, and `useMachineReducer` on the Search page |
 | `examples/hostile-css` | A page with global styles that try to change the overlay, with an XState machine and a reducer machine |
 | `examples/next-app` | The Next.js App Router, with server rendering. The Feedback page is a server component that imports a reducer machine file |
-| `site` | The landing page and the docs, in Next.js, deployed to [kotick.smintfy.com](https://kotick.smintfy.com). The docs pages are MDX files in `site/src/content/docs` |
+| `site` | The landing page and the docs, in Next.js, deployed to [glimse.smintfy.com](https://glimse.smintfy.com). The docs pages are MDX files in `site/src/content/docs` |
 | `tests/bundles` | A fixture app for the production-build check |
 | `tests/no-xstate` | A fixture app with glimse and no XState, for the same check |
 | `scripts` | The test matrix, and the strings that only debug code contains, for `pnpm check:bundles` and the site build |

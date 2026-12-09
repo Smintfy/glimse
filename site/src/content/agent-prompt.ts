@@ -1,7 +1,7 @@
 import { type Adapter, adapters } from '@/content/adapters';
 
 /** The deployed site. Pages and the agent files get the origin to show from `currentOrigin`, which is the dev server in development. */
-export const siteOrigin = 'https://kotick.smintfy.com';
+export const siteOrigin = 'https://glimse.smintfy.com';
 
 /**
  * People paste this prompt and cannot get later changes, so the steps stay in install.md, which it points to.
