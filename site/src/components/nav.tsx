@@ -61,7 +61,7 @@ function PageLink({ item }: { item: NavItem }) {
 function Section({ section }: { section: NavSection }) {
   const pathname = usePathname();
   const hasCurrentPage = section.items.some(({ href }) => href === pathname);
-  const [open, setOpen] = useState(section.defaultOpen || hasCurrentPage);
+  const [open, setOpen] = useState(true);
   const [lastPathname, setLastPathname] = useState(pathname);
 
   // The pager or a link in the article can go to a page in a closed section.

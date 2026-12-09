@@ -1,11 +1,11 @@
 import type { KubaiIconComponent } from 'kubai-icons-react/line';
 import AppWindow from 'kubai-icons-react/line/icons/app-window';
 import ArrowLeft from 'kubai-icons-react/line/icons/arrow-left';
+import ArrowRight from 'kubai-icons-react/line/icons/arrow-right';
 import Ban from 'kubai-icons-react/line/icons/ban';
 import Braces from 'kubai-icons-react/line/icons/braces';
 import Check from 'kubai-icons-react/line/icons/check';
 import ChevronDown from 'kubai-icons-react/line/icons/chevron-down';
-import ChevronLeft from 'kubai-icons-react/line/icons/chevron-left';
 import ChevronRight from 'kubai-icons-react/line/icons/chevron-right';
 import CircleAlert from 'kubai-icons-react/line/icons/circle-alert';
 import Code from 'kubai-icons-react/line/icons/code';
@@ -46,17 +46,17 @@ export type IconComponent = ComponentType<IconProps>;
 function siteIcon(Icon: KubaiIconComponent): IconComponent {
   return function SiteIcon(props: IconProps) {
     // The "none" trigger removes the hover motion.
-    return <Icon strokeWidth={1.75} trigger="none" {...props} />;
+    return <Icon strokeWidth={1.5} trigger="none" {...props} />;
   };
 }
 
 export const AppWindowIcon = siteIcon(AppWindow);
 export const ArrowLeftIcon = siteIcon(ArrowLeft);
+export const ArrowRightIcon = siteIcon(ArrowRight);
 export const BanIcon = siteIcon(Ban);
 export const BracesIcon = siteIcon(Braces);
 export const CheckIcon = siteIcon(Check);
 export const ChevronDownIcon = siteIcon(ChevronDown);
-export const ChevronLeftIcon = siteIcon(ChevronLeft);
 export const ChevronRightIcon = siteIcon(ChevronRight);
 export const CircleAlertIcon = siteIcon(CircleAlert);
 export const CodeIcon = siteIcon(Code);

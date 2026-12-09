@@ -142,6 +142,8 @@
   --accent: oklch(0 0 0 / 0.04);
   --subtle-icon: oklch(0 0 0 / 0.03);
   --inline-code: oklch(0 0 0 / 0.06);
+  /* The text of inline code. It is 4.5:1 or more on the inline code fill. */
+  --inline-code-foreground: --theme(--color-sky-700);
   /* The inline code of an info alert has the color of its icon. */
   --inline-code-info: --alpha(var(--color-sky-600) / 12%);
   --accent-foreground: var(--foreground);
@@ -194,6 +196,7 @@
   --accent: oklch(1 0 0 / 0.065);
   --subtle-icon: oklch(1 0 0 / 0.05);
   --inline-code: oklch(1 0 0 / 0.085);
+  --inline-code-foreground: --theme(--color-sky-400);
   --inline-code-info: --alpha(var(--color-sky-400) / 16%);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 0.09);
@@ -376,6 +379,7 @@
     padding: --spacing(0.5) --spacing(1.5);
     margin-inline: --spacing(0.5);
     background: var(--inline-code);
+    color: var(--inline-code-foreground);
     border-radius: var(--radius-md);
     font-size: var(--text-xs);
     letter-spacing: 0;

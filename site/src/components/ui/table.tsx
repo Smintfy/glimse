@@ -6,13 +6,13 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    // The fade mask is on the viewport, because a mask on the root also hides its shadow.
+    // The fade mask is on the viewport, so the fill of the root stays under the faded edge.
     // The fade applies only while the table overflows. A scroll-driven animation that finished keeps its value after the overflow stops, so the fade stays when a scrolled table becomes wider than its content.
     // The viewport is the containing block of positioned content in the cells, such as an sr-only header label. Thus, it clips that content, and the content does not widen the page.
     <ScrollArea
       data-slot="table-container"
       scrollbars="none"
-      className="my-block-gap w-full rounded-xl shadow-edge"
+      className="my-block-gap w-full rounded-xl bg-accent"
       viewportClassName="relative overflow-y-hidden! overscroll-x-none focus-visible:ring-inset data-has-overflow-x:scroll-fade-x"
     >
       <table
@@ -28,7 +28,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-subtle-icon [&_tr]:border-b", className)}
+      className={cn("[&_tr]:border-b", className)}
       {...props}
     />
   )
