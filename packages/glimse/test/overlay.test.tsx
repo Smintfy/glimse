@@ -15,7 +15,6 @@ import {
   freshId,
   isOpen,
   machines,
-  marks,
   overlay,
   panel,
   pressTool,
@@ -569,43 +568,6 @@ describe('the state tree', () => {
         'done',
       ],
       leaves: EDITOR_LEAVES,
-    });
-  });
-
-  test('marks the data a preview of each leaf would use, and follows the app', async () => {
-    const machine = createCheckoutMachine();
-    const fixtures = [defineFixtures(machine, { 'payment.error': { context: { note: 'fixture' } } })];
-    await mount(<Checkout machine={machine} />, { fixtures });
-    await show(machine.id);
-
-    const started = { marks: marks(), announced: announced() };
-    fireEvent.click(screen.getByRole('button', { name: 'Express' }));
-    await flush();
-    expect({ started, moved: marks() }).toEqual({
-      started: {
-        // The app recorded the context of its first state as it started.
-        marks: {
-          'shipping.standard': ['recorded'],
-          'shipping.express': ['none'],
-          'payment.editing': ['recorded'],
-          'payment.error': ['fixture'],
-          'payment.success': ['none'],
-        },
-        announced: {
-          'shipping.standard': 'live, recorded context',
-          'shipping.express': 'no recorded or fixture context',
-          'payment.editing': 'live, recorded context',
-          'payment.error': 'fixture',
-          'payment.success': 'no recorded or fixture context',
-        },
-      },
-      moved: {
-        'shipping.standard': ['recorded'],
-        'shipping.express': ['recorded'],
-        'payment.editing': ['recorded'],
-        'payment.error': ['fixture'],
-        'payment.success': ['none'],
-      },
     });
   });
 

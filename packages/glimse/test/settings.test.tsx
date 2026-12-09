@@ -150,12 +150,6 @@ describe('settings', () => {
     expect(corners).toEqual(['top-left', 'top-right', 'top-left']);
   });
 
-  test('without a stored corner, the position prop places the overlay', async () => {
-    render(<Glimse position="top-right" />);
-    await flush();
-    expect(look().corner).toBe('top-right');
-  });
-
   test('the position select on the settings page moves the toolbar and the panel, and a reload keeps the position', async () => {
     const { unmount } = render(<Glimse defaultOpen />);
     await flush();

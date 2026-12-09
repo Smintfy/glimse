@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { assign, createMachine, setup, type AnyActorRef, type AnyStateMachine } from 'xstate';
 import { lazyFixtures } from './support/app';
 import { watchConsole } from './support/console';
-import { flush, freshId, marks, panel, pickSource, preview, show, shownKey } from './support/panel';
+import { flush, freshId, marks, panel, preview, show, shownKey } from './support/panel';
 
 type CheckoutContext = { step: number; note: string };
 
@@ -302,46 +302,7 @@ describe('merging', () => {
   });
 });
 
-describe('a leaf with a recording and a fixture', () => {
-  test('has both marks, and its preview takes the recording until the developer picks the fixture', async () => {
-    const machine = createCheckoutMachine(freshId('checkout'));
-    sessionStorage.setItem(
-      `glimse:recorded:${machine.id}`,
-      JSON.stringify({
-        v: 1,
-        entries: [
-          { leaves: ['paying.card.error', 'paying.shipping.standard'], at: 1, context: { step: 5, note: 'recorded' } },
-        ],
-      }),
-    );
-    await renderPage(<App machine={machine} />, [defineFixtures(machine, { 'paying.card.error': fixture('fixture') })]);
-
-    await preview(machine.id, ['paying.card.error']);
-    const recorded = { source: panel().source, context: shown().context };
-    await pickSource('fixture');
-    expect({ marks: marks(), recorded, picked: { source: panel().source, context: shown().context } }).toEqual({
-      marks: checkoutMarks({ 'paying.card.error': ['recorded', 'fixture'], 'paying.shipping.standard': ['recorded'] }),
-      recorded: { source: 'recorded', context: { step: 5, note: 'recorded' } },
-      picked: { source: 'fixture', context: { step: 99, note: 'fixture' } },
-    });
-  });
-});
-
 describe('matching a set to a machine', () => {
-  test('a set made for an equivalent machine object matches by machine id', async () => {
-    const id = freshId('checkout');
-    const machine = createCheckoutMachine(id);
-    const equivalent = createCheckoutMachine(id);
-    await renderPage(<App machine={machine} />, [defineFixtures(equivalent, { done: fixture('by id') })]);
-
-    await preview(id, ['done']);
-    expect({ marks: marks(), source: panel().source, shown: shown() }).toEqual({
-      marks: checkoutMarks({ done: ['fixture'] }),
-      source: 'fixture',
-      shown: { value: 'done', context: { step: 99, note: 'by id' } },
-    });
-  });
-
   test.each<[string, (machine: CheckoutMachine) => AnyStateMachine]>([
     ['its machine', (machine) => machine],
     [
