@@ -1,7 +1,7 @@
 # glimse
 
-<!-- Restore when skills.sh lists Smintfy/kotick:
-[![skills.sh](https://skills.sh/b/Smintfy/kotick)](https://skills.sh/Smintfy/kotick)
+<!-- Restore when skills.sh lists Smintfy/glimse:
+[![skills.sh](https://skills.sh/b/Smintfy/glimse)](https://skills.sh/Smintfy/glimse)
 -->
 
 A React dev overlay that previews any state of your state machines in the running app.

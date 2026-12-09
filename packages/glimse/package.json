@@ -5,11 +5,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Smintfy/kotick.git",
+    "url": "git+https://github.com/Smintfy/glimse.git",
     "directory": "packages/glimse"
   },
-  "homepage": "https://github.com/Smintfy/kotick#readme",
-  "bugs": "https://github.com/Smintfy/kotick/issues",
+  "homepage": "https://github.com/Smintfy/glimse#readme",
+  "bugs": "https://github.com/Smintfy/glimse/issues",
   "keywords": ["react", "xstate", "usereducer", "state-machine", "devtools", "debugger"],
   "type": "module",
   "sideEffects": false,

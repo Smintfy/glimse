@@ -102,7 +102,7 @@ In production builds, the hooks of `glimse/xstate` are the hooks of `@xstate/rea
 
 ## Performance in development
 
-The adapter adds work in development. It registers each actor, records its context, and passes snapshots through a proxy. These numbers come from the [benchmarks](https://github.com/Smintfy/kotick/blob/main/packages/glimse/bench/overhead.bench.tsx) in the glimse repository, which run in jsdom with StrictMode. Compare the rows, not the absolute times.
+The adapter adds work in development. It registers each actor, records its context, and passes snapshots through a proxy. These numbers come from the [benchmarks](https://github.com/Smintfy/glimse/blob/main/packages/glimse/bench/overhead.bench.tsx) in the glimse repository, which run in jsdom with StrictMode. Compare the rows, not the absolute times.
 
 | Work | `@xstate/react` | `glimse/xstate` |
 |---|---|---|
