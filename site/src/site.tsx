@@ -104,7 +104,7 @@ export type ExternalLink = { href: string; title: string; note?: string };
 /** A row of the Resources group in the sidebar: a docs page or a link to another site. */
 export type Resource = NavItem | ExternalLink;
 
-export const repoUrl = 'https://github.com/Smintfy/kotick';
+export const repoUrl = 'https://github.com/Smintfy/glimse';
 
 const overviewItem: NavItem = { href: overviewPage.href, title: 'Overview', headings: overviewPage.headings };
 const changelogItem = docsItem('changelog');
