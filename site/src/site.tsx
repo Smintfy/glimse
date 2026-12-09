@@ -91,8 +91,8 @@ export function findPage(slug: string): DocsPage | undefined {
   return pages.find((page) => page.slug === slug);
 }
 
-/** A group of pages that the reader opens and closes in the sidebar. Each group is open at first. */
-export type NavSection = { title: string; items: readonly NavItem[] };
+/** A group of pages that the reader opens and closes in the sidebar. The group of the current page is always open at first. */
+export type NavSection = { title: string; defaultOpen: boolean; items: readonly NavItem[] };
 
 /** A row at the top level of the sidebar. */
 export type NavEntry = NavItem | NavSection;
@@ -134,18 +134,22 @@ export const navEntries: readonly NavEntry[] = [
   overviewItem,
   {
     title: 'Get started',
+    defaultOpen: true,
     items: [docsItem('install'), agentSkillItem, docsItem('concepts'), navItem(examplesPage)],
   },
   {
     title: 'Guides',
+    defaultOpen: false,
     items: [docsItem('reducer'), docsItem('xstate'), docsItem('fixtures'), docsItem('nextjs'), docsItem('tests')],
   },
   {
     title: 'Reference',
+    defaultOpen: false,
     items: [docsItem('api'), docsItem('panel'), docsItem('how-it-works')],
   },
   {
     title: 'Help',
+    defaultOpen: false,
     items: [docsItem('troubleshooting'), docsItem('limitations'), docsItem('faq')],
   },
 ];
