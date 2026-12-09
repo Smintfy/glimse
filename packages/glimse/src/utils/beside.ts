@@ -31,7 +31,7 @@ export interface Place {
 }
 
 /** The space between the component and the panel, in CSS px. */
-const GAP = 12;
+const GAP = 24;
 
 /** The least space between the panel and the edge of the frame, in CSS px. The max sizes of `.beside` in styles.css use the same 8px. */
 const MARGIN = 8;

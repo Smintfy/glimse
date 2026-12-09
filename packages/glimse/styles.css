@@ -889,13 +889,13 @@
   &[data-side='left'] > .panel {
     --hidden-offset: 4px 0;
 
-    transform-origin: 100% 20px;
+    transform-origin: 100% 22px;
   }
 
   &[data-side='right'] > .panel {
     --hidden-offset: -4px 0;
 
-    transform-origin: 0 20px;
+    transform-origin: 0 22px;
   }
 }
 
@@ -904,9 +904,10 @@
   flex: none;
   gap: 8px;
   align-items: center;
-  height: 40px;
-  margin: 0 8px;
-  padding: 0 8px;
+  /* The content is one row high, with 8px over and under it, as a row in the list. So a page with one row has the same height over and under the line. */
+  box-sizing: content-box;
+  height: var(--row);
+  padding: 8px 16px;
   border-bottom: 1px solid var(--fill);
 
   & > .host:first-child {
@@ -1241,8 +1242,7 @@
 
 .footer {
   flex: none;
-  margin: 0 8px;
-  padding: 6px 0;
+  padding: 6px 8px;
   border-top: 1px solid var(--fill);
 }
 
@@ -1278,8 +1278,7 @@
   display: flex;
   flex: none;
   gap: 4px;
-  margin: 0 8px;
-  padding: 6px 0;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--fill);
 
   &:not([data-ready]) > .tab[aria-selected='true'] {
@@ -1312,7 +1311,8 @@
   inset: 0;
   display: flex;
   gap: 4px;
-  padding: 6px 0;
+  /* The same padding as the tabs under it, so its labels are over theirs. */
+  padding: 6px 8px;
   /* The gray of the fill, with no alpha. This list is over the idle labels, and a fill with alpha lets them show through its own labels. */
   background: color-mix(in srgb, var(--text) 10%, var(--surface));
   clip-path: inset(0 100% 0 0);
@@ -1514,8 +1514,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1px;
-  margin: 0 8px;
-  padding: 8px 0;
+  padding: 8px;
   border-top: 1px solid var(--fill);
 }
 
@@ -1861,10 +1860,10 @@
   margin: 0 -8px;
 }
 
-/* The line between two parts of the settings. It is 8px in from the edge of the panel, as the line under the header is. */
+/* The line between two parts of the settings. It goes from edge to edge of the panel, as the line under the header does. */
 .separator {
   height: 1px;
-  margin: 8px -8px;
+  margin: 8px -16px;
   border: 0;
   background: var(--fill);
 }

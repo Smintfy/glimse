@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 type IconSize = 12 | 16 | 18;
 
 /** The width of every outline on the screen, in px, at each icon size. */
-const STROKE = 1.5;
+const STROKE = 1.25;
 
 interface SvgProps {
   size: IconSize;
