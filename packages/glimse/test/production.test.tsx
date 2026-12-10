@@ -36,13 +36,15 @@ function createToggleMachine() {
 }
 
 function settle(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 50));
+  return new Promise((resolve) => {
+    setTimeout(resolve, 50);
+  });
 }
 
 test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or storage', async () => {
   const globals = Reflect.ownKeys(globalThis);
   const machine = createToggleMachine();
-  const loads: string[] = [];
+  const loads: Array<string> = [];
 
   function Toggle() {
     const [snapshot, send] = useMachine(machine, { debug: { label: 'Toggle' } });
@@ -54,7 +56,8 @@ test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or stor
     );
   }
 
-  const container = document.body.appendChild(document.createElement('div'));
+  const container = document.createElement('div');
+  document.body.append(container);
   const root = createRoot(container);
   onTestFinished(() => {
     root.unmount();
@@ -84,8 +87,8 @@ test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or stor
     loaded,
     used: document.body.innerHTML,
     loads,
-    sessionStorage: { ...sessionStorage },
-    localStorage: { ...localStorage },
+    sessionStorage: Object.fromEntries(Object.entries(sessionStorage)),
+    localStorage: Object.fromEntries(Object.entries(localStorage)),
     added: Reflect.ownKeys(globalThis).filter((key) => !globals.includes(key)),
   }).toEqual({
     loaded: '<div><button type="button">off</button></div>',
@@ -99,7 +102,7 @@ test('an app runs on @xstate/react alone: no overlay, shortcut, fixtures or stor
 
 test('a reducer machine runs its transitions and effects: no overlay, globals or storage', async () => {
   const globals = Reflect.ownKeys(globalThis);
-  const effects: string[] = [];
+  const effects: Array<string> = [];
 
   const machine = defineReducerMachine<{ status: 'off' } | { status: 'on' }, ToggleEvent>()({
     id: freshId('toggle'),
@@ -129,7 +132,8 @@ test('a reducer machine runs its transitions and effects: no overlay, globals or
     );
   }
 
-  const container = document.body.appendChild(document.createElement('div'));
+  const container = document.createElement('div');
+  document.body.append(container);
   const root = createRoot(container);
   onTestFinished(() => {
     root.unmount();
@@ -154,8 +158,8 @@ test('a reducer machine runs its transitions and effects: no overlay, globals or
     loaded,
     entered,
     left: { shown: document.body.innerHTML, effects },
-    sessionStorage: { ...sessionStorage },
-    localStorage: { ...localStorage },
+    sessionStorage: Object.fromEntries(Object.entries(sessionStorage)),
+    localStorage: Object.fromEntries(Object.entries(localStorage)),
     added: Reflect.ownKeys(globalThis).filter((key) => !globals.includes(key)),
   }).toEqual({
     loaded: '<div><button type="button">off</button></div>',

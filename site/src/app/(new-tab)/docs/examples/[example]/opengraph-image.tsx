@@ -13,7 +13,9 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ example: string }> }) {
   const demo = findDemo((await params).example);
 
-  if (!demo) notFound();
+  if (!demo) {
+    notFound();
+  }
 
   return titleCard(demoTitle(demo));
 }

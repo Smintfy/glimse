@@ -2,7 +2,7 @@ import { assign, fromPromise, not, or, setup, stateIn } from 'xstate';
 import type { LineItem } from '@/lib/products.ts';
 
 export type CheckoutContext = {
-  items: LineItem[];
+  items: Array<LineItem>;
   subtotalCents: number;
   cardNumber: string;
   error?: string;
@@ -18,14 +18,18 @@ export type CheckoutEvent =
   | { type: 'RETRY' }
   | { type: 'EDIT_CARD' };
 
-const digitsOf = (cardNumber: string) => cardNumber.replace(/\D/g, '');
+const digitsOf = (cardNumber: string) => cardNumber.replaceAll(/\D/g, '');
 
 // A payment provider for the example app.
 // The charge completes for all 16-digit card numbers, but not for numbers that end in 0002.
 const charge = fromPromise<{ receiptId: string }, { cardNumber: string }>(async ({ input }) => {
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 800);
+  });
 
-  if (digitsOf(input.cardNumber).endsWith('0002')) throw new Error('Card declined');
+  if (digitsOf(input.cardNumber).endsWith('0002')) {
+    throw new Error('Card declined');
+  }
 
   return { receiptId: `rcpt_${Math.random().toString(36).slice(2, 8)}` };
 });

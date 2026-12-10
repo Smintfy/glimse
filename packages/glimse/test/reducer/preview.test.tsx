@@ -3,15 +3,8 @@ import type { FixtureSet } from 'glimse';
 import { describe, expect, test } from 'vitest';
 import { mount, press } from '../support/app';
 import { watchConsole } from '../support/console';
-import {
-  answer,
-  createBank,
-  createOrderMachine,
-  Order,
-  shownOrder,
-  type OrderEvent,
-  type OrderState,
-} from '../support/order';
+import { answer, createBank, createOrderMachine, Order, shownOrder } from '../support/order';
+import type { OrderEvent, OrderState } from '../support/order';
 import {
   previewCount,
   blockedEvents,
@@ -30,7 +23,10 @@ import {
 async function clearBlockedEvents(): Promise<void> {
   const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
 
-  if (clear) fireEvent.click(clear);
+  if (clear) {
+    fireEvent.click(clear);
+  }
+
   await flush();
 }
 
@@ -132,19 +128,19 @@ test('an event that an effect sends during a preview reaches the real machine, a
   });
 });
 
+function ended(source: string): string {
+  return (
+    `[glimse] Ended the preview of "success" on "${shownKey()}", because its ${source} context isn't in the ` +
+    `"success" state. An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this. Install one version of glimse, and make each fixture set with defineFixtures().`
+  );
+}
+
 describe('an override that the app can’t show', () => {
   const WRONG: OrderState = { status: 'error', orderId: 'o9', message: 'a fixture of another state' };
 
   /** A set as an older copy of glimse or a hand-written file gives it. defineFixtures() leaves such a fixture out. */
-  function wrongSuccess(machineId: string): FixtureSet[] {
+  function wrongSuccess(machineId: string): Array<FixtureSet> {
     return [{ machineId, states: { success: { context: WRONG } } }];
-  }
-
-  function ended(source: string): string {
-    return (
-      `[glimse] Ended the preview of "success" on "${shownKey()}", because its ${source} context isn't in the ` +
-      `"success" state. An older copy of glimse on the page, or a fixture set that defineFixtures() didn't make, can cause this. Install one version of glimse, and make each fixture set with defineFixtures().`
-    );
   }
 
   test('a fixture of another state, from a set that defineFixtures() didn’t make, shows the real state, ends with one warning, and blocks no event', async () => {
@@ -172,7 +168,10 @@ describe('an override that the app can’t show', () => {
 
     // The layout effect of the commit runs before the passive effect that ends the preview.
     const submitOnce = (dispatch: (event: OrderEvent) => void): void => {
-      if (!previewing) return;
+      if (!previewing) {
+        return;
+      }
+
       previewing = false;
       dispatch({ type: 'SUBMIT', orderId: 'o2' });
     };

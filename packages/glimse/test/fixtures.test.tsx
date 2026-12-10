@@ -1,10 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
-import * as React from 'react';
-import { Glimse, type FixturesInput } from 'glimse';
+import type { ReactNode } from 'react';
+import type { FixturesInput } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { assign, createMachine, setup, type AnyActorRef, type AnyStateMachine } from 'xstate';
-import { lazyFixtures } from './support/app';
+import { assign, createMachine, setup } from 'xstate';
+import type { AnyActorRef, AnyStateMachine } from 'xstate';
+import { lazyFixtures, page, systemActor } from './support/app';
 import { watchConsole } from './support/console';
 import { flush, freshId, marks, panel, preview, show, shownKey } from './support/panel';
 
@@ -66,7 +67,7 @@ function fixture(note: string) {
 }
 
 /** The actor starts in idle, so idle is recorded. */
-function checkoutMarks(changes: Record<string, string[]> = {}) {
+function checkoutMarks(changes: Record<string, Array<string>> = {}) {
   return {
     idle: ['recorded'],
     'paying.card.idle': ['none'],
@@ -85,7 +86,7 @@ function liveWarning(leaves: string, key: string) {
 }
 
 /** A warning that comes with an error prints the error's stack after its first line. */
-function firstLines(lines: string[]): string[] {
+function firstLines(lines: Array<string>): Array<string> {
   return lines.map((line) => line.split('\n')[0]);
 }
 
@@ -110,26 +111,24 @@ function shown(name = 'app') {
 async function sendToRealActor(event: { type: string; note?: string }, name = 'app') {
   const actor = actors.get(name);
 
-  if (!actor) throw new Error(`No app named ${name} rendered.`);
-  act(() => actor.system.get(ROOT_SYSTEM_ID).send(event));
+  if (!actor) {
+    throw new Error(`No app named ${name} rendered.`);
+  }
+
+  act(() => {
+    systemActor(actor, ROOT_SYSTEM_ID).send(event);
+  });
   await flush();
 }
 
 /** Renders the app next to an open <Glimse />. A rerender with a new machine object is what HMR does. */
-async function renderPage(app: React.ReactNode, fixtures?: FixturesInput) {
-  const page = (nextApp: React.ReactNode, nextFixtures: FixturesInput | undefined) => (
-    <>
-      {nextApp}
-      <Glimse defaultOpen fixtures={nextFixtures} />
-    </>
-  );
-
-  const view = render(page(app, fixtures));
+async function renderPage(app: ReactNode, fixtures?: FixturesInput) {
+  const view = render(page(app, { fixtures }));
   await flush();
 
   return {
-    async rerender(nextApp: React.ReactNode, nextFixtures = fixtures) {
-      view.rerender(page(nextApp, nextFixtures));
+    async rerender(nextApp: ReactNode, nextFixtures = fixtures) {
+      view.rerender(page(nextApp, { fixtures: nextFixtures }));
       await flush();
     },
   };
@@ -268,7 +267,7 @@ describe('merging', () => {
     await show(machine.id);
     const merged = marks();
 
-    const notes: string[] = [];
+    const notes: Array<string> = [];
 
     for (const leaf of ['paying.shipping.express', 'paying.card.error', 'done']) {
       await preview(machine.id, [leaf]);
@@ -426,7 +425,7 @@ describe('fixtures that register after a preview', () => {
 
     // The recording of idle comes before its new fixture.
     await page.rerender(apps, [defineFixtures(machine, { done: fixture('v2'), idle: fixture('idle') })]);
-    const sources: string[] = [];
+    const sources: Array<string> = [];
 
     for (const nth of [1, 2, 3]) {
       await show(machine.id, nth);
@@ -489,7 +488,7 @@ describe('fixtures that register after a preview', () => {
     await page.rerender(apps, [
       defineFixtures(machine, { 'paying.card.error': fixture('fixture'), 'paying.shipping.express': fixture('v2') }),
     ]);
-    const sources: string[] = [];
+    const sources: Array<string> = [];
 
     for (const nth of [1, 2]) {
       await show(machine.id, nth);
@@ -608,6 +607,13 @@ describe('defineFixtures', () => {
   });
 });
 
+const twoApps = (first: AnyStateMachine, second: AnyStateMachine) => (
+  <>
+    <App key="first" machine={first} name="first" />
+    <App key="second" machine={second} name="second" />
+  </>
+);
+
 describe('after HMR', () => {
   test.each([
     ['registered before the machine mounted', 'before'],
@@ -647,20 +653,13 @@ describe('after HMR', () => {
     const state = freshId('open');
 
     // The same states, but other context keys, so each one gets an id of its own.
-    const apps = (first: AnyStateMachine, second: AnyStateMachine) => (
-      <>
-        <App key="first" machine={first} name="first" />
-        <App key="second" machine={second} name="second" />
-      </>
-    );
-
     const first = createAnonymousMachine(state, 'label');
     const second = createAnonymousMachine(state, 'title');
     const firstSet = defineFixtures(first, { [state]: { context: { label: 'first' } } });
     const secondSet = defineFixtures(second, { [state]: { context: { title: 'second' } } });
-    const page = await renderPage(apps(first, second), [firstSet, secondSet]);
+    const page = await renderPage(twoApps(first, second), [firstSet, secondSet]);
 
-    await page.rerender(apps(createAnonymousMachine(state, 'label'), createAnonymousMachine(state, 'title')));
+    await page.rerender(twoApps(createAnonymousMachine(state, 'label'), createAnonymousMachine(state, 'title')));
     await preview(firstSet.machineId, [state]);
     const firstShown = shown('first');
     await preview(secondSet.machineId, [state]);

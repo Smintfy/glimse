@@ -1,39 +1,33 @@
 import { useActorRef as useXStateActorRef, useSelector as useXStateSelector } from '@xstate/react';
-import {
-  createContext,
-  createElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
-import {
-  toObserver,
-  type Actor,
-  type ActorOptions,
-  type AnyActorLogic,
-  type AnyActorRef,
-  type AnyStateMachine,
-  type ConditionalRequired,
-  type IsNotNever,
-  type Observer,
-  type RequiredActorOptionsKeys,
-  type Snapshot,
-  type SnapshotFrom,
-  type StateFrom,
+import { createContext, createElement, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import type { ReactElement, ReactNode } from 'react';
+import { toObserver } from 'xstate';
+import type {
+  Actor,
+  ActorOptions,
+  AnyActorLogic,
+  AnyActorRef,
+  AnyStateMachine,
+  ConditionalRequired,
+  IsNotNever,
+  Observer,
+  RequiredActorOptionsKeys,
+  Snapshot,
+  SnapshotFrom,
+  StateFrom,
 } from 'xstate';
-import { createOwnerMark, OWNER, type OwnerMark } from '../core/owner-mark';
+import { createOwnerMark, OWNER } from '../core/owner-mark';
+import type { OwnerMark } from '../core/owner-mark';
 import { useScopedRegistry } from '../shared-hooks/registry-scope';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { useSnapshotCheck } from '../shared-hooks/use-snapshot-check';
 import { isMachineActor } from './actor';
 import { resolveMachineId } from './identity';
 import type { HookActorOptions, WithDebug } from './options';
-import { findBinding, getBinding, isProxy, type Binding, type Registration } from './proxy';
-import { createView, createViewMemory, type View, type ViewLifetime, type ViewMemory } from './view';
+import { findBinding, getBinding, isProxy } from './proxy';
+import type { Binding, Registration } from './proxy';
+import { createView, createViewMemory } from './view';
+import type { View, ViewLifetime, ViewMemory } from './view';
 
 type ObserverOrListener<T> = Observer<T> | ((value: T) => void);
 
@@ -100,7 +94,10 @@ function ensureConnection<T extends object>(
   key: T | undefined,
   connect: (key: T) => () => void,
 ): void {
-  if (slot.current?.key === key) return;
+  if (slot.current?.key === key) {
+    return;
+  }
+
   slot.current?.disconnect();
   slot.current = key === undefined ? undefined : { key, disconnect: connect(key) };
 }
@@ -123,10 +120,14 @@ function useConnection<T extends object>(
 
     return () => {
       // A newer key's connection, made in this commit's layout phase, stays.
-      if (slot.current === undefined || slot.current.key !== key) return;
+      if (slot.current === undefined || slot.current.key !== key) {
+        return;
+      }
+
       slot.current.disconnect();
       slot.current = undefined;
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- The key alone decides the connection. The slot belongs to the hook, and connect reads only the hook's state.
   }, [key]);
 }
 
@@ -134,14 +135,18 @@ function listen(committed: HookState['committed'], { binding, view }: Listening)
   const stop = binding.onPreviewChange(view.showCurrent);
 
   // XState repeats a finished or failed actor's ending when @xstate/react restarts it, but tells a stopped one nothing.
-  if (view.owes()) view.showCurrent();
+  if (view.owes()) {
+    view.showCurrent();
+  }
 
   return () => {
     stop();
 
     // The hook no longer previews the actor (debug.disabled).
     // When a new actor replaced this one in the same render, @xstate/react subscribes the committed view to it.
-    if (committed.binding === undefined) (committed.view ?? view).detach(binding);
+    if (committed.binding === undefined) {
+      (committed.view ?? view).detach(binding);
+    }
   };
 }
 
@@ -164,7 +169,10 @@ function useProxiedActorRef(
   const registry = useScopedRegistry();
 
   const observed = useMemo(() => {
-    if (!observer) return undefined;
+    if (!observer) {
+      return undefined;
+    }
+
     // Each view has its own subscription, so a render that React throws away can't move the committed one.
     const subscription: ObserverSubscription = {};
 
@@ -180,16 +188,22 @@ function useProxiedActorRef(
 
     return { view, subscription };
     // observerKey isn't read, but decides when @xstate/react subscribes the observer again.
+    // oxlint-disable-next-line react/exhaustive-deps -- The view reads the committed values when it runs, and a hook keeps its memory and its lifetime. Only the observer and observerKey make a new view.
   }, [observer, observerKey]);
 
   const view = observed?.view;
   // Runs right before @xstate/react's effect that subscribes the observer, whenever that one runs, and reads the actor
   // that one's closure holds: the one committed last. @xstate/react resets the status when it restarts a stopped actor.
   useEffect(() => {
-    if (!observed) return;
+    if (!observed) {
+      return;
+    }
+
     const actor = committed.actor;
+    // oxlint-disable-next-line react/immutability -- The subscription belongs to the hook. Its effect points it at the actor that the last commit used.
     observed.subscription.actor = actor;
     observed.subscription.afterStop = isStoppedByXState(actor);
+    // oxlint-disable-next-line react/exhaustive-deps -- The effect runs whenever @xstate/react's effect subscribes the observer again, and reads the committed actor then.
   }, [observed]);
   // An actor ref rather than @xstate/react's Actor, whose private _error keeps it from narrowing to a MachineActor.
   const actor: AnyActorRef = useXStateActorRef(logic, actorOptions, view?.observer);
@@ -215,6 +229,7 @@ function useProxiedActorRef(
   useIsomorphicLayoutEffect(() => {
     // Before the connections, which read them.
     // A new observer follows the committed actor's previews from here on, before @xstate/react subscribes it.
+    // oxlint-disable-next-line react/immutability -- The hook writes its committed values in the commit phase, as HookState says.
     committed.actor = actor;
     committed.binding = binding;
     committed.view = view;
@@ -224,7 +239,10 @@ function useProxiedActorRef(
 
     // An Activity reveal runs this layout effect again before @xstate/react restarts the actor.
     // With a new actor, settle() moves the memory to it before the replaced actor tells the observer more.
-    if (!listening) view?.settle();
+    if (!listening) {
+      view?.settle();
+    }
+
     // @xstate/react starts the actor in a passive effect, after this layout effect.
     // So the registry records the first rendered snapshot and every snapshot that start() goes through.
     ensureConnection(hook.registration, registration, connectRegistration);
@@ -239,12 +257,14 @@ function createStore() {
   const listeners = new Set<() => void>();
 
   const emit = (): void => {
-    for (const listener of Array.from(listeners)) listener();
+    for (const listener of Array.from(listeners)) {
+      listener();
+    }
   };
 
   return {
     observer: { next: emit, error: emit } satisfies Observer<unknown>,
-    subscribe(listener: () => void) {
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
 
       return () => {
@@ -260,7 +280,7 @@ export function useSelector<TActor extends Pick<AnyActorRef, 'subscribe' | 'getS
   compare?: (a: T, b: T) => boolean,
 ): T {
   const selection = useXStateSelector(actor, selector, compare);
-  useSnapshotCheck(() => actor?.getSnapshot(), actor?.getSnapshot());
+  useSnapshotCheck<unknown>(() => actor?.getSnapshot(), actor?.getSnapshot());
 
   return selection;
 }
@@ -307,6 +327,7 @@ export function useActor<TLogic extends AnyActorLogic>(
 
   // A proxy's getSnapshot doesn't use `this`. useSyncExternalStore calls it often, so it skips the proxy's get trap.
   const getSnapshot = useMemo(
+    // oxlint-disable-next-line typescript/no-unsafe-return -- XState types the snapshot of an AnyActorRef as any.
     (): (() => Snapshot<unknown>) => (isProxy(actorRef) ? actorRef.getSnapshot : () => actorRef.getSnapshot()),
     [actorRef],
   );
@@ -314,7 +335,9 @@ export function useActor<TLogic extends AnyActorLogic>(
   const snapshot = useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
   useSnapshotCheck(getSnapshot, snapshot);
 
-  if (snapshot.status === 'error') throw snapshot.error;
+  if (snapshot.status === 'error') {
+    throw snapshot.error;
+  }
 
   // SAFETY: The proxy stands in for the actor @xstate/react made from `logic`, so it and its snapshots have the logic's
   // types.
@@ -352,6 +375,7 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     /** @deprecated Use `logic` instead. */
     machine?: never;
     logic?: TLogic;
+    // oxlint-disable-next-line typescript/no-explicit-any -- The return type is public, as @xstate/react has it.
   }) => ReactElement<any, any>;
 } {
   const ReactContext = createContext<Actor<TLogic> | null>(null);
@@ -375,6 +399,7 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     // SAFETY: The proxy stands in for the actor @xstate/react made from the logic, so it has the logic's types.
     const actor = useProxiedActorRef(providedLogic, { ...actorOptions, ...providedOptions }) as Actor<TLogic>;
 
+    // oxlint-disable-next-line react/no-children-prop -- The Provider makes its element as @xstate/react does, with the children in the props.
     return createElement(OriginalProvider, { value: actor, children });
   }
 
@@ -398,7 +423,7 @@ export function createActorContext<TLogic extends AnyActorLogic>(
     return useSelector(actor, selector, compare);
   }
 
-  // oxlint-disable-next-line anti-slop/no-known-value-widening -- The return type is public, as @xstate/react has it.
+  // oxlint-disable-next-line quality/no-known-value-widening -- The return type is public, as @xstate/react has it.
   return {
     Provider,
     useActorRef: useContextActorRef,

@@ -4,18 +4,18 @@ import type { Product } from '@/lib/products.ts';
 export type SearchState =
   | { status: 'idle' }
   | { status: 'loading'; query: string }
-  | { status: 'ready'; query: string; hits: Product[] }
+  | { status: 'ready'; query: string; hits: Array<Product> }
   | { status: 'failed'; query: string; error: string };
 
 export type SearchEvent =
   | { type: 'SEARCH'; query: string }
-  | { type: 'RESOLVE'; hits: Product[] }
+  | { type: 'RESOLVE'; hits: Array<Product> }
   | { type: 'REJECT'; error: string }
   | { type: 'CANCEL' };
 
 /** The value that the effect of `loading` reads from the component through `input()`. */
 export type SearchInput = {
-  search(query: string, signal: AbortSignal): Promise<Product[]>;
+  search(query: string, signal: AbortSignal): Promise<Array<Product>>;
 };
 
 export const searchMachine = defineReducerMachine<SearchState, SearchEvent, SearchInput>()({
@@ -39,7 +39,7 @@ export const searchMachine = defineReducerMachine<SearchState, SearchEvent, Sear
           .search(state.query, controller.signal)
           .then(
             (hits) => send({ type: 'RESOLVE', hits }),
-            (error: Error) => send({ type: 'REJECT', error: error.message }),
+            (error: unknown) => send({ type: 'REJECT', error: error instanceof Error ? error.message : String(error) }),
           );
 
         return () => controller.abort();

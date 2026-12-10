@@ -1,8 +1,10 @@
-import { Fragment, type CSSProperties, type RefObject } from 'react';
+import { Fragment } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { DataAvailability, Override, RegistrySnapshot, StateNodeInfo } from '../types';
 import type { InstanceEntry, StateWarnings } from '../utils/model';
 import { scrollIntoArea } from '../utils/scale';
+import { isHTMLElement } from '../utils/shortcut';
 import { ChevronIcon, ChildIcon, LockIcon, WarnIcon } from './icons';
 import { InstanceLabel, Note, Scroller, useScrollerRef } from './kit';
 import { ReleaseFooter } from './release';
@@ -10,7 +12,7 @@ import { Tip } from './tip';
 
 interface StatesTabProps {
   instance: InstanceEntry;
-  nodes: readonly StateNodeInfo[];
+  nodes: ReadonlyArray<StateNodeInfo>;
   /** The compound and parallel states whose children the tree hides, by node id. */
   collapsed: ReadonlySet<string>;
   /** The leaves that the machine is in. */
@@ -18,16 +20,16 @@ interface StatesTabProps {
   cursor: string | undefined;
   canPreview: boolean;
   parent: InstanceEntry | undefined;
-  childInstances: InstanceEntry[];
+  childInstances: Array<InstanceEntry>;
   snapshot: RegistrySnapshot;
   data: DataAvailability;
   /** The leaves whose preview can't get data. Their rows are disabled, unless the leaf is previewed. */
   noData: ReadonlySet<string>;
   warnings: StateWarnings;
-  onReleaseAll(): void;
-  onSelectLeaf(leaf: string): void;
-  onToggleGroup(id: string): void;
-  onSelectInstance(instanceKey: string): void;
+  onReleaseAll: () => void;
+  onSelectLeaf: (leaf: string) => void;
+  onToggleGroup: (id: string) => void;
+  onSelectInstance: (instanceKey: string) => void;
 }
 
 export function StatesTab(props: StatesTabProps) {
@@ -42,7 +44,9 @@ export function StatesTab(props: StatesTabProps) {
     const scroller = scrollerRef.current;
     const row = scroller?.querySelector('[role="treeitem"][tabindex="0"]');
 
-    if (releasable && scroller && row) scrollIntoArea(scroller, row);
+    if (releasable && scroller && row) {
+      scrollIntoArea(scroller, row);
+    }
   }, [releasable]);
 
   if (props.nodes.length === 0) {
@@ -116,7 +120,7 @@ export function StatesTab(props: StatesTabProps) {
 /** The most names that a warning lists. A machine can have a hundred states with no data. */
 const NAME_LIMIT = 3;
 
-function Codes({ names }: { names: readonly string[] }) {
+function Codes({ names }: { names: ReadonlyArray<string> }) {
   const more = names.length - NAME_LIMIT;
 
   return (
@@ -139,7 +143,7 @@ const ROW_INSET = 8;
 function topIn(scroller: HTMLElement, row: HTMLElement): number {
   let top = 0;
 
-  for (let node: Element | null = row; node instanceof HTMLElement && node !== scroller; node = node.offsetParent) {
+  for (let node: Element | null = row; isHTMLElement(node) && node !== scroller; node = node.offsetParent) {
     top += node.offsetTop;
   }
 
@@ -155,10 +159,16 @@ function useReveal(scrollerRef: RefObject<HTMLDivElement | null>, instanceKey: s
     const scroller = scrollerRef.current;
     const target = scroller?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]');
 
-    if (!scroller || !target) return;
+    if (!scroller || !target) {
+      return;
+    }
+
     const least = topIn(scroller, target) + target.offsetHeight + ROW_INSET - scroller.clientHeight;
 
-    if (least <= 0) return;
+    if (least <= 0) {
+      return;
+    }
+
     // The area starts at the edge of a row, so that it does not open on a row that is cut.
     const rows = [...scroller.querySelectorAll<HTMLElement>('[data-part="node"], [data-leaf]')];
     const first = rows.find((row) => topIn(scroller, row) >= least);
@@ -167,7 +177,7 @@ function useReveal(scrollerRef: RefObject<HTMLDivElement | null>, instanceKey: s
 }
 
 interface StateTreeProps {
-  nodes: readonly StateNodeInfo[];
+  nodes: ReadonlyArray<StateNodeInfo>;
   label: string;
   override: Override | undefined;
   data: DataAvailability;
@@ -176,8 +186,8 @@ interface StateTreeProps {
   active: ReadonlySet<string>;
   cursor: string | undefined;
   readOnly: boolean;
-  onSelect(leaf: string): void;
-  onToggle(id: string): void;
+  onSelect: (leaf: string) => void;
+  onToggle: (id: string) => void;
 }
 
 function StateTree(props: StateTreeProps) {

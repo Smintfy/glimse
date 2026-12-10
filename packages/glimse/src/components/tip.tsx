@@ -1,4 +1,5 @@
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 /** The target whose tooltip shows, from useTooltips(). */
 const ShownTip = createContext<string | undefined>(undefined);

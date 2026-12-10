@@ -1,5 +1,7 @@
-import { type RefObject, useEffect, useState } from 'react';
-import { dwell, landing, plan, type Point, type Random, type Rect } from '@/components/docs/panel-demo/motion';
+import { useEffect, useState } from 'react';
+import type { RefObject } from 'react';
+import { dwell, landing, plan } from '@/components/docs/panel-demo/motion';
+import type { Point, Random, Rect } from '@/components/docs/panel-demo/motion';
 import type { Clock } from '@/components/docs/panel-demo/clock';
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,7 +20,9 @@ export function cursorScript(stage: HTMLElement, cursor: HTMLElement, clock: Clo
   function find(selector: string): HTMLElement {
     const element = stage.querySelector<HTMLElement>(selector);
 
-    if (!element) throw new Error(`[cursor-script] No ${selector} in the figure`);
+    if (!element) {
+      throw new Error(`[cursor-script] No ${selector} in the figure`);
+    }
 
     return element;
   }
@@ -112,7 +116,9 @@ export function useActive(target: RefObject<HTMLElement | null>): boolean {
   useEffect(() => {
     const element = target.current;
 
-    if (!element) return;
+    if (!element) {
+      return;
+    }
 
     let near = false;
     const update = () => setActive(near && document.visibilityState === 'visible');
@@ -120,10 +126,16 @@ export function useActive(target: RefObject<HTMLElement | null>): boolean {
     // The root is the viewport, so the observer also sees the scroll of the inner element of the docs page.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry) return;
+        if (!entry) {
+          return;
+        }
 
-        if (entry.intersectionRatio >= 0.5) near = true;
-        else if (!entry.isIntersecting) near = false;
+        if (entry.intersectionRatio >= 0.5) {
+          near = true;
+        } else if (!entry.isIntersecting) {
+          near = false;
+        }
+
         update();
       },
       { threshold: [0, 0.5] },

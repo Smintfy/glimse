@@ -1,8 +1,10 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type ComponentProps, type ReactNode, useState } from 'react';
-import { type FixturesInput, Glimse } from 'glimse';
+import { useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { Glimse } from 'glimse';
+import type { FixturesInput } from 'glimse';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter } from '@/components/docs/adapter-tabs';
 import { barTab } from '@/components/docs/bar-tab';
@@ -62,6 +64,7 @@ export function DemoWindow({ apps, fixtures, href, sources, minHeight = 'min-h-1
                     size="icon-sm"
                     aria-label="Open in a new tab"
                     nativeButton={false}
+                    // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button passes its aria-label to the link.
                     render={<a href={href} target="_blank" rel="noreferrer" />}
                   />
                 }

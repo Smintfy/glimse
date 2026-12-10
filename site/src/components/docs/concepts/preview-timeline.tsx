@@ -11,7 +11,8 @@ import { PlaybackButton, usePlayback } from '@/components/docs/playback';
 import { reducedMotion, useActive } from './cursor-script';
 import { stateViews } from './orders';
 import { OrdersSketch } from './orders-sketch';
-import { type Lane, type Marker, previewStory, type Segment } from './preview-story';
+import { previewStory } from './preview-story';
+import type { Lane, Marker, Segment } from './preview-story';
 
 const captions = previewStory.beats.map((beat) => beat.caption);
 
@@ -92,10 +93,12 @@ async function play(
 }
 
 /** The segment of a lane at the time `at`. A segment holds the time at its end, so the playhead at 1 is in the last one. */
-function segmentAt(segments: readonly Segment[], at: number): Segment {
+function segmentAt(segments: ReadonlyArray<Segment>, at: number): Segment {
   const segment = segments.find(({ from, to }) => from < at && at <= to) ?? segments[0];
 
-  if (!segment) throw new Error('A lane has no segments');
+  if (!segment) {
+    throw new Error('A lane has no segments');
+  }
 
   return segment;
 }
@@ -118,13 +121,18 @@ export function PreviewTimeline() {
   useEffect(() => {
     const lanesElement = lanes.current;
 
-    if (!running || !lanesElement) return;
+    if (!running || !lanesElement) {
+      return;
+    }
 
     const controller = new AbortController();
     const { signal } = controller;
 
-    play(lanesElement, setBeat, setAt, clock, signal).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+    play(lanesElement, setBeat, setAt, clock, signal).catch((error: unknown) => {
+      if (!signal.aborted) {
+        // oxlint-disable-next-line no-console -- An error that ends the player shows in the console, where a developer looks for it.
+        console.error(error);
+      }
     });
 
     return () => controller.abort();
@@ -191,7 +199,7 @@ function LaneLabel({ children }: { children: string }) {
  * The segment at the playhead grows with it, so its rounded end stays clear of the playhead and its ring.
  * The segment at the playhead has a ring, as the current state has in the State machines figure. A preview is blue.
  */
-function LaneBar({ segments, at }: { segments: readonly Segment[]; at: number }) {
+function LaneBar({ segments, at }: { segments: ReadonlyArray<Segment>; at: number }) {
   const current = segmentAt(segments, at);
 
   return (

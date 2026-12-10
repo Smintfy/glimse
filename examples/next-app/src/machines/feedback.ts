@@ -17,14 +17,16 @@ type FeedbackEvent =
   | { type: 'SENT' }
   | { type: 'RESET' };
 
-export const ratings: readonly Rating[] = [1, 2, 3, 4, 5];
+export const ratings: ReadonlyArray<Rating> = [1, 2, 3, 4, 5];
 
-export function ratingOf(value: string | string[] | undefined): Rating | undefined {
+export function ratingOf(value: string | Array<string> | undefined): Rating | undefined {
   return ratings.find((rating) => String(rating) === value);
 }
 
 /** The example has no server, so the request only waits. */
-const submit = () => new Promise((resolve) => setTimeout(resolve, 800));
+const submit = () => new Promise((resolve) => {
+  setTimeout(resolve, 800);
+});
 
 export const feedbackMachine = defineReducerMachine<FeedbackState, FeedbackEvent>()({
   id: 'feedback',

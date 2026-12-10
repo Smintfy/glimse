@@ -41,7 +41,8 @@ export function PageActions({
         size="sm"
         className={action}
         nativeButton={false}
-        render={<a href={markdownHref} target="_blank" rel="noopener" />}
+        // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The Button renders its children into the link.
+        render={<a href={markdownHref} target="_blank" rel="noreferrer" />}
       >
         <MarkdownIcon className="size-4" />
         View as Markdown

@@ -17,7 +17,7 @@ interface FixtureStore {
    * Skips the sets that it registered before.
    * Returns whether the fixtures changed.
    */
-  register(sets: readonly FixtureSet[]): boolean;
+  register(sets: ReadonlyArray<FixtureSet>): boolean;
   lookup(definitionId: string, leaves: PreviewLeaves): FixtureMatch | undefined;
   /** The same Set until the fixtures of `definitionId` change. */
   fixtureLeaves(definitionId: string): ReadonlySet<string>;
@@ -44,10 +44,16 @@ export function createFixtureStore(): FixtureStore {
         .forEach((value, index) => {
           registered.add(value);
 
-          if (!isFixtureSetInput(value, index)) return;
+          if (!isFixtureSetInput(value, index)) {
+            return;
+          }
+
           const added = fixturesOf(value);
 
-          if (added.length === 0) return;
+          if (added.length === 0) {
+            return;
+          }
+
           const contexts = new Map([...(byMachine.get(value.machineId)?.contexts ?? []), ...added]);
           byMachine.set(value.machineId, { contexts, leaves: new Set(contexts.keys()) });
           changed = true;
@@ -59,7 +65,10 @@ export function createFixtureStore(): FixtureStore {
     lookup(definitionId, { requested, filled }) {
       const contexts = byMachine.get(definitionId)?.contexts;
 
-      if (!contexts) return undefined;
+      if (!contexts) {
+        return undefined;
+      }
+
       const leaf = requested.find((id) => contexts.has(id)) ?? filled.find((id) => contexts.has(id));
 
       return leaf === undefined ? undefined : { context: contexts.get(leaf) };
@@ -71,7 +80,7 @@ export function createFixtureStore(): FixtureStore {
   };
 }
 
-export async function readFixtures(input: FixturesInput): Promise<FixtureSet[]> {
+export async function readFixtures(input: FixturesInput): Promise<Array<FixtureSet>> {
   let result: unknown;
 
   try {
@@ -82,7 +91,9 @@ export async function readFixtures(input: FixturesInput): Promise<FixtureSet[]> 
     return [];
   }
 
-  if (hasDefaultExport(result)) result = result.default;
+  if (hasDefaultExport(result)) {
+    result = result.default;
+  }
 
   if (!Array.isArray(result)) {
     console.warn(
@@ -102,7 +113,7 @@ export async function readFixtures(input: FixturesInput): Promise<FixtureSet[]> 
   return sets;
 }
 
-function isLoader(input: FixturesInput): input is Exclude<FixturesInput, readonly FixtureSet[]> {
+function isLoader(input: FixturesInput): input is Exclude<FixturesInput, ReadonlyArray<FixtureSet>> {
   return typeof input === 'function';
 }
 
@@ -147,9 +158,9 @@ function isFixtureSetInput(value: unknown, index: number): value is FixtureSetIn
   return true;
 }
 
-function fixturesOf({ machineId, states }: FixtureSetInput): [string, unknown][] {
-  const fixtures: [string, unknown][] = [];
-  const entries: [string, unknown][] = Object.entries(states);
+function fixturesOf({ machineId, states }: FixtureSetInput): Array<[string, unknown]> {
+  const fixtures: Array<[string, unknown]> = [];
+  const entries: Array<[string, unknown]> = Object.entries(states);
 
   for (const [leaf, fixture] of entries) {
     if (isFixture(fixture)) {

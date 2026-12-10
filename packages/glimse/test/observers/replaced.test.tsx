@@ -1,9 +1,11 @@
 import { act, render, screen } from '@testing-library/react';
+// oxlint-disable-next-line import/no-namespace -- React 18 has no use(). A property read keeps the file loading there.
 import * as React from 'react';
 import { useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { fromCallback, setup, type Observer, type SnapshotFrom } from 'xstate';
-import { page } from '../support/app';
+import { fromCallback, setup } from 'xstate';
+import type { Observer, SnapshotFrom } from 'xstate';
+import { page, stateText } from '../support/app';
 import { errorMessage, uncaught } from '../support/console';
 import { describeWithActivity } from '../support/react';
 import { previewCount, flush, freshId, preview, release, show } from '../support/panel';
@@ -26,7 +28,9 @@ function createUploadMachine(
         realSockets.set(version, sendBack);
 
         return () => {
-          if (realSockets.get(version) === sendBack) realSockets.delete(version);
+          if (realSockets.get(version) === sendBack) {
+            realSockets.delete(version);
+          }
         };
       }),
     },
@@ -57,9 +61,9 @@ type UploadSnapshot = SnapshotFrom<UploadMachine>;
 type Kind = 'inline' | 'stable';
 
 const label = (snapshot: UploadSnapshot): string =>
-  `${snapshot.status}:${String(snapshot.value)} (${snapshot.machine.version})`;
+  `${snapshot.status}:${stateText(snapshot.value)} (${snapshot.machine.version})`;
 
-function observe(calls: string[]): Observer<UploadSnapshot> {
+function observe(calls: Array<string>): Observer<UploadSnapshot> {
   return {
     next: (snapshot) => calls.push(label(snapshot)),
     error: (error) => calls.push(`error:${errorMessage(error)}`),
@@ -68,7 +72,7 @@ function observe(calls: string[]): Observer<UploadSnapshot> {
 }
 
 async function mountUpload(kind: Kind) {
-  const calls: string[] = [];
+  const calls: Array<string> = [];
   const realSockets = new Map<string, Socket>();
   let machine = createUploadMachine({ id: freshId('upload'), version: 'old' }, realSockets);
   let inWindow: (() => void) | undefined;
@@ -93,7 +97,9 @@ async function mountUpload(kind: Kind) {
   const socket = (): Socket => {
     const send = realSockets.get(String(machine.version));
 
-    if (!send) throw new Error(`No socket runs for the ${machine.version} upload.`);
+    if (!send) {
+      throw new Error(`No socket runs for the ${machine.version} upload.`);
+    }
 
     return send;
   };
@@ -122,7 +128,10 @@ async function mountUpload(kind: Kind) {
     replace: async (edit?: Edit, report?: SocketEvent['type']): Promise<void> => {
       const replaced = realSockets.get(String(machine.version));
 
-      if (report) inWindow = () => replaced?.({ type: report });
+      if (report) {
+        inWindow = () => replaced?.({ type: report });
+      }
+
       machine = createUploadMachine({ id: machine.id, version: 'new', edit }, realSockets);
       await step('[replace]', async () => {
         view.rerender(page(<Upload machine={machine} />));
@@ -163,6 +172,8 @@ test.each([
   expect(upload.calls).toEqual(heard);
 });
 
+const shownStatus = () => screen.getByRole('status', { name: 'upload' }).textContent;
+
 describe('the actor is replaced during a preview', () => {
   test('an inline observer follows the preview onto the new actor, and leaves it on the release', async () => {
     const upload = await mountUpload('inline');
@@ -187,24 +198,23 @@ describe('the actor is replaced during a preview', () => {
     function Upload({ version }: { version: string }) {
       const machine = React.useMemo(() => createUploadMachine({ id, version }, realSockets), [version]);
       const [status, setStatus] = React.useState('?');
-      const [observer] = React.useState(() => (snapshot: UploadSnapshot) => setStatus(String(snapshot.value)));
+      const [observer] = React.useState(() => (snapshot: UploadSnapshot) => setStatus(stateText(snapshot.value)));
       useActorRef(machine, undefined, observer);
 
       return <output aria-label="upload">{status}</output>;
     }
 
-    const status = () => screen.getByRole('status', { name: 'upload' }).textContent;
     const view = render(page(<Upload version="old" />));
     await flush();
 
-    const mounted = status();
+    const mounted = shownStatus();
     await preview(id, ['failed']);
-    const previewed = status();
+    const previewed = shownStatus();
     view.rerender(page(<Upload version="new" />));
     await flush();
-    const replaced = status();
+    const replaced = shownStatus();
     await release(id);
-    expect({ mounted, previewed, replaced, released: status() }).toEqual({
+    expect({ mounted, previewed, replaced, released: shownStatus() }).toEqual({
       mounted: 'uploading',
       previewed: 'failed',
       replaced: 'failed',
@@ -235,10 +245,16 @@ describe('the actor is replaced during a preview', () => {
   ] as const)('the replaced upload finishes before @xstate/react stops it: %s', async (_, previewing, heard) => {
     const upload = await mountUpload('inline');
 
-    if (previewing) await upload.preview('failed');
+    if (previewing) {
+      await upload.preview('failed');
+    }
+
     await upload.replace(undefined, 'FINISH');
 
-    if (previewing) await upload.release();
+    if (previewing) {
+      await upload.release();
+    }
+
     expect(upload.calls).toEqual(heard);
   });
 
@@ -299,6 +315,14 @@ describe('the actor ends during a preview, and a new machine replaces it', () =>
 
 const never = new Promise<never>(() => {});
 
+function Files({ loading }: { loading: boolean }) {
+  if (loading) {
+    React.use(never);
+  }
+
+  return <p>files</p>;
+}
+
 // The files list suspends with use(), which React 18 doesn't have.
 describeWithActivity('a render React throws away gives the hook a new machine', () => {
   // A transition stays pending while the files list suspends. A plain update shows the fallback.
@@ -306,7 +330,7 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
     ['transition', 'the committed view'],
     ['plain update', 'the fallback'],
   ])("a suspended %s: an inline observer follows the committed actor's previews and real updates", async (update, shows) => {
-    const calls: string[] = [];
+    const calls: Array<string> = [];
     const realSockets = new Map<string, Socket>();
     const id = freshId('upload');
 
@@ -314,7 +338,7 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
 
     const committed: AppState = { machine: createUploadMachine({ id, version: 'old' }, realSockets), loading: false };
 
-    let setState: React.Dispatch<React.SetStateAction<AppState>> = () => {};
+    let setState!: React.Dispatch<React.SetStateAction<AppState>>;
 
     function Upload({ machine }: { machine: UploadMachine }) {
       useActorRef(machine, undefined, observe(calls));
@@ -322,15 +346,11 @@ describeWithActivity('a render React throws away gives the hook a new machine', 
       return null;
     }
 
-    function Files({ loading }: { loading: boolean }) {
-      if (loading) React.use(never);
-
-      return <p>files</p>;
-    }
-
     function App() {
       const [state, set] = React.useState(committed);
-      setState = set;
+      React.useLayoutEffect(() => {
+        setState = set;
+      }, [set]);
 
       return (
         <React.Suspense fallback={<p>loading</p>}>

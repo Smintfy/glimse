@@ -6,7 +6,7 @@ export type Product = {
 
 export type LineItem = Product & { qty: number };
 
-export const products: Product[] = [
+export const products: Array<Product> = [
   { id: 'sku_1', name: 'Linen tote', priceCents: 2400 },
   { id: 'sku_2', name: 'Ceramic mug', priceCents: 1800 },
   { id: 'sku_3', name: 'Notebook', priceCents: 900 },

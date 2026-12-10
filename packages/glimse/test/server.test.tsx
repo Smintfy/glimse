@@ -24,7 +24,7 @@ const globalsAtLoad = Reflect.ownKeys(globalThis);
  * The hooks of both adapters and connect() count instances in a number on globalThis, also on the server.
  * A registry is an object, so it shows here.
  */
-function objectsAdded(): PropertyKey[] {
+function objectsAdded(): Array<PropertyKey> {
   return Reflect.ownKeys(globalThis).filter(
     (key) => !globalsAtLoad.includes(key) && !isCount(Object.getOwnPropertyDescriptor(globalThis, key)?.value),
   );
@@ -36,7 +36,7 @@ function isCount(value: unknown): value is number {
 
 test('the overlay renders nothing, the hooks and connect() render the state, and no registry goes on globalThis', () => {
   const output = watchConsole();
-  const loads: string[] = [];
+  const loads: Array<string> = [];
   const ToggleContext = createActorContext(toggleMachine);
   const connected = connect(createActor(toggleMachine).start());
   connected.send({ type: 'TOGGLE' });
@@ -93,7 +93,7 @@ test('the overlay renders nothing, the hooks and connect() render the state, and
 
 test('a reducer machine renders its initial state, runs no effect, and no registry goes on globalThis', () => {
   const output = watchConsole();
-  const effects: string[] = [];
+  const effects: Array<string> = [];
 
   const machine = defineReducerMachine<{ status: 'off' } | { status: 'on' }, ToggleEvent>()({
     id: 'toggle',

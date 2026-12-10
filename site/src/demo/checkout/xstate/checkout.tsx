@@ -13,7 +13,9 @@ export function Checkout() {
     return snapshot.matches({ cart: 'empty' }) ? <EmptyCart send={send} /> : <Cart items={items} shipping={shipping} send={send} />;
   }
 
-  if (snapshot.matches({ payment: 'success' })) return <Receipt items={items} shipping={shipping} receiptId={receiptId} />;
+  if (snapshot.matches({ payment: 'success' })) {
+    return <Receipt items={items} shipping={shipping} receiptId={receiptId} />;
+  }
 
   return (
     <Payment

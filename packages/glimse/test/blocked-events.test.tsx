@@ -58,14 +58,17 @@ function eventLog() {
   };
 }
 
-function times(): string[] {
+function times(): Array<string> {
   return [...overlay().querySelectorAll('[data-part="log-entry"] [data-part="log-time"]')].map((time) => time.textContent ?? '');
 }
 
 async function clear(): Promise<void> {
   const button = clearButton();
 
-  if (button) fireEvent.click(button);
+  if (button) {
+    fireEvent.click(button);
+  }
+
   await flush();
 }
 
@@ -83,7 +86,10 @@ async function mount(app: ReactNode): Promise<void> {
   await flush();
   const first = overlay().querySelector<HTMLElement>('button[data-machine]')?.dataset.machine;
 
-  if (first === undefined) throw new Error('The app registers no machine.');
+  if (first === undefined) {
+    throw new Error('The app registers no machine.');
+  }
+
   await show(first);
   await clear();
 }
@@ -93,16 +99,17 @@ async function press(name: string): Promise<void> {
   await flush();
 }
 
+const pad = (value: number, length = 2) => String(value).padStart(length, '0');
+
 /**
  * Presses a button, and returns each local time from a Date.now() read before the click to one after it.
  * The times are HH:MM:SS.mmm, as the details of a row of the log show them.
  */
-async function pressTimed(name: string): Promise<string[]> {
+async function pressTimed(name: string): Promise<Array<string>> {
   const before = Date.now();
   fireEvent.click(screen.getByRole('button', { name }));
   const after = Date.now();
   await flush();
-  const pad = (value: number, length = 2) => String(value).padStart(length, '0');
 
   return Array.from({ length: after - before + 1 }, (_, offset) => {
     const date = new Date(before + offset);
@@ -212,7 +219,9 @@ describe('the limit', () => {
 
     const failUpTo = async (from: number, to: number) => {
       act(() => {
-        for (let n = from; n <= to; n++) send({ type: 'FAIL', note: `#${n}` });
+        for (let n = from; n <= to; n++) {
+          send({ type: 'FAIL', note: `#${n}` });
+        }
       });
       await flush();
     };

@@ -4,24 +4,12 @@
 // so the Pick tool frames each of them, and a preview changes only that part of the sketch.
 
 import { useMachineReducer } from 'glimse/reducer';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';
 import { CheckIcon, CircleAlertIcon } from '@/components/icons';
-import {
-  type Activity,
-  activityMachine,
-  type Bar as ChartBar,
-  type CardState,
-  initialActivity,
-  initialInvite,
-  initialOrders,
-  initialRevenue,
-  inviteMachine,
-  type InviteState,
-  type Order,
-  ordersMachine,
-  revenueMachine,
-} from './dashboard-machines';
+import { activityMachine, initialActivity, initialInvite, initialOrders, initialRevenue, inviteMachine, ordersMachine, revenueMachine } from './dashboard-machines';
+import type { Activity, Bar as ChartBar, CardState, InviteState, Order } from './dashboard-machines';
 
 /**
  * The columns of the dashboard below the stat tiles.
@@ -112,9 +100,9 @@ function Card<Item>({
   name: 'revenue' | 'orders' | 'activity';
   state: CardState<Item>;
   className?: string;
-  ready(items: readonly Item[]): ReactNode;
+  ready: (items: ReadonlyArray<Item>) => ReactNode;
   loading: ReactNode;
-  onRetry(): void;
+  onRetry: () => void;
 }) {
   return (
     <div data-demo={name} data-view={state.status} className={`flex flex-col gap-3 rounded-xl bg-background p-3 shadow-edge ${className}`}>
@@ -148,12 +136,12 @@ function Empty() {
   );
 }
 
-function Failed({ onRetry }: { onRetry(): void }) {
+function Failed({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="grid flex-1 place-content-center justify-items-center gap-2">
       <CircleAlertIcon className="size-5 text-destructive" strokeWidth={2.25} />
       <span className="block h-1.5 w-16 rounded-full bg-destructive/60" />
-      <button type="button" onClick={onRetry} className="flex h-5 w-12 items-center justify-center rounded-md border border-foreground/25">
+      <button type="button" aria-label="Retry" onClick={onRetry} className="flex h-5 w-12 items-center justify-center rounded-md border border-foreground/25">
         <span className="block h-1 w-6 rounded-full bg-foreground/25" />
       </button>
     </div>
@@ -169,7 +157,7 @@ function Revenue() {
       state={state}
       className="h-36 shrink-0"
       onRetry={() => dispatch({ type: 'RETRY' })}
-      ready={(bars: readonly ChartBar[]) => (
+      ready={(bars: ReadonlyArray<ChartBar>) => (
         <div className="flex flex-1 items-end gap-1.5 border-b border-foreground/10">
           {bars.map((height, index) => (
             // The bars of the chart never change order.
@@ -197,7 +185,7 @@ function Orders() {
       state={state}
       className="min-h-0 flex-1"
       onRetry={() => dispatch({ type: 'RETRY' })}
-      ready={(orders: readonly Order[]) => (
+      ready={(orders: ReadonlyArray<Order>) => (
         <div className="grid gap-2.5">
           {orders.map((order) => (
             <div key={order.id} className="flex items-center gap-2">
@@ -238,7 +226,7 @@ function Feed() {
       state={state}
       className="min-h-0 flex-1"
       onRetry={() => dispatch({ type: 'RETRY' })}
-      ready={(items: readonly Activity[]) => (
+      ready={(items: ReadonlyArray<Activity>) => (
         <div className="grid gap-2">
           {items.map((item) => (
             <div key={item.id} className="flex items-start gap-2">
@@ -274,13 +262,17 @@ function Invite() {
   // The closed dialog keeps the face of its last open state, so a failed form does not change to a clean form while it fades out.
   const [face, setFace] = useState<InviteFace>('open');
 
-  if (status !== 'closed' && status !== face) setFace(status);
+  if (status !== 'closed' && status !== face) {
+    setFace(status);
+  }
+
   const open = status !== 'closed' || undefined;
 
   return (
     <div data-demo="invite" data-view={status}>
       <button
         type="button"
+        aria-label="Invite"
         onClick={() => dispatch({ type: 'OPEN' })}
         className="flex h-7 items-center gap-1.5 rounded-full bg-foreground px-3"
       >
@@ -341,7 +333,7 @@ function Invite() {
   );
 }
 
-function DialogButton({ onPress, outline = false, busy = false }: { onPress(): void; outline?: boolean; busy?: boolean }) {
+function DialogButton({ onPress, outline = false, busy = false }: { onPress: () => void; outline?: boolean; busy?: boolean }) {
   return (
     <button
       type="button"

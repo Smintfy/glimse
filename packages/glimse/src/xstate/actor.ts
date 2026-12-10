@@ -1,11 +1,5 @@
-import {
-  isMachineSnapshot,
-  type ActorRef,
-  type AnyActorRef,
-  type AnyEventObject,
-  type AnyStateMachine,
-  type Snapshot,
-} from 'xstate';
+import { isMachineSnapshot } from 'xstate';
+import type { ActorRef, AnyActorRef, AnyEventObject, AnyStateMachine, Snapshot } from 'xstate';
 import { isMachine } from './tree';
 
 /**
@@ -37,5 +31,6 @@ export function isMachineActor(actor: unknown): actor is MachineActor {
 }
 
 export function liveChildren(snapshot: Snapshot<unknown>): ChildActors {
+  // oxlint-disable-next-line typescript/no-unsafe-return -- XState types the children of an AnyMachineSnapshot as any. A machine snapshot holds its child actors by id.
   return isMachineSnapshot(snapshot) ? snapshot.children : EMPTY_CHILDREN;
 }

@@ -1,8 +1,8 @@
 import type { Json } from './json';
 
-type Entry = { leaves: string[]; at: number; context: Json };
+type Entry = { leaves: Array<string>; at: number; context: Json };
 
-type Payload = { v: number; entries: Entry[] };
+type Payload = { v: number; entries: Array<Entry> };
 
 export function recordedKey(machineId: string): string {
   return `glimse:recorded:${machineId}`;
@@ -11,20 +11,24 @@ export function recordedKey(machineId: string): string {
 export function readStored(machineId: string): Payload | null {
   const raw = sessionStorage.getItem(recordedKey(machineId));
 
-  if (raw === null) return null;
+  if (raw === null) {
+    return null;
+  }
 
-  const stored: Json = JSON.parse(raw);
+  const stored: unknown = JSON.parse(raw);
 
-  if (!isPayload(stored)) throw new Error(`The recordings of ${machineId} are not a payload: ${raw.slice(0, 200)}`);
+  if (!isPayload(stored)) {
+    throw new Error(`The recordings of ${machineId} are not a payload: ${raw.slice(0, 200)}`);
+  }
 
   return stored;
 }
 
-function isPayload(value: Json): value is Payload {
+function isPayload(value: unknown): value is Payload {
   return isRecord(value) && typeof value.v === 'number' && Array.isArray(value.entries) && value.entries.every(isEntry);
 }
 
-function isEntry(value: Json): value is Entry {
+function isEntry(value: unknown): value is Entry {
   return (
     isRecord(value) &&
     Array.isArray(value.leaves) &&
@@ -38,6 +42,6 @@ function isLeafId(value: Json): value is string {
   return typeof value === 'string';
 }
 
-function isRecord(value: Json): value is { [key: string]: Json } {
+function isRecord(value: unknown): value is { [key: string]: Json } {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

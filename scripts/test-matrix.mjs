@@ -44,7 +44,9 @@ function lowestVersion(name) {
   const range = peerDependencies[name];
   const match = /^\^(\d+\.\d+\.\d+)$/.exec(range ?? '');
 
-  if (!match) throw new Error(`packages/glimse/package.json: expected a caret range for ${name}, not "${range}".`);
+  if (!match) {
+    throw new Error(`packages/glimse/package.json: expected a caret range for ${name}, not "${range}".`);
+  }
 
   return match[1];
 }
@@ -58,8 +60,11 @@ function readCatalog() {
   for (const line of section.split('\n')) {
     const match = /^\s+'?([^':\s]+)'?:\s*(\S+)\s*$/.exec(line);
 
-    if (match) catalog[match[1]] = match[2];
-    else if (/^\S/.test(line)) break;
+    if (match) {
+      catalog[match[1]] = match[2];
+    } else if (/^\S/.test(line)) {
+      break;
+    }
   }
 
   return catalog;
@@ -70,7 +75,9 @@ function combosToRun() {
     const major = values.react?.split('.')[0];
     const custom = { name: 'custom', react: values.react, xstate: values.xstate, xstateReact: values['xstate-react'] };
 
-    if (major === '18') Object.assign(custom, { types: REACT_18.types, domTypes: REACT_18.domTypes });
+    if (major === '18') {
+      Object.assign(custom, { types: REACT_18.types, domTypes: REACT_18.domTypes });
+    }
 
     return [custom];
   }
@@ -108,7 +115,9 @@ function prepare(combo, catalog) {
   };
 
   for (const [name, version] of Object.entries(pins)) {
-    if (version) devDependencies[name] = version;
+    if (version) {
+      devDependencies[name] = version;
+    }
   }
 
   const copy = {
@@ -157,11 +166,15 @@ for (const combo of combosToRun()) {
 
   results.push({ label, ok });
 
-  if (!values.keep) rmSync(dir, { recursive: true, force: true });
+  if (!values.keep) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 console.log('\n=== Results');
 
-for (const { label, ok } of results) console.log(`${ok ? 'pass' : 'FAIL'}  ${label}`);
+for (const { label, ok } of results) {
+  console.log(`${ok ? 'pass' : 'FAIL'}  ${label}`);
+}
 
 process.exitCode = results.every((result) => result.ok) ? 0 : 1;

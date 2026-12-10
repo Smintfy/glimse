@@ -6,7 +6,8 @@
 import { useMachineReducer } from 'glimse/reducer';
 import { Crossfade } from '@/components/docs/crossfade';
 import { CheckIcon, XIcon } from '@/components/icons';
-import { initialUpload, type UploadState, uploadMachine } from './upload-machine';
+import { initialUpload, uploadMachine } from './upload-machine';
+import type { UploadState } from './upload-machine';
 
 /** The width of the name bar of each row, so the rows do not look the same. */
 const nameWidths = ['w-24', 'w-16', 'w-20'] as const;

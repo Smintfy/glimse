@@ -4,14 +4,16 @@ import { Hinted } from './tip';
 
 interface ReleaseFooterProps {
   overrides: RegistrySnapshot['overrides'];
-  onReleaseAll(): void;
+  onReleaseAll: () => void;
 }
 
 /** The row at the bottom of a page while a preview is on. Its count is the number of previewed states, in all the machines. */
 export function ReleaseFooter({ overrides, onReleaseAll }: ReleaseFooterProps) {
   const count = Object.values(overrides).reduce((sum, override) => sum + override.requested.length, 0);
 
-  if (count === 0) return null;
+  if (count === 0) {
+    return null;
+  }
 
   return (
     <footer className="footer">

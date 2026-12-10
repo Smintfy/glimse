@@ -1,4 +1,5 @@
-import { clamp, type Box, type Size } from './snap';
+import { clamp } from './snap';
+import type { Box, Size } from './snap';
 
 export const PICK_PLACES = ['beside', 'toolbar'] as const;
 
@@ -20,7 +21,7 @@ export interface PanelAnchor {
   /** The key of the instance whose page the panel shows beside the component. */
   key: string;
   /** The elements of the component, found again on each call. */
-  nodes(): readonly Element[];
+  nodes(): ReadonlyArray<Element>;
   side: Side;
 }
 
@@ -41,7 +42,9 @@ const MARGIN = 8;
  * Undefined when it fits on neither side. All values are in the CSS px of the frame.
  */
 export function besideSide(box: Box, frameWidth: number, panelWidth: number): Side | undefined {
-  if (box.x - GAP - panelWidth >= MARGIN) return 'left';
+  if (box.x - GAP - panelWidth >= MARGIN) {
+    return 'left';
+  }
 
   return box.x + box.width + GAP + panelWidth <= frameWidth - MARGIN ? 'right' : undefined;
 }

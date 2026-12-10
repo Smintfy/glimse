@@ -3,7 +3,8 @@
 // Each @ts-expect-error marks one mistake that the types reject.
 
 import { Glimse } from 'glimse';
-import { defineFixtures, defineReducerMachine, useMachineReducer, type CompleteFixtures } from 'glimse/reducer';
+import { defineFixtures, defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
 import { describe, expectTypeOf, test } from 'vitest';
 
 type UploadState =
@@ -64,13 +65,13 @@ type DraftEvent = { type: 'SAVE' } | { type: 'DELETE' } | { type: 'DONE' };
 type SearchState =
   | { status: 'idle' }
   | { status: 'loading'; query: string }
-  | { status: 'ready'; query: string; hits: string[] };
+  | { status: 'ready'; query: string; hits: Array<string> };
 
-type SearchEvent = { type: 'SEARCH'; query: string } | { type: 'RESOLVE'; hits: string[] } | { type: 'CANCEL' };
+type SearchEvent = { type: 'SEARCH'; query: string } | { type: 'RESOLVE'; hits: Array<string> } | { type: 'CANCEL' };
 
 interface SearchInput {
-  search(query: string, signal: AbortSignal): Promise<string[]>;
-  onHits(hits: string[]): void;
+  search(query: string, signal: AbortSignal): Promise<Array<string>>;
+  onHits(hits: Array<string>): void;
 }
 
 declare const search: SearchInput['search'];
@@ -260,7 +261,7 @@ describe('defineFixtures', () => {
   } as const;
 
   test('a set can list any of the states, CompleteFixtures asks for all of them, and <Glimse fixtures> takes the set', () => {
-    Glimse({
+    expectTypeOf(Glimse).toBeCallableWith({
       fixtures: [
         defineFixtures(uploadMachine, { failed: fixtures.failed }),
         defineFixtures(uploadMachine, fixtures satisfies CompleteFixtures<typeof uploadMachine>),

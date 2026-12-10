@@ -17,7 +17,7 @@ const DEV_CONDITION = 'process.env.NODE_ENV !== "production"';
 interface Statement {
   readonly node: ts.Statement;
   /** The names that the statement declares at the top level. */
-  readonly declares: readonly string[];
+  readonly declares: ReadonlyArray<string>;
   /** The names that the statement uses. For a guard, the development value is not in this set. */
   readonly references: ReadonlySet<string>;
   /** The development value of a guard, which is one name. */
@@ -34,7 +34,9 @@ function isNameOnly(node: ts.Identifier): boolean {
     return parent.name === node;
   }
 
-  if (ts.isBindingElement(parent)) return parent.propertyName === node;
+  if (ts.isBindingElement(parent)) {
+    return parent.propertyName === node;
+  }
 
   return ts.isExportSpecifier(parent) && parent.propertyName !== undefined && parent.name === node;
 }
@@ -44,15 +46,19 @@ function isNameOnly(node: ts.Identifier): boolean {
  * A name of an inner scope is also in the result. So the result can have too many names, and never too few.
  */
 function addReferences(node: ts.Node, skip: ts.Node | undefined, names: Set<string>): void {
-  if (node === skip) return;
+  if (node === skip) {
+    return;
+  }
 
-  if (ts.isIdentifier(node) && !isNameOnly(node)) names.add(node.text);
+  if (ts.isIdentifier(node) && !isNameOnly(node)) {
+    names.add(node.text);
+  }
 
   ts.forEachChild(node, (child) => addReferences(child, skip, names));
 }
 
 /** Adds the names that the left side of a declaration binds. */
-function addBindings(name: ts.BindingName, names: string[]): void {
+function addBindings(name: ts.BindingName, names: Array<string>): void {
   if (ts.isIdentifier(name)) {
     names.push(name.text);
 
@@ -60,7 +66,9 @@ function addBindings(name: ts.BindingName, names: string[]): void {
   }
 
   for (const element of name.elements) {
-    if (ts.isBindingElement(element)) addBindings(element.name, names);
+    if (ts.isBindingElement(element)) {
+      addBindings(element.name, names);
+    }
   }
 }
 
@@ -75,7 +83,9 @@ function isExported(node: ts.Statement): boolean {
 function guardOf(declaration: ts.VariableDeclaration, source: ts.SourceFile): ts.ConditionalExpression | undefined {
   const { initializer } = declaration;
 
-  if (initializer === undefined || !ts.isConditionalExpression(initializer)) return undefined;
+  if (initializer === undefined || !ts.isConditionalExpression(initializer)) {
+    return undefined;
+  }
 
   const condition = initializer.condition.getText(source);
 
@@ -89,10 +99,12 @@ function guardOf(declaration: ts.VariableDeclaration, source: ts.SourceFile): ts
 
 function readStatement(node: ts.Statement, source: ts.SourceFile): Statement {
   const references = new Set<string>();
-  const declares: string[] = [];
+  const declares: Array<string> = [];
 
   if (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) {
-    if (node.name !== undefined) declares.push(node.name.text);
+    if (node.name !== undefined) {
+      declares.push(node.name.text);
+    }
 
     addReferences(node, undefined, references);
 
@@ -100,7 +112,9 @@ function readStatement(node: ts.Statement, source: ts.SourceFile): Statement {
   }
 
   if (!ts.isVariableStatement(node)) {
-    if (!ts.isImportDeclaration(node)) addReferences(node, undefined, references);
+    if (!ts.isImportDeclaration(node)) {
+      addReferences(node, undefined, references);
+    }
 
     return { node, declares, references, movable: false };
   }
@@ -108,7 +122,9 @@ function readStatement(node: ts.Statement, source: ts.SourceFile): Statement {
   const { declarations } = node.declarationList;
   const [guard] = declarations.flatMap((declaration) => guardOf(declaration, source) ?? []);
 
-  for (const declaration of declarations) addBindings(declaration.name, declares);
+  for (const declaration of declarations) {
+    addBindings(declaration.name, declares);
+  }
 
   if (guard === undefined) {
     addReferences(node, undefined, references);
@@ -136,7 +152,7 @@ function readStatement(node: ts.Statement, source: ts.SourceFile): Statement {
  * Each one has the statement that uses it as its value. A statement that the step cannot move has itself.
  */
 function productionStatements(
-  statements: readonly Statement[],
+  statements: ReadonlyArray<Statement>,
   owners: ReadonlyMap<string, Statement>,
 ): Map<Statement, Statement> {
   const used = new Set<Statement>();
@@ -145,7 +161,9 @@ function productionStatements(
     for (const name of [...statement.references, ...(statement.development ? [statement.development.text] : [])]) {
       const owner = owners.get(name);
 
-      if (owner !== undefined && owner !== statement) used.add(owner);
+      if (owner !== undefined && owner !== statement) {
+        used.add(owner);
+      }
     }
   }
 
@@ -172,7 +190,9 @@ function productionStatements(
 function freeName(base: string, taken: ReadonlySet<string>): string {
   let name = base;
 
-  while (taken.has(name)) name += '$';
+  while (taken.has(name)) {
+    name += '$';
+  }
 
   return name;
 }
@@ -186,12 +206,16 @@ export function devCodeInFunction(code: string, file: string): string | undefine
   const statements = source.statements.map((node) => readStatement(node, source));
   const firstGuard = statements.find((statement) => statement.development !== undefined);
 
-  if (firstGuard === undefined) return undefined;
+  if (firstGuard === undefined) {
+    return undefined;
+  }
 
   const owners = new Map<string, Statement>();
 
   for (const statement of statements) {
-    for (const name of statement.declares) owners.set(name, statement);
+    for (const name of statement.declares) {
+      owners.set(name, statement);
+    }
   }
 
   const needed = productionStatements(statements, owners);
@@ -219,7 +243,9 @@ export function devCodeInFunction(code: string, file: string): string | undefine
 
   const values = [...new Set(statements.flatMap((statement) => statement.development?.text ?? []))].filter(isMoved);
 
-  if (values.length === 0) return undefined;
+  if (values.length === 0) {
+    return undefined;
+  }
 
   const firstGuardStart = firstGuard.node.getStart(source);
   const late = [...moved].find((statement) => statement.node.getStart(source) > firstGuardStart);
@@ -272,7 +298,9 @@ export function devCodeInFunction(code: string, file: string): string | undefine
 export const devFunction = {
   name: 'dev-function',
   renderChunk(code: string, chunk: { readonly fileName: string }) {
-    if (!chunk.fileName.endsWith('.js')) return null;
+    if (!chunk.fileName.endsWith('.js')) {
+      return null;
+    }
 
     const result = devCodeInFunction(code, chunk.fileName);
 

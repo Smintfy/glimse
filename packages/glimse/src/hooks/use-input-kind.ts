@@ -1,4 +1,5 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect } from 'react';
+import type { RefObject } from 'react';
 
 /**
  * Says on the root element if the last input was a key or the pointer.
@@ -7,7 +8,9 @@ import { useEffect, type RefObject } from 'react';
 export function useInputKind(rootRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const set = (kind: 'key' | 'pointer') => () => {
-      if (rootRef.current) rootRef.current.dataset.input = kind;
+      if (rootRef.current) {
+        rootRef.current.dataset.input = kind;
+      }
     };
 
     const listeners = new AbortController();

@@ -58,13 +58,18 @@ export function FlagSwitches() {
     const stageElement = stage.current;
     const cursorElement = cursor.current;
 
-    if (!running || !stageElement || !cursorElement) return;
+    if (!running || !stageElement || !cursorElement) {
+      return;
+    }
 
     const controller = new AbortController();
     const { signal } = controller;
 
-    play(stageElement, cursorElement, clock, setBeat, signal).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+    play(stageElement, cursorElement, clock, setBeat, signal).catch((error: unknown) => {
+      if (!signal.aborted) {
+        // oxlint-disable-next-line no-console -- An error that ends the player shows in the console, where a developer looks for it.
+        console.error(error);
+      }
     });
 
     return () => {

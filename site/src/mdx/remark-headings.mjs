@@ -14,14 +14,22 @@ export default function remarkHeadings() {
         const id = slugger.slug(text);
         node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id } };
 
-        if (node.depth === 2 || node.depth === 3) headings.push({ id, text, depth: node.depth });
+        if (node.depth === 2 || node.depth === 3) {
+          headings.push({ id, text, depth: node.depth });
+        }
       }
 
-      if (node.type === 'link' && node.url.startsWith('/')) links.push(node.url);
+      if (node.type === 'link' && node.url.startsWith('/')) {
+        links.push(node.url);
+      }
 
-      if (node.type === 'mdxJsxFlowElement' && node.name === 'PageAdapterTabs') adapterTabs = true;
+      if (node.type === 'mdxJsxFlowElement' && node.name === 'PageAdapterTabs') {
+        adapterTabs = true;
+      }
 
-      for (const child of node.children ?? []) walk(child);
+      for (const child of node.children ?? []) {
+        walk(child);
+      }
     };
 
     walk(tree);

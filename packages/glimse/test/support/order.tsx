@@ -2,7 +2,8 @@
 
 import { act, screen } from '@testing-library/react';
 import { useLayoutEffect } from 'react';
-import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'glimse/reducer';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { ReducerMachine } from 'glimse/reducer';
 import { freshId } from './panel';
 
 export type OrderState =
@@ -28,8 +29,8 @@ interface Charge {
 
 export interface Bank {
   /** What the effect of `loading` did, in order. */
-  log: string[];
-  charges: Charge[];
+  log: Array<string>;
+  charges: Array<Charge>;
 }
 
 export function createBank(): Bank {
@@ -71,7 +72,10 @@ export function createOrderMachine(
     error: { on: { RETRY: (state) => ({ status: 'loading', orderId: state.orderId }) } },
   };
 
-  if (without === undefined) return machine({ id, discriminant: 'status', states });
+  if (without === undefined) {
+    return machine({ id, discriminant: 'status', states });
+  }
+
   const { [without]: _removed, ...kept } = states;
 
   // SAFETY: An edit removes the state from the union and from the definition, and the types then agree again.
@@ -120,6 +124,9 @@ export function shownOrder(name = 'order'): OrderState {
 export async function answer(bank: Bank, answer: 'resolve' | 'reject', nth = 1): Promise<void> {
   const charge = bank.charges[nth - 1];
 
-  if (charge === undefined) throw new Error(`The effect of loading started no charge ${nth}.`);
+  if (charge === undefined) {
+    throw new Error(`The effect of loading started no charge ${nth}.`);
+  }
+
   await act(async () => charge[answer]());
 }

@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { usePresence } from '../hooks/use-presence';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
-import { besidePlace, besideSide, type PanelAnchor, type Place } from '../utils/beside';
+import { besidePlace, besideSide } from '../utils/beside';
+import type { PanelAnchor, Place } from '../utils/beside';
 import type { PanelPage } from '../utils/model';
 import { boxOf } from '../utils/owner';
 import { boxIn } from '../utils/scale';
+import { isHTMLElement } from '../utils/shortcut';
 
 /** The width of a panel in styles.css, for a root whose style gives no `--panel-width`. */
 const PANEL_WIDTH = 320;
@@ -13,10 +16,13 @@ const PANEL_WIDTH = 320;
  * The anchor of the machines panel that a pick opens: the side of the component where the panel fits.
  * Undefined when the component shows nothing or the panel fits on neither side, so the panel opens at the toolbar.
  */
-export function anchorOf(root: HTMLElement | null, key: string, nodes: () => readonly Element[]): PanelAnchor | undefined {
+export function anchorOf(root: HTMLElement | null, key: string, nodes: () => ReadonlyArray<Element>): PanelAnchor | undefined {
   const box = boxOf(nodes());
 
-  if (!root || !box) return undefined;
+  if (!root || !box) {
+    return undefined;
+  }
+
   const panelWidth = Number.parseFloat(getComputedStyle(root).getPropertyValue('--panel-width')) || PANEL_WIDTH;
   const side = besideSide(boxIn(root, box), root.offsetWidth, panelWidth);
 
@@ -44,7 +50,7 @@ interface SidePanelEntry {
  * A pick of another component closes the panel at its own place, and at the same time opens a new panel beside the other component.
  */
 export function Beside({ anchor, page, render }: BesideProps) {
-  const [entries, setEntries] = useState<{ next: number; list: readonly SidePanelEntry[] }>({ next: 0, list: [] });
+  const [entries, setEntries] = useState<{ next: number; list: ReadonlyArray<SidePanelEntry> }>({ next: 0, list: [] });
 
   if (anchor && !entries.list.some((entry) => entry.anchor === anchor)) {
     setEntries({ next: entries.next + 1, list: [...entries.list, { id: entries.next, anchor }] });
@@ -69,7 +75,7 @@ interface SidePanelProps {
   page: PanelPage;
   render: RenderPanel;
   /** Called when the exit of the panel ends. */
-  onGone(id: number): void;
+  onGone: (id: number) => void;
 }
 
 /**
@@ -83,15 +89,20 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
   const gone = presence.shown === undefined;
 
   useEffect(() => {
-    if (gone) onGone(id);
+    if (gone) {
+      onGone(id);
+    }
   }, [gone, id, onGone]);
 
   useIsomorphicLayoutEffect(() => {
     const element = ref.current;
     // `left` and `top` are relative to the offset parent, which is the root of the overlay.
-    const root = element?.offsetParent;
+    const root = element?.offsetParent ?? null;
 
-    if (!element || !(root instanceof HTMLElement)) return;
+    if (!element || !isHTMLElement(root)) {
+      return;
+    }
+
     let frame = 0;
     // The place that the style of this element has.
     let placed: Place | undefined;
@@ -99,7 +110,10 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
     const measure = (): Place | undefined => {
       const box = boxOf(anchor.nodes());
 
-      if (!box) return undefined;
+      if (!box) {
+        return undefined;
+      }
+
       const frameSize = { width: root.offsetWidth, height: root.offsetHeight };
       const panelSize = { width: element.offsetWidth, height: element.offsetHeight };
 
@@ -124,7 +138,9 @@ function SidePanel({ entry, open, page, render, onGone }: SidePanelProps) {
     return () => cancelAnimationFrame(frame);
   }, [anchor]);
 
-  if (presence.shown === undefined) return null;
+  if (presence.shown === undefined) {
+    return null;
+  }
 
   return (
     <div ref={ref} className="beside" data-part="beside" data-side={anchor.side}>

@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { createActor, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { createActor } from 'xstate';
+import type { AnyActorRef, AnyStateMachine } from 'xstate';
 import { useHost } from './components/glimse';
 import { Overlay } from './components/overlay';
 import { nextInstanceId } from './core/instance-id';
@@ -26,14 +28,14 @@ export type FigurePage =
   | { kind: 'tile' }
   | { kind: 'machines' }
   | { kind: 'settings' }
-  | { kind: 'machine'; machineId: string; tab?: Tab; preview?: { leaves: string[]; source?: DataSource } };
+  | { kind: 'machine'; machineId: string; tab?: Tab; preview?: { leaves: Array<string>; source?: DataSource } };
 
 export interface GlimseFigureProps {
   /** Each XState machine gets one running actor, in its initial state. */
-  machines?: readonly AnyStateMachine[];
+  machines?: ReadonlyArray<AnyStateMachine>;
   /** Each reducer machine gets one instance, in the state that `figureReducer()` gives it. */
-  reducers?: readonly FigureReducer[];
-  fixtures?: readonly FixtureSet[];
+  reducers?: ReadonlyArray<FigureReducer>;
+  fixtures?: ReadonlyArray<FixtureSet>;
   page: FigurePage;
   position?: Position;
   /** Unset opens a pick beside the component, as `beside` does. */
@@ -129,11 +131,15 @@ function createScene({ machines = [], reducers = [], fixtures, page, pick }: Gli
     if (page.kind === 'machine' && page.preview) {
       const shown = started.find((entry) => entry.machineId === page.machineId);
 
-      if (shown) registry.preview(shown.key, page.preview);
+      if (shown) {
+        registry.preview(shown.key, page.preview);
+      }
     }
 
     return () => {
-      for (const entry of started) entry.stop();
+      for (const entry of started) {
+        entry.stop();
+      }
     };
   }
 
@@ -145,7 +151,10 @@ function startMachine(registry: Registry, machine: AnyStateMachine): StartedMach
   // An actor ref rather than XState's Actor, whose private _error keeps it from narrowing to a MachineActor.
   const actor: AnyActorRef = createActor(machine).start();
 
-  if (!isMachineActor(actor)) throw new Error('[glimse] GlimseFigure takes only machines.');
+  if (!isMachineActor(actor)) {
+    throw new Error('[glimse] GlimseFigure takes only machines.');
+  }
+
   const identity = { machineId: resolveMachineId(machine), instanceId: actor.sessionId };
   const key = toInstanceKey(identity.machineId, identity.instanceId);
   const { handle, notify, record } = createHandle(actor, machine, identity, undefined, true, registry);

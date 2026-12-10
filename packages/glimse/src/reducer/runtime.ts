@@ -2,7 +2,8 @@
 // It imports nothing from glimse except the definition module.
 
 import { useEffect, useInsertionEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { effectOf, type MachineEvent, type MachineReducerArgs, type ReducerMachine } from './machine';
+import { effectOf } from './machine';
+import type { MachineEvent, MachineReducerArgs, ReducerMachine } from './machine';
 
 /**
  * What useReducer holds: the state of the app, and a token for the entry into that state.
@@ -50,13 +51,18 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
   useEffect(() => {
     const effect = effectOf(machine, state);
 
-    if (effect === undefined) return undefined;
+    if (effect === undefined) {
+      return undefined;
+    }
+
     let entered = true;
 
     const cleanup = effect(
       state,
       (event) => {
-        if (entered) dispatch(event);
+        if (entered) {
+          dispatch(event);
+        }
       },
       input,
     );
@@ -64,8 +70,11 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
     return () => {
       entered = false;
 
-      if (cleanup) cleanup();
+      if (cleanup) {
+        cleanup();
+      }
     };
+    // oxlint-disable-next-line react/exhaustive-deps -- The machine and the entry token decide when the effect starts again, as useStateEffect says.
   }, [machine, entry]);
 }
 
@@ -97,10 +106,17 @@ export function useMachineReducer<
       // When the step has a result for this object and event, it gives that result and drops the new state.
       const state = machine.reducer(current.state, event);
 
-      if (Object.is(state, current.state)) return current;
+      if (Object.is(state, current.state)) {
+        return current;
+      }
+
       let known = results.get(current);
 
-      if (!known) results.set(current, (known = new Map()));
+      if (!known) {
+        // oxlint-disable-next-line react/immutability -- The step keeps its results in a cache that its memo owns, as the comment above it says.
+        results.set(current, (known = new Map<Event, Entered<State>>()));
+      }
+
       let result = known.get(event);
 
       if (!result) {

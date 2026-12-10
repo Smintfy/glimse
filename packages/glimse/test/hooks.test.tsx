@@ -1,18 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createActorContext, useActor, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import {
-  assign,
-  createMachine,
-  fromPromise,
-  fromTransition,
-  setup,
-  type AnyActorRef,
-  type AnyMachineSnapshot,
-  type AnyStateMachine,
-} from 'xstate';
-import { mount, page, press } from './support/app';
+import { assign, createMachine, fromPromise, fromTransition, setup } from 'xstate';
+import type { AnyActorRef, AnyMachineSnapshot, AnyStateMachine } from 'xstate';
+import { mount, page, press, systemActor } from './support/app';
 import { alerts, Boundary } from './support/boundary';
 import { uncaught } from './support/console';
 import { REACT_MAJOR } from './support/react';
@@ -46,7 +38,7 @@ function createLoaderMachine() {
  */
 const LOADER = 'loader';
 
-type Commits<T> = { mounts: number; renders: T[] };
+type Commits<T> = { mounts: number; renders: Array<T> };
 
 function commitsOf<T>(): Commits<T> {
   return { mounts: 0, renders: [] };
@@ -58,16 +50,20 @@ function commitsOf<T>(): Commits<T> {
  * A remount makes new refs, so it counts as a mount.
  */
 function useCommits<T>(commits: Commits<T>, value: T): void {
-  const mounted = React.useRef(false);
-  const committed = React.useRef<object | null>(null);
+  const mounted = useRef(false);
+  const committed = useRef<object | null>(null);
   const render = {};
-  React.useLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
+      // oxlint-disable-next-line react/immutability -- useCommits counts the commits into the object that the test reads.
       commits.mounts += 1;
     }
 
-    if (committed.current === render) return;
+    if (committed.current === render) {
+      return;
+    }
+
     committed.current = render;
     commits.renders.push(value);
   });
@@ -76,6 +72,8 @@ function useCommits<T>(commits: Commits<T>, value: T): void {
 function shown(name = 'toggle') {
   return JSON.parse(screen.getByRole('status', { name }).textContent ?? 'null');
 }
+
+const seen = () => ({ hooked: shown('hooked'), provided: shown('provided') });
 
 describe('a preview', () => {
   test('useMachine shows a preview in place as a real snapshot, and the real state on release, without a remount', async () => {
@@ -136,7 +134,6 @@ describe('a preview', () => {
       </>,
     );
 
-    const seen = () => ({ hooked: shown('hooked'), provided: shown('provided') });
     await preview(hooked.id, ['on']);
     await preview(provided.id, ['on']);
     const previewed = seen();
@@ -151,7 +148,7 @@ describe('a preview', () => {
   test('the observer of useActorRef gets the preview and the release, but not the real updates in between', async () => {
     const machine = createLoaderMachine();
     let current: AnyActorRef | undefined;
-    const delivered: { value: unknown; current: boolean }[] = [];
+    const delivered: Array<{ value: unknown; current: boolean }> = [];
 
     // The observer reads the actor too, as an app's observer may.
     const listener = (snapshot: AnyMachineSnapshot) => {
@@ -160,12 +157,12 @@ describe('a preview', () => {
 
     function Loader() {
       const actorRef = useActorRef(machine, { systemId: LOADER }, listener);
-      React.useLayoutEffect(() => {
+      useLayoutEffect(() => {
         current = actorRef;
       });
 
       return (
-        <button type="button" onClick={() => actorRef.system.get(LOADER)?.send({ type: 'LOADED' })}>
+        <button type="button" onClick={() => systemActor(actorRef, LOADER).send({ type: 'LOADED' })}>
           Finish loading
         </button>
       );
@@ -208,7 +205,7 @@ describe('what the hooks return', () => {
     function Inbox({ debug }: { debug: { label?: string; id?: string } }) {
       const [snapshot, send, actorRef] = useMachine(machine, { debug });
       useCommits(commits, { send, actorRef, loads: snapshot.context.loads });
-      React.useEffect(() => {
+      useEffect(() => {
         send({ type: 'LOAD' });
       }, [send]);
 
@@ -286,7 +283,7 @@ describe('what the hooks return', () => {
       return event.type === 'INCREMENT' ? count + 1 : count;
     }, 0);
 
-    let resolve: (value: string) => void = () => {};
+    let resolve!: (value: string) => void;
 
     const loaded = new Promise<string>((done) => {
       resolve = done;
@@ -324,16 +321,26 @@ describe('what the hooks return', () => {
   });
 });
 
+function Misused({ actorRef }: { actorRef: AnyActorRef }) {
+  // @ts-expect-error useActor takes actor logic, and this test gives it an actor ref.
+  useActor(actorRef);
+
+  return null;
+}
+
+function Run({ machine }: { machine: AnyStateMachine }) {
+  const [, send] = useActor(machine);
+
+  return (
+    <button type="button" onClick={() => send({ type: 'BREAK' })}>
+      Break
+    </button>
+  );
+}
+
 describe('errors', () => {
   test('useActor throws when given an actor ref in place of actor logic', () => {
     const machine = createToggleMachine();
-
-    function Misused({ actorRef }: { actorRef: AnyActorRef }) {
-      // @ts-expect-error useActor takes actor logic, and this test gives it an actor ref.
-      useActor(actorRef);
-
-      return null;
-    }
 
     function FromHook() {
       const actorRef = useActorRef(machine);
@@ -369,16 +376,6 @@ describe('errors', () => {
         },
       },
     });
-
-    function Run({ machine }: { machine: AnyStateMachine }) {
-      const [, send] = useActor(machine);
-
-      return (
-        <button type="button" onClick={() => send({ type: 'BREAK' })}>
-          Break
-        </button>
-      );
-    }
 
     const errors = await uncaught(() =>
       render(

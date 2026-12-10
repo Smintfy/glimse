@@ -1,7 +1,8 @@
 'use client';
 
 import { useMachineReducer } from 'glimse/reducer';
-import { type FeedbackState, feedbackMachine, ratings } from '@/machines/feedback';
+import { feedbackMachine, ratings } from '@/machines/feedback';
+import type { FeedbackState } from '@/machines/feedback';
 
 export function FeedbackForm({ initial }: { initial: FeedbackState }) {
   const [state, dispatch] = useMachineReducer(feedbackMachine, initial);

@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: PageProps<'/docs/examples/[ex
 export default async function FullWindowDemo({ params }: PageProps<'/docs/examples/[example]'>) {
   const demo = findDemo((await params).example);
 
-  if (!demo) notFound();
+  if (!demo) {
+    notFound();
+  }
 
   return <DemoPage id={demo.id} title={demo.title} backHref={checkedHref(demo.backHref)} />;
 }

@@ -2,7 +2,8 @@
 // Production code that imports it keeps a small function, and its warnings sit behind a NODE_ENV check.
 
 import type { FixtureSet } from '../types';
-import { isDeclared, isStateOf, type MachineEvent, type ReducerMachine, type StateName, type StateNamed } from './machine';
+import { isDeclared, isStateOf } from './machine';
+import type { MachineEvent, ReducerMachine, StateName, StateNamed } from './machine';
 
 // Declared here rather than through @types/node, so apps that typecheck this source without Node types still compile.
 declare const process: { env: { NODE_ENV?: string } };
@@ -33,7 +34,7 @@ export function defineFixtures<State extends object, Event extends MachineEvent,
   machine: ReducerMachine<State, Event, Key, Input>,
   fixtures: ReducerFixtures<State, Key>,
 ): FixtureSet {
-  const kept: [string, { context: State }][] = [];
+  const kept: Array<[string, { context: State }]> = [];
 
   for (const [name, state] of Object.entries(fixtures)) {
     const declared = isDeclared(machine, name);

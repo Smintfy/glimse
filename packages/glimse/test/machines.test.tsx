@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
-import { connect, defineFixtures, useActorRef, useMachine, type DebugOptions } from 'glimse/xstate';
+import { Suspense, lazy, useLayoutEffect } from 'react';
+import type { ComponentType } from 'react';
+import { connect, defineFixtures, useActorRef, useMachine } from 'glimse/xstate';
+import type { DebugOptions } from 'glimse/xstate';
 import { describe, expect, test, vi } from 'vitest';
-import { createMachine, setup, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { createMachine, setup } from 'xstate';
+import type { AnyActorRef, AnyStateMachine } from 'xstate';
 import { mount, page, start } from './support/app';
 import { watchConsole } from './support/console';
 import {
@@ -51,7 +54,7 @@ type MachineConfig = Parameters<typeof createMachine>[0];
 
 /** A fresh state name gives a fresh generated id, and so a fresh warning. */
 function createFetchConfig(state: string) {
-  const items: string[] = [];
+  const items: Array<string> = [];
 
   return {
     context: { items, error: '' },
@@ -94,7 +97,9 @@ function machinePage() {
 function family() {
   const states = overlay().querySelector('[role="tabpanel"][data-tab="states"]');
 
-  if (!states) throw new Error('The panel shows no States tab.');
+  if (!states) {
+    throw new Error('The panel shows no States tab.');
+  }
 
   return {
     hints: [...states.querySelectorAll('p[data-part="hint"]')].map((hint) => hint.textContent),
@@ -108,7 +113,10 @@ function family() {
 async function clickButton(text: string) {
   const found = [...overlay().querySelectorAll('button')].find((button) => button.textContent === text);
 
-  if (!found) throw new Error(`The panel has no ${text} button.`);
+  if (!found) {
+    throw new Error(`The panel has no ${text} button.`);
+  }
+
   fireEvent.click(found);
   await flush();
 }
@@ -117,7 +125,7 @@ async function clickButton(text: string) {
 function keyNames() {
   const names = new Map<string, string>();
 
-  return (keys: string[]) =>
+  return (keys: Array<string>) =>
     keys.map((key) => {
       const name = names.get(key) ?? `key ${names.size + 1}`;
       names.set(key, name);
@@ -181,29 +189,29 @@ test('lists each machine once, in registration order, and its instances as "mach
   });
 });
 
+const seenInstances = () => ({ previewing: previewCount(), instances: instances() });
+
 test('rows come and go as their components mount and unmount, and keep the order they registered in', async () => {
   const machine = createToggleMachine('row');
 
-  const rows = (labels: string[]) =>
+  const rows = (labels: Array<string>) =>
     page(labels.map((label) => <Instance key={label} machine={machine} label={label} />));
 
   const view = render(rows(['B', 'C']));
   await flush();
   await show(machine.id);
-  const seen = () => ({ previewing: previewCount(), instances: instances() });
-
-  const steps = [seen()];
+  const steps = [seenInstances()];
   view.rerender(rows(['A', 'B', 'C']));
   await flush();
-  steps.push(seen());
+  steps.push(seenInstances());
   await preview(machine.id, ['on']);
-  steps.push(seen());
+  steps.push(seenInstances());
   view.rerender(rows(['A', 'C']));
   await flush();
-  steps.push(seen());
+  steps.push(seenInstances());
   view.rerender(rows([]));
   await flush();
-  steps.push(seen());
+  steps.push(seenInstances());
   expect(steps).toEqual([
     { previewing: '', instances: ['B 1', 'C 2'] },
     { previewing: '', instances: ['B 1', 'C 2', 'A 3'] },
@@ -215,7 +223,7 @@ test('rows come and go as their components mount and unmount, and keep the order
 
 test('islands that hydrate as roots of their own get keys of their own, so each previews and unmounts alone', async () => {
   const machine = createToggleMachine('island');
-  const recoverable: unknown[] = [];
+  const recoverable: Array<unknown> = [];
 
   // React's useId gives the same ids in each hydrated root, so a key made from it would be the same in each.
   function hydrateIsland(label: string) {
@@ -347,6 +355,8 @@ describe('editing a machine, as Fast Refresh does', () => {
   });
 });
 
+const idOf = (config: MachineConfig) => defineFixtures(createMachine(config), {}).machineId;
+
 describe('machine ids', () => {
   test('a machine is listed under debug.id, else under its own id, else under an id made from its states, which warns once', async () => {
     const output = watchConsole();
@@ -376,7 +386,6 @@ describe('machine ids', () => {
 
   test('a made id stays through edits of context values, transitions and state order, and changes with the states or the context keys', () => {
     const state = freshId('open');
-    const idOf = (config: MachineConfig) => defineFixtures(createMachine(config), {}).machineId;
     const original = idOf(createFetchConfig(state));
 
     const edits = {
@@ -429,7 +438,7 @@ describe('machine ids', () => {
     function Lamp({ label }: { label: string }) {
       const [snapshot, , actorRef] = useMachine(machine, { debug: { label } });
       // Committed renders only: React 18's StrictMode throws away the first render, and the actor that it made.
-      React.useLayoutEffect(() => {
+      useLayoutEffect(() => {
         actorRefs.add(actorRef);
       });
 
@@ -485,7 +494,7 @@ test('content that Suspense hides stays listed in its place, previewed and recor
   // A lazy dialog can cause this.
   // The content stays mounted, and the actors that @xstate/react started keep running.
   const machine = createToggleMachine('lamp');
-  const observed: unknown[] = [];
+  const observed: Array<unknown> = [];
   let observedActor: AnyActorRef | undefined;
 
   function ObservedLamp() {
@@ -493,21 +502,21 @@ test('content that Suspense hides stays listed in its place, previewed and recor
       observed.push(snapshot.value);
     });
 
-    React.useLayoutEffect(() => {
+    useLayoutEffect(() => {
       observedActor = actorRef;
     }, [actorRef]);
 
     return null;
   }
 
-  function Page({ dialog: Dialog }: { dialog?: React.ComponentType }) {
+  function Page({ dialog: Dialog }: { dialog?: ComponentType }) {
     return page(
       <>
-        <React.Suspense fallback={<p>Loading the dialog</p>}>
+        <Suspense fallback={<p>Loading the dialog</p>}>
           <Instance machine={machine} label="Hidden" />
           <ObservedLamp />
           {Dialog ? <Dialog /> : null}
-        </React.Suspense>
+        </Suspense>
         <Instance machine={machine} label="Outside" />
       </>,
     );
@@ -518,13 +527,13 @@ test('content that Suspense hides stays listed in its place, previewed and recor
   await preview(machine.id, ['on']);
   const before = marks();
 
-  let load = () => {};
+  let load!: () => void;
 
-  const code = new Promise<{ default: React.ComponentType }>((resolve) => {
+  const code = new Promise<{ default: ComponentType }>((resolve) => {
     load = () => resolve({ default: () => <p>Dialog</p> });
   });
 
-  const Dialog = React.lazy(() => code);
+  const Dialog = lazy(() => code);
   await act(async () => {
     view.rerender(<Page dialog={Dialog} />);
   });

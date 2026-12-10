@@ -1,11 +1,13 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { DataSource, Override } from '../types';
 import { inspect } from '../utils/format';
 import { AlertIcon, BracesIcon, CheckIcon, ChevronIcon, CopyIcon, PickerIcon, WarnIcon } from './icons';
-import { ChoiceSelect, Note, Scroller, type Choice } from './kit';
+import { ChoiceSelect, Note, Scroller } from './kit';
+import type { Choice } from './kit';
 import { Hinted } from './tip';
 
-const SOURCES: readonly Choice<DataSource>[] = [
+const SOURCES: ReadonlyArray<Choice<DataSource>> = [
   { value: 'recorded', label: 'Recorded' },
   { value: 'fixture', label: 'Fixture' },
   { value: 'live', label: 'Live' },
@@ -36,8 +38,8 @@ interface ContextTabProps {
   override: Override | undefined;
   available: Readonly<Record<DataSource, boolean>>;
   copyStatus: CopyStatus | undefined;
-  onSource(source: DataSource): void;
-  onCopy(action: CopyAction): void;
+  onSource: (source: DataSource) => void;
+  onCopy: (action: CopyAction) => void;
 }
 
 export function ContextTab({ context, override, available, copyStatus, onSource, onCopy }: ContextTabProps) {
@@ -77,7 +79,7 @@ export function ContextTab({ context, override, available, copyStatus, onSource,
 interface SourcePickerProps {
   override: Override | undefined;
   available: Readonly<Record<DataSource, boolean>>;
-  onSelect(source: DataSource): void;
+  onSelect: (source: DataSource) => void;
 }
 
 /**
@@ -104,7 +106,7 @@ interface CopyButtonProps {
   action: CopyAction;
   /** True after a copy, false after a copy that failed. */
   status: boolean | undefined;
-  onClick(): void;
+  onClick: () => void;
 }
 
 function CopyButton({ action, status, onClick }: CopyButtonProps) {
@@ -152,7 +154,7 @@ function JsonView({ value }: { value: unknown }) {
   );
 }
 
-function Entries(props: { value: unknown; entries: [string, unknown][]; depth: number; ancestors: unknown[] }) {
+function Entries(props: { value: unknown; entries: Array<[string, unknown]>; depth: number; ancestors: Array<unknown> }) {
   const { entries, depth } = props;
   const ancestors = [...props.ancestors, props.value];
 
@@ -187,7 +189,7 @@ interface JsonEntryProps {
   name?: string;
   value: unknown;
   depth: number;
-  ancestors: unknown[];
+  ancestors: Array<unknown>;
 }
 
 function JsonEntry({ name, value, depth, ancestors }: JsonEntryProps) {

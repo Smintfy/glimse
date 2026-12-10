@@ -8,7 +8,8 @@ import type {
   StateValue,
 } from 'xstate';
 import type { Override, PreviewLeaves } from '../types';
-import { getTree, leavesOfValue, nodeId, type AnyStateNode, type MachineTree } from './tree';
+import { getTree, leavesOfValue, nodeId } from './tree';
+import type { AnyStateNode, MachineTree } from './tree';
 
 interface NestedStateValue {
   [key: string]: NestedStateValue;
@@ -19,7 +20,7 @@ interface NestedStateValue {
  * So the value does not need to know which parent is compound or parallel.
  * Keys are in document order, as in the snapshots that XState makes.
  */
-function toStateValue(nodes: readonly AnyStateNode[]): StateValue {
+function toStateValue(nodes: ReadonlyArray<AnyStateNode>): StateValue {
   const value: NestedStateValue = {};
 
   for (const node of [...nodes].sort((a, b) => a.order - b.order)) {
@@ -27,7 +28,10 @@ function toStateValue(nodes: readonly AnyStateNode[]): StateValue {
 
     for (const key of node.path) {
       // Own keys only, so a state named `constructor` doesn't reach the prototype.
-      if (!Object.hasOwn(level, key)) level[key] = {};
+      if (!Object.hasOwn(level, key)) {
+        level[key] = {};
+      }
+
       level = level[key];
     }
   }
@@ -35,11 +39,13 @@ function toStateValue(nodes: readonly AnyStateNode[]): StateValue {
   return value;
 }
 
-function leafNodes(tree: MachineTree, leaves: readonly string[]): AnyStateNode[] {
+function leafNodes(tree: MachineTree, leaves: ReadonlyArray<string>): Array<AnyStateNode> {
   return leaves.map((leaf) => {
     const node = tree.leaves.get(leaf);
 
-    if (!node) throw new Error(`"${leaf}" is not a leaf state of this machine.`);
+    if (!node) {
+      throw new Error(`"${leaf}" is not a leaf state of this machine.`);
+    }
 
     return node;
   });
@@ -47,13 +53,21 @@ function leafNodes(tree: MachineTree, leaves: readonly string[]): AnyStateNode[]
 
 /** Two leaves can be active together when their closest common ancestor is a parallel node. */
 function orthogonal(a: AnyStateNode, b: AnyStateNode): boolean {
-  if (a === b) return false;
+  if (a === b) {
+    return false;
+  }
+
   let depth = 0;
 
-  while (depth < a.path.length && depth < b.path.length && a.path[depth] === b.path[depth]) depth++;
+  while (depth < a.path.length && depth < b.path.length && a.path[depth] === b.path[depth]) {
+    depth++;
+  }
+
   let ancestor: AnyStateNode | undefined = a;
 
-  while (ancestor && ancestor.path.length > depth) ancestor = ancestor.parent;
+  while (ancestor && ancestor.path.length > depth) {
+    ancestor = ancestor.parent;
+  }
 
   return ancestor?.type === 'parallel';
 }
@@ -61,24 +75,33 @@ function orthogonal(a: AnyStateNode, b: AnyStateNode): boolean {
 /** XState enters the initial leaves of the regions that neither the requested nor the current leaves cover. */
 export function completeTarget(
   machine: AnyStateMachine,
-  requested: readonly string[],
-  current: readonly string[],
+  requested: ReadonlyArray<string>,
+  current: ReadonlyArray<string>,
 ): PreviewLeaves {
   const tree = getTree(machine);
-  const kept: AnyStateNode[] = [];
+  const kept: Array<AnyStateNode> = [];
 
   const add = (leaf: string): void => {
     const node = tree.leaves.get(leaf);
 
-    if (node && kept.every((other) => orthogonal(other, node))) kept.push(node);
+    if (node && kept.every((other) => orthogonal(other, node))) {
+      kept.push(node);
+    }
   };
 
-  for (const leaf of requested) add(leaf);
+  for (const leaf of requested) {
+    add(leaf);
+  }
+
   const keptRequested = kept.map(nodeId);
 
-  if (keptRequested.length === 0) return { requested: [], filled: [] };
+  if (keptRequested.length === 0) {
+    return { requested: [], filled: [] };
+  }
 
-  for (const leaf of current) add(leaf);
+  for (const leaf of current) {
+    add(leaf);
+  }
 
   const resolved = machine.resolveState({ value: toStateValue(kept), context: {} });
   const filled = leavesOfValue(machine, resolved.value).filter((leaf) => !keptRequested.includes(leaf));
@@ -94,7 +117,7 @@ export function completeTarget(
  */
 export function resolveSnapshot(
   machine: AnyStateMachine,
-  leaves: readonly string[],
+  leaves: ReadonlyArray<string>,
   context: Override['context'],
   self: AnyActorRef,
 ): AnyMachineSnapshot {
@@ -122,6 +145,7 @@ export function resolveSnapshot(
   if (snapshot.status === 'done' && machine.root.output !== undefined) {
     // resolveState leaves out the output a machine has once done, which components read alongside status.
     const output = machineOutput(machine, nodes, context, self);
+    // oxlint-disable-next-line typescript/no-unsafe-assignment -- resolveState() made this value. XState types the value of an AnyStateMachine snapshot as any.
     snapshot = machine.resolveState({ value: snapshot.value, context, output });
   }
 
@@ -141,7 +165,7 @@ const PREVIEW_EVENT = { type: 'glimse.preview' };
  */
 function machineOutput(
   machine: AnyStateMachine,
-  nodes: readonly AnyStateNode[],
+  nodes: ReadonlyArray<AnyStateNode>,
   context: Override['context'],
   self: AnyActorRef,
 ) {
@@ -168,9 +192,11 @@ function isOutputMapper(output: StateOutput): output is OutputMapper {
   return typeof output === 'function';
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- A machine's output is the app's own value. It has no schema.
+// oxlint-disable-next-line quality/no-unknown-returns -- A machine's output is the app's own value. It has no schema.
 function resolveOutput(output: StateOutput, context: Override['context'], event: EventObject, self: AnyActorRef): unknown {
-  if (!isOutputMapper(output)) return output;
+  if (!isOutputMapper(output)) {
+    return output;
+  }
 
   // SAFETY: A mapper gets the context of its machine, which XState types as an object. The override's context is the
   // app's own value for this machine: a recorded one, a fixture's, or the live one.

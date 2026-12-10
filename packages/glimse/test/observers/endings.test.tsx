@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { useLayoutEffect } from 'react';
+import type { ReactNode } from 'react';
 import { connect, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createActor, setup, waitFor, type AnyActorRef, type Observer } from 'xstate';
+import { createActor, setup, waitFor } from 'xstate';
+import type { AnyActorRef, Observer } from 'xstate';
 import { page, press, systemActor } from '../support/app';
 import { alerts, Boundary } from '../support/boundary';
 import { errorMessage, uncaught } from '../support/console';
@@ -44,13 +46,15 @@ function entry(snapshot: Recorded): string {
 }
 
 /** Without `error`, XState reports a failure as unhandled. */
-function observerInto(heard: string[], { error = true } = {}): Observer<Recorded> {
+function observerInto(heard: Array<string>, { error = true } = {}): Observer<Recorded> {
   const observer: Observer<Recorded> = {
     next: (snapshot) => heard.push(`next ${entry(snapshot)}`),
     complete: () => heard.push('complete'),
   };
 
-  if (error) observer.error = (cause) => heard.push(`error ${errorMessage(cause)}`);
+  if (error) {
+    observer.error = (cause) => heard.push(`error ${errorMessage(cause)}`);
+  }
 
   return observer;
 }
@@ -80,13 +84,13 @@ async function lookAround(machineId: string, first: string, then: string): Promi
   await release(machineId);
 }
 
-function messages(errors: unknown[]): string[] {
+function messages(errors: Array<unknown>): Array<string> {
   return errors.map(errorMessage);
 }
 
 test('the observer given to useActorRef gets the done snapshot, then complete, once the preview that hid it is released, and nothing on later previews', async () => {
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const observer = observerInto(heard);
 
   function Upload() {
@@ -118,7 +122,7 @@ test('the observer given to useActorRef gets the done snapshot, then complete, o
 // @xstate/react subscribes the new observer on each render.
 test('an inline observer follows the next preview, and hears the done snapshot once, at the release, though the component renders again before it', async () => {
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   function Upload({ hint }: { hint: string }) {
     const actorRef = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID }, observerInto(heard));
@@ -157,7 +161,7 @@ test.each([
   ['without an error callback, the observer gets nothing for the failure, and XState reports the error as unhandled', false],
 ])('the actor fails %s, and nothing when the failed actor is previewed', async (_, error) => {
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const observer = observerInto(heard, { error });
 
   function Upload() {
@@ -181,7 +185,7 @@ test.each([
 test('an observer passed only after the upload finished hears complete at once, and nothing of the previews', async () => {
   // @xstate/react subscribes the observer to an actor that XState stopped, and XState calls only its complete.
   const machine = createUploadMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const observer = observerInto(heard);
 
   function Upload({ panelOpen }: { panelOpen: boolean }) {
@@ -204,41 +208,44 @@ test('an observer passed only after the upload finished hears complete at once, 
   expect(heard).toEqual(['[preview failed]', '[panel opens]', 'complete', '[click paused]', '[release]']);
 });
 
-describe('a waitFor on the actor of a hook whose component unmounts while a preview holds back the ending', () => {
-  async function closeDuringPreview(answer?: UploadEvent['type']) {
-    const machine = createUploadMachine();
-    const log: string[] = [];
-    let actorRef: AnyActorRef | undefined;
+async function closeDuringPreview(answer?: UploadEvent['type']) {
+  const machine = createUploadMachine();
+  const log: Array<string> = [];
+  let actorRef: AnyActorRef | undefined;
 
-    function Dialog() {
-      actorRef = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
+  function Dialog() {
+    const dialogActor = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
+    useLayoutEffect(() => {
+      actorRef = dialogActor;
+    });
 
-      return null;
-    }
-
-    const view = render(page(<Dialog />));
-    await flush();
-    waitFor(actorRef!, (snapshot) => snapshot.status === 'done').then(
-      (snapshot) => log.push(`resolved ${entry(snapshot)}`),
-      (error: Error) => log.push(`rejected ${error.message}`),
-    );
-    await preview(machine.id, ['failed']);
-
-    if (answer) {
-      log.push('answer');
-      await act(async () => {
-        systemActor(actorRef!, UPLOAD_SYSTEM_ID).send({ type: answer });
-      });
-    }
-
-    log.push('close');
-    view.rerender(page(null));
-    await flush();
-    await flush();
-
-    return { log, previewing: previewCount(), machines: await machines() };
+    return null;
   }
 
+  const view = render(page(<Dialog />));
+  await flush();
+  waitFor(actorRef!, (snapshot) => snapshot.status === 'done').then(
+    (snapshot) => log.push(`resolved ${entry(snapshot)}`),
+    (error: unknown) => log.push(`rejected ${errorMessage(error)}`),
+  );
+  await preview(machine.id, ['failed']);
+
+  if (answer) {
+    log.push('answer');
+    await act(async () => {
+      systemActor(actorRef!, UPLOAD_SYSTEM_ID).send({ type: answer });
+    });
+  }
+
+  log.push('close');
+  view.rerender(page(null));
+  await flush();
+  await flush();
+
+  return { log, previewing: previewCount(), machines: await machines() };
+}
+
+describe('a waitFor on the actor of a hook whose component unmounts while a preview holds back the ending', () => {
   test.each([
     ['finishes', 'UPLOADED', 'resolved done uploaded'],
     ['fails', 'BREAK', `rejected ${BROKEN}`],
@@ -258,12 +265,14 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
   onTestFinished(() => {
     actor.stop();
   });
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   connect(actor).subscribe({
     next: (snapshot) => {
       heard.push(`next ${entry(snapshot)}`);
 
-      if (snapshot.status === 'done') throw new TypeError('next failed');
+      if (snapshot.status === 'done') {
+        throw new TypeError('next failed');
+      }
     },
     complete: () => heard.push('complete'),
   });
@@ -271,7 +280,7 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
   await flush();
   await preview(machine.id, ['failed']);
 
-  let held: string[] = [];
+  let held: Array<string> = [];
 
   // The overlay drops the preview of the actor that left at its next flush.
   const reported = await uncaught(() => {
@@ -286,26 +295,30 @@ test('a subscriber of the connected actor whose next throws on the done snapshot
   });
 });
 
+function shownUpload(): string | null {
+  return screen.queryByRole('status', { name: 'upload' })?.textContent ?? alerts()[0] ?? null;
+}
+
+async function breakDuringPreview(machineId: string, app: ReactNode) {
+  const view = render(page(<Boundary>{app}</Boundary>));
+  await flush();
+  await preview(machineId, ['failed']);
+  const errors = await uncaught(() => fireEvent.click(screen.getByRole('button', { name: 'Break upload' })));
+
+  return {
+    uncaught: messages(errors),
+    rerender: async (next: ReactNode) => {
+      view.rerender(page(<Boundary>{next}</Boundary>));
+      await flush();
+    },
+  };
+}
+
+function Reader({ actorRef }: { actorRef: AnyActorRef }) {
+  return <output aria-label="upload">{useSelector(actorRef, (snapshot) => String(snapshot.value))}</output>;
+}
+
 describe('an actor that fails while a preview hides the failure', () => {
-  function shownUpload(): string | null {
-    return screen.queryByRole('status', { name: 'upload' })?.textContent ?? alerts()[0] ?? null;
-  }
-
-  async function breakDuringPreview(machineId: string, app: React.ReactNode) {
-    const view = render(page(<Boundary>{app}</Boundary>));
-    await flush();
-    await preview(machineId, ['failed']);
-    const errors = await uncaught(() => fireEvent.click(screen.getByRole('button', { name: 'Break upload' })));
-
-    return {
-      uncaught: messages(errors),
-      rerender: async (next: React.ReactNode) => {
-        view.rerender(page(<Boundary>{next}</Boundary>));
-        await flush();
-      },
-    };
-  }
-
   test('useMachine follows later previews of the failed actor, and the release throws the failure to the boundary', async () => {
     const machine = createUploadMachine();
 
@@ -331,10 +344,6 @@ describe('an actor that fails while a preview hides the failure', () => {
 
   test('a useSelector consumer that mounts while the failed actor is previewed follows previews, then throws on release', async () => {
     const machine = createUploadMachine();
-
-    function Reader({ actorRef }: { actorRef: AnyActorRef }) {
-      return <output aria-label="upload">{useSelector(actorRef, (snapshot) => String(snapshot.value))}</output>;
-    }
 
     function SelectorApp({ showStatus }: { showStatus: boolean }) {
       const actorRef = useActorRef(machine, { systemId: UPLOAD_SYSTEM_ID });
@@ -367,7 +376,7 @@ describe('an actor that fails while a preview hides the failure', () => {
     onTestFinished(() => {
       actor.stop();
     });
-    const heard: string[] = [];
+    const heard: Array<string> = [];
     connect(actor).subscribe({
       next: (snapshot) => heard.push(`next ${String(snapshot.value)}`),
       error: (error) => heard.push(`error ${errorMessage(error)}`),
@@ -377,7 +386,7 @@ describe('an actor that fails while a preview hides the failure', () => {
 
     await preview(machine.id, ['failed']);
     const previewed = heard.splice(0);
-    let held: string[] = [];
+    let held: Array<string> = [];
 
     const errors = await uncaught(() => {
       actor.send({ type: 'BREAK' });

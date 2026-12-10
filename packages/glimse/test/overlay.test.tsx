@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { useInsertionEffect } from 'react';
 import { Glimse } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createMachine, setup, type AnyStateMachine } from 'xstate';
+import { createMachine, setup } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
 import { watchConsole } from './support/console';
 import type { Json } from './support/json';
@@ -82,8 +83,11 @@ function Run({ machine }: { machine: AnyStateMachine }) {
  * Chrome tells the listeners of the Navigation API during that call.
  */
 function Router({ path }: { path: string }) {
-  React.useInsertionEffect(() => {
-    if (window.location.pathname === path) return;
+  useInsertionEffect(() => {
+    if (window.location.pathname === path) {
+      return;
+    }
+
     window.history.pushState(null, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
   }, [path]);
@@ -101,12 +105,14 @@ function button(label: string): HTMLButtonElement {
     (candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent === label,
   );
 
-  if (!found) throw new Error(`The overlay has no ${label} button.`);
+  if (!found) {
+    throw new Error(`The overlay has no ${label} button.`);
+  }
 
   return found;
 }
 
-function treeRows(): string[] {
+function treeRows(): Array<string> {
   return [...overlay().querySelectorAll<HTMLElement>('[role="treeitem"]')].map((item) => {
     const row = item.hasAttribute('data-leaf') ? item : item.firstElementChild;
     const indent = '  '.repeat(Number(item.getAttribute('aria-level')) - 1);
@@ -115,7 +121,7 @@ function treeRows(): string[] {
   });
 }
 
-function leaves(): string[] {
+function leaves(): Array<string> {
   return [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => leaf.dataset.leaf ?? '');
 }
 
@@ -144,6 +150,13 @@ function json(value: Json): string {
   return JSON.stringify(value, null, 2);
 }
 
+// The corner button names the panel it opens, for assistive technology.
+const controlledPanel = () => {
+  const id = cornerButton().getAttribute('aria-controls');
+
+  return id === null ? null : overlay().getElementById(id)?.getAttribute('aria-label');
+};
+
 test('the tile opens a toolbar and a panel that lists the page’s machines, a row shows its machine, and the corner button closes them', async () => {
   const machine = createCheckoutMachine();
   render(
@@ -154,20 +167,13 @@ test('the tile opens a toolbar and a panel that lists the page’s machines, a r
   );
   await flush();
 
-  // The corner button names the panel it opens, for assistive technology.
-  const controlled = () => {
-    const id = cornerButton().getAttribute('aria-controls');
-
-    return id === null ? null : overlay().getElementById(id)?.getAttribute('aria-label');
-  };
-
-  const closed = { open: isOpen(), controls: controlled() };
+  const closed = { open: isOpen(), controls: controlledPanel() };
   await click(cornerButton());
-  const opened = { open: isOpen(), controls: controlled(), machines: await machines() };
+  const opened = { open: isOpen(), controls: controlledPanel(), machines: await machines() };
   await show(machine.id);
   const shown = shownMachine();
   await click(cornerButton());
-  expect({ closed, opened, shown, reclosed: { open: isOpen(), controls: controlled() } }).toEqual({
+  expect({ closed, opened, shown, reclosed: { open: isOpen(), controls: controlledPanel() } }).toEqual({
     closed: { open: false, controls: null },
     opened: { open: true, controls: 'Glimse', machines: [machine.id] },
     shown: machine.id,
@@ -309,6 +315,17 @@ describe('the host element', () => {
   });
 });
 
+const cornerLook = () => ({ name: cornerButton().getAttribute('aria-label'), dots: toolbar().dots });
+
+const inertTools = () => [...overlay().querySelectorAll('[data-part="toolbar"] [inert] :is(button, a)')].map((tool) => tool.getAttribute('aria-label'));
+
+const panels = () =>
+  [...overlay().querySelectorAll('section[aria-label="Glimse"]')].map((section) => ({
+    page: section.getAttribute('data-page'),
+    inert: section.hasAttribute('inert'),
+    controlled: section.id !== '' && section.id === cornerButton().getAttribute('aria-controls'),
+  }));
+
 describe('the toolbar', () => {
   test('the Machines tool hides and shows the panel, the Settings tool opens and hides the settings, and a reload keeps a hidden panel', async () => {
     const machine = createToggleMachine();
@@ -370,21 +387,20 @@ describe('the toolbar', () => {
       </>,
     );
 
-    const look = () => ({ name: cornerButton().getAttribute('aria-label'), dots: toolbar().dots });
-    const seen = [look()];
+    const seen = [cornerLook()];
     await preview(machine.id, ['on'], { nth: 1 });
-    seen.push(look());
+    seen.push(cornerLook());
     await preview(machine.id, ['on'], { nth: 2 });
-    seen.push(look());
+    seen.push(cornerLook());
     await pressTool('Machines');
-    seen.push(look());
+    seen.push(cornerLook());
     await pressTool('Settings');
-    seen.push(look());
+    seen.push(cornerLook());
     await click(cornerButton());
-    seen.push(look());
+    seen.push(cornerLook());
     await click(cornerButton());
     await releaseAll();
-    seen.push(look());
+    seen.push(cornerLook());
     expect(seen).toEqual([
       { name: 'Glimse', dots: [] },
       { name: 'Glimse, 1 preview active', dots: [] },
@@ -400,11 +416,10 @@ describe('the toolbar', () => {
     render(<Glimse />);
     await flush();
 
-    const tools = () => [...overlay().querySelectorAll('[data-part="toolbar"] [inert] :is(button, a)')].map((tool) => tool.getAttribute('aria-label'));
-    const closed = tools();
+    const closed = inertTools();
     await click(cornerButton());
     const docs = overlay().querySelector<HTMLAnchorElement>('a[aria-label="Documentation"]');
-    expect({ closed, open: tools(), docs: [docs?.href, docs?.target, docs?.rel] }).toEqual({
+    expect({ closed, open: inertTools(), docs: [docs?.href, docs?.target, docs?.rel] }).toEqual({
       closed: ['Pick a machine', 'Machines', 'Settings', 'Documentation'],
       open: [],
       docs: ['https://glimse.smintfy.com/docs', '_blank', 'noreferrer'],
@@ -419,13 +434,6 @@ describe('the toolbar', () => {
       </>,
     );
     await flush();
-
-    const panels = () =>
-      [...overlay().querySelectorAll('section[aria-label="Glimse"]')].map((section) => ({
-        page: section.getAttribute('data-page'),
-        inert: section.hasAttribute('inert'),
-        controlled: section.id !== '' && section.id === cornerButton().getAttribute('aria-controls'),
-      }));
 
     // A click with no flush() reads the panels before the closing panel goes.
     fireEvent.click(button('Settings'));
@@ -470,7 +478,10 @@ describe('the tabs of a machine page', () => {
     // The page has one log for all its machines, and an earlier test can leave events in it.
     const clear = [...overlay().querySelectorAll('button')].find((found) => found.textContent === 'Clear all');
 
-    if (clear) await click(clear);
+    if (clear) {
+      await click(clear);
+    }
+
     fireEvent.click(screen.getByRole('button', { name: 'Express' }));
     await flush();
     const blocked = tabs();
@@ -489,42 +500,59 @@ describe('the tabs of a machine page', () => {
   });
 });
 
-describe('the state tree', () => {
-  function createEditorMachine() {
-    return createMachine({
-      id: freshId('editor'),
-      initial: 'cart',
-      states: {
-        cart: {},
-        payment: {
-          // The tree names a state by its path, never by an id like this one.
-          id: 'pay',
-          initial: 'idle',
-          states: {
-            idle: {},
-            error: {},
-            previous: { type: 'history' },
-          },
+function createEditorMachine() {
+  return createMachine({
+    id: freshId('editor'),
+    initial: 'cart',
+    states: {
+      cart: {},
+      payment: {
+        // The tree names a state by its path, never by an id like this one.
+        id: 'pay',
+        initial: 'idle',
+        states: {
+          idle: {},
+          error: {},
+          previous: { type: 'history' },
         },
-        shipping: {
-          type: 'parallel',
-          states: {
-            speed: {
-              initial: 'standard',
-              states: { standard: {}, express: { id: 'fast' }, remembered: { type: 'history', history: 'deep' } },
-            },
-            gift: {},
-            saving: {
-              type: 'parallel',
-              states: { upload: { initial: 'pending', states: { pending: {}, failed: {} } }, spinner: {} },
-            },
-          },
-        },
-        done: { type: 'final' },
-        resume: { type: 'history' },
       },
-    });
-  }
+      shipping: {
+        type: 'parallel',
+        states: {
+          speed: {
+            initial: 'standard',
+            states: { standard: {}, express: { id: 'fast' }, remembered: { type: 'history', history: 'deep' } },
+          },
+          gift: {},
+          saving: {
+            type: 'parallel',
+            states: { upload: { initial: 'pending', states: { pending: {}, failed: {} } }, spinner: {} },
+          },
+        },
+      },
+      done: { type: 'final' },
+      resume: { type: 'history' },
+    },
+  });
+}
+
+const usedMarks = () =>
+  [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].flatMap((leaf) =>
+    [...leaf.querySelectorAll('[data-kind][data-used]')].map((mark) => `${leaf.dataset.leaf} uses ${mark.getAttribute('data-kind')}`),
+  );
+
+const shownLeaves = () => [...overlay().querySelectorAll<HTMLElement>('[data-leaf][data-shown]')].map((leaf) => leaf.dataset.leaf);
+
+function expanded(): Record<string, string | null> {
+  return Object.fromEntries(
+    [...overlay().querySelectorAll('[role="treeitem"][aria-expanded]')].map((item) => [
+      item.firstElementChild?.querySelector('[data-part="key"]')?.textContent,
+      item.getAttribute('aria-expanded'),
+    ]),
+  );
+}
+
+describe('the state tree', () => {
 
   const EDITOR_LEAVES = [
     'cart',
@@ -577,16 +605,9 @@ describe('the state tree', () => {
     await mount(<Checkout machine={machine} />, { fixtures });
     await show(machine.id);
 
-    const used = () =>
-      [...overlay().querySelectorAll<HTMLElement>('[data-leaf]')].flatMap((leaf) =>
-        [...leaf.querySelectorAll('[data-kind][data-used]')].map((mark) => `${leaf.dataset.leaf} uses ${mark.getAttribute('data-kind')}`),
-      );
-
-    const shown = () => [...overlay().querySelectorAll<HTMLElement>('[data-leaf][data-shown]')].map((leaf) => leaf.dataset.leaf);
-
-    const live = { announced: announced(), used: used(), shown: shown() };
+    const live = { announced: announced(), used: usedMarks(), shown: shownLeaves() };
     await preview(machine.id, ['payment.error']);
-    expect({ live, previewing: { announced: announced(), used: used(), shown: shown() } }).toEqual({
+    expect({ live, previewing: { announced: announced(), used: usedMarks(), shown: shownLeaves() } }).toEqual({
       live: {
         announced: {
           'shipping.standard': 'live, recorded context',
@@ -611,15 +632,6 @@ describe('the state tree', () => {
       },
     });
   });
-
-  function expanded(): Record<string, string | null> {
-    return Object.fromEntries(
-      [...overlay().querySelectorAll('[role="treeitem"][aria-expanded]')].map((item) => [
-        item.firstElementChild?.querySelector('[data-part="key"]')?.textContent,
-        item.getAttribute('aria-expanded'),
-      ]),
-    );
-  }
 
   test('a click on a compound or parallel state hides the states in it, and a second click shows them again', async () => {
     const machine = createEditorMachine();
@@ -726,6 +738,8 @@ describe('the context rows', () => {
   });
 });
 
+function save() {}
+
 describe('Copy JSON', () => {
   test('copies the shown instance as indented JSON: its machine, leaves, preview and context, and says how it went', async () => {
     const machine = createCheckoutMachine();
@@ -736,7 +750,9 @@ describe('Copy JSON', () => {
     await preview(machine.id, ['payment.error']);
     const previewing = await copy();
     const labels = copyButtons();
-    await new Promise((resolve) => setTimeout(resolve, 2100));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 2100);
+    });
     await flush();
     // jsdom has no clipboard, so the status always says the copy failed.
     expect({ live, previewing, labels, later: copyButtons() }).toEqual({
@@ -782,7 +798,7 @@ describe('Copy JSON', () => {
       context: ({ spawn }) => ({
         cycle,
         shared: { a: shared, b: shared },
-        fn: function save() {},
+        fn: save,
         big: 10n,
         map: new Map<unknown, unknown>([
           ['a', 1],

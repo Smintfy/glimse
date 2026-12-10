@@ -1,6 +1,7 @@
 'use client';
 
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { ChevronDownIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 
@@ -28,7 +29,10 @@ export function CollapsibleCode({ children }: { children: ReactNode }) {
   function toggle() {
     const pre = ref.current?.querySelector('pre');
 
-    if (!expanded && pre) ref.current?.style.setProperty('--code-height', `${fullHeight(pre)}px`);
+    if (!expanded && pre) {
+      ref.current?.style.setProperty('--code-height', `${fullHeight(pre)}px`);
+    }
+
     setExpanded(!expanded);
   }
 

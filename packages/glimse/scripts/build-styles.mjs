@@ -40,7 +40,9 @@ function generate() {
   const code = bytes.toString();
   const rem = code.match(/[\d.]+rem\b/);
 
-  if (rem) throw new Error(`The CSS contains ${rem[0]}. Use px, because the page sets the root font size.`);
+  if (rem) {
+    throw new Error(`The CSS contains ${rem[0]}. Use px, because the page sets the root font size.`);
+  }
 
   return `// Generated from styles.css by scripts/build-styles.mjs. Do not edit it.
 // Run \`pnpm --filter glimse styles\` to write it again.
@@ -59,7 +61,10 @@ function current() {
 function write() {
   const next = generate();
 
-  if (next === current()) return false;
+  if (next === current()) {
+    return false;
+  }
+
   writeFileSync(output, next);
 
   return true;
@@ -75,9 +80,11 @@ if (values.check) {
 } else if (values.watch) {
   const rebuild = () => {
     try {
-      if (write()) console.log(`[styles] wrote ${name}`);
+      if (write()) {
+        console.log(`[styles] wrote ${name}`);
+      }
     } catch (error) {
-      console.error(`[styles] ${error instanceof Error ? error.message : error}`);
+      console.error(`[styles] ${error instanceof Error ? error.message : String(error)}`);
     }
   };
 

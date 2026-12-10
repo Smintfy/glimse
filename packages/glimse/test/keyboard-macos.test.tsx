@@ -4,7 +4,8 @@ import { fireEvent, render } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { createMachine, type AnyStateMachine } from 'xstate';
+import { createMachine } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
 import { flush, focused, freshId, isOpen, overlay, pressTool, show, tooltip } from './support/panel';
 
@@ -16,7 +17,9 @@ async function press(init: KeyboardEventInit, target: Window | Element = window)
 function control(selector: string): HTMLElement {
   const found = overlay().querySelector<HTMLElement>(selector);
 
-  if (!found) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  if (!found) {
+    throw new Error(`Nothing in the overlay matches ${selector}.`);
+  }
 
   return found;
 }
@@ -28,11 +31,14 @@ function Run({ machine }: { machine: AnyStateMachine }) {
 }
 
 /** Each row of the shortcuts page of the settings: the place where a group of shortcuts works, or a shortcut as its action and its keys. */
-async function settingsShortcuts(): Promise<string[]> {
+async function settingsShortcuts(): Promise<Array<string>> {
   await pressTool('Settings');
   const row = overlay().querySelector<HTMLElement>('[data-part="shortcuts"]');
 
-  if (!row) throw new Error('The settings page has no Keyboard shortcuts row.');
+  if (!row) {
+    throw new Error('The settings page has no Keyboard shortcuts row.');
+  }
+
   fireEvent.click(row);
   await flush();
 
@@ -84,6 +90,10 @@ describe('the shortcut prop', () => {
   });
 });
 
+const focusedRow = () => focused(HTMLElement)?.dataset.machine ?? 'none';
+
+const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
+
 test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to the first and last state of a machine', async () => {
   const machine = createMachine({
     id: freshId('checkout'),
@@ -100,13 +110,11 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
   );
   control('[data-row]').focus();
 
-  const seen: string[] = [];
-  const row = () => focused(HTMLElement)?.dataset.machine ?? 'none';
-  const leaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
+  const seen: Array<string> = [];
 
   for (const key of ['ArrowDown', 'ArrowUp']) {
     await press({ key, metaKey: true }, focused(HTMLElement) ?? window);
-    seen.push(`list ⌘${key}: ${row()}`);
+    seen.push(`list ⌘${key}: ${focusedRow()}`);
   }
 
   await show(machine.id);
@@ -114,7 +122,7 @@ test('⌘↑ and ⌘↓ go to the first and last row of the machine list, and to
 
   for (const key of ['ArrowDown', 'ArrowUp']) {
     await press({ key, metaKey: true }, focused(HTMLElement) ?? window);
-    seen.push(`page ⌘${key}: ${leaf()}`);
+    seen.push(`page ⌘${key}: ${focusedLeaf()}`);
   }
 
   expect(seen).toEqual([

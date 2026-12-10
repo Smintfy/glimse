@@ -1,5 +1,6 @@
 import { defineReducerMachine } from 'glimse/reducer';
-import { type Account, canInvite, emptyAccount, type OnboardingEvent, saveWorkspace } from '@/demo/onboarding/account';
+import { canInvite, emptyAccount, saveWorkspace } from '@/demo/onboarding/account';
+import type { Account, OnboardingEvent } from '@/demo/onboarding/account';
 
 export type OnboardingState =
   | { step: 'profile'; account: Account }
@@ -49,7 +50,7 @@ export const onboardingReducerMachine = defineReducerMachine<OnboardingState, On
       effect: (state, send) => {
         void saveWorkspace(state.account.workspace).then(
           () => send({ type: 'CREATED' }),
-          (error: Error) => send({ type: 'FAILED', error: error.message }),
+          (error: unknown) => send({ type: 'FAILED', error: error instanceof Error ? error.message : String(error) }),
         );
       },
     },

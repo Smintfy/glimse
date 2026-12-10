@@ -10,10 +10,16 @@ const warnedObjects = new WeakSet<WeakKey>();
  */
 export function warnOnce(key: string | WeakKey, message: string): void {
   if (isObjectKey(key)) {
-    if (warnedObjects.has(key)) return;
+    if (warnedObjects.has(key)) {
+      return;
+    }
+
     warnedObjects.add(key);
   } else {
-    if (warnedKeys.has(key)) return;
+    if (warnedKeys.has(key)) {
+      return;
+    }
+
     warnedKeys.add(key);
   }
 

@@ -3,18 +3,8 @@ import type { ReactElement } from 'react';
 import { Glimse } from 'glimse';
 import { connect, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import {
-  assign,
-  createActor,
-  createMachine,
-  fromCallback,
-  setup,
-  type Actor,
-  type AnyEventObject,
-  type AnyStateMachine,
-  type EventFrom,
-  type SnapshotFrom,
-} from 'xstate';
+import { assign, createActor, createMachine, fromCallback, setup } from 'xstate';
+import type { Actor, AnyEventObject, AnyStateMachine, EventFrom, SnapshotFrom } from 'xstate';
 import { watchConsole } from './support/console';
 import { flush, freshId, marks, panel, preview, release, show } from './support/panel';
 import { readStored, recordedKey } from './support/recordings';
@@ -195,7 +185,7 @@ const CHECKOUT_LEAVES = [
   'done',
 ];
 
-function recordedMarks(leaves: string[], all = CHECKOUT_LEAVES) {
+function recordedMarks(leaves: Array<string>, all = CHECKOUT_LEAVES) {
   return Object.fromEntries(all.map((leaf) => [leaf, [leaves.includes(leaf) ? 'recorded' : 'none']]));
 }
 
@@ -230,7 +220,9 @@ describe('with several recordings that hold a leaf', () => {
     await mount(<Checkout machine={machine} />);
 
     // Steps 1 to 5: idle + standard, error + standard, error + express, error + standard again, idle + standard.
-    for (const name of ['Start', 'Fail', 'Express', 'Standard', 'Retry']) await press(name);
+    for (const name of ['Start', 'Fail', 'Express', 'Standard', 'Retry']) {
+      await press(name);
+    }
 
     const previews = [];
 
@@ -445,7 +437,10 @@ describe('with more than 50 configurations', () => {
     sessionStorage.setItem(recordedKey(machine.id), JSON.stringify({ v: 1, entries }));
     await mount(<Controls machine={machine} events={{ Next: { type: 'NEXT' } }} />);
 
-    for (let index = 0; index < nexts; index++) clickInSameTask('Next');
+    for (let index = 0; index < nexts; index++) {
+      clickInSameTask('Next');
+    }
+
     await flush();
     await show(machine.id);
     const marked = marks();
@@ -506,7 +501,6 @@ describe('with a context that JSON cannot hold as it is', () => {
 
   type KeeperEvent = { type: 'KEEP' };
 
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- A context can hold any value, such as a Map or a cycle.
   async function storeKept(kept: unknown) {
     // SAFETY: XState reads the types of setup() only at compile time. It never reads these values.
     const machine = setup({ types: { context: {} as KeeperContext, events: {} as KeeperEvent } }).createMachine({
@@ -578,19 +572,19 @@ describe('with a context that JSON cannot hold as it is', () => {
   });
 });
 
-describe('after a reload', () => {
-  /** Steps 1 to 3: idle + standard, error + standard, idle + standard again. */
-  async function storeEarlierLoad(machineId: string) {
-    const earlier = createCheckoutMachine();
-    const view = await mount(<Checkout machine={earlier} />, { overlay: false });
-    await press('Start');
-    await press('Fail');
-    await press('Retry');
-    view.unmount();
-    hidePage();
-    sessionStorage.setItem(recordedKey(machineId), sessionStorage.getItem(recordedKey(earlier.id)) ?? '');
-  }
+/** Steps 1 to 3: idle + standard, error + standard, idle + standard again. */
+async function storeEarlierLoad(machineId: string) {
+  const earlier = createCheckoutMachine();
+  const view = await mount(<Checkout machine={earlier} />, { overlay: false });
+  await press('Start');
+  await press('Fail');
+  await press('Retry');
+  view.unmount();
+  hidePage();
+  sessionStorage.setItem(recordedKey(machineId), sessionStorage.getItem(recordedKey(earlier.id)) ?? '');
+}
 
+describe('after a reload', () => {
   test("the recordings of an earlier page load mark the leaves and feed the previews, and this page's visits win", async () => {
     const machine = createCheckoutMachine();
     await storeEarlierLoad(machine.id);
@@ -687,16 +681,24 @@ describe('at the storage limits', () => {
 
     // No write can come between these clicks and the pagehide.
     // So the one warning counts all 6 recordings of the second machine.
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'first');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'first');
+    }
 
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'second');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'second');
+    }
+
     hidePage();
     const shared = { first: storedLeaves(first.id), second: storedLeaves(second.id) };
 
     // A Date keeps every configuration of the first machine in memory, so its key goes.
     await press('Stamp', 'first');
 
-    for (let index = 0; index < 5; index++) await press('Next', 'first');
+    for (let index = 0; index < 5; index++) {
+      await press('Next', 'first');
+    }
+
     await press('First', 'second');
     hidePage();
     expect({
@@ -719,12 +721,18 @@ describe('at the storage limits', () => {
     const output = watchConsole();
     const { first, second } = await mountBulk();
 
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'first');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'first');
+    }
+
     hidePage();
     const stored = storedLeaves(first.id);
     sessionStorage.clear();
 
-    for (let index = 0; index < 5; index++) clickInSameTask('Next', 'second');
+    for (let index = 0; index < 5; index++) {
+      clickInSameTask('Next', 'second');
+    }
+
     hidePage();
     expect({
       stored,
@@ -823,7 +831,7 @@ describe('at the storage limits', () => {
       id: freshId('full'),
       context: { pad: 'x'.repeat(200) },
       initial: 's0',
-      on: { GROW: { target: '.grown', actions: assign({ pad: 'x'.repeat(1_000) }) } },
+      on: { GROW: { target: '.grown', actions: assign({ pad: 'x'.repeat(1000) }) } },
       states: { ...steps(8), grown: {} },
     });
 
@@ -835,7 +843,10 @@ describe('at the storage limits', () => {
 
     // No write can come between these clicks and the pagehide.
     // So the one warning counts all 8 recordings.
-    for (let index = 0; index < 7; index++) clickInSameTask('Next');
+    for (let index = 0; index < 7; index++) {
+      clickInSameTask('Next');
+    }
+
     hidePage();
     const full = storedLeaves(machine.id);
 

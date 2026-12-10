@@ -56,7 +56,10 @@ async function press(name: string) {
 async function clickOverlay(label: string) {
   const button = overlay().querySelector(`button[aria-label="${label}"]`);
 
-  if (!button) throw new Error(`The overlay has no ${label} button.`);
+  if (!button) {
+    throw new Error(`The overlay has no ${label} button.`);
+  }
+
   fireEvent.click(button);
   await flush();
 }
@@ -72,6 +75,7 @@ function readable(storage: 'localStorage' | 'sessionStorage'): boolean {
 }
 
 test('without storage, recordings mark leaves and feed previews from memory, and the tile moves and opens the toolbar', async () => {
+  // oxlint-disable-next-line typescript/no-unsafe-call -- vitest/jsdom types the global with JSDOM from @types/jsdom, which the package doesn't install.
   jsdom.reconfigure({ url: 'about:blank' });
   const output = watchConsole();
   render(

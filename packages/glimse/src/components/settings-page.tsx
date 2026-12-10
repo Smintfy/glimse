@@ -1,11 +1,15 @@
 import { Fragment } from 'react';
 import type { Position } from '../types';
-import { PICK_PLACES, type PickPlace } from '../utils/beside';
-import { dockOf, DOCKS, isSlot, POSITIONS, type Dock, type Placement } from '../utils/position';
+import { PICK_PLACES } from '../utils/beside';
+import type { PickPlace } from '../utils/beside';
+import { dockOf, DOCKS, isSlot, POSITIONS } from '../utils/position';
+import type { Dock, Placement } from '../utils/position';
 import { isApple } from '../utils/shortcut';
-import { THEMES, type Theme } from '../utils/theme';
+import { THEMES } from '../utils/theme';
+import type { Theme } from '../utils/theme';
 import { ChevronIcon, ForwardIcon } from './icons';
-import { ChoiceSelect, Scroller, type Choice } from './kit';
+import { ChoiceSelect, Scroller } from './kit';
+import type { Choice } from './kit';
 
 const POSITION_LABELS: Record<Position, string> = {
   'top-left': 'Top left',
@@ -20,33 +24,33 @@ const POSITION_LABELS: Record<Position, string> = {
 
 const DOCK_LABELS: Record<Dock, string> = { snap: 'Snap', free: 'Free' };
 
-const DOCK_CHOICES: readonly Choice<Dock>[] = DOCKS.map((value) => ({ value, label: DOCK_LABELS[value] }));
+const DOCK_CHOICES: ReadonlyArray<Choice<Dock>> = DOCKS.map((value) => ({ value, label: DOCK_LABELS[value] }));
 
-const SLOT_CHOICES: readonly Choice<Position>[] = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
+const SLOT_CHOICES: ReadonlyArray<Choice<Position>> = POSITIONS.map((value) => ({ value, label: POSITION_LABELS[value] }));
 
 /** A free toolbar is at no slot. The Position select shows that state, and the user cannot select it. */
 const CUSTOM_CHOICE: Choice<'custom'> = { value: 'custom', label: 'Custom', disabled: true };
 
 const PICK_LABELS: Record<PickPlace, string> = { beside: 'Beside', toolbar: 'Toolbar' };
 
-const PICK_CHOICES: readonly Choice<PickPlace>[] = PICK_PLACES.map((value) => ({ value, label: PICK_LABELS[value] }));
+const PICK_CHOICES: ReadonlyArray<Choice<PickPlace>> = PICK_PLACES.map((value) => ({ value, label: PICK_LABELS[value] }));
 
 const THEME_LABELS: Record<Theme, string> = { system: 'System', light: 'Light', dark: 'Dark' };
 
-const THEME_CHOICES: readonly Choice<Theme>[] = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }));
+const THEME_CHOICES: ReadonlyArray<Choice<Theme>> = THEMES.map((value) => ({ value, label: THEME_LABELS[value] }));
 
 interface ShortcutRow {
   /** The place where the keys work. */
   where: string;
-  keys: string[];
+  keys: Array<string>;
   action: string;
 }
 
 /** A function, so the module reads the platform in the browser, not when a server imports it. */
-function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
+function shortcutRows(shortcutLabel: string | undefined): Array<ShortcutRow> {
   const ends = isApple() ? ['⌘↑', '⌘↓'] : ['Home', 'End'];
 
-  const rows: ShortcutRow[] = [
+  const rows: Array<ShortcutRow> = [
     { where: 'Machine list', keys: ['↑', '↓'], action: 'Previous or next row' },
     { where: 'Machine list', keys: ends, action: 'First or last row' },
     { where: 'Machine page', keys: ['↑', '↓'], action: 'Previous or next state' },
@@ -59,7 +63,9 @@ function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
     { where: 'Toolbar and panel', keys: ['Esc'], action: 'Close the tooltip, or release all previews' },
   ];
 
-  if (shortcutLabel === undefined) return rows;
+  if (shortcutLabel === undefined) {
+    return rows;
+  }
 
   return [{ where: 'Anywhere', keys: [shortcutLabel], action: 'Open or close the toolbar' }, ...rows];
 }
@@ -67,14 +73,14 @@ function shortcutRows(shortcutLabel: string | undefined): ShortcutRow[] {
 interface SettingsPageProps {
   placement: Placement;
   /** The user selects a slot, which is Snap dock. A drag of the toolbar changes the same setting. */
-  onPosition(position: Position): void;
+  onPosition: (position: Position) => void;
   /** The user selects a dock. The toolbar stays where it is on the screen, or goes to the nearest slot. */
-  onDock(dock: Dock): void;
+  onDock: (dock: Dock) => void;
   pick: PickPlace;
-  onPick(pick: PickPlace): void;
+  onPick: (pick: PickPlace) => void;
   theme: Theme;
-  onTheme(theme: Theme): void;
-  onShortcuts(): void;
+  onTheme: (theme: Theme) => void;
+  onShortcuts: () => void;
 }
 
 /**
@@ -94,7 +100,9 @@ export function SettingsPage({ placement, onPosition, onDock, pick, onPick, them
             value={position}
             choices={position === 'custom' ? [CUSTOM_CHOICE, ...SLOT_CHOICES] : SLOT_CHOICES}
             onSelect={(next) => {
-              if (next !== 'custom') onPosition(next);
+              if (next !== 'custom') {
+                onPosition(next);
+              }
             }}
           />
           <SelectRow label="Pick opens" value={pick} choices={PICK_CHOICES} onSelect={onPick} />
@@ -113,8 +121,8 @@ export function SettingsPage({ placement, onPosition, onDock, pick, onPick, them
 interface SelectRowProps<T extends string> {
   label: string;
   value: T;
-  choices: readonly Choice<T>[];
-  onSelect(value: T): void;
+  choices: ReadonlyArray<Choice<T>>;
+  onSelect: (value: T) => void;
 }
 
 /** A setting with a native select over the label of its value. */

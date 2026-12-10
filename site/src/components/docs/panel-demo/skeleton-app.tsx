@@ -10,7 +10,8 @@ import { Crossfade } from '@/components/docs/crossfade';
 import { CheckIcon } from '@/components/icons';
 import type { Adapter } from '@/content/adapters';
 import type { CheckoutEvent, Shipping } from '@/demo/checkout/order';
-import { type CheckoutState, checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
+import { checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
+import type { CheckoutState } from '@/demo/checkout/reducer/machine';
 import { checkoutMachine } from '@/demo/checkout/xstate/machine';
 
 export type SkeletonView = 'cart' | 'empty' | 'payment' | 'processing' | 'error' | 'success';
@@ -49,11 +50,17 @@ function XStateCheckout() {
   const [snapshot, send] = useMachine(checkoutMachine);
 
   function viewOf(): SkeletonView {
-    if (snapshot.matches({ payment: 'idle' })) return snapshot.matches({ cart: 'empty' }) ? 'empty' : 'cart';
+    if (snapshot.matches({ payment: 'idle' })) {
+      return snapshot.matches({ cart: 'empty' }) ? 'empty' : 'cart';
+    }
 
-    if (snapshot.matches({ payment: 'success' })) return 'success';
+    if (snapshot.matches({ payment: 'success' })) {
+      return 'success';
+    }
 
-    if (snapshot.hasTag('busy')) return 'processing';
+    if (snapshot.hasTag('busy')) {
+      return 'processing';
+    }
 
     return snapshot.matches({ payment: 'error' }) ? 'error' : 'payment';
   }
@@ -73,7 +80,7 @@ export function SkeletonApp({ adapter }: { adapter: Adapter }) {
   );
 }
 
-const shippingOrder: readonly Shipping[] = ['standard', 'express', 'pickup'];
+const shippingOrder: ReadonlyArray<Shipping> = ['standard', 'express', 'pickup'];
 
 /**
  * The card crossfades when the group of its view changes.

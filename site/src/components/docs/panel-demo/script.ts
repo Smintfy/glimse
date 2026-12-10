@@ -26,7 +26,7 @@ export type Step =
   | { do: 'wait'; ms: number };
 
 /** The steps of one part of a demo. `hold` is the rest after the last step, in ms. */
-export type Beat = { steps: readonly Step[]; hold?: number; caption?: never };
+export type Beat = { steps: ReadonlyArray<Step>; hold?: number; caption?: never };
 
 /** A beat with the caption that the figure shows during its steps. */
 export type CaptionedBeat = Omit<Beat, 'caption'> & { caption: string };
@@ -53,8 +53,8 @@ export type Demo = {
    */
   place?: 'beside' | 'behind' | 'right';
   /** Steps that run before the scene shows, with no cursor travel and no waits. */
-  setup?: readonly Step[];
-} & ({ captions?: true; beats: readonly CaptionedBeat[] } | { captions: false; beats: readonly Beat[] });
+  setup?: ReadonlyArray<Step>;
+} & ({ captions?: true; beats: ReadonlyArray<CaptionedBeat> } | { captions: false; beats: ReadonlyArray<Beat> });
 
 export const panel = (selector: string): Target => ({ in: 'panel', selector });
 

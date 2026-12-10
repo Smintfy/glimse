@@ -37,7 +37,7 @@ export interface Owner<T> {
    * The nearest DOM elements of the component. A component can return a fragment, so it can have more than one.
    * Each call finds them again, because a render of the component can replace them.
    */
-  nodes(): Element[];
+  nodes: () => Array<Element>;
 }
 
 /**
@@ -48,12 +48,16 @@ export interface Owner<T> {
 export function findOwner<T>(element: Element, lookup: (instanceId: string) => T | undefined): Owner<T> | undefined {
   try {
     for (let fiber = fiberOf(element); fiber; fiber = isFiber(fiber.return) ? fiber.return : undefined) {
-      if (!FUNCTION_TAGS.has(fiber.tag)) continue;
+      if (!FUNCTION_TAGS.has(fiber.tag)) {
+        continue;
+      }
 
       for (let hook = fiber.memoizedState; isHook(hook); hook = hook.next) {
         const owner = isOwnerMark(hook.memoizedState) ? lookup(hook.memoizedState[OWNER]) : undefined;
 
-        if (owner !== undefined) return { owner, nodes: () => nodesOf(fiber) };
+        if (owner !== undefined) {
+          return { owner, nodes: () => nodesOf(fiber) };
+        }
       }
     }
   } catch {
@@ -64,17 +68,23 @@ export function findOwner<T>(element: Element, lookup: (instanceId: string) => T
 }
 
 /** The union of the boxes of the elements, or undefined when none of them shows. */
-export function boxOf(nodes: readonly Element[]): DOMRect | undefined {
+export function boxOf(nodes: ReadonlyArray<Element>): DOMRect | undefined {
   let left = Infinity;
   let top = Infinity;
   let right = -Infinity;
   let bottom = -Infinity;
 
   for (const node of nodes) {
-    if (!node.isConnected) continue;
+    if (!node.isConnected) {
+      continue;
+    }
+
     const box = node.getBoundingClientRect();
 
-    if (box.width === 0 && box.height === 0) continue;
+    if (box.width === 0 && box.height === 0) {
+      continue;
+    }
+
     left = Math.min(left, box.left);
     top = Math.min(top, box.top);
     right = Math.max(right, box.right);
@@ -86,7 +96,9 @@ export function boxOf(nodes: readonly Element[]): DOMRect | undefined {
 
 function fiberOf(element: Element): Fiber | undefined {
   for (const [key, value] of Object.entries(element)) {
-    if (key.startsWith(FIBER_PREFIX)) return isFiber(value) ? value : undefined;
+    if (key.startsWith(FIBER_PREFIX)) {
+      return isFiber(value) ? value : undefined;
+    }
   }
 
   return undefined;
@@ -97,22 +109,32 @@ function fiberOf(element: Element): Fiber | undefined {
  * React keeps two copies of a fiber, and the copy that a DOM node points to can be one render old.
  * So the elements come from the two copies. boxOf() ignores an element that left the page.
  */
-function nodesOf(fiber: Fiber): Element[] {
+function nodesOf(fiber: Fiber): Array<Element> {
   const nodes = hostNodes(isFiber(fiber.child) ? fiber.child : undefined, []);
   const other = isFiber(fiber.alternate) && isFiber(fiber.alternate.child) ? fiber.alternate.child : undefined;
 
   for (const node of hostNodes(other, [])) {
-    if (!nodes.includes(node)) nodes.push(node);
+    if (!nodes.includes(node)) {
+      nodes.push(node);
+    }
   }
 
   return nodes;
 }
 
+/** The check reads nodeType, not instanceof, so it holds for an element of another window, as isElement() does. */
+function isElementNode(value: unknown): value is Element {
+  return typeof value === 'object' && value !== null && 'nodeType' in value && value.nodeType === Node.ELEMENT_NODE;
+}
+
 /** The first DOM element down each branch from `fiber` and its siblings. */
-function hostNodes(first: Fiber | undefined, into: Element[]): Element[] {
+function hostNodes(first: Fiber | undefined, into: Array<Element>): Array<Element> {
   for (let node = first; node; node = isFiber(node.sibling) ? node.sibling : undefined) {
-    if (HOST_TAGS.has(node.tag) && node.stateNode instanceof Element) into.push(node.stateNode);
-    else hostNodes(isFiber(node.child) ? node.child : undefined, into);
+    if (HOST_TAGS.has(node.tag) && isElementNode(node.stateNode)) {
+      into.push(node.stateNode);
+    } else {
+      hostNodes(isFiber(node.child) ? node.child : undefined, into);
+    }
   }
 
   return into;

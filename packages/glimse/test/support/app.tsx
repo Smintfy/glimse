@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Glimse, type FixtureSet, type FixturesResult, type GlimseProps } from 'glimse';
+import { Glimse } from 'glimse';
+import type { FixtureSet, FixturesResult, GlimseProps } from 'glimse';
 import { onTestFinished } from 'vitest';
-import { createActor, type Actor, type AnyActorRef, type AnyStateMachine } from 'xstate';
+import { createActor } from 'xstate';
+import type { Actor, AnyActorRef, AnyStateMachine, StateValue } from 'xstate';
 import { flush } from './panel';
 
 export function page(app: ReactNode, props?: GlimseProps) {
@@ -32,9 +34,12 @@ export function start<TMachine extends AnyStateMachine>(machine: TMachine): Acto
 
 /** If the system has no such actor, the test fails here, not at a later call on `undefined`. */
 export function systemActor(actor: AnyActorRef, systemId: string): AnyActorRef {
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- The system of an AnyActorRef types its actors as any.
   const found = actor.system.get(systemId);
 
-  if (found === undefined) throw new Error(`The system has no actor "${systemId}".`);
+  if (found === undefined) {
+    throw new Error(`The system has no actor "${systemId}".`);
+  }
 
   return found;
 }
@@ -56,7 +61,7 @@ export function lazyFixtures() {
 
   return {
     loader: () => loaded,
-    async resolve(sets: FixtureSet[]) {
+    async resolve(sets: Array<FixtureSet>) {
       await act(async () => settle.resolve({ default: sets }));
       await flush();
     },
@@ -65,4 +70,9 @@ export function lazyFixtures() {
       await flush();
     },
   };
+}
+
+/** The name of a flat machine's state, or the JSON of a nested state value. */
+export function stateText(value: StateValue): string {
+  return typeof value === 'string' ? value : JSON.stringify(value);
 }

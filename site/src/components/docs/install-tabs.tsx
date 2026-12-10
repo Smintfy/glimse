@@ -1,7 +1,8 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { CopyButton } from '@/components/copy-button';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,7 +16,7 @@ function InstallBlock({
   aside,
   className = 'my-block-gap',
 }: {
-  commands: readonly InstallCommand[];
+  commands: ReadonlyArray<InstallCommand>;
   aside?: ReactNode;
   className?: string;
 }) {
@@ -50,7 +51,7 @@ function InstallBlock({
   );
 }
 
-export function InstallTabs({ commands, className }: { commands: readonly InstallCommand[]; className?: string }) {
+export function InstallTabs({ commands, className }: { commands: ReadonlyArray<InstallCommand>; className?: string }) {
   return <InstallBlock commands={commands} className={className} />;
 }
 
@@ -59,7 +60,7 @@ export function AdapterInstallTabs({
   commands,
   children,
 }: {
-  commands: Record<Adapter, readonly InstallCommand[]>;
+  commands: Record<Adapter, ReadonlyArray<InstallCommand>>;
   children?: ReactNode;
 }) {
   const [adapter] = useAdapter();

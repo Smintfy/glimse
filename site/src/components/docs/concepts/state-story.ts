@@ -9,7 +9,7 @@ export type StateStory = {
   /** The accessible name of the figure is "Figure: <title>". */
   title: string;
   /** The first beat has no cue, because the machine starts in `idle`. A caption can have code in backticks. */
-  beats: readonly [{ caption: string }, ...{ caption: string; cue: Cue }[]];
+  beats: readonly [{ caption: string }, ...Array<{ caption: string; cue: Cue }>];
 };
 
 export const stateStory: StateStory = {

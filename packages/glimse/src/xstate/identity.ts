@@ -1,7 +1,8 @@
 import type { AnyStateMachine, MachineContext } from 'xstate';
 import { isId } from '../core/ids';
 import { warnOnce } from '../core/warn-once';
-import { childNodes, type AnyStateNode } from './tree';
+import { childNodes } from './tree';
+import type { AnyStateNode } from './tree';
 
 export interface Identity {
   machineId: string;
@@ -15,10 +16,14 @@ const DEFAULT_MACHINE_ID = '(machine)';
 const fallbackIds = new WeakMap<AnyStateMachine, string>();
 
 export function resolveMachineId(machine: AnyStateMachine, debugId?: string): string {
-  if (isId(debugId)) return debugId;
+  if (isId(debugId)) {
+    return debugId;
+  }
 
   // A JavaScript app can give a machine an id that is not a string.
-  if (isId(machine.id) && machine.id !== DEFAULT_MACHINE_ID) return machine.id;
+  if (isId(machine.id) && machine.id !== DEFAULT_MACHINE_ID) {
+    return machine.id;
+  }
 
   return fallbackMachineId(machine);
 }
@@ -59,7 +64,9 @@ export function warnFallbackId(id: string): void {
 function signature(node: AnyStateNode): string {
   const children = childNodes(node).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
-  if (children.length === 0) return node.type;
+  if (children.length === 0) {
+    return node.type;
+  }
 
   return `${node.type}{${children.map((child) => `${JSON.stringify(child.key)}:${signature(child)}`).join(',')}}`;
 }
@@ -70,18 +77,18 @@ function isContextObject(context: unknown): context is MachineContext {
 
 /** A context factory contributes nothing. It makes the context only when the actor starts. */
 function contextKeys(machine: AnyStateMachine): string {
-  const { context } = machine.config;
+  const context: unknown = machine.config.context;
 
   return isContextObject(context) ? JSON.stringify(Object.keys(context).sort()) : '';
 }
 
 /** FNV-1a, 32 bits, as 7 base-36 digits. Only needs to tell apart the anonymous machines on one page. */
 function hash(text: string): string {
-  let value = 0x811c9dc5;
+  let value = 0x81_1c_9d_c5;
 
   for (let i = 0; i < text.length; i++) {
     value ^= text.charCodeAt(i);
-    value = Math.imul(value, 0x01000193);
+    value = Math.imul(value, 0x01_00_01_93);
   }
 
   return (value >>> 0).toString(36).padStart(7, '0');

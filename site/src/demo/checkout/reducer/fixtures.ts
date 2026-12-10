@@ -1,5 +1,7 @@
-import { type CompleteFixtures, defineFixtures } from 'glimse/reducer';
-import { checkoutReducerMachine, initialCheckout, type Order } from '@/demo/checkout/reducer/machine';
+import { defineFixtures } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
+import { checkoutReducerMachine, initialCheckout } from '@/demo/checkout/reducer/machine';
+import type { Order } from '@/demo/checkout/reducer/machine';
 
 const order: Order = initialCheckout.order;
 

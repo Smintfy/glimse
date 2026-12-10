@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createMachine, setup, type AnyStateMachine } from 'xstate';
+import { createMachine, setup } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount } from './support/app';
 import { watchConsole } from './support/console';
 import {
@@ -53,7 +54,10 @@ function Run({ machine }: { machine: AnyStateMachine }) {
 function focusedInOverlay(): HTMLElement {
   const found = overlay().activeElement;
 
-  if (!(found instanceof HTMLElement)) throw new Error('Nothing in the overlay has focus.');
+  // oxlint-disable-next-line @nkzw/no-instanceof -- jsdom has one window, so the class check is exact.
+  if (!(found instanceof HTMLElement)) {
+    throw new Error('Nothing in the overlay has focus.');
+  }
 
   return found;
 }
@@ -75,7 +79,9 @@ function openStates(): string {
 function tabStop(): HTMLElement {
   const stop = overlay().querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]');
 
-  if (!stop) throw new Error('The tree has no tab stop.');
+  if (!stop) {
+    throw new Error('The tree has no tab stop.');
+  }
 
   return stop;
 }
@@ -89,7 +95,9 @@ function tabStops(): string {
 function control(selector: string): HTMLElement {
   const found = overlay().querySelector<HTMLElement>(selector);
 
-  if (!found) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  if (!found) {
+    throw new Error(`Nothing in the overlay matches ${selector}.`);
+  }
 
   return found;
 }
@@ -97,7 +105,9 @@ function control(selector: string): HTMLElement {
 function focusedRow(): string {
   const row = focused(HTMLElement);
 
-  if (!row?.hasAttribute('data-row')) return 'none';
+  if (!row?.hasAttribute('data-row')) {
+    return 'none';
+  }
 
   return row.dataset.machine ?? row.querySelector('[data-part="row-label"]')?.textContent ?? '';
 }
@@ -111,7 +121,7 @@ test('Alt+S opens the panel and closes it again, by its physical key too, as Alt
   render(<Glimse />);
   await flush();
 
-  const open: boolean[] = [];
+  const open: Array<boolean> = [];
 
   for (const init of [
     ALT_S,
@@ -182,6 +192,8 @@ describe('the shortcut prop', () => {
     ]);
   });
 });
+
+const focusLabel = () => focusedInOverlay().getAttribute('aria-label') ?? focusedRow();
 
 describe('focus', () => {
   test('opening with the shortcut puts focus on the tree, and closing gives it back where the shortcut was pressed', async () => {
@@ -259,12 +271,11 @@ describe('focus', () => {
     await mount(<Run machine={toggle} />);
     control('[data-row]').focus();
 
-    const focus = () => focusedInOverlay().getAttribute('aria-label') ?? focusedRow();
-    const seen = [focus()];
+    const seen = [focusLabel()];
 
     for (const tool of ['Machines', 'Machines', 'Settings', 'Settings'] as const) {
       await pressTool(tool);
-      seen.push(`${tool}: ${focusedInOverlay().dataset.page ?? focus()}`);
+      seen.push(`${tool}: ${focusedInOverlay().dataset.page ?? focusLabel()}`);
     }
 
     expect(seen).toEqual([toggle.id, 'Machines: Machines', `Machines: ${toggle.id}`, 'Settings: settings', 'Settings: Settings']);
@@ -306,6 +317,14 @@ describe('focus', () => {
   });
 });
 
+const tabStep = (key: string) =>
+  `${key}: ${tabs().selected.join(',')} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}]`;
+
+const tipAndPreviews = () => ({
+  tip: overlay().querySelector('[role="tooltip"][data-open]')?.getAttribute('data-for') ?? 'none',
+  previews: previewCount(),
+});
+
 describe('in the panel', () => {
   test('arrows, Home and End move through the rows, Enter previews or releases a leaf, and Escape releases all', async () => {
     const checkout = createCheckoutMachine();
@@ -324,14 +343,14 @@ describe('in the panel', () => {
     const step = (key: string) => {
       const bubble = control('button[aria-expanded]').getAttribute('aria-label');
 
-      return `${key}: focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed}], ${bubble}`;
+      return `${key}: focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}], ${bubble}`;
     };
 
     const steps = [step('start')];
 
     // A control keeps the keys that it handles itself.
     // Arrows change a select, and Enter clicks a button.
-    const keys: [string, HTMLElement?][] = [
+    const keys: Array<[string, HTMLElement?]> = [
       ['ArrowDown'],
       ['ArrowDown'],
       ['ArrowUp'],
@@ -407,7 +426,7 @@ describe('in the panel', () => {
     const before = `focus ${focusedState()}, stops ${tabStops()}`;
     await press({ key: 'Enter' }, focusedInOverlay());
 
-    expect({ before, after: `focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed}]` }).toEqual({
+    expect({ before, after: `focus ${focusedState()}, stops ${tabStops()}, previewed [${panel().previewed.join(',')}]` }).toEqual({
       before: 'focus payment.error, stops payment.error',
       after: 'focus payment.error, stops payment.error, previewed []',
     });
@@ -456,14 +475,11 @@ describe('in the panel', () => {
     await show(checkout.id);
     control('[role="tab"][aria-selected="true"]').focus();
 
-    const step = (key: string) =>
-      `${key}: ${tabs().selected} on ${shownMachine()}, focus ${focusedInOverlay().textContent}, stops ${tabStops()}, previewed [${panel().previewed}]`;
-
     const steps = [];
 
     // Enter on a tab is a click on it, so the page gets this Enter.
     // ] goes to the next machine and keeps the tab.
-    const keys: [string, (() => HTMLElement)?][] = [
+    const keys: Array<[string, (() => HTMLElement)?]> = [
       ['ArrowRight'],
       ['ArrowDown'],
       ['Enter', () => control('[data-instance]')],
@@ -474,13 +490,13 @@ describe('in the panel', () => {
 
     for (const [key, target] of keys) {
       await press({ key }, target?.() ?? focusedInOverlay());
-      steps.push(step(key));
+      steps.push(tabStep(key));
     }
 
     // The tree is hidden, so the selected tab takes the focus when the panel opens.
     await press(ALT_S);
     await press(ALT_S);
-    steps.push(step('reopened'));
+    steps.push(tabStep('reopened'));
     expect(steps).toEqual([
       `ArrowRight: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
       `ArrowDown: Context on ${checkout.id}, focus Context, stops shipping.standard, previewed []`,
@@ -499,20 +515,17 @@ describe('in the panel', () => {
     const tool = control('[data-tool="settings"]');
     // The tooltip shows after the pointer rests on the tool for 400 ms.
     fireEvent.pointerOver(tool, { pointerType: 'mouse' });
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 450);
+    });
     await flush();
 
-    const seen = () => ({
-      tip: overlay().querySelector('[role="tooltip"][data-open]')?.getAttribute('data-for') ?? 'none',
-      previews: previewCount(),
-    });
-
-    const shown = seen();
+    const shown = tipAndPreviews();
     await press({ key: 'Escape' }, tool);
-    const first = seen();
+    const first = tipAndPreviews();
     await press({ key: 'Escape' }, tool);
 
-    expect({ shown, first, second: seen() }).toEqual({
+    expect({ shown, first, second: tipAndPreviews() }).toEqual({
       shown: { tip: 'settings', previews: '1' },
       first: { tip: 'none', previews: '1' },
       second: { tip: 'none', previews: '' },

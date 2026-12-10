@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { lazy, startTransition, Suspense, useReducer, useState } from 'react';
-import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'glimse/reducer';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { ReducerMachine } from 'glimse/reducer';
 import { describe, expect, test } from 'vitest';
 import { press } from '../support/app';
 import { freshId } from '../support/panel';
@@ -31,8 +32,8 @@ interface SearchRequest {
 
 interface Server {
   /** What the effect of `loading` did, in order. */
-  log: string[];
-  requests: SearchRequest[];
+  log: Array<string>;
+  requests: Array<SearchRequest>;
 }
 
 type SearchMachine = ReducerMachine<SearchState, SearchEvent, 'status', SearchInput>;
@@ -122,7 +123,10 @@ function shown(name = 'search'): SearchState {
 }
 
 async function respond(request: SearchRequest | undefined): Promise<void> {
-  if (request === undefined) throw new Error('The effect of loading started no such request.');
+  if (request === undefined) {
+    throw new Error('The effect of loading started no such request.');
+  }
+
   await act(async () => request.respond());
 }
 
@@ -190,13 +194,13 @@ describe('the reducer of a machine', () => {
 
   // The types reject these values, so they come from JSON, as a message from a server or a stored state does.
   test('returns the same object for an event with an inherited name', () => {
-    const event: DoorEvent = JSON.parse(JSON.stringify({ type: 'toString' }));
+    const event: DoorEvent = JSON.parse('{"type":"toString"}');
 
     expect(door.reducer(closed, event) === closed).toBe(true);
   });
 
   test.each(['constructor', 'locked'])('returns the same object for a state with the undeclared name %s', (status) => {
-    const stored: DoorState = JSON.parse(JSON.stringify({ status }));
+    const stored: DoorState = JSON.parse(`{"status":"${status}"}`);
 
     expect(door.reducer(stored, { type: 'open' }) === stored).toBe(true);
   });
@@ -205,7 +209,10 @@ describe('the reducer of a machine', () => {
   test('runs a transition in a browser that has no Object.hasOwn', () => {
     const hasOwn = Object.getOwnPropertyDescriptor(Object, 'hasOwn');
 
-    if (hasOwn === undefined) throw new Error('This runtime has no Object.hasOwn to remove.');
+    if (hasOwn === undefined) {
+      throw new Error('This runtime has no Object.hasOwn to remove.');
+    }
+
     Reflect.deleteProperty(Object, 'hasOwn');
     let seen;
 
@@ -383,7 +390,7 @@ describe('a transition update that React applies again from an older state', () 
 
   type DraftEvent = { type: 'TYPE'; draft: string } | { type: 'SUBMIT' };
 
-  function Draft({ log }: { log: string[] }) {
+  function Draft({ log }: { log: Array<string> }) {
     const [machine] = useState(() =>
       defineReducerMachine<DraftState, DraftEvent>()({
         id: freshId('draft'),
@@ -427,7 +434,7 @@ describe('a transition update that React applies again from an older state', () 
   }
 
   test('the effect starts again when the same event enters the state again from another payload', async () => {
-    const log: string[] = [];
+    const log: Array<string> = [];
     render(<Draft log={log} />);
     await press('type a in a transition and submit');
 
@@ -438,54 +445,54 @@ describe('a transition update that React applies again from an older state', () 
   });
 });
 
-describe('a transition update that stays pending before an entry', () => {
-  const Never = lazy(() => new Promise<never>(() => {}));
+const Never = lazy(() => new Promise<never>(() => {}));
 
-  /** A search with transitions that suspend and never commit, so React computes each later update again on each render. */
-  function Held({ machine }: { machine: SearchMachine }) {
-    const [state, dispatch] = useMachineReducer(machine, IDLE, { input: { tag: 't1' } });
-    const [suspended, setSuspended] = useState(false);
-    const [, setRenders] = useState(0);
+/** A search with transitions that suspend and never commit, so React computes each later update again on each render. */
+function Held({ machine }: { machine: SearchMachine }) {
+  const [state, dispatch] = useMachineReducer(machine, IDLE, { input: { tag: 't1' } });
+  const [suspended, setSuspended] = useState(false);
+  const [, setRenders] = useState(0);
 
-    function hold(event: SearchEvent): void {
-      startTransition(() => {
-        setSuspended(true);
-        dispatch(event);
-      });
-    }
-
-    return (
-      <>
-        <output aria-label="search">{JSON.stringify(state)}</output>
-        <Suspense>{suspended ? <Never /> : null}</Suspense>
-        <button type="button" onClick={() => hold({ type: 'SEARCH', query: 'a' })}>
-          hold search a
-        </button>
-        <button type="button" onClick={() => hold({ type: 'PROGRESS', progress: 10 })}>
-          hold progress
-        </button>
-        <button type="button" onClick={() => dispatch({ type: 'SEARCH', query: 'b' })}>
-          search b
-        </button>
-        <button type="button" onClick={() => dispatch({ type: 'PROGRESS', progress: 50 })}>
-          progress
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            dispatch({ type: 'CANCEL' });
-            dispatch({ type: 'SEARCH', query: 'c' });
-          }}
-        >
-          cancel and search c
-        </button>
-        <button type="button" onClick={() => setRenders((renders) => renders + 1)}>
-          render
-        </button>
-      </>
-    );
+  function hold(event: SearchEvent): void {
+    startTransition(() => {
+      setSuspended(true);
+      dispatch(event);
+    });
   }
 
+  return (
+    <>
+      <output aria-label="search">{JSON.stringify(state)}</output>
+      <Suspense>{suspended ? <Never /> : null}</Suspense>
+      <button type="button" onClick={() => hold({ type: 'SEARCH', query: 'a' })}>
+        hold search a
+      </button>
+      <button type="button" onClick={() => hold({ type: 'PROGRESS', progress: 10 })}>
+        hold progress
+      </button>
+      <button type="button" onClick={() => dispatch({ type: 'SEARCH', query: 'b' })}>
+        search b
+      </button>
+      <button type="button" onClick={() => dispatch({ type: 'PROGRESS', progress: 50 })}>
+        progress
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          dispatch({ type: 'CANCEL' });
+          dispatch({ type: 'SEARCH', query: 'c' });
+        }}
+      >
+        cancel and search c
+      </button>
+      <button type="button" onClick={() => setRenders((renders) => renders + 1)}>
+        render
+      </button>
+    </>
+  );
+}
+
+describe('a transition update that stays pending before an entry', () => {
   test('the effect keeps running through renders and through an event that keeps the state name', async () => {
     const server = createServer();
     render(<Held machine={createSearchMachine(server)} />);

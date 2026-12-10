@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { createMachine } from 'xstate';
-import { mount, page, press } from '../support/app';
+import { mount, page, press, stateText } from '../support/app';
 import { watchConsole } from '../support/console';
 import { answer, createBank, createOrderMachine, Order, shownOrder } from '../support/order';
 import {
@@ -50,7 +50,10 @@ function previewed() {
 async function pressEnter(leaf: string): Promise<void> {
   const row = overlay().querySelector(`[data-leaf="${leaf}"]`);
 
-  if (!row) throw new Error(`The tree has no leaf ${leaf}.`);
+  if (!row) {
+    throw new Error(`The tree has no leaf ${leaf}.`);
+  }
+
   fireEvent.keyDown(row, { key: 'Enter' });
   await flush();
 }
@@ -177,7 +180,7 @@ function Toggle({ machine }: { machine: ReturnType<typeof createToggleMachine> }
 
   return (
     <button type="button" onClick={() => send({ type: 'TOGGLE' })}>
-      toggle: {String(snapshot.value)}
+      toggle: {stateText(snapshot.value)}
     </button>
   );
 }

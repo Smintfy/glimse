@@ -1,4 +1,4 @@
-export async function copyText(text: string, container: Node): Promise<boolean> {
+export async function copyText(text: string, container: ParentNode): Promise<boolean> {
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -11,7 +11,10 @@ export async function copyText(text: string, container: Node): Promise<boolean> 
 
   const document = container.ownerDocument ?? globalThis.document;
 
-  if (!document) return false;
+  if (!document) {
+    return false;
+  }
+
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.setAttribute('readonly', '');
@@ -20,7 +23,7 @@ export async function copyText(text: string, container: Node): Promise<boolean> 
   const root = container.getRootNode();
   const focused = hasActiveElement(root) ? root.activeElement : null;
   // Inside the overlay's shadow root, so the page's focus and selection listeners don't see it.
-  container.appendChild(textarea);
+  container.append(textarea);
 
   try {
     textarea.select();
@@ -31,7 +34,9 @@ export async function copyText(text: string, container: Node): Promise<boolean> 
   } finally {
     textarea.remove();
 
-    if (isFocusable(focused)) focused.focus();
+    if (isFocusable(focused)) {
+      focused.focus();
+    }
   }
 }
 

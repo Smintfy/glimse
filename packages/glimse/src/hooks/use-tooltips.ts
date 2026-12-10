@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FocusEvent, PointerEvent } from 'react';
 import { hasKeyboardFocus } from '../utils/focus';
 import { useLatest } from './use-latest';
 import { isElement } from '../utils/shortcut';
@@ -33,7 +34,10 @@ export function useTooltips() {
   // The overlay mounts before the pick layer, so this runs before the Esc of a pick too.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.defaultPrevented || visible.current === undefined) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || visible.current === undefined) {
+        return;
+      }
+
       event.preventDefault();
       hide.current();
     };
@@ -46,9 +50,14 @@ export function useTooltips() {
   function show(target: string | undefined, instant: boolean): void {
     clearTimeout(timer.current);
 
-    if (target === undefined && visible.current !== undefined) warmUntil.current = performance.now() + WARM_MS;
+    if (target === undefined && visible.current !== undefined) {
+      warmUntil.current = performance.now() + WARM_MS;
+    }
 
-    if (target === visible.current) return;
+    if (target === visible.current) {
+      return;
+    }
+
     visible.current = target;
     setState({ shown: target, instant });
   }
@@ -57,13 +66,19 @@ export function useTooltips() {
     onPointerOver(event: PointerEvent<HTMLElement>): void {
       const target = targetOf(event.target);
 
-      if (target === hovered.current || event.pointerType === 'touch') return;
+      if (target === hovered.current || event.pointerType === 'touch') {
+        return;
+      }
+
       hovered.current = target;
       clearTimeout(timer.current);
       const warm = visible.current !== undefined || performance.now() < warmUntil.current;
 
-      if (target === undefined || warm) show(target, warm);
-      else timer.current = setTimeout(() => show(target, false), REST_MS);
+      if (target === undefined || warm) {
+        show(target, warm);
+      } else {
+        timer.current = setTimeout(() => show(target, false), REST_MS);
+      }
     },
     onPointerLeave(): void {
       hovered.current = undefined;
@@ -75,7 +90,9 @@ export function useTooltips() {
       warmUntil.current = 0;
     },
     onFocus(event: FocusEvent<HTMLElement>): void {
-      if (hasKeyboardFocus(event.target)) show(targetOf(event.target), true);
+      if (hasKeyboardFocus(event.target)) {
+        show(targetOf(event.target), true);
+      }
     },
     onBlur(): void {
       show(undefined, true);

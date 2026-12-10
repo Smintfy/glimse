@@ -3,7 +3,8 @@ import { useMachineReducer } from 'glimse/reducer';
 import { formatPrice } from '@/lib/format.ts';
 import { useRenderStats } from '@/lib/renderStats.ts';
 import { searchProducts } from '@/lib/searchProducts.ts';
-import { searchMachine, type SearchEvent, type SearchState } from '@/machines/search.ts';
+import { searchMachine } from '@/machines/search.ts';
+import type { SearchEvent, SearchState } from '@/machines/search.ts';
 
 export function ProductSearch() {
   const [text, setText] = useState('');
@@ -58,7 +59,9 @@ function SearchResult({ state, dispatch }: { state: SearchState; dispatch: (even
         </div>
       );
     case 'ready':
-      if (state.hits.length === 0) return <p className="muted">No product matches “{state.query}”.</p>;
+      if (state.hits.length === 0) {
+        return <p className="muted">No product matches “{state.query}”.</p>;
+      }
 
       return (
         <ul className="lines">

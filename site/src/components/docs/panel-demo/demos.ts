@@ -2,7 +2,8 @@
 // A new demo is a new entry here and nothing else.
 
 import type { Adapter } from '@/content/adapters';
-import { app, type CaptionedBeat, type Demo, panel, type Step } from './script';
+import { app, panel } from './script';
+import type { CaptionedBeat, Demo, Step } from './script';
 
 /** The machine ids of the checkout and onboarding demos. The scene uses them too, so a wrong id fails the demo. */
 export const machineIds = {
@@ -48,8 +49,10 @@ const DASHBOARD_HEIGHT = 490;
  * The clicks that collapse the compound states of the XState checkout that the States demo does not use.
  * The payment leaves then fit in the panel with no scroll.
  */
-function collapse(adapter: Adapter): Step[] {
-  if (adapter === 'reducer') return [];
+function collapse(adapter: Adapter): Array<Step> {
+  if (adapter === 'reducer') {
+    return [];
+  }
 
   return ['cart', 'shipping', 'editing'].map((key) => ({
     do: 'click',
@@ -169,7 +172,7 @@ const machines = (adapter: Adapter): Demo => {
 const states = (adapter: Adapter): Demo => {
   const { leaf, mark } = on(adapter);
 
-  const greyed: CaptionedBeat[] =
+  const greyed: Array<CaptionedBeat> =
     adapter === 'reducer'
       ? [
           {
@@ -203,7 +206,7 @@ const context = (adapter: Adapter): Demo => {
   const { leaf } = on(adapter);
 
   // For a reducer machine, Live is available only for the state that the machine is in, so the menu does not show.
-  const menu: CaptionedBeat[] =
+  const menu: Array<CaptionedBeat> =
     adapter === 'xstate'
       ? [
           {
@@ -260,9 +263,12 @@ const events = (adapter: Adapter): Demo => {
   };
 };
 
+const dashboardRow = (machine: keyof typeof dashboardIds) =>
+  panel(`button[data-row="machine"][data-machine="${dashboardIds[machine]}"]`);
+
+const dashboardLeaf = (name: string) => panel(`li[role="treeitem"][data-leaf="${name}"]`);
+
 const dashboard = (): Demo => {
-  const row = (machine: keyof typeof dashboardIds) => panel(`button[data-row="machine"][data-machine="${dashboardIds[machine]}"]`);
-  const leaf = (name: string) => panel(`li[role="treeitem"][data-leaf="${name}"]`);
   const back = panel('button[aria-label="Back"]');
 
   return {
@@ -273,7 +279,7 @@ const dashboard = (): Demo => {
     captions: false,
     beats: [
       {
-        steps: [{ do: 'click', on: row('revenue') }, { do: 'click', on: leaf('loading') }, { do: 'wait', ms: 1000 }, { do: 'click', on: leaf('error') }],
+        steps: [{ do: 'click', on: dashboardRow('revenue') }, { do: 'click', on: dashboardLeaf('loading') }, { do: 'wait', ms: 1000 }, { do: 'click', on: dashboardLeaf('error') }],
         hold: 1600,
       },
       {
@@ -283,8 +289,8 @@ const dashboard = (): Demo => {
           { do: 'wait', ms: 500 },
           { do: 'drag', from: panel('[data-part="toolbar"]'), to: { x: 0.12, y: 0.9 } },
           { do: 'wait', ms: 600 },
-          { do: 'click', on: row('activity') },
-          { do: 'click', on: leaf('empty') },
+          { do: 'click', on: dashboardRow('activity') },
+          { do: 'click', on: dashboardLeaf('empty') },
         ],
         hold: 1600,
       },
@@ -294,9 +300,9 @@ const dashboard = (): Demo => {
           { do: 'point', at: app('[data-demo="orders"]'), through: pickLayer },
           { do: 'wait', ms: 900 },
           { do: 'pick', at: app('[data-demo="invite"]'), through: pickLayer },
-          { do: 'click', on: leaf('open') },
+          { do: 'click', on: dashboardLeaf('open') },
           { do: 'wait', ms: 1100 },
-          { do: 'click', on: leaf('failed') },
+          { do: 'click', on: dashboardLeaf('failed') },
         ],
         hold: 1600,
       },

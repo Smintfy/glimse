@@ -19,7 +19,7 @@ export function createHost(target: Element | ShadowRoot): OverlayHost {
   style.textContent = overlayStyles();
   const container = document.createElement('div');
   shadow.append(style, container);
-  target.appendChild(host);
+  target.append(host);
 
   return { host, shadow, style, container, remove: () => host.remove() };
 }

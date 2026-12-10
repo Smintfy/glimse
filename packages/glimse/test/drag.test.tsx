@@ -1,4 +1,5 @@
-import { fireEvent, render, type RenderResult } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { barAt, cancelPress, corner, cornerCenter, dock, drag, layout, move, press, release, SLOW, stroke } from './support/drag';
@@ -309,12 +310,21 @@ test('a drag moves the open toolbar too: the panel goes away during the drag, an
   render(<Glimse defaultOpen />);
   await flush();
   const [first, ...rest] = stroke(START, { x: 60, y: 60 }, SLOW);
+  const last = rest.at(-1);
+
+  if (!last) {
+    throw new Error('A drag needs a press and a release.');
+  }
+
   press(first);
 
-  for (const step of rest.slice(0, -1)) move(step);
+  for (const step of rest.slice(0, -1)) {
+    move(step);
+  }
+
   await flush();
   const during = { box: rounded(barAt()), page: toolbar().page };
-  await release(rest[rest.length - 1]);
+  await release(last);
 
   expect({ during, ...seen(), page: toolbar().page }).toEqual({
     during: { box: { x: -24.3, y: 40 }, page: 'none' },

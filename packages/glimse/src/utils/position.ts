@@ -30,7 +30,7 @@ export function isPosition(value: unknown): value is Position {
   return typeof value === 'string' && Object.hasOwn(LAYOUTS, value);
 }
 
-export const POSITIONS: readonly Position[] = Object.keys(LAYOUTS).filter(isPosition);
+export const POSITIONS: ReadonlyArray<Position> = Object.keys(LAYOUTS).filter(isPosition);
 
 export function layoutOf(position: Position): Layout {
   return LAYOUTS[position];
@@ -39,7 +39,7 @@ export function layoutOf(position: Position): Layout {
 /** A corner of the frame. A free toolbar has the layout of the corner of the quarter of the frame that its center is in. */
 export type Corner = Extract<Position, `${'top' | 'bottom'}-${'left' | 'right'}`>;
 
-const CORNERS: readonly Corner[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+const CORNERS: ReadonlyArray<Corner> = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 /**
  * The place of a toolbar in Free dock.

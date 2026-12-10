@@ -146,7 +146,10 @@ export function effectOf<State extends object, Event extends MachineEvent, Key e
 ): StateEffect<State, Event, Input> | undefined {
   const name = state[definition.discriminant];
 
-  if (!isDeclared(definition, name)) return undefined;
+  if (!isDeclared(definition, name)) {
+    return undefined;
+  }
+
   const effect = definition.states[name].effect;
 
   return isEffect<State, Event, Input>(effect) ? effect : undefined;
@@ -159,11 +162,17 @@ function compile<State extends object, Event extends MachineEvent, Key extends k
     const name = state[definition.discriminant];
 
     // React calls a reducer during render, so an event without a string type from JavaScript is ignored, not thrown.
-    if (!isDeclared(definition, name) || !isEventObject(event)) return state;
+    if (!isDeclared(definition, name) || !isEventObject(event)) {
+      return state;
+    }
+
     const on = definition.states[name].on;
 
     // An inherited property, such as `constructor`, is no handler.
-    if (!isHandlers<State, Event>(on) || !Object.prototype.hasOwnProperty.call(on, event.type)) return state;
+    if (!isHandlers<State, Event>(on) || !Object.prototype.hasOwnProperty.call(on, event.type)) {
+      return state;
+    }
+
     const transition = on[event.type];
 
     return transition === undefined ? state : transition(state, event);

@@ -1,7 +1,8 @@
 import { useMachine } from 'glimse/xstate';
 import { formatPrice } from '@/lib/format.ts';
 import { useRenderStats } from '@/lib/renderStats.ts';
-import { checkoutMachine, type CheckoutEvent } from '@/machines/checkout.ts';
+import { checkoutMachine } from '@/machines/checkout.ts';
+import type { CheckoutEvent } from '@/machines/checkout.ts';
 
 const shippingOptions = [
   { key: 'standard', label: 'Standard', fee: 0, event: { type: 'SHIP_STANDARD' } },

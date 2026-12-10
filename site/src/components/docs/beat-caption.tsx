@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Crossfade } from '@/components/docs/crossfade';
 
 /** Splits a caption on its backticks. The parts at odd indexes were in backticks, so they are code. */
-export function splitCode(caption: string): readonly string[] {
+export function splitCode(caption: string): ReadonlyArray<string> {
   return caption.split('`');
 }
 
@@ -14,7 +14,7 @@ function Caption({ text }: { text: string }): ReactNode {
  * The caption of the current beat of a figure that plays by itself, with a crossfade to the next caption.
  * A list of all captions is for a screen reader.
  */
-export function BeatCaption({ captions, beat }: { captions: readonly string[]; beat: number }) {
+export function BeatCaption({ captions, beat }: { captions: ReadonlyArray<string>; beat: number }) {
   return (
     <>
       {/* The height of the longest caption: three lines in a narrow column, two lines in the full column. */}

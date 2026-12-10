@@ -1,4 +1,5 @@
-import { type Adapter, adapters } from '@/content/adapters';
+import { adapters } from '@/content/adapters';
+import type { Adapter } from '@/content/adapters';
 
 /** The deployed site. Pages and the agent files get the origin to show from `currentOrigin`, which is the dev server in development. */
 export const siteOrigin = 'https://glimse.smintfy.com';

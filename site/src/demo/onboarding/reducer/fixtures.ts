@@ -1,5 +1,7 @@
-import { type CompleteFixtures, defineFixtures } from 'glimse/reducer';
-import { type Account, emptyAccount, takenWorkspace } from '@/demo/onboarding/account';
+import { defineFixtures } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
+import { emptyAccount, takenWorkspace } from '@/demo/onboarding/account';
+import type { Account } from '@/demo/onboarding/account';
 import { onboardingReducerMachine } from '@/demo/onboarding/reducer/machine';
 
 const profile: Account = { ...emptyAccount, name: 'Ada Lovelace' };

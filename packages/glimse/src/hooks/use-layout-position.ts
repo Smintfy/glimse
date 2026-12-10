@@ -1,7 +1,9 @@
-import { useState, type RefObject } from 'react';
+import { useState } from 'react';
+import type { RefObject } from 'react';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import type { Position } from '../types';
-import { isSlot, type Placement } from '../utils/position';
+import { isSlot } from '../utils/position';
+import type { Placement } from '../utils/position';
 import { cornerIn } from '../utils/snap';
 
 /**
@@ -18,7 +20,10 @@ export function useLayoutPosition(rootRef: RefObject<HTMLElement | null>, placem
     const root = rootRef.current;
     const Observer = window.ResizeObserver;
 
-    if (!free || !root || !Observer) return;
+    if (!free || !root || !Observer) {
+      return;
+    }
+
     const read = (): void => setFrameHeight(root.offsetHeight);
     // Before the first paint, so a spot from a larger window never shows its panel on the side with no room.
     read();
@@ -28,7 +33,9 @@ export function useLayoutPosition(rootRef: RefObject<HTMLElement | null>, placem
     return () => observer.disconnect();
   }, [rootRef, free]);
 
-  if (isSlot(placement)) return placement;
+  if (isSlot(placement)) {
+    return placement;
+  }
 
   return frameHeight > 0 ? cornerIn(placement, frameHeight) : placement.corner;
 }

@@ -34,9 +34,13 @@ function isString<T>(value: T): value is T & string {
 function optionalStringAttribute(element: JsxElement, name: string): string | undefined {
   const value = element.attributes.find((attribute) => 'name' in attribute && attribute.name === name)?.value;
 
-  if (value === undefined) return undefined;
+  if (value === undefined) {
+    return undefined;
+  }
 
-  if (!isString(value)) throw new Error(`<${element.name}> needs ${name} to be a string.`);
+  if (!isString(value)) {
+    throw new Error(`<${element.name}> needs ${name} to be a string.`);
+  }
 
   return value;
 }
@@ -44,7 +48,9 @@ function optionalStringAttribute(element: JsxElement, name: string): string | un
 function stringAttribute(element: JsxElement, name: string): string {
   const value = optionalStringAttribute(element, name);
 
-  if (value === undefined) throw new Error(`<${element.name}> needs the string attribute ${name}.`);
+  if (value === undefined) {
+    throw new Error(`<${element.name}> needs the string attribute ${name}.`);
+  }
 
   return value;
 }
@@ -53,27 +59,33 @@ function childrenMarkdown(element: JsxElement, source: string): string {
   const first = element.children[0]?.position?.start;
   const end = element.children.at(-1)?.position?.end.offset;
 
-  if (first?.offset === undefined || end === undefined) return '';
+  if (first?.offset === undefined || end === undefined) {
+    return '';
+  }
+
   // The slice starts at the first child. The lines after it keep the indentation of the JSX, which Markdown reads as code.
   const indentation = new RegExp(`^ {0,${first.column - 1}}`, 'gm');
 
-  return mdxToMarkdown(source.slice(first.offset, end).replace(indentation, ''));
+  return mdxToMarkdown(source.slice(first.offset, end).replaceAll(indentation, ''));
 }
 
 // A replacement starts at the column of its element. Its next lines need the same indentation, for example in a list item.
 function atColumn(text: string, node: Nodes): string {
   const column = node.position?.start.column ?? 1;
 
-  return text.replace(/\n(?=.)/g, `\n${' '.repeat(column - 1)}`);
+  return text.replaceAll(/\n(?=.)/g, `\n${' '.repeat(column - 1)}`);
 }
 
 function tableCell(text: string): string {
-  return text.replace(/\s*\n\s*/g, ' ').replaceAll('|', '\\|');
+  return text.replaceAll(/\s*\n\s*/g, ' ').replaceAll('|', String.raw`\|`);
 }
 
 function propsTable(element: JsxElement, source: string): string {
   const rows = element.children.flatMap((child) => {
-    if (child.type !== 'mdxJsxFlowElement' || child.name !== 'Prop') return [];
+    if (child.type !== 'mdxJsxFlowElement' || child.name !== 'Prop') {
+      return [];
+    }
+
     const name = stringAttribute(child, 'name');
     const type = optionalStringAttribute(child, 'detailedType') ?? stringAttribute(child, 'type');
     const value = optionalStringAttribute(child, 'default');
@@ -85,7 +97,7 @@ function propsTable(element: JsxElement, source: string): string {
   return ['| Prop | Type | Default | Description |', '|---|---|---|---|', ...rows].join('\n');
 }
 
-function stringArrayAttribute(element: JsxElement, name: string): string[] {
+function stringArrayAttribute(element: JsxElement, name: string): Array<string> {
   const value = element.attributes.find((attribute) => 'name' in attribute && attribute.name === name)?.value;
   const program = isString(value) ? undefined : value?.data?.estree;
   const statement = program?.body[0];
@@ -105,7 +117,10 @@ function adapterTabMarkdown(element: JsxElement, source: string): Map<string, st
   const tabs = new Map<string, string>();
 
   for (const child of element.children) {
-    if (child.type !== 'mdxJsxFlowElement' || child.name !== 'AdapterTab') continue;
+    if (child.type !== 'mdxJsxFlowElement' || child.name !== 'AdapterTab') {
+      continue;
+    }
+
     const id = stringAttribute(child, 'adapter');
 
     if (!adapters.some((adapter) => adapter.id === id)) {
@@ -132,7 +147,9 @@ const skillSections: ReadonlySet<string> = new Set(findPage('agent-skill')?.head
 function skillSection(element: JsxElement): string {
   const name = stringAttribute(element, 'name');
 
-  if (!skillSections.has(name)) throw new Error(`<SkillSection> names "${name}", but the skill has no H2 or H3 with that title.`);
+  if (!skillSections.has(name)) {
+    throw new Error(`<SkillSection> names "${name}", but the skill has no H2 or H3 with that title.`);
+  }
 
   return `**${name}**`;
 }
@@ -148,9 +165,11 @@ function installMarkdown(packages: string): string {
 function steps(element: JsxElement, source: string): string {
   const count = element.children.filter((child) => child.type === 'heading' && child.depth === 3).length;
   let step = 0;
-  const text = childrenMarkdown(element, source).replace(/^### /gm, () => `### ${++step}. `);
+  const text = childrenMarkdown(element, source).replaceAll(/^### /gm, () => `### ${++step}. `);
 
-  if (step !== count) throw new Error(`<Steps> has ${count} ### headings, but its Markdown has ${step} lines that start with ###.`);
+  if (step !== count) {
+    throw new Error(`<Steps> has ${count} ### headings, but its Markdown has ${step} lines that start with ###.`);
+  }
 
   return text;
 }
@@ -159,22 +178,30 @@ function steps(element: JsxElement, source: string): string {
 function panelDemo(element: JsxElement): string {
   const id = stringAttribute(element, 'id');
 
-  if (!isDemoId(id)) throw new Error(`<PanelDemo> has no demo "${id}".`);
+  if (!isDemoId(id)) {
+    throw new Error(`<PanelDemo> has no demo "${id}".`);
+  }
 
   const scripts = adapters.flatMap(({ id: adapter, entry }) => {
     const demo = demos[id](adapter);
 
     // A demo with no captions has no text, so the Markdown copy leaves it out.
-    if (demo.captions === false) return [];
+    if (demo.captions === false) {
+      return [];
+    }
 
     return [{ entry, title: demo.title, list: demo.beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n') }];
   });
 
   const [first] = scripts;
 
-  if (first === undefined) return '';
+  if (first === undefined) {
+    return '';
+  }
 
-  if (scripts.every(({ list }) => list === first.list)) return `*Demo: ${first.title}*\n\n${first.list}`;
+  if (scripts.every(({ list }) => list === first.list)) {
+    return `*Demo: ${first.title}*\n\n${first.list}`;
+  }
 
   return scripts.map(({ entry, title, list }) => `*Demo: ${title}*, with \`${entry}\`:\n\n${list}`).join('\n\n');
 }
@@ -185,7 +212,7 @@ function figure(element: JsxElement): string {
 }
 
 /** The title and the captions of a figure that plays its beats by itself. */
-function storyFigure({ title, beats }: { title: string; beats: readonly { caption: string }[] }): string {
+function storyFigure({ title, beats }: { title: string; beats: ReadonlyArray<{ caption: string }> }): string {
   const list = beats.map((beat, index) => `${index + 1}. ${beat.caption}`).join('\n');
 
   return `*Figure: ${title}*\n\n${list}`;
@@ -209,11 +236,15 @@ const jsx = {
   InstallTabs: (element, source) => {
     const command = optionalStringAttribute(element, 'command');
 
-    if (command !== undefined) return `\`\`\`bash\n${command}\n\`\`\``;
+    if (command !== undefined) {
+      return `\`\`\`bash\n${command}\n\`\`\``;
+    }
 
     const packages = optionalStringAttribute(element, 'packages');
 
-    if (packages !== undefined) return installMarkdown(packages);
+    if (packages !== undefined) {
+      return installMarkdown(packages);
+    }
 
     const notes = adapterTabMarkdown(element, source);
 
@@ -232,7 +263,9 @@ const jsx = {
   ExampleWindow: (element) => {
     const demo = findDemo(stringAttribute(element, 'id'));
 
-    if (!demo) throw new Error(`<ExampleWindow> has no demo "${stringAttribute(element, 'id')}".`);
+    if (!demo) {
+      throw new Error(`<ExampleWindow> has no demo "${stringAttribute(element, 'id')}".`);
+    }
 
     return `The [${demo.title.toLowerCase()} demo](${demoHref(demo.id)}) runs the real overlay beside the app, with a version for each adapter.`;
   },
@@ -260,11 +293,15 @@ function hasMarkdown(name: string): name is keyof typeof jsx {
 function expression(value: string): string {
   const trimmed = value.trim();
 
-  if (trimmed.startsWith('/*') && trimmed.endsWith('*/')) return '';
+  if (trimmed.startsWith('/*') && trimmed.endsWith('*/')) {
+    return '';
+  }
 
   const result = expressions.get(trimmed);
 
-  if (result === undefined) throw new Error(`The Markdown copy cannot show the expression {${trimmed}}.`);
+  if (result === undefined) {
+    throw new Error(`The Markdown copy cannot show the expression {${trimmed}}.`);
+  }
 
   return result;
 }
@@ -280,7 +317,9 @@ function replacement(node: Nodes, source: string): string | undefined {
     case 'mdxJsxTextElement': {
       const render = node.name && hasMarkdown(node.name) ? jsx[node.name] : undefined;
 
-      if (!render) throw new Error(`The Markdown copy has no text for <${node.name ?? ''}>.`);
+      if (!render) {
+        throw new Error(`The Markdown copy has no text for <${node.name ?? ''}>.`);
+      }
 
       return atColumn(render(node, source), node);
     }
@@ -300,7 +339,9 @@ export function mdxToMarkdown(source: string): string {
       const start = node.position?.start.offset;
       const end = node.position?.end.offset;
 
-      if (start === undefined || end === undefined) throw new Error(`The ${node.type} node has no position.`);
+      if (start === undefined || end === undefined) {
+        throw new Error(`The ${node.type} node has no position.`);
+      }
 
       // A block without text also takes the blank lines after it, so the copy has no gap.
       const block = node.type === 'mdxJsxFlowElement' || node.type === 'mdxFlowExpression' || node.type === 'mdxjsEsm';
@@ -311,7 +352,11 @@ export function mdxToMarkdown(source: string): string {
       return;
     }
 
-    if ('children' in node) for (const child of node.children) walk(child);
+    if ('children' in node) {
+      for (const child of node.children) {
+        walk(child);
+      }
+    }
   };
 
   walk(parser.parse(source));
@@ -330,7 +375,9 @@ export async function skillMarkdown(): Promise<string> {
   const source = await readFile(path.join(process.cwd(), 'src/content/docs/agent-skill.mdx'), 'utf8');
   const [, body, ...others] = source.split('{/* SKILL.md */}');
 
-  if (body === undefined || others.length > 0) throw new Error('src/content/docs/agent-skill.mdx must have one {/* SKILL.md */} comment.');
+  if (body === undefined || others.length > 0) {
+    throw new Error('src/content/docs/agent-skill.mdx must have one {/* SKILL.md */} comment.');
+  }
 
   return `---\nname: ${skill.name}\ndescription: ${skill.description}\n---\n\n# ${skill.name}\n\n${mdxToMarkdown(body)}\n`;
 }

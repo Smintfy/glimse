@@ -5,7 +5,7 @@ export type Account = {
   role?: Role;
   workspace: string;
   email: string;
-  invites: string[];
+  invites: Array<string>;
 };
 
 export type OnboardingEvent =
@@ -31,7 +31,9 @@ export const canInvite = (account: Account) => isEmail(account.email) && !accoun
 
 /** The service refuses the name of a workspace that exists, and Acme exists. */
 export async function saveWorkspace(workspace: string): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await new Promise((resolve) => {
+    setTimeout(resolve, 800);
+  });
 
   if (workspace.trim().toLowerCase() === takenWorkspace.toLowerCase()) {
     throw new Error(`The name ${workspace.trim()} is taken. Enter a different name`);

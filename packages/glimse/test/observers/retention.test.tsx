@@ -1,9 +1,12 @@
 import { act, render, screen } from '@testing-library/react';
+// oxlint-disable-next-line import/no-namespace -- React 18 has no Activity. A property read keeps the file loading there.
 import * as React from 'react';
 import { Glimse } from 'glimse';
 import { connect, useActorRef, useSelector } from 'glimse/xstate';
 import { expect, test } from 'vitest';
-import { createActor, createMachine, waitFor, type AnyActorRef, type Observer, type SnapshotFrom } from 'xstate';
+import { createActor, createMachine, waitFor } from 'xstate';
+import type { AnyActorRef, Observer, SnapshotFrom } from 'xstate';
+import { stateText } from '../support/app';
 import { collected } from '../support/gc';
 import { describeWithActivity } from '../support/react';
 import type { Json } from '../support/json';
@@ -20,7 +23,7 @@ function createJobMachine() {
 type JobSnapshot = SnapshotFrom<ReturnType<typeof createJobMachine>>;
 
 const listener =
-  (heard: string[]) =>
+  (heard: Array<string>) =>
   (snapshot: JobSnapshot): void => {
     heard.push(`next ${snapshot.status}`);
   };
@@ -29,28 +32,33 @@ function finishJob(subscriber: Observer<JobSnapshot>, subscribe: 'before' | 'aft
   const actor = createActor(createJobMachine()).start();
   const job = connect(actor);
 
-  if (subscribe === 'before') job.subscribe(subscriber);
+  if (subscribe === 'before') {
+    job.subscribe(subscriber);
+  }
+
   job.send({ type: 'FINISH' });
 
-  if (subscribe === 'after') job.subscribe(subscriber);
+  if (subscribe === 'after') {
+    job.subscribe(subscriber);
+  }
 
   return new WeakRef(actor);
 }
 
 test('a finished actor that a subscriber never unsubscribed from can be garbage-collected', async () => {
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   const job = finishJob({ next: listener(heard) }, 'before');
 
   expect({ heard, collected: await collected([job]) }).toEqual({ heard: ['next done'], collected: [true] });
 });
 
 test.each([
-  ['an observer with next and error, as useSelector subscribes', (heard: string[]) => ({ error: () => heard.push('error') }), []],
-  ['an observer with next and complete', (heard: string[]) => ({ complete: () => heard.push('complete') }), ['complete']],
+  ['an observer with next and error, as useSelector subscribes', (heard: Array<string>) => ({ error: () => heard.push('error') }), []],
+  ['an observer with next and complete', (heard: Array<string>) => ({ complete: () => heard.push('complete') }), ['complete']],
 ])(
   'a connect()ed actor that %s subscribed to after it finished can be garbage-collected',
-  async (_, ending: (heard: string[]) => Observer<JobSnapshot>, expected) => {
-    const heard: string[] = [];
+  async (_, ending: (heard: Array<string>) => Observer<JobSnapshot>, expected) => {
+    const heard: Array<string> = [];
     const job = finishJob({ next: listener(heard), ...ending(heard) }, 'after');
 
     expect({ heard, collected: await collected([job]) }).toEqual({ heard: expected, collected: [true] });
@@ -60,12 +68,12 @@ test.each([
 test('a connect()ed job that finishes while a preview shows gets the held-back done snapshot when the overlay drops it, then can be garbage-collected', async () => {
   const overlay = render(<Glimse defaultOpen />);
   await flush();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   const finishDuringPreview = async (): Promise<WeakRef<object>> => {
     const machine = createJobMachine();
     const real = createActor(machine).start();
-    connect(real).subscribe((snapshot) => heard.push(`${snapshot.status} ${String(snapshot.value)}`));
+    connect(real).subscribe((snapshot) => heard.push(`${snapshot.status} ${stateText(snapshot.value)}`));
     await flush();
     await preview(machine.id, ['running']);
     await act(async () => {
@@ -105,6 +113,7 @@ type Hand = { actorRef?: AnyActorRef };
 
 function Form({ machine, hand }: { machine: FormMachine; hand: Hand }) {
   const actorRef = useActorRef(machine);
+  // oxlint-disable-next-line react/immutability -- The form gives its actor to the test. These tests check what keeps the actor alive, so no effect closure holds it.
   hand.actorRef = actorRef;
   const value = useSelector(actorRef, (snapshot) => snapshot.value);
 
@@ -112,7 +121,9 @@ function Form({ machine, hand }: { machine: FormMachine; hand: Hand }) {
 }
 
 function actorOf(hand: Hand): AnyActorRef {
-  if (!hand.actorRef) throw new Error('The form did not render.');
+  if (!hand.actorRef) {
+    throw new Error('The form did not render.');
+  }
 
   return hand.actorRef;
 }
@@ -134,11 +145,17 @@ async function navigateAway(when: 'while mounted' | 'after unmount'): Promise<We
   const actorRef = actorOf(hand);
   hand.actorRef = undefined;
 
-  if (when === 'while mounted') awaitSaved(actorRef);
+  if (when === 'while mounted') {
+    awaitSaved(actorRef);
+  }
+
   unmount();
   await flush();
 
-  if (when === 'after unmount') awaitSaved(actorRef);
+  if (when === 'after unmount') {
+    awaitSaved(actorRef);
+  }
+
   const system = new WeakRef(actorRef.system);
   await flush();
 
@@ -154,7 +171,7 @@ test.each(['while mounted', 'after unmount'] as const)(
 
 test('under StrictMode, a preview reaches only the second run of an effect without cleanup that subscribes to the hook actor', async () => {
   const machine = createFormMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
   let runs = 0;
 
   function FollowingForm() {
@@ -184,7 +201,7 @@ describeWithActivity('an Activity hiding and revealing the component', () => {
   test('ends a subscription made before hiding, which hears no preview either', async () => {
     const machine = createFormMachine();
     const hand: Hand = {};
-    const heard: string[] = [];
+    const heard: Array<string> = [];
 
     const app = (mode: 'visible' | 'hidden') => (
       <>

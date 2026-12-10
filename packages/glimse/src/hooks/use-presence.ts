@@ -13,11 +13,17 @@ export function usePresence<T extends object | string>(open: boolean, value: T) 
   // Set while the element is in the page, and dropped after the exit, so a closed element holds no old value.
   const [kept, setKept] = useState(open ? value : undefined);
 
-  if (open && kept !== value) setKept(value);
+  if (open && kept !== value) {
+    setKept(value);
+  }
+
   const closing = !open && kept !== undefined;
 
   useIsomorphicLayoutEffect(() => {
-    if (!closing) return;
+    if (!closing) {
+      return;
+    }
+
     const element = ref.current;
     let cancelled = false;
     // React 18 and React 19 read the inert prop differently, so the hook sets the attribute.
@@ -26,7 +32,9 @@ export function usePresence<T extends object | string>(open: boolean, value: T) 
     const transitions = element?.getAnimations?.() ?? [];
 
     void Promise.allSettled(transitions.map((transition) => transition.finished)).then(() => {
-      if (!cancelled) setKept(undefined);
+      if (!cancelled) {
+        setKept(undefined);
+      }
     });
 
     // When the element opens again during its exit, it stays, and its transition reverses from where it is.

@@ -1,6 +1,8 @@
-import { codeToTokens, isSupportedLanguage, type Lang, type ThemedToken } from '@pierre/highlights';
+import { codeToTokens, isSupportedLanguage } from '@pierre/highlights';
+import type { Lang, ThemedToken } from '@pierre/highlights';
 import { cn } from '@/lib/utils';
-import { type ComponentProps, Fragment, isValidElement, type ReactNode } from 'react';
+import { Fragment, isValidElement } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { CopyButton, CopyCodeButton } from '@/components/copy-button';
 import { codeTheme } from '@/components/docs/code-theme';
 import { codeSurface } from '@/components/docs/code-surface';
@@ -13,7 +15,9 @@ const collapseLineThreshold = 15;
 type FencedCode = { className?: string; children: string };
 
 function readCode(children: ReactNode) {
-  if (!isValidElement<FencedCode>(children)) throw new Error('A <pre> in the docs is not a fenced code block.');
+  if (!isValidElement<FencedCode>(children)) {
+    throw new Error('A <pre> in the docs is not a fenced code block.');
+  }
 
   const { className = '', children: text } = children.props;
   const lang = /language-(\S+)/.exec(className)?.[1] ?? 'plain';

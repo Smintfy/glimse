@@ -1,8 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
-import * as React from 'react';
+import { memo } from 'react';
 import { connect, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { createActor, createMachine, type AnyActorRef, type Observer, type SnapshotFrom } from 'xstate';
+import { createActor, createMachine } from 'xstate';
+import type { AnyActorRef, Observer, SnapshotFrom } from 'xstate';
 import { page, press } from '../support/app';
 import { previewCount, flush, freshId, instances, panel, preview, release } from '../support/panel';
 
@@ -37,7 +38,7 @@ async function cancel(): Promise<void> {
 }
 
 // Memoized, as context consumers and list rows often are, so it renders again only when its own subscription says so.
-const Reader = React.memo(function Reader({ upload, name }: { upload: AnyActorRef; name: string }) {
+const Reader = memo(function Reader({ upload, name }: { upload: AnyActorRef; name: string }) {
   return <output aria-label={name}>{useSelector(upload, label)}</output>;
 });
 
@@ -59,7 +60,7 @@ function both() {
   return { upload: shown('upload'), reader: shown('reader') };
 }
 
-function Cancellable({ machine, readers }: { machine: UploadMachine; readers: string[] }) {
+function Cancellable({ machine, readers }: { machine: UploadMachine; readers: Array<string> }) {
   const actorRef = useActorRef(machine);
 
   return (
@@ -74,7 +75,7 @@ function Cancellable({ machine, readers }: { machine: UploadMachine; readers: st
   );
 }
 
-function logTo(calls: string[], tag: () => string): Observer<UploadSnapshot> {
+function logTo(calls: Array<string>, tag: () => string): Observer<UploadSnapshot> {
   return {
     next: (snapshot) => calls.push(`${tag()}: next ${label(snapshot)}`),
     complete: () => calls.push(`${tag()}: complete`),
@@ -136,45 +137,45 @@ test('after the app stopped a hook actor during a preview, nothing previews the 
   });
 });
 
+function FastRefreshed({ machine }: { machine: UploadMachine }) {
+  const [snapshot, , actorRef] = useMachine(machine);
+
+  return (
+    <>
+      <output aria-label="upload">{label(snapshot)}</output>
+      <button type="button" onClick={() => actorRef.stop()}>
+        Cancel
+      </button>
+    </>
+  );
+}
+
+async function fastRefreshAfterStop(): Promise<{ id: string; consumer: string }> {
+  const id = freshId('upload');
+
+  const view = render(page(<FastRefreshed machine={createUploadMachine(id)} />));
+  await flush();
+  await preview(id, ['failed']);
+  await cancel();
+  view.rerender(page(<FastRefreshed machine={createUploadMachine(id)} />));
+  await flush();
+
+  return { id, consumer: 'upload' };
+}
+
+async function mountReaderAfterStop(): Promise<{ id: string; consumer: string }> {
+  const machine = createUploadMachine();
+  const view = render(page(<Cancellable machine={machine} readers={[]} />));
+  await flush();
+  await preview(machine.id, ['failed']);
+  await cancel();
+  view.rerender(page(<Cancellable machine={machine} readers={['cancelled']} />));
+  await flush();
+
+  return { id: machine.id, consumer: 'cancelled' };
+}
+
 describe('a consumer that subscribes after a stop during a preview', () => {
-  async function fastRefreshAfterStop(): Promise<{ id: string; consumer: string }> {
-    const id = freshId('upload');
-
-    function FastRefreshed({ machine }: { machine: UploadMachine }) {
-      const [snapshot, , actorRef] = useMachine(machine);
-
-      return (
-        <>
-          <output aria-label="upload">{label(snapshot)}</output>
-          <button type="button" onClick={() => actorRef.stop()}>
-            Cancel
-          </button>
-        </>
-      );
-    }
-
-    const view = render(page(<FastRefreshed machine={createUploadMachine(id)} />));
-    await flush();
-    await preview(id, ['failed']);
-    await cancel();
-    view.rerender(page(<FastRefreshed machine={createUploadMachine(id)} />));
-    await flush();
-
-    return { id, consumer: 'upload' };
-  }
-
-  async function mountReaderAfterStop(): Promise<{ id: string; consumer: string }> {
-    const machine = createUploadMachine();
-    const view = render(page(<Cancellable machine={machine} readers={[]} />));
-    await flush();
-    await preview(machine.id, ['failed']);
-    await cancel();
-    view.rerender(page(<Cancellable machine={machine} readers={['cancelled']} />));
-    await flush();
-
-    return { id: machine.id, consumer: 'cancelled' };
-  }
-
   test.each([
     ['useMachine, given a new actor by Fast Refresh,', fastRefreshAfterStop],
     ['a useSelector consumer that mounts', mountReaderAfterStop],
@@ -188,7 +189,7 @@ describe('a consumer that subscribes after a stop during a preview', () => {
 
 test('an inline observer given to useActorRef hears complete once, on the release, when the app stops the actor during a preview, and nothing of a later preview', async () => {
   const machine = createUploadMachine();
-  const calls: string[] = [];
+  const calls: Array<string> = [];
 
   function Hinted({ hint }: { hint: string }) {
     const actorRef = useActorRef(machine, undefined, logTo(calls, () => hint));

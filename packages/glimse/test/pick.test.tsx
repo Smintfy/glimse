@@ -1,9 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useState, type ReactNode } from 'react';
-import { defineReducerMachine, useMachineReducer, type ReducerMachine } from 'glimse/reducer';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
+import type { ReducerMachine } from 'glimse/reducer';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import { createMachine, type AnyStateMachine } from 'xstate';
+import { createMachine } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { mount, page } from './support/app';
 import {
   flush,
@@ -77,7 +80,7 @@ function Door({ machine, name, disabled = false, children }: PartProps & { machi
 /** A component that returns a fragment. Each click on its second button adds a note at the top level. */
 function Lamp({ machine }: { machine: LightMachine }) {
   const [state] = useMachineReducer(machine, { status: 'off' });
-  const [notes, setNotes] = useState<readonly number[]>([]);
+  const [notes, setNotes] = useState<ReadonlyArray<number>>([]);
 
   return (
     <>
@@ -116,16 +119,22 @@ function layer(): HTMLElement | null {
  * its ancestors. jsdom has no elementsFromPoint.
  */
 function pointAt(target: Element): HTMLElement {
-  const stack: Element[] = [document.querySelector('[data-glimse-root]') ?? document.body];
+  const stack: Array<Element> = [document.querySelector('[data-glimse-root]') ?? document.body];
 
-  for (let element: Element | null = target; element; element = element.parentElement) stack.push(element);
+  for (let element: Element | null = target; element; element = element.parentElement) {
+    stack.push(element);
+  }
+
   document.elementsFromPoint = () => stack;
   onTestFinished(() => {
     Reflect.deleteProperty(document, 'elementsFromPoint');
   });
   const found = layer();
 
-  if (!found) throw new Error('The Pick tool is off.');
+  if (!found) {
+    throw new Error('The Pick tool is off.');
+  }
+
   place(found, VIEWPORT);
 
   return found;
@@ -148,7 +157,10 @@ async function pickAt(target: Element): Promise<void> {
 function frame() {
   const found = overlay().querySelector<HTMLElement>('[data-part="pick-frame"]');
 
-  if (!found) return 'none';
+  if (!found) {
+    return 'none';
+  }
+
   const { left, top, width, height } = found.style;
 
   return {
@@ -167,12 +179,16 @@ function seen() {
 function widen(): void {
   const root = overlay().querySelector('[data-position]');
 
-  if (!(root instanceof HTMLElement)) throw new Error('The overlay has no root.');
+  // oxlint-disable-next-line @nkzw/no-instanceof -- jsdom has one window, so the class check is exact.
+  if (!(root instanceof HTMLElement)) {
+    throw new Error('The overlay has no root.');
+  }
+
   Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => 1200 });
 }
 
 /** Where each panel shows: `beside` and the side of the component, or `toolbar`. jsdom removes a closing panel at once. */
-function panels(): string[] {
+function panels(): Array<string> {
   return [...overlay().querySelectorAll('section[aria-label="Glimse"]')].map((panel) => {
     const beside = panel.closest<HTMLElement>('[data-part="beside"]');
 
@@ -196,7 +212,10 @@ function focusName(): string {
 async function pressWithFocus(selector: string): Promise<void> {
   const control = overlay().querySelector<HTMLElement>(selector);
 
-  if (!control) throw new Error(`Nothing in the overlay matches ${selector}.`);
+  if (!control) {
+    throw new Error(`Nothing in the overlay matches ${selector}.`);
+  }
+
   control.focus();
   fireEvent.click(control);
   await flush();
@@ -206,7 +225,10 @@ async function pressWithFocus(selector: string): Promise<void> {
 async function escape(): Promise<void> {
   const tool = overlay().querySelector('[data-tool="pick"]');
 
-  if (!tool) throw new Error('The toolbar has no Pick tool.');
+  if (!tool) {
+    throw new Error('The toolbar has no Pick tool.');
+  }
+
   fireEvent.keyDown(tool, { key: 'Escape' });
   await flush();
 }
@@ -276,6 +298,8 @@ test.each([
     First: { framed: { name: `${id} 1`, side: 'above', box: '0px 96px 204px 108px' }, key: keys[0], layer: true },
   });
 });
+
+const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
 
 describe('the end of a pick after a machine', () => {
   test.each([
@@ -360,7 +384,6 @@ describe('the end of a pick after a machine', () => {
         <Door machine={door} name="Front" />
       </>,
     );
-    const focusedLeaf = () => focused(HTMLElement)?.dataset.leaf ?? 'none';
 
     await pressTool('Pick a machine');
     await pickAt(button('Hall'));
@@ -373,6 +396,8 @@ describe('the end of a pick after a machine', () => {
     });
   });
 });
+
+const closeButtons = () => overlay().querySelectorAll('[data-part="close"]').length;
 
 describe('with room beside the picked component', () => {
   test.each([
@@ -421,7 +446,6 @@ describe('with room beside the picked component', () => {
     await mount(<Light machine={light} name="Hall" />);
     widen();
     place(region('Hall'), new DOMRect(600, 200, 300, 80));
-    const closeButtons = () => overlay().querySelectorAll('[data-part="close"]').length;
 
     await pressTool('Pick a machine');
     await pickAt(button('Hall'));
@@ -607,7 +631,10 @@ describe('with the keyboard', () => {
     const found = layer();
     const tool = overlay().querySelector('[data-tool="pick"]');
 
-    if (!found || !tool) throw new Error('The Pick tool is off.');
+    if (!found || !tool) {
+      throw new Error('The Pick tool is off.');
+    }
+
     place(found, VIEWPORT);
     const status = () => found.querySelector('[role="status"]')?.textContent;
     const steps = [{ key: 'start', frame: frame(), status: status() }];
@@ -656,7 +683,10 @@ describe('with the keyboard', () => {
     const found = layer();
     const tool = overlay().querySelector('[data-tool="pick"]');
 
-    if (!found || !tool) throw new Error('The Pick tool is off.');
+    if (!found || !tool) {
+      throw new Error('The Pick tool is off.');
+    }
+
     place(found, VIEWPORT);
     fireEvent.keyDown(screen.getByLabelText('Search'), { key: 'ArrowDown' });
     await flush();
@@ -668,7 +698,10 @@ describe('with the keyboard', () => {
     await flush();
     const state = overlay().querySelector('[role="treeitem"]');
 
-    if (!state) throw new Error('The machine page shows no state.');
+    if (!state) {
+      throw new Error('The machine page shows no state.');
+    }
+
     fireEvent.keyDown(state, { key: 'ArrowDown' });
     await flush();
 

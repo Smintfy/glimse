@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
 import { useLatest } from '../hooks/use-latest';
 import type { OverlayHost } from '../utils/host';
 import type { InstanceEntry, PickEnd } from '../utils/model';
-import { boxOf, findOwner, type Owner } from '../utils/owner';
+import { boxOf, findOwner } from '../utils/owner';
+import type { Owner } from '../utils/owner';
 import { scaleOf } from '../utils/scale';
 import { eventOrigin, isElement, isTyping } from '../utils/shortcut';
 
@@ -23,7 +25,7 @@ const KEYS_HINT = 'Press the down or up arrow to frame each component with a mac
 
 interface Hit {
   entry: InstanceEntry;
-  nodes(): readonly Element[];
+  nodes: () => ReadonlyArray<Element>;
   frame: Frame | undefined;
 }
 
@@ -39,11 +41,11 @@ interface Frame {
 interface PickLayerProps {
   host: OverlayHost;
   /** The instance with this id, if the registry has it. */
-  find(instanceId: string): InstanceEntry | undefined;
+  find: (instanceId: string) => InstanceEntry | undefined;
   /** `nodes` gives the elements of the component that owns the instance, found again on each call. */
-  onPick(entry: InstanceEntry, nodes: () => readonly Element[]): void;
+  onPick: (entry: InstanceEntry, nodes: () => ReadonlyArray<Element>) => void;
   /** Ends the pick with no new machine: Esc, or a click that hits no machine. */
-  onEnd(end: PickEnd): void;
+  onEnd: (end: PickEnd) => void;
 }
 
 /**
@@ -55,15 +57,20 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
   const [hit, setHit] = useState<Hit>();
   const [said, setSaid] = useState('');
 
-  // A status region announces a change of its text, not the text that it mounts with.
+  // oxlint-disable-next-line react/set-state-in-effect -- A status region announces a change of its text, not the text that it mounts with.
   useEffect(() => setSaid(KEYS_HINT), []);
 
   const onKey = useLatest((event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
 
     if (event.key === 'Escape') {
       // A full-text tip closes first, as a tooltip does. Its listener starts after this one when the pick opened the panel.
-      if (host.shadow.querySelector('[data-part="full-text"]')) return;
+      if (host.shadow.querySelector('[data-part="full-text"]')) {
+        return;
+      }
+
       // Before the overlay's own Esc, which releases the previews.
       event.preventDefault();
       onEnd('escape');
@@ -75,10 +82,15 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
     const layer = layerRef.current;
 
     // The panel and the text fields keep their own keys.
-    if ((step === undefined && event.key !== 'Enter') || !layer || keepsKeys(event)) return;
+    if ((step === undefined && event.key !== 'Enter') || !layer || keepsKeys(event)) {
+      return;
+    }
 
     if (step === undefined) {
-      if (!hit) return;
+      if (!hit) {
+        return;
+      }
+
       event.preventDefault();
       onPick(hit.entry, hit.nodes);
 
@@ -113,7 +125,10 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
 
   const framed = hit !== undefined;
   useEffect(() => {
-    if (!framed) return;
+    if (!framed) {
+      return;
+    }
+
     const follow = (): void => setHit((current) => current && { ...current, frame: frameOf(current.nodes(), layerRef.current) });
     window.addEventListener('scroll', follow, { capture: true, passive: true });
     window.addEventListener('resize', follow);
@@ -129,10 +144,15 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
 
     for (const element of layer.ownerDocument.elementsFromPoint(event.clientX, event.clientY)) {
       // The page sees the layer as the host of the overlay.
-      if (host.host.contains(element)) continue;
+      if (host.host.contains(element)) {
+        continue;
+      }
+
       const found = findOwner(element, find);
 
-      if (found) return { entry: found.owner, nodes: found.nodes, frame: frameOf(found.nodes(), layer) };
+      if (found) {
+        return { entry: found.owner, nodes: found.nodes, frame: frameOf(found.nodes(), layer) };
+      }
     }
 
     return undefined;
@@ -149,8 +169,11 @@ export function PickLayer({ host, find, onPick, onEnd }: PickLayerProps) {
       onClick={(event) => {
         const found = hitAt(event);
 
-        if (found) onPick(found.entry, found.nodes);
-        else onEnd('miss');
+        if (found) {
+          onPick(found.entry, found.nodes);
+        } else {
+          onEnd('miss');
+        }
       }}
     >
       {hit?.frame && (
@@ -178,27 +201,38 @@ function keepsKeys(event: KeyboardEvent): boolean {
 }
 
 /** Each component of the page that shows a machine, once, in the order of the document. A component that shows nothing is left out. */
-function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string) => InstanceEntry | undefined): Owner<InstanceEntry>[] {
+function ownersOn(doc: Document, overlayHost: Element, find: (instanceId: string) => InstanceEntry | undefined): Array<Owner<InstanceEntry>> {
   const seen = new Set<string>();
-  const owners: Owner<InstanceEntry>[] = [];
+  const owners: Array<Owner<InstanceEntry>> = [];
 
   for (const element of doc.body.querySelectorAll('*')) {
-    if (overlayHost.contains(element)) continue;
+    if (overlayHost.contains(element)) {
+      continue;
+    }
+
     const found = findOwner(element, find);
 
-    if (!found || seen.has(found.owner.key)) continue;
+    if (!found || seen.has(found.owner.key)) {
+      continue;
+    }
+
     seen.add(found.owner.key);
 
-    if (boxOf(found.nodes())) owners.push(found);
+    if (boxOf(found.nodes())) {
+      owners.push(found);
+    }
   }
 
   return owners;
 }
 
-function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | undefined {
+function frameOf(nodes: ReadonlyArray<Element>, layer: HTMLElement | null): Frame | undefined {
   const box = boxOf(nodes);
 
-  if (!box || !layer) return undefined;
+  if (!box || !layer) {
+    return undefined;
+  }
+
   const area = layer.getBoundingClientRect();
   const scale = scaleOf(layer);
   const gap = FRAME_GAP * scale;
@@ -207,7 +241,10 @@ function frameOf(nodes: readonly Element[], layer: HTMLElement | null): Frame | 
   const width = (Math.min(box.right + gap, area.right) - area.left) / scale - left;
   const height = (Math.min(box.bottom + gap, area.bottom) - area.top) / scale - top;
 
-  if (width <= 0 || height <= 0) return undefined;
+  if (width <= 0 || height <= 0) {
+    return undefined;
+  }
+
   const room = area.height / scale - top - height;
   const side = top >= NAME_SPACE ? 'above' : room >= NAME_SPACE ? 'below' : 'inside';
 

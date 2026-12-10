@@ -1,17 +1,8 @@
 import { defineReducerMachine } from 'glimse/reducer';
-import {
-  type Card,
-  type CheckoutEvent,
-  chargeCard,
-  emptyCard,
-  isCardComplete,
-  type LineItem,
-  type Shipping,
-  startItems,
-  withQty,
-} from '@/demo/checkout/order';
+import { chargeCard, emptyCard, isCardComplete, startItems, withQty } from '@/demo/checkout/order';
+import type { Card, CheckoutEvent, LineItem, Shipping } from '@/demo/checkout/order';
 
-export type Order = { items: LineItem[]; shipping: Shipping; card: Card };
+export type Order = { items: Array<LineItem>; shipping: Shipping; card: Card };
 
 export type CheckoutState =
   | { step: 'cart'; order: Order }
@@ -71,7 +62,7 @@ export const checkoutReducerMachine = defineReducerMachine<CheckoutState, Checko
       effect: (state, send) => {
         void chargeCard(state.order.card).then(
           ({ receiptId }) => send({ type: 'CHARGED', receiptId }),
-          (error: Error) => send({ type: 'DECLINED', error: error.message }),
+          (error: unknown) => send({ type: 'DECLINED', error: error instanceof Error ? error.message : String(error) }),
         );
       },
     },

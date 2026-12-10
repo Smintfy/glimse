@@ -1,18 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
+// oxlint-disable-next-line import/no-namespace -- React 18 has no Activity. A property read keeps the file loading there.
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Glimse } from 'glimse';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { mount, page, press } from '../support/app';
 import { watchConsole } from '../support/console';
-import {
-  answer,
-  createBank,
-  createOrderMachine,
-  Order,
-  shownOrder,
-  type OrderEvent,
-} from '../support/order';
+import { answer, createBank, createOrderMachine, Order, shownOrder } from '../support/order';
+import type { OrderEvent } from '../support/order';
 import { flush, instances, machines, marks, panel, preview, show, shownKey } from '../support/panel';
 import { describeWithActivity } from '../support/react';
 
@@ -126,7 +121,10 @@ describe('debug.disabled', () => {
     let turnedOff = false;
 
     const rejectOnce = (dispatch: (event: OrderEvent) => void): void => {
-      if (!turnedOff) return;
+      if (!turnedOff) {
+        return;
+      }
+
       turnedOff = false;
       dispatch({ type: 'REJECT', message: 'sent in the layout effect' });
     };
@@ -163,7 +161,7 @@ test('content that Suspense hides stays listed and previewed, and shows its prev
   await flush();
   await press('order: submit');
   await preview(machine.id, ['idle']);
-  let load = () => {};
+  let load!: () => void;
 
   const code = new Promise<{ default: React.ComponentType }>((resolve) => {
     load = () => resolve({ default: () => <p>Dialog</p> });
@@ -198,7 +196,8 @@ describeWithActivity('an Activity that hides the component', () => {
     const machine = createOrderMachine(createBank());
     // The same element on each render, as children from a parent are, so React shows it again without a new render.
     const order = <Order machine={machine} />;
-    const container = document.body.appendChild(document.createElement('div'));
+    const container = document.createElement('div');
+    document.body.append(container);
     const root = createRoot(container);
     onTestFinished(() => {
       act(() => root.unmount());
@@ -212,7 +211,9 @@ describeWithActivity('an Activity that hides the component', () => {
         const resolve = onPaint;
 
         // A microtask runs after the synchronous renders that the commit starts, and before the browser paints.
-        if (resolve) queueMicrotask(() => resolve(screen.getByRole('status', { name: 'order' }).textContent));
+        if (resolve) {
+          queueMicrotask(() => resolve(screen.getByRole('status', { name: 'order' }).textContent));
+        }
       }, [mode]);
 
       return null;

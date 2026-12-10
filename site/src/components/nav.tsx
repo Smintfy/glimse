@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { IconSwap } from '@/components/icon-swap';
 import { MenuIcon, XIcon } from '@/components/icons';
@@ -68,7 +69,9 @@ function Section({ section }: { section: NavSection }) {
   if (lastPathname !== pathname) {
     setLastPathname(pathname);
 
-    if (hasCurrentPage) setOpen(true);
+    if (hasCurrentPage) {
+      setOpen(true);
+    }
   }
 
   return (
@@ -112,7 +115,7 @@ export function NavMenuButton() {
   );
 }
 
-export function Nav({ entries, resources }: { entries: readonly NavEntry[]; resources: readonly Resource[] }) {
+export function Nav({ entries, resources }: { entries: ReadonlyArray<NavEntry>; resources: ReadonlyArray<Resource> }) {
   const { setOpenMobile } = useSidebar();
 
   // The sidebar is fixed, so it moves with the centered layout of the docs. The 50% of a fixed box is the viewport without the scrollbar.
@@ -148,6 +151,7 @@ export function Nav({ entries, resources }: { entries: readonly NavEntry[]; reso
               ) : (
                 <SidebarMenuButton
                   size="sm"
+                  // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- The menu button renders its children into the link.
                   render={<a href={resource.href} target="_blank" rel="noopener" />}
                   className={itemClassName}
                 >

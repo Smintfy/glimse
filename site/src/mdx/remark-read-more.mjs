@@ -10,10 +10,14 @@ const PREVIEW = 5;
  */
 export default function remarkChangelog() {
   return (tree, file) => {
-    if (!file.path?.endsWith(path.join('content', 'docs', 'changelog.mdx'))) return;
+    if (!file.path?.endsWith(path.join('content', 'docs', 'changelog.mdx'))) {
+      return;
+    }
 
     tree.children = tree.children.flatMap((node) => {
-      if (node.type !== 'list' || node.children.length <= LIMIT) return [node];
+      if (node.type !== 'list' || node.children.length <= LIMIT) {
+        return [node];
+      }
 
       const preview = { ...node, children: node.children.slice(0, PREVIEW) };
       const rest = { ...node, start: node.ordered ? (node.start ?? 1) + PREVIEW : node.start, children: node.children.slice(PREVIEW) };

@@ -24,7 +24,7 @@ export interface View {
    * XState reports an error as unhandled when an observer has none, and an extra one here would swallow it.
    */
   readonly observer: Observer<Snapshot<unknown>>;
-  showCurrent(): void;
+  showCurrent: () => void;
   /**
    * Shows the target the real snapshot of `source`, and how the actor ended if that was held back, as a release would.
    * For a hook that stops previewing its actor while the view stays (`debug.disabled`).
@@ -116,10 +116,14 @@ export interface ViewMemory {
    * What's owed about actors @xstate/react replaced (a new config: Fast Refresh, a machine built from props), which
    * the target hears once the hook's actor is no longer previewed, before anything about the new actor.
    */
-  owed: Owed[];
+  owed: Array<Owed>;
 }
 
 const noop = (): void => {};
+
+function hides(source: ViewSource | undefined): boolean {
+  return !!source && source.isPreviewing() && source.getSnapshot() !== source.getLiveSnapshot();
+}
 
 export function createViewMemory(identify?: () => AnyActorRef | undefined): ViewMemory {
   return { identify, last: NOTHING_SHOWN, heard: { kind: 'nothing' }, owed: [] };
@@ -158,7 +162,9 @@ export function createView(
       memory.heard = { kind: 'nothing' };
     }
 
-    if (source) memory.source = source;
+    if (source) {
+      memory.source = source;
+    }
 
     return memory;
   };
@@ -167,7 +173,10 @@ export function createView(
     currentMemory().last = snapshot;
 
     // Shown the current actor, the target has left whatever it saw of an earlier one.
-    if (memory.owed.some((owed) => !owed.ending)) memory.owed = memory.owed.filter((owed) => owed.ending);
+    if (memory.owed.some((owed) => !owed.ending)) {
+      memory.owed = memory.owed.filter((owed) => owed.ending);
+    }
+
     isolate(() => target.next?.(snapshot));
   };
 
@@ -175,18 +184,21 @@ export function createView(
   const sendEnding = ({ failed, cause }: Ending, source: ViewSource | undefined): void => {
     const send = (): void => isolate(() => (failed ? target.error?.(cause) : target.complete?.()));
 
-    if (source) source.showingLive(send);
-    else send();
+    if (source) {
+      source.showingLive(send);
+    } else {
+      send();
+    }
   };
 
   const close = (): void => {
-    if (state === 'closed') return;
+    if (state === 'closed') {
+      return;
+    }
+
     state = 'closed';
     onClose();
   };
-
-  const hides = (source: ViewSource | undefined): boolean =>
-    !!source && source.isPreviewing() && source.getSnapshot() !== source.getLiveSnapshot();
 
   const hidden = (): boolean => hides(current());
 
@@ -197,7 +209,9 @@ export function createView(
     sendEnding(ending, source);
     const stopped = source?.getLiveSnapshot().status === 'stopped';
 
-    if (state === 'dropped' || stopped || (lifetime === 'notified' && (ending.failed || target.complete))) close();
+    if (state === 'dropped' || stopped || (lifetime === 'notified' && (ending.failed || target.complete))) {
+      close();
+    }
   };
 
   // Held back only from a target that's shown previews and hasn't heard it before; toPromise's, without next, hears at
@@ -207,15 +221,22 @@ export function createView(
     const { heard } = currentMemory();
     const afterStop = !!attachment?.subscribedAfterStop() && heard.kind !== 'held';
 
-    if (target.next && heard.kind !== 'told' && !afterStop && hidden()) memory.heard = { kind: 'held', ending };
-    else tell(ending);
+    if (target.next && heard.kind !== 'told' && !afterStop && hidden()) {
+      memory.heard = { kind: 'held', ending };
+    } else {
+      tell(ending);
+    }
   };
 
   const shows = (source: ViewSource, isHidden: boolean, last: LastShown, status: SnapshotStatus): boolean => {
-    if (!attachment) return true;
+    if (!attachment) {
+      return true;
+    }
 
     // XState's start of an actor restored from an error snapshot sends it only the error.
-    if (status === 'error' && !attachment.subscribed()) return false;
+    if (status === 'error' && !attachment.subscribed()) {
+      return false;
+    }
 
     // An observer shown nothing of the actor yet gets its real snapshot from XState: at start, which comes here through
     // next only while a preview the actor can't show is on, or at its next update. A release owes it nothing.
@@ -223,7 +244,9 @@ export function createView(
   };
 
   const releaseShows = (status: SnapshotStatus, holdsEnding: boolean): boolean => {
-    if (status === 'stopped') return wakesOnStop;
+    if (status === 'stopped') {
+      return wakesOnStop;
+    }
 
     // XState sends a done snapshot through next.
     return holdsEnding ? status === 'done' : !(lifetime === 'ended' && status === 'error');
@@ -232,32 +255,52 @@ export function createView(
   const release = (source: ViewSource): void => {
     const live = source.getLiveSnapshot();
 
-    if (live !== currentMemory().last && releaseShows(live.status, true)) deliver(live);
+    if (live !== currentMemory().last && releaseShows(live.status, true)) {
+      deliver(live);
+    }
+
     const { heard } = memory;
 
-    if (state !== 'closed' && heard.kind === 'held') tell(heard.ending, source);
+    if (state !== 'closed' && heard.kind === 'held') {
+      tell(heard.ending, source);
+    }
   };
 
   const show = (source: ViewSource, isHidden: boolean): void => {
-    if (state === 'closed' || hearsOnlyXState()) return;
+    if (state === 'closed' || hearsOnlyXState()) {
+      return;
+    }
+
     const { last, heard } = currentMemory();
     const shown = isHidden ? source.getSnapshot() : source.getLiveSnapshot();
     const status = source.getLiveSnapshot().status;
     const wakes = status === 'stopped' && wakesOnStop;
 
     if (heard.kind === 'held') {
-      if (!isHidden) release(source);
-      else if (shown !== last) deliver(shown);
+      if (!isHidden) {
+        release(source);
+      } else if (shown !== last) {
+        deliver(shown);
+      }
     } else if (status === 'stopped' || (lifetime === 'ended' && status === 'error' && !target.error)) {
       // Ended without the target being told: subscribed after the actor stopped, or failed without an error callback.
       // The consumer may have rendered the preview it subscribed under, so it isn't let go before the preview ends.
-      if (wakes && isHidden) return;
+      if (wakes && isHidden) {
+        return;
+      }
 
-      if (wakes && shown !== last) deliver(shown);
+      if (wakes && shown !== last) {
+        deliver(shown);
+      }
+
       memory.heard = { kind: 'told' };
 
-      if (status === 'stopped') close();
-    } else if (shown !== last && shows(source, isHidden, last, status)) deliver(shown);
+      if (status === 'stopped') {
+        close();
+      }
+    } else if (shown !== last && shows(source, isHidden, last, status)) {
+      deliver(shown);
+    }
   };
 
   // The target hears what it is owed about replaced actors when no preview hides the hook's actor.
@@ -268,17 +311,27 @@ export function createView(
       const index = memory.owed.indexOf(owed);
 
       // Settled already, from inside a callback this loop made.
-      if (index < 0 || hides(getSource())) continue;
+      if (index < 0 || hides(getSource())) {
+        continue;
+      }
+
       memory.owed.splice(index, 1);
       const { source, last, ending } = owed;
 
       // A target that follows the new actor is shown its real snapshot by it, debug.disabled or not.
-      if (!ending && !attachment?.replaced()) continue;
+      if (!ending && !attachment?.replaced()) {
+        continue;
+      }
+
       const live = source.getLiveSnapshot();
 
-      if (live !== last && releaseShows(live.status, !!ending)) isolate(() => target.next?.(live));
+      if (live !== last && releaseShows(live.status, !!ending)) {
+        isolate(() => target.next?.(live));
+      }
 
-      if (ending) sendEnding(ending, source);
+      if (ending) {
+        sendEnding(ending, source);
+      }
     }
   };
 
@@ -286,30 +339,45 @@ export function createView(
     settleOwed();
     const source = current();
 
-    if (source) show(source, hidden());
+    if (source) {
+      show(source, hidden());
+    }
   };
 
   // Only the source the target saw the actor through: one remembered from an actor Fast Refresh replaced has nothing
   // left to show.
   const detach = (source: ViewSource): void => {
-    if (getSource()) return;
+    if (getSource()) {
+      return;
+    }
+
     // What the target is owed about replaced actors comes first, as on a release.
     settleOwed();
 
-    if (currentMemory().source === source) show(source, false);
+    if (currentMemory().source === source) {
+      show(source, false);
+    }
   };
 
   const settle = (): void => {
-    if (getSource()) return;
+    if (getSource()) {
+      return;
+    }
+
     settleOwed();
     const { source, heard } = currentMemory();
 
-    if (source && heard.kind === 'held') show(source, false);
+    if (source && heard.kind === 'held') {
+      show(source, false);
+    }
   };
 
   const drop = (): void => {
-    if (memory.heard.kind !== 'held') close();
-    else if (state === 'open') state = 'dropped';
+    if (memory.heard.kind !== 'held') {
+      close();
+    } else if (state === 'open') {
+      state = 'dropped';
+    }
   };
 
   // What an actor the hook replaced still sends the target, until @xstate/react moves the observer, leaves what the
@@ -320,28 +388,45 @@ export function createView(
     if (source && target.next && hides(getSource())) {
       const ending = 'ending' in sent ? sent.ending : undefined;
 
-      if (!owed) memory.owed.push({ source, last: NOTHING_SHOWN, ending });
-      else if (ending) owed.ending = ending;
+      if (!owed) {
+        memory.owed.push({ source, last: NOTHING_SHOWN, ending });
+      } else if (ending) {
+        owed.ending = ending;
+      }
 
       return;
     }
 
     // XState tells the target the actor's real state itself: it's owed no restore of it.
-    if (owed && !owed.ending) memory.owed.splice(memory.owed.indexOf(owed), 1);
+    if (owed && !owed.ending) {
+      memory.owed.splice(memory.owed.indexOf(owed), 1);
+    }
 
-    if ('snapshot' in sent) isolate(() => target.next?.(sent.snapshot));
-    else sendEnding(sent.ending, source);
+    if ('snapshot' in sent) {
+      isolate(() => target.next?.(sent.snapshot));
+    } else {
+      sendEnding(sent.ending, source);
+    }
   };
 
   const receive = (sent: Sent): void => {
-    if (state === 'closed') return;
+    if (state === 'closed') {
+      return;
+    }
+
     const replaced = attachment?.replaced();
 
-    if (replaced) fromReplaced(replaced.source, sent);
-    else if ('ending' in sent) tellOrHold(sent.ending);
+    if (replaced) {
+      fromReplaced(replaced.source, sent);
+    } else if ('ending' in sent) {
+      tellOrHold(sent.ending);
+    }
     // Without a preview, real updates pass through as XState sends them, repeats included.
-    else if (current()?.isPreviewing() && !hearsOnlyXState()) showCurrent();
-    else deliver(sent.snapshot);
+    else if (current()?.isPreviewing() && !hearsOnlyXState()) {
+      showCurrent();
+    } else {
+      deliver(sent.snapshot);
+    }
   };
 
   const observer: Observer<Snapshot<unknown>> = {
@@ -349,7 +434,9 @@ export function createView(
     complete: () => receive({ ending: { failed: false } }),
   };
 
-  if (target.error) observer.error = (cause) => receive({ ending: { failed: true, cause } });
+  if (target.error) {
+    observer.error = (cause) => receive({ ending: { failed: true, cause } });
+  }
 
   return {
     observer,

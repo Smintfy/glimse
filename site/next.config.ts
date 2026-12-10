@@ -17,7 +17,7 @@ const config: NextConfig = {
   async rewrites() {
     return [
       { source: '/index.md', destination: '/md' },
-      { source: '/docs/:slug([a-z-]+)\\.md', destination: '/docs/:slug/md' },
+      { source: String.raw`/docs/:slug([a-z-]+)\.md`, destination: '/docs/:slug/md' },
     ];
   },
   experimental: {
@@ -44,6 +44,7 @@ const config: NextConfig = {
         );
       }
 
+      // oxlint-disable-next-line no-console -- The build says that the check of the client chunks passed.
       console.log(`✓ The client chunks have all ${Object.keys(MARKERS).length} parts of the glimse debug code`);
     },
   },

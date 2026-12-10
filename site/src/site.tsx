@@ -20,7 +20,7 @@ import * as xstate from '@/content/docs/xstate.mdx';
 
 export type Heading = { id: string; text: string; depth: 2 | 3 };
 
-export type NavItem = { href: string; title: string; headings: readonly Heading[] };
+export type NavItem = { href: string; title: string; headings: ReadonlyArray<Heading> };
 
 export type DocsPage = NavItem & {
   slug: string;
@@ -83,7 +83,7 @@ export const overviewPage = docsPage('overview', overview, '/', '/index.md');
 
 export const pitch = overviewPage.description;
 
-export const pages: readonly DocsPage[] = docs.map(([slug, module]) =>
+export const pages: ReadonlyArray<DocsPage> = docs.map(([slug, module]) =>
   docsPage(slug, module, `/docs/${slug}`, `/docs/${slug}.md`),
 );
 
@@ -92,7 +92,7 @@ export function findPage(slug: string): DocsPage | undefined {
 }
 
 /** A group of pages that the reader opens and closes in the sidebar. The group of the current page is always open at first. */
-export type NavSection = { title: string; defaultOpen: boolean; items: readonly NavItem[] };
+export type NavSection = { title: string; defaultOpen: boolean; items: ReadonlyArray<NavItem> };
 
 /** A row at the top level of the sidebar. */
 export type NavEntry = NavItem | NavSection;
@@ -110,7 +110,7 @@ const overviewItem: NavItem = { href: overviewPage.href, title: 'Overview', head
 const changelogItem = docsItem('changelog');
 const agentSkillItem = docsItem('agent-skill');
 
-export const resources: readonly Resource[] = [
+export const resources: ReadonlyArray<Resource> = [
   changelogItem,
   { href: repoUrl, title: 'GitHub' },
   { href: 'https://www.npmjs.com/package/glimse', title: 'npm' },
@@ -125,12 +125,14 @@ function navItem({ href, title, headings }: NavItem): NavItem {
 function docsItem(slug: DocsSlug): NavItem {
   const page = findPage(slug);
 
-  if (!page) throw new Error(`No docs page has the slug ${slug}.`);
+  if (!page) {
+    throw new Error(`No docs page has the slug ${slug}.`);
+  }
 
   return navItem(page);
 }
 
-export const navEntries: readonly NavEntry[] = [
+export const navEntries: ReadonlyArray<NavEntry> = [
   overviewItem,
   {
     title: 'Get started',
@@ -154,13 +156,13 @@ export const navEntries: readonly NavEntry[] = [
   },
 ];
 
-export const nav: readonly NavItem[] = [
+export const nav: ReadonlyArray<NavItem> = [
   ...navEntries.flatMap((entry) => ('items' in entry ? entry.items : [entry])),
   ...resources.filter((resource) => 'headings' in resource),
 ];
 
 /** The pages with an "On this page" list. The overview and the agent skill show no list. The headings of the changelog are only its versions, so it has no list. */
-export const tocItems: readonly NavItem[] = nav.filter((item) => item !== overviewItem && item !== changelogItem && item !== agentSkillItem);
+export const tocItems: ReadonlyArray<NavItem> = nav.filter((item) => item !== overviewItem && item !== changelogItem && item !== agentSkillItem);
 
 const ids = new Map(nav.map(({ href, headings }) => [href, new Set(headings.map(({ id }) => id))]));
 
@@ -168,9 +170,13 @@ function brokenLink(href: string): string | undefined {
   const [path = '', id] = href.split('#');
   const pageIds = ids.get(path);
 
-  if (pageIds === undefined) return `no page has the path ${path}`;
+  if (pageIds === undefined) {
+    return `no page has the path ${path}`;
+  }
 
-  if (id !== undefined && !pageIds.has(id)) return `${path} has no H2 or H3 with the id "${id}"`;
+  if (id !== undefined && !pageIds.has(id)) {
+    return `${path} has no H2 or H3 with the id "${id}"`;
+  }
 
   return undefined;
 }
@@ -183,12 +189,16 @@ const problems = [['overview', overview] as const, ['examples', examples] as con
   }),
 );
 
-if (problems.length > 0) throw new Error(`The docs have broken links.\n${problems.map((line) => `- ${line}`).join('\n')}`);
+if (problems.length > 0) {
+  throw new Error(`The docs have broken links.\n${problems.map((line) => `- ${line}`).join('\n')}`);
+}
 
 export function checkedHref(href: string): string {
   const problem = brokenLink(href);
 
-  if (problem) throw new Error(`The link ${href} is broken: ${problem}.`);
+  if (problem) {
+    throw new Error(`The link ${href} is broken: ${problem}.`);
+  }
 
   return href;
 }

@@ -23,13 +23,13 @@ function keyOf(entry: EventLogEntry): number {
 /** Events that the UI sent one after another, with the same type, payload, instance and state. */
 interface Run {
   /** Newest first. */
-  entries: EventLogEntry[];
+  entries: Array<EventLogEntry>;
   payload: string;
 }
 
 /** Newest run first. */
-function runsOf(entries: readonly EventLogEntry[]): Run[] {
-  const runs: Run[] = [];
+function runsOf(entries: ReadonlyArray<EventLogEntry>): Array<Run> {
+  const runs: Array<Run> = [];
 
   for (const entry of entries) {
     const payload = summarizePayload(entry.event);
@@ -44,8 +44,11 @@ function runsOf(entries: readonly EventLogEntry[]): Run[] {
       last.event.type === entry.event.type &&
       last.leaves.join() === entry.leaves.join();
 
-    if (repeats) run.entries.unshift(entry);
-    else runs.push({ entries: [entry], payload });
+    if (repeats) {
+      run.entries.unshift(entry);
+    } else {
+      runs.push({ entries: [entry], payload });
+    }
   }
 
   return runs.reverse();
@@ -55,12 +58,12 @@ function runsOf(entries: readonly EventLogEntry[]): Run[] {
 type Label = Pick<InstanceEntry, 'name' | 'ordinal'>;
 
 interface EventsTabProps {
-  entries: readonly EventLogEntry[];
+  entries: ReadonlyArray<EventLogEntry>;
   /** The instance on the page. Events from other instances show their label. */
   instanceKey: string;
   /** Falls back to the key itself once the instance is gone. */
-  labelOf(instanceKey: string): Label;
-  onClear(): void;
+  labelOf: (instanceKey: string) => Label;
+  onClear: () => void;
 }
 
 // The tab names the list, so the well has no title. Clear all is a row under the well, as Release all is under the states.
@@ -94,7 +97,7 @@ export function EventsTab({ entries, instanceKey, labelOf, onClear }: EventsTabP
   );
 }
 
-function RunRow({ run, instanceKey, labelOf }: { run: Run; instanceKey: string; labelOf(instanceKey: string): Label }) {
+function RunRow({ run, instanceKey, labelOf }: { run: Run; instanceKey: string; labelOf: (instanceKey: string) => Label }) {
   const [newest] = run.entries;
   const oldest = run.entries.at(-1) ?? newest;
   const count = run.entries.length;

@@ -1,8 +1,9 @@
 import { act, render } from '@testing-library/react';
-import * as React from 'react';
+import { useState } from 'react';
 import { useActorRef } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { createMachine, fromCallback, setup, type Observer } from 'xstate';
+import { createMachine, fromCallback, setup } from 'xstate';
+import type { Observer } from 'xstate';
 import { page, press } from '../support/app';
 import { flush, freshId, machines, preview, release } from '../support/panel';
 
@@ -49,13 +50,13 @@ type Snapshot = { status: string; value: unknown };
 
 const label = (snapshot: Snapshot): string => `${snapshot.status}:${String(snapshot.value)}`;
 
-function recorder(heard: string[]): Observer<Snapshot> {
+function recorder(heard: Array<string>): Observer<Snapshot> {
   return { next: (snapshot) => heard.push(label(snapshot)), complete: () => heard.push('complete') };
 }
 
 test('debug.disabled takes the machine out of the overlay, and the observer goes on hearing the real actor', async () => {
   const machine = createToggleMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   function Toggle({ disabled }: { disabled: boolean }) {
     const actorRef = useActorRef(machine, { debug: { disabled } }, (snapshot: Snapshot) => {
@@ -91,7 +92,7 @@ test('debug.disabled takes the machine out of the overlay, and the observer goes
 
 test('turning debug.disabled on, with nothing previewed, sends an observer that the component passed after the actor moved nothing until the next change', async () => {
   const machine = createToggleMachine();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   const onChange = (snapshot: Snapshot) => {
     heard.push(label(snapshot));
@@ -126,29 +127,29 @@ test('turning debug.disabled on, with nothing previewed, sends an observer that 
   });
 });
 
-describe('debug.disabled turns on while a preview shows', () => {
-  async function mountAndPreview() {
-    const upload = createUpload();
-    const heard: string[] = [];
+async function mountAndPreview() {
+  const upload = createUpload();
+  const heard: Array<string> = [];
 
-    function Upload({ disabled }: { disabled: boolean }) {
-      useActorRef(upload.machine, { debug: { disabled } }, recorder(heard));
+  function Upload({ disabled }: { disabled: boolean }) {
+    useActorRef(upload.machine, { debug: { disabled } }, recorder(heard));
 
-      return null;
-    }
-
-    const view = render(page(<Upload disabled={false} />));
-    await flush();
-    await preview(upload.machine.id, ['failed']);
-
-    const disable = async (): Promise<void> => {
-      view.rerender(page(<Upload disabled />));
-      await flush();
-    };
-
-    return { heard, finish: upload.finish, disable };
+    return null;
   }
 
+  const view = render(page(<Upload disabled={false} />));
+  await flush();
+  await preview(upload.machine.id, ['failed']);
+
+  const disable = async (): Promise<void> => {
+    view.rerender(page(<Upload disabled />));
+    await flush();
+  };
+
+  return { heard, finish: upload.finish, disable };
+}
+
+describe('debug.disabled turns on while a preview shows', () => {
   /** What the observer hears as the actor starts, under StrictMode twice, and as the preview shows. */
   const PREVIEWING = ['active:uploading', 'active:uploading', 'active:failed'];
 
@@ -192,10 +193,10 @@ describe('debug.disabled turns on while a preview shows', () => {
 
 test('debug.disabled from the mount, then turned off: a stable listener of the running actor sees a preview, then the real snapshot, once each', async () => {
   const upload = createUpload();
-  const heard: string[] = [];
+  const heard: Array<string> = [];
 
   function Upload({ disabled }: { disabled: boolean }) {
-    const [listener] = React.useState(() => (snapshot: Snapshot) => {
+    const [listener] = useState(() => (snapshot: Snapshot) => {
       heard.push(label(snapshot));
     });
 

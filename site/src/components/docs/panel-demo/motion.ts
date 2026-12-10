@@ -11,16 +11,18 @@ export type Random = () => number;
 
 /** mulberry32, seeded with the FNV-1a hash of the text. */
 export function seeded(seed: string): Random {
-  let state = 2166136261;
+  let state = 2_166_136_261;
 
-  for (let index = 0; index < seed.length; index++) state = Math.imul(state ^ seed.charCodeAt(index), 16777619);
+  for (let index = 0; index < seed.length; index++) {
+    state = Math.imul(state ^ seed.charCodeAt(index), 16_777_619);
+  }
 
   return () => {
-    state = (state + 0x6d2b79f5) | 0;
+    state = (state + 0x6d_2b_79_f5) | 0;
     let value = Math.imul(state ^ (state >>> 15), 1 | state);
     value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
 
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
   };
 }
 
@@ -55,7 +57,7 @@ export function dwell(random: Random): number {
 }
 
 /** A move from one point to another: its time in ms, and its point at a part `u` of that time. */
-export type Motion = { duration: number; at(u: number): Point };
+export type Motion = { duration: number; at: (u: number) => Point };
 
 const SHORTEST_MS = 200;
 const LONGEST_MS = 950;
@@ -99,7 +101,10 @@ export function plan(from: Point, to: Point, size: number, random: Random, optio
   const dy = to.y - from.y;
   const distance = Math.hypot(dx, dy);
 
-  if (distance < 1) return { duration: 0, at: () => to };
+  if (distance < 1) {
+    return { duration: 0, at: () => to };
+  }
+
   const normal = { x: -dy / distance, y: dx / distance };
   const side = random() < 0.5 ? -1 : 1;
   const bend = side * between(random, 0.1, 0.2) * distance * Math.min(1, distance / 160);
@@ -115,7 +120,10 @@ export function plan(from: Point, to: Point, size: number, random: Random, optio
     at(u) {
       const time = u * duration;
 
-      if (time <= reach) return bezier(from, p1, p2, end, progress(time / reach));
+      if (time <= reach) {
+        return bezier(from, p1, p2, end, progress(time / reach));
+      }
+
       const back = progress((time - reach) / CORRECTION_MS);
 
       return { x: end.x + (to.x - end.x) * back, y: end.y + (to.y - end.y) * back };

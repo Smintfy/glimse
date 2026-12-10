@@ -7,7 +7,9 @@
 export function applyDocumentAttributes() {
   const root = document.documentElement;
 
-  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) root.dataset.platform = 'apple';
+  if (/Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)) {
+    root.dataset.platform = 'apple';
+  }
 
   try {
     root.dataset.themeChoice = localStorage.getItem('theme') ?? 'system';

@@ -1,8 +1,11 @@
-import { isMachineSnapshot, type AnyActorRef, type AnyEventObject, type AnyStateMachine, type Snapshot } from 'xstate';
+import { isMachineSnapshot } from 'xstate';
+import type { AnyEventObject, AnyStateMachine, Snapshot, UnknownActorRef } from 'xstate';
 import { callLoggingErrors, toInstanceKey } from '../core/registry';
 import type { Capabilities, MachineHandle, Registry } from '../types';
-import { isMachineActor, liveChildren, type MachineActor } from './actor';
-import { isFallbackId, resolveMachineId, warnFallbackId, type Identity } from './identity';
+import { isMachineActor, liveChildren } from './actor';
+import type { MachineActor } from './actor';
+import { isFallbackId, resolveMachineId, warnFallbackId } from './identity';
+import type { Identity } from './identity';
 import { completeTarget } from './preview-snapshot';
 import { getTree, leavesOfSnapshot } from './tree';
 
@@ -18,8 +21,8 @@ const READ_ONLY_CAPABILITIES: Capabilities = /* @__PURE__ */ Object.freeze({
 
 interface ObservedHandle {
   handle: MachineHandle;
-  notify(): void;
-  record(snapshot: Snapshot<unknown>): void;
+  notify: () => void;
+  record: (snapshot: Snapshot<unknown>) => void;
 }
 
 export function createHandle(
@@ -35,7 +38,7 @@ export function createHandle(
   let listeners: Set<() => void> | undefined;
   // An actor records the same snapshot when it connects and when it starts.
   let recordedSnapshot: Snapshot<unknown> | undefined;
-  let recordedLeaves: string[] = [];
+  let recordedLeaves: Array<string> = [];
 
   const handle: MachineHandle = {
     machineId: identity.machineId,
@@ -50,41 +53,54 @@ export function createHandle(
       (listeners ??= new Set()).add(listener);
 
       return () => {
-        listeners!.delete(listener);
+        listeners?.delete(listener);
       };
     },
     normalizeTarget: (leaves) => completeTarget(machine, leaves, leavesOfSnapshot(machine, actor.getSnapshot())),
   };
 
-  if (identity.label !== undefined) handle.label = identity.label;
+  if (identity.label !== undefined) {
+    handle.label = identity.label;
+  }
 
-  if (parentKey !== undefined) handle.parentKey = parentKey;
+  if (parentKey !== undefined) {
+    handle.parentKey = parentKey;
+  }
+
   Object.freeze(handle);
 
   return {
     handle,
     notify() {
-      if (!listeners || listeners.size === 0) return;
+      if (!listeners || listeners.size === 0) {
+        return;
+      }
 
       for (const listener of Array.from(listeners)) {
-        if (listeners.has(listener)) callLoggingErrors(listener, `A listener of "${key}" threw.`);
+        if (listeners.has(listener)) {
+          callLoggingErrors(listener, `A listener of "${key}" threw.`);
+        }
       }
     },
     record(snapshot) {
-      if (snapshot.status !== 'active' && snapshot.status !== 'done') return;
+      if (snapshot.status !== 'active' && snapshot.status !== 'done') {
+        return;
+      }
 
       if (snapshot !== recordedSnapshot) {
         recordedSnapshot = snapshot;
         recordedLeaves = leavesOfSnapshot(machine, snapshot);
       }
 
-      if (recordedLeaves.length > 0) registry.record(key, recordedLeaves, contextOf(snapshot));
+      if (recordedLeaves.length > 0) {
+        registry.record(key, recordedLeaves, contextOf(snapshot));
+      }
     },
   };
 }
 
 // Handles of child machines, per child actor and parent key, so StrictMode's reconnect registers the same objects.
-const childHandles = new WeakMap<AnyActorRef, ObservedHandle>();
+const childHandles = new WeakMap<UnknownActorRef, ObservedHandle>();
 
 /**
  * The system takes an inspector after creation, which covers hooks and connect() alike.
@@ -97,30 +113,44 @@ export function inspect(
   onRootSnapshot: (snapshot: Snapshot<unknown>) => void,
 ): () => void {
   // Made when the first child comes in: most machines have no child machines.
-  let connected: Map<AnyActorRef, { child: ObservedHandle; unregister: () => void }> | undefined;
+  let connected: Map<UnknownActorRef, { child: ObservedHandle; unregister: () => void }> | undefined;
 
-  function keyOf(ref: AnyActorRef): string | undefined {
-    if (ref === root) return rootKey;
+  function keyOf(ref: UnknownActorRef): string | undefined {
+    if (ref === root) {
+      return rootKey;
+    }
+
     const handle = connected?.get(ref)?.child.handle;
 
     return handle && toInstanceKey(handle.machineId, handle.instanceId);
   }
 
-  function add(ref: AnyActorRef): void {
-    if (connected?.has(ref) || !isMachineActor(ref)) return;
+  function add(ref: UnknownActorRef): void {
+    if (connected?.has(ref) || !isMachineActor(ref)) {
+      return;
+    }
+
     // The system reports all its actors, including the ancestors and siblings of an actor connect()ed below its root.
     // XState also leaves the children of a failed actor running.
     const parentKey = ref._parent && keyOf(ref._parent);
 
-    if (parentKey === undefined) return;
+    if (parentKey === undefined) {
+      return;
+    }
 
-    if (ref.getSnapshot().status !== 'active') return;
+    if (ref.getSnapshot().status !== 'active') {
+      return;
+    }
+
     let child = childHandles.get(ref);
 
     if (child?.handle.parentKey !== parentKey) {
       const machineId = resolveMachineId(ref.logic);
 
-      if (isFallbackId(ref.logic, machineId)) warnFallbackId(machineId);
+      if (isFallbackId(ref.logic, machineId)) {
+        warnFallbackId(machineId);
+      }
+
       const identity = { machineId, instanceId: ref.sessionId, label: childLabel(ref) };
       child = createHandle(ref, ref.logic, identity, parentKey, false, registry);
       childHandles.set(ref, child);
@@ -132,10 +162,13 @@ export function inspect(
     walk(ref);
   }
 
-  function remove(ref: AnyActorRef): void {
+  function remove(ref: UnknownActorRef): void {
     const entry = connected?.get(ref);
 
-    if (!connected || !entry) return;
+    if (!connected || !entry) {
+      return;
+    }
+
     // A final configuration can still be unseen here.
     // For example, a grandchild that finishes can end its parent before the grandchild's own snapshot comes in.
     entry.child.record(ref.getSnapshot());
@@ -144,20 +177,28 @@ export function inspect(
 
     // XState leaves the children of a failed actor running, out of reach of the tree.
     for (const other of Array.from(connected.keys())) {
-      if (other._parent === ref) remove(other);
+      if (other._parent === ref) {
+        remove(other);
+      }
     }
   }
 
-  function walk(ref: AnyActorRef): void {
-    for (const child of Object.values(liveChildren(ref.getSnapshot()))) add(child);
+  function walk(ref: UnknownActorRef): void {
+    for (const child of Object.values(liveChildren(ref.getSnapshot()))) {
+      add(child);
+    }
   }
 
   /** A backstop for children that ended without telling anyone, or before their own snapshot came in. */
   function removeEndedChildren(): void {
-    if (!connected) return;
+    if (!connected) {
+      return;
+    }
 
     for (const child of Array.from(connected.keys())) {
-      if (child.getSnapshot().status !== 'active') remove(child);
+      if (child.getSnapshot().status !== 'active') {
+        remove(child);
+      }
     }
   }
 
@@ -168,7 +209,7 @@ export function inspect(
       if (event.type === '@xstate.snapshot') {
         // SAFETY: The system reports its own actors, which have every member of an actor ref. XState's event types
         // name only the members an inspector needs.
-        const ref = event.actorRef as AnyActorRef;
+        const ref = event.actorRef as UnknownActorRef;
 
         if (ref === root) {
           onRootSnapshot(event.snapshot);
@@ -195,10 +236,12 @@ export function inspect(
         entry.child.notify();
       } else if (event.type === '@xstate.event' && event.sourceRef) {
         // SAFETY: As for the snapshot event's ref above: the source is one of the system's own actors.
-        const source = event.sourceRef as AnyActorRef;
+        const source = event.sourceRef as UnknownActorRef;
 
         // A child that fails sends its parent an error event, and no last snapshot.
-        if (isActorErrorEvent(event.event)) remove(source);
+        if (isActorErrorEvent(event.event)) {
+          remove(source);
+        }
       }
     },
   });
@@ -206,11 +249,16 @@ export function inspect(
   let active = true;
 
   return () => {
-    if (!active) return;
+    if (!active) {
+      return;
+    }
+
     active = false;
     subscription.unsubscribe();
 
-    if (!connected) return;
+    if (!connected) {
+      return;
+    }
 
     // A connect()ed actor that finishes along with its child disconnects before the child's done snapshot comes in.
     for (const [ref, { child, unregister }] of connected) {
@@ -228,16 +276,16 @@ function isActorErrorEvent(event: AnyEventObject | undefined): event is AnyEvent
 }
 
 /** An invoke or spawn id names the child better than its session id. */
-function childLabel(ref: AnyActorRef): string | undefined {
+function childLabel(ref: UnknownActorRef): string | undefined {
   return isChildId(ref.id) && ref.id !== ref.sessionId ? ref.id : undefined;
 }
 
 /** A JavaScript app can give any value, such as a number. */
-function isChildId(id: AnyActorRef['id']): id is string {
+function isChildId(id: UnknownActorRef['id']): id is string {
   return typeof id === 'string';
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-returns -- A context is the app's own data, and it has no schema.
+// oxlint-disable-next-line quality/no-unknown-returns -- A context is the app's own data, and it has no schema.
 function contextOf(snapshot: Snapshot<unknown>): unknown {
   return isMachineSnapshot(snapshot) ? snapshot.context : undefined;
 }

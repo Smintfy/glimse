@@ -1,16 +1,17 @@
 // The machines of the dashboard sketch: one for each card that loads data, and one for the invite dialog.
 
-import { type CompleteFixtures, defineFixtures, defineReducerMachine } from 'glimse/reducer';
+import { defineFixtures, defineReducerMachine } from 'glimse/reducer';
+import type { CompleteFixtures } from 'glimse/reducer';
 import { dashboardIds } from './demos';
 
 export type CardState<Item> =
   | { status: 'loading' }
-  | { status: 'ready'; items: readonly Item[] }
+  | { status: 'ready'; items: ReadonlyArray<Item> }
   | { status: 'empty' }
   | { status: 'error'; message: string };
 
 type CardEvent<Item> =
-  | { type: 'LOADED'; items: readonly Item[] }
+  | { type: 'LOADED'; items: ReadonlyArray<Item> }
   | { type: 'FAILED'; message: string }
   | { type: 'REFRESH' }
   | { type: 'RETRY' };
@@ -45,16 +46,16 @@ export const revenueMachine = defineCard<Bar>(dashboardIds.revenue);
 export const ordersMachine = defineCard<Order>(dashboardIds.orders);
 export const activityMachine = defineCard<Activity>(dashboardIds.activity);
 
-const bars: readonly Bar[] = [0.45, 0.62, 0.38, 0.7, 0.55, 0.82, 0.66, 0.9, 0.58, 0.74, 0.95, 0.8];
+const bars: ReadonlyArray<Bar> = [0.45, 0.62, 0.38, 0.7, 0.55, 0.82, 0.66, 0.9, 0.58, 0.74, 0.95, 0.8];
 
-const orders: readonly Order[] = [
+const orders: ReadonlyArray<Order> = [
   { id: 'ord_1041', amount: 0.8, paid: true },
   { id: 'ord_1040', amount: 0.5, paid: false },
   { id: 'ord_1039', amount: 0.65, paid: true },
   { id: 'ord_1038', amount: 0.4, paid: true },
 ];
 
-const activity: readonly Activity[] = [
+const activity: ReadonlyArray<Activity> = [
   { id: 'act_1', kind: 'order' },
   { id: 'act_2', kind: 'invite' },
   { id: 'act_3', kind: 'refund' },

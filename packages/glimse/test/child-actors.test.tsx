@@ -1,17 +1,8 @@
 import { act, screen, within } from '@testing-library/react';
 import { connect, useActorRef, useSelector } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import {
-  assign,
-  forwardTo,
-  fromCallback,
-  sendTo,
-  setup,
-  type AnyActorRef,
-  type AnyEventObject,
-  type AnyMachineSnapshot,
-  type AnyStateMachine,
-} from 'xstate';
+import { assign, forwardTo, fromCallback, sendTo, setup } from 'xstate';
+import type { AnyActorRef, AnyEventObject, AnyMachineSnapshot, AnyStateMachine } from 'xstate';
 import { mount, start, systemActor } from './support/app';
 import { flush, freshId, instances, machines, overlay, panel, preview, show, shownMachine } from './support/panel';
 import { readStored } from './support/recordings';
@@ -87,7 +78,9 @@ async function run(machine: AnyStateMachine): Promise<AnyActorRef> {
     />,
   );
 
-  if (!actor) throw new Error('The component did not render.');
+  if (!actor) {
+    throw new Error('The component did not render.');
+  }
 
   return actor;
 }
@@ -106,7 +99,9 @@ function childOf(actor: AnyActorRef, id: string): AnyActorRef {
   const snapshot: AnyMachineSnapshot = actor.getSnapshot();
   const child = snapshot.children[id];
 
-  if (!child) throw new Error(`No child "${id}".`);
+  if (!child) {
+    throw new Error(`No child "${id}".`);
+  }
 
   return child;
 }
@@ -115,7 +110,9 @@ function childOf(actor: AnyActorRef, id: string): AnyActorRef {
 function family() {
   const states = overlay().querySelector('[role="tabpanel"][data-tab="states"]');
 
-  if (!states) throw new Error('The panel shows no States tab.');
+  if (!states) {
+    throw new Error('The panel shows no States tab.');
+  }
 
   return {
     hint: states.querySelector('p[data-part="hint"]')?.textContent ?? '',
@@ -278,9 +275,13 @@ type TickerEvent = { type: 'TICK' };
 
 type SupervisorEvent = { type: 'POKE' } | { type: 'RETRY' } | { type: 'START_BROKEN' };
 
+const explode = () => {
+  throw new Error('boom');
+};
+
 function createSupervisorMachines() {
   // XState takes the children of a failed actor out of its tree and its system, so they put themselves here.
-  const tickers: AnyActorRef[] = [];
+  const tickers: Array<AnyActorRef> = [];
 
   // SAFETY: XState reads the types of setup() only at compile time. It never reads this value.
   const ticker = setup({ types: { events: {} as TickerEvent } }).createMachine({
@@ -291,10 +292,6 @@ function createSupervisorMachines() {
     initial: 'tick',
     states: { tick: { on: { TICK: 'tock' } }, tock: { on: { TICK: 'tick' } } },
   });
-
-  const explode = () => {
-    throw new Error('boom');
-  };
 
   const flaky = setup({ actors: { ticker } }).createMachine({
     id: freshId('flaky'),
@@ -339,7 +336,7 @@ describe('a child that fails', () => {
     await send(actor, { type: 'POKE' });
     const failed = { value: actor.getSnapshot().value, machines: await machines() };
     await send(actor, { type: 'RETRY' });
-    const retried: string[][] = [await machines()];
+    const retried: Array<Array<string>> = [await machines()];
 
     for (const machineId of [flaky.id, ticker.id]) {
       await show(machineId);
@@ -351,7 +348,10 @@ describe('a child that fails', () => {
     orphans.push(...tickers.slice(before));
     const failedOnStart = { value: actor.getSnapshot().value, machines: await machines() };
 
-    for (const orphan of orphans) await send(orphan, { type: 'TICK' });
+    for (const orphan of orphans) {
+      await send(orphan, { type: 'TICK' });
+    }
+
     const ticked = { values: orphans.map((orphan) => orphan.getSnapshot().value), machines: await machines() };
     expect({ running, failed, retried, failedOnStart, ticked }).toEqual({
       running: listed,
@@ -365,7 +365,7 @@ describe('a child that fails', () => {
 
 describe('an event without a string type, sent to a child', () => {
   test('reaches a callback child, and the parent keeps running', async () => {
-    const received: AnyEventObject[] = [];
+    const received: Array<AnyEventObject> = [];
 
     const listener = fromCallback(({ receive }) => {
       receive((event) => {

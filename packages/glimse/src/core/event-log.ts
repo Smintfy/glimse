@@ -4,7 +4,7 @@ export interface EventLog {
   push(entry: EventLogEntry): void;
   clear(): void;
   /** Entries oldest first, as a new array. */
-  toArray(): EventLogEntry[];
+  toArray(): Array<EventLogEntry>;
   readonly size: number;
 }
 
@@ -12,7 +12,7 @@ const CAPACITY = 200;
 
 export function createEventLog(): EventLog {
   // The buffer grows on the first lap, so an unused log doesn't allocate every slot.
-  let buffer: EventLogEntry[] = [];
+  let buffer: Array<EventLogEntry> = [];
   // Index of the oldest entry once the buffer is full.
   let head = 0;
 

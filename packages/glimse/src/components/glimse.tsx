@@ -1,10 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { getPageRegistry } from '../core/registry';
 import { useIsomorphicLayoutEffect } from '../shared-hooks/use-isomorphic-layout-effect';
 import { overlayStyles } from '../styles.generated';
 import type { GlimseProps } from '../types';
-import { createHost, type OverlayHost } from '../utils/host';
+import { createHost } from '../utils/host';
+import type { OverlayHost } from '../utils/host';
 import { storedSettings } from '../utils/settings';
 import { Overlay } from './overlay';
 
@@ -31,7 +33,10 @@ export function useHost(target: Element | ShadowRoot | undefined): OverlayHost |
   // Fast Refresh renders this again after the style watcher writes new CSS, but the host stays, so its <style> changes.
   const css = overlayStyles();
   useIsomorphicLayoutEffect(() => {
-    if (host && host.style.textContent !== css) host.style.textContent = css;
+    if (host && host.style.textContent !== css) {
+      // oxlint-disable-next-line react/immutability -- The host's <style> is a DOM node. The effect writes the new CSS into it.
+      host.style.textContent = css;
+    }
   }, [host, css]);
 
   return host;

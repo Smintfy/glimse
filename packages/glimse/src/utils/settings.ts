@@ -1,8 +1,11 @@
 import { isId } from '../core/ids';
 import type { Position } from '../types';
-import { isPickPlace, type PickPlace } from './beside';
-import { isFreeSpot, isPosition, type Placement } from './position';
-import { isTheme, type Theme } from './theme';
+import { isPickPlace } from './beside';
+import type { PickPlace } from './beside';
+import { isFreeSpot, isPosition } from './position';
+import type { Placement } from './position';
+import { isTheme } from './theme';
+import type { Theme } from './theme';
 
 const SETTINGS_KEY = 'glimse:ui';
 
@@ -56,25 +59,38 @@ function defaultStorage(): Storage | null {
 function readSettings(): Settings {
   const storage = defaultStorage();
 
-  if (!storage) return {};
+  if (!storage) {
+    return {};
+  }
+
   let payload: unknown;
 
   try {
     const raw = storage.getItem(SETTINGS_KEY);
 
-    if (raw === null) return {};
+    if (raw === null) {
+      return {};
+    }
+
     payload = JSON.parse(raw);
   } catch {
     return {};
   }
 
-  if (!isStoredSettings(payload)) return {};
+  if (!isStoredSettings(payload)) {
+    return {};
+  }
+
   const { open, panel, position, positionDefault, pick, theme, machine } = payload;
   const settings: Settings = {};
 
-  if (open === true || open === false) settings.open = open;
+  if (open === true || open === false) {
+    settings.open = open;
+  }
 
-  if (panel === false) settings.panel = false;
+  if (panel === false) {
+    settings.panel = false;
+  }
 
   if ((isPosition(position) || isFreeSpot(position)) && isPosition(positionDefault)) {
     // Only the fields of a spot, so other fields in the storage are not written back.
@@ -82,11 +98,17 @@ function readSettings(): Settings {
     settings.positionDefault = positionDefault;
   }
 
-  if (isPickPlace(pick)) settings.pick = pick;
+  if (isPickPlace(pick)) {
+    settings.pick = pick;
+  }
 
-  if (isTheme(theme)) settings.theme = theme;
+  if (isTheme(theme)) {
+    settings.theme = theme;
+  }
 
-  if (isId(machine)) settings.machine = machine;
+  if (isId(machine)) {
+    settings.machine = machine;
+  }
 
   return settings;
 }
@@ -94,7 +116,9 @@ function readSettings(): Settings {
 function writeSettings(settings: Settings): void {
   const storage = defaultStorage();
 
-  if (!storage) return;
+  if (!storage) {
+    return;
+  }
 
   try {
     storage.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, ...settings }));

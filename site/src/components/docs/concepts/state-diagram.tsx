@@ -5,10 +5,12 @@ import { BeatCaption } from '@/components/docs/beat-caption';
 import { Figure } from '@/components/docs/figure';
 import type { Clock } from '@/components/docs/panel-demo/clock';
 import { DemoCursor } from '@/components/docs/panel-demo/cursor';
-import { type Point, seeded } from '@/components/docs/panel-demo/motion';
+import { seeded } from '@/components/docs/panel-demo/motion';
+import type { Point } from '@/components/docs/panel-demo/motion';
 import { PlaybackButton, usePlayback } from '@/components/docs/playback';
 import { cursorScript, reducedMotion, useActive } from './cursor-script';
-import { type OrdersEvent, type OrdersState, orderStates, stateViews, transitions } from './orders';
+import { orderStates, stateViews, transitions } from './orders';
+import type { OrdersEvent, OrdersState } from './orders';
 import { ButtonFace, OrdersSketch } from './orders-sketch';
 import { stateStory } from './state-story';
 
@@ -23,7 +25,9 @@ type Frame = { state: OrdersState; note: Note };
 function next({ state }: Frame, event: OrdersEvent): Frame {
   const to = transitions[state][event];
 
-  if (to === undefined) return { state, note: { kind: 'ignored', event, state } };
+  if (to === undefined) {
+    return { state, note: { kind: 'ignored', event, state } };
+  }
 
   return { state: to, note: { kind: 'moved', event, from: state, to } };
 }
@@ -33,7 +37,7 @@ const [, ...cued] = stateStory.beats;
 const start: Frame = { state: 'idle', note: { kind: 'start' } };
 
 /** The frame of each beat, from the events of the story and the rules of the machine. */
-function framesOfStory(): Frame[] {
+function framesOfStory(): Array<Frame> {
   const list = [start];
   let frame = start;
 
@@ -45,7 +49,7 @@ function framesOfStory(): Frame[] {
   return list;
 }
 
-const frames: readonly Frame[] = framesOfStory();
+const frames: ReadonlyArray<Frame> = framesOfStory();
 
 const captions = stateStory.beats.map((beat) => beat.caption);
 
@@ -97,7 +101,7 @@ const across = (index: number) => ({
   end: { x: column(index + 1), y: rowY },
 });
 
-const edges: readonly Edge[] = [
+const edges: ReadonlyArray<Edge> = [
   {
     from: 'idle',
     event: 'LOAD',
@@ -176,7 +180,7 @@ function Arrow({ edge, lit }: { edge: Edge; lit: boolean }) {
   );
 }
 
-const shake: Keyframe[] = [0, -shakeDistance, shakeDistance, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }));
+const shake: Array<Keyframe> = [0, -shakeDistance, shakeDistance, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }));
 
 /** The time to read a caption before the next cue starts, in ms. A click cue adds the travel of the cursor to it. */
 const READ_MS = 2400;
@@ -206,8 +210,12 @@ async function play(stage: HTMLElement, cursor: HTMLElement, clock: Clock, setBe
     for (const [index, { cue }] of cued.entries()) {
       const beat = index + 1;
 
-      if (cue.by === 'click') await click(find('[data-part="button"]'), seeded(`state-diagram:${beat}`), () => setBeat(beat));
-      else setBeat(beat);
+      if (cue.by === 'click') {
+        await click(find('[data-part="button"]'), seeded(`state-diagram:${beat}`), () => setBeat(beat));
+      } else {
+        setBeat(beat);
+      }
+
       await pause(READ_MS);
     }
 
@@ -241,13 +249,18 @@ export function StateDiagram() {
     const stageElement = stage.current;
     const cursorElement = cursor.current;
 
-    if (!running || !stageElement || !cursorElement) return;
+    if (!running || !stageElement || !cursorElement) {
+      return;
+    }
 
     const controller = new AbortController();
     const { signal } = controller;
 
-    play(stageElement, cursorElement, clock, setBeat, signal).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+    play(stageElement, cursorElement, clock, setBeat, signal).catch((error: unknown) => {
+      if (!signal.aborted) {
+        // oxlint-disable-next-line no-console -- An error that ends the player shows in the console, where a developer looks for it.
+        console.error(error);
+      }
     });
 
     return () => {
@@ -259,9 +272,12 @@ export function StateDiagram() {
   // An ignored event shakes its node. An event that the state accepts sends a dot along its arrow.
   // The clock tracks both animations, so a pause freezes them.
   useEffect(() => {
-    if (note.kind === 'start') return;
+    if (note.kind === 'start') {
+      return;
+    }
 
     if (reducedMotion()) {
+      // oxlint-disable-next-line react/set-state-in-effect -- With reduced motion the dot arrives at once, with no travel to wait for.
       setArrived(beat);
 
       return;
@@ -271,7 +287,9 @@ export function StateDiagram() {
       // A shake goes from side to side, so it keeps the soft ease-out. A strong curve would put the first swings in one frame.
       const shaking = nodeRefs.current[note.state]?.animate(shake, { duration: 280, easing: 'ease-out' });
 
-      if (shaking) clock.track(shaking);
+      if (shaking) {
+        clock.track(shaking);
+      }
 
       return;
     }

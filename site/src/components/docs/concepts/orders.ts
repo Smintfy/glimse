@@ -42,7 +42,7 @@ export type OrdersFlags = Record<OrdersFlag, boolean>;
 const flagStates: Record<OrdersFlag, OrdersState> = { isLoading: 'loading', error: 'failure', orders: 'success' };
 
 /** The states that the flags show parts of. One state is a real state. Two or more states are not a state. */
-export function statesOfFlags(flags: OrdersFlags): OrdersState[] {
+export function statesOfFlags(flags: OrdersFlags): Array<OrdersState> {
   const states = orderStates.filter((state) => orderFlags.some((flag) => flags[flag] && flagStates[flag] === state));
 
   return states.length === 0 ? ['idle'] : states;

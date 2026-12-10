@@ -1,16 +1,8 @@
 import { act, screen } from '@testing-library/react';
 import { connect, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import {
-  Actor,
-  assign,
-  createActor,
-  createMachine,
-  fromPromise,
-  setup,
-  type AnyActorRef,
-  type EventFrom,
-} from 'xstate';
+import { Actor, assign, createActor, createMachine, fromPromise, setup } from 'xstate';
+import type { AnyActorRef, EventFrom } from 'xstate';
 import { mount, start, systemActor } from './support/app';
 import { errorMessage, uncaught, watchConsole } from './support/console';
 import {
@@ -88,9 +80,11 @@ function shown(name = 'checkout') {
   return JSON.parse(screen.getByRole('status', { name }).textContent ?? 'null');
 }
 
-async function send(actor: Checkout, ...events: EventFrom<CheckoutMachine>[]) {
+async function send(actor: Checkout, ...events: Array<EventFrom<CheckoutMachine>>) {
   await act(async () => {
-    for (const event of events) actor.send(event);
+    for (const event of events) {
+      actor.send(event);
+    }
   });
 }
 
@@ -159,6 +153,7 @@ describe('the same actor connected again', () => {
 
     await show(machine.id);
     expect({
+      // oxlint-disable-next-line @nkzw/no-instanceof -- An app can check its actor with instanceof Actor, so the test asserts that the proxy passes it.
       isActor: checkout instanceof Actor,
       again: connect(actor) === checkout,
       returned: connect(checkout, { id: freshId('other') }) === checkout,
@@ -201,7 +196,7 @@ describe('actors that connect() gives back unchanged', () => {
 });
 
 describe('an actor that ends', () => {
-  test.each<[string, (actor: Checkout, checkout: Checkout) => void, string, string[]]>([
+  test.each<[string, (actor: Checkout, checkout: Checkout) => void, string, Array<string>]>([
     ['is stopped', (_, checkout) => checkout.stop(), 'stopped', []],
     // No observer handles the error, so XState reports it, as without connect().
     ['fails', (actor) => actor.send({ type: 'BREAK' }), 'error', [BROKEN]],
@@ -282,6 +277,7 @@ describe('an actor that a hook runs', () => {
   type Actors = { hook: AnyActorRef; real: AnyActorRef };
 
   function Toggle({ machine, hook }: { machine: ToggleMachine; hook: Hook }) {
+    // oxlint-disable-next-line react/immutability -- The component gives the hook's actor to the test.
     hook.actor = useMachine(machine, { systemId: SYSTEM_ID })[2];
 
     return null;
@@ -289,7 +285,9 @@ describe('an actor that a hook runs', () => {
 
   /** App code finds the real actor behind the hook's actor through the system. */
   function actorsOf(hook: Hook): Actors {
-    if (!hook.actor) throw new Error('The toggle did not render.');
+    if (!hook.actor) {
+      throw new Error('The toggle did not render.');
+    }
 
     return { hook: hook.actor, real: systemActor(hook.actor, SYSTEM_ID) };
   }

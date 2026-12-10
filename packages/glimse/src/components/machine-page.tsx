@@ -1,44 +1,37 @@
-import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { FocusEvent, KeyboardEvent, ReactNode } from 'react';
 import { liveContextFits } from '../core/live-context';
 import { useHandleUpdates } from '../hooks/use-handle-updates';
 import type { DataAvailability, DataSource, Registry, RegistrySnapshot, StateNodeInfo } from '../types';
 import { copyText } from '../utils/clipboard';
 import { toJson } from '../utils/format';
-import {
-  attempt,
-  canPreviewLeaf,
-  findInstance,
-  shownRows,
-  stateWarnings,
-  toggleLeaf,
-  type InstanceEntry,
-  type MachineGroup,
-  type Tab,
-  type TreeRow,
-} from '../utils/model';
-import { isElement, isTyping, moveIndex, moveOf, type Move } from '../utils/shortcut';
-import { ContextTab, type CopyAction, type CopyStatus } from './context-tab';
+import { attempt, canPreviewLeaf, findInstance, shownRows, stateWarnings, toggleLeaf } from '../utils/model';
+import type { InstanceEntry, MachineGroup, Tab, TreeRow } from '../utils/model';
+import { isElement, isTyping, moveIndex, moveOf } from '../utils/shortcut';
+import type { Move } from '../utils/shortcut';
+import { ContextTab } from './context-tab';
+import type { CopyAction, CopyStatus } from './context-tab';
 import { EventsTab } from './events-tab';
 import { StatesTab } from './states-tab';
 import { Tabs } from './tabs';
 
 const EMPTY_DATA: DataAvailability = { recorded: new Set(), fixture: new Set() };
 
-const NO_NODES: StateNodeInfo[] = [];
+const NO_NODES: Array<StateNodeInfo> = [];
 const NONE_COLLAPSED: ReadonlySet<string> = new Set();
 
 interface MachinePageProps {
   registry: Registry;
   snapshot: RegistrySnapshot;
-  groups: readonly MachineGroup[];
+  groups: ReadonlyArray<MachineGroup>;
   instance: InstanceEntry;
   tab: Tab;
-  onTab(tab: Tab): void;
+  onTab: (tab: Tab) => void;
   /** Shows another instance from a Children button. */
-  onOpenInstance(instanceKey: string): void;
-  onCycleMachine(step: 1 | -1): void;
-  onReleaseAll(): void;
-  onClearLog(): void;
+  onOpenInstance: (instanceKey: string) => void;
+  onCycleMachine: (step: 1 | -1) => void;
+  onReleaseAll: () => void;
+  onClearLog: () => void;
 }
 
 export function MachinePage(props: MachinePageProps) {
@@ -53,7 +46,10 @@ export function MachinePage(props: MachinePageProps) {
   // Another instance, or the same one shown again, starts with every group open.
   const [collapse, setCollapse] = useState({ key, groups: NONE_COLLAPSED });
 
-  if (collapse.key !== key) setCollapse({ key, groups: NONE_COLLAPSED });
+  if (collapse.key !== key) {
+    setCollapse({ key, groups: NONE_COLLAPSED });
+  }
+
   const collapsed = collapse.groups;
   const rows = useMemo(() => shownRows(nodes, collapsed), [nodes, collapsed]);
   const leaves = useMemo(() => rows.filter((row) => !row.group).map((row) => row.id), [rows]);
@@ -81,22 +77,33 @@ export function MachinePage(props: MachinePageProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const [copyStatus, setCopyStatus] = useState<CopyStatus>();
   useEffect(() => {
-    if (copyStatus === undefined) return;
+    if (copyStatus === undefined) {
+      return;
+    }
+
     const timer = setTimeout(() => setCopyStatus(undefined), 2000);
 
     return () => clearTimeout(timer);
   }, [copyStatus]);
 
   function preview(leaf: string): void {
-    if (!canPreview) return;
+    if (!canPreview) {
+      return;
+    }
 
     // The registry refuses a leaf that can't get data, so a click and Enter on its row do nothing.
     // A click on the previewed leaf still releases it.
-    if (override?.requested.includes(leaf) !== true && !canPreviewLeaf(handle, data, leaf)) return;
+    if (override?.requested.includes(leaf) !== true && !canPreviewLeaf(handle, data, leaf)) {
+      return;
+    }
+
     const toggle = toggleLeaf(override?.requested, leaf);
 
-    if (toggle.action === 'release') registry.release(key);
-    else registry.preview(key, { leaves: toggle.leaves });
+    if (toggle.action === 'release') {
+      registry.release(key);
+    } else {
+      registry.preview(key, { leaves: toggle.leaves });
+    }
   }
 
   function selectLeaf(leaf: string): void {
@@ -107,7 +114,10 @@ export function MachinePage(props: MachinePageProps) {
   function toggleGroup(id: string): void {
     const next = new Set(collapsed);
 
-    if (!next.delete(id)) next.add(id);
+    if (!next.delete(id)) {
+      next.add(id);
+    }
+
     setCollapse({ key, groups: next });
   }
 
@@ -133,7 +143,10 @@ export function MachinePage(props: MachinePageProps) {
   }
 
   function moveCursor(move: Move): void {
-    if (rows.length === 0) return;
+    if (rows.length === 0) {
+      return;
+    }
+
     focusRow(rows[moveIndex(rows.findIndex((row) => row.id === cursor), rows.length, move)].id);
   }
 
@@ -147,16 +160,24 @@ export function MachinePage(props: MachinePageProps) {
     if (right) {
       const first = rows[rows.indexOf(row) + 1];
 
-      if (!row.group) return;
+      if (!row.group) {
+        return;
+      }
 
-      if (!open) toggleGroup(row.id);
-      else if (first?.parent === row.id) focusRow(first.id);
+      if (!open) {
+        toggleGroup(row.id);
+      } else if (first?.parent === row.id) {
+        focusRow(first.id);
+      }
 
       return;
     }
 
-    if (open) toggleGroup(row.id);
-    else if (row.parent !== undefined) focusRow(row.parent);
+    if (open) {
+      toggleGroup(row.id);
+    } else if (row.parent !== undefined) {
+      focusRow(row.parent);
+    }
   }
 
   // The row with the focus is the tab stop, so a preview that ends under the focus does not move the tab stop away from it.
@@ -164,50 +185,77 @@ export function MachinePage(props: MachinePageProps) {
     const { target } = event;
     const id = target.dataset.leaf ?? target.dataset.group;
 
-    if (id !== undefined) setCursor(id);
+    if (id !== undefined) {
+      setCursor(id);
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented) {
+      return;
+    }
+
     const { target } = event;
 
-    if (!isElement(target) || isTyping(target)) return;
+    if (!isElement(target) || isTyping(target)) {
+      return;
+    }
+
     // Form controls and buttons keep their own keys: arrows change a select or radio, Enter clicks a button.
     const control = target.closest('select, input, textarea');
     const move = moveOf(event);
 
     if (move) {
       // The tree takes the arrows only while it shows.
-      if (control || tab !== 'states') return;
+      if (control || tab !== 'states') {
+        return;
+      }
+
       event.preventDefault();
       moveCursor(move);
 
       return;
     }
 
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
 
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowLeft':
-        if (control || tab !== 'states' || !target.closest('[role="tree"]') || !cursorRow) return;
+        if (control || tab !== 'states' || !target.closest('[role="tree"]') || !cursorRow) {
+          return;
+        }
+
         event.preventDefault();
         stepInto(cursorRow, event.key === 'ArrowRight');
 
         return;
       case 'Enter':
-        if (control || tab !== 'states' || target.closest('button, a, summary')) return;
+        if (control || tab !== 'states' || target.closest('button, a, summary')) {
+          return;
+        }
 
-        if (!cursorRow) return;
+        if (!cursorRow) {
+          return;
+        }
+
         event.preventDefault();
 
-        if (cursorRow.group) toggleGroup(cursorRow.id);
-        else preview(cursorRow.id);
+        if (cursorRow.group) {
+          toggleGroup(cursorRow.id);
+        } else {
+          preview(cursorRow.id);
+        }
 
         return;
       case '[':
       case ']':
-        if (control) return;
+        if (control) {
+          return;
+        }
+
         event.preventDefault();
         props.onCycleMachine(event.key === ']' ? 1 : -1);
 
@@ -281,9 +329,11 @@ export function MachinePage(props: MachinePageProps) {
           available={available}
           copyStatus={copyStatus}
           onSource={(source) => {
-            if (override) registry.preview(key, { leaves: [...override.requested], source });
+            if (override) {
+              registry.preview(key, { leaves: [...override.requested], source });
+            }
           }}
-          onCopy={copy}
+          onCopy={(action) => void copy(action)}
         />,
       )}
       {panel(
@@ -294,6 +344,6 @@ export function MachinePage(props: MachinePageProps) {
   );
 }
 
-function childrenOf(groups: readonly MachineGroup[], parentKey: string): InstanceEntry[] {
+function childrenOf(groups: ReadonlyArray<MachineGroup>, parentKey: string): Array<InstanceEntry> {
   return groups.flatMap((group) => group.instances.filter((entry) => entry.handle.parentKey === parentKey));
 }

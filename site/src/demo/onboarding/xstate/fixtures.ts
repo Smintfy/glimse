@@ -1,6 +1,7 @@
 import { defineFixtures } from 'glimse/xstate';
 import { emptyAccount, takenWorkspace } from '@/demo/onboarding/account';
-import { type OnboardingContext, onboardingMachine } from '@/demo/onboarding/xstate/machine';
+import { onboardingMachine } from '@/demo/onboarding/xstate/machine';
+import type { OnboardingContext } from '@/demo/onboarding/xstate/machine';
 
 const profile: OnboardingContext = { ...emptyAccount, name: 'Ada Lovelace' };
 

@@ -2,7 +2,8 @@ import { fireEvent, render } from '@testing-library/react';
 import { Glimse } from 'glimse';
 import { useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
-import { createMachine, setup, type AnyStateMachine } from 'xstate';
+import { createMachine, setup } from 'xstate';
+import type { AnyStateMachine } from 'xstate';
 import { barAt, corner, dock } from './support/drag';
 import { cornerButton, flush, freshId, isOpen, overlay, pressTool, show, shownMachine, toolbar } from './support/panel';
 import { SETTINGS_KEY, stored } from './support/settings';
@@ -65,7 +66,9 @@ function button(label: string): HTMLButtonElement {
     (candidate) => candidate.getAttribute('aria-label') === label || candidate.textContent === label,
   );
 
-  if (!found) throw new Error(`The overlay has no ${label} button.`);
+  if (!found) {
+    throw new Error(`The overlay has no ${label} button.`);
+  }
 
   return found;
 }
@@ -79,7 +82,9 @@ function look() {
 function settingSelect(label: string): HTMLSelectElement {
   const found = overlay().querySelector<HTMLSelectElement>(`select[aria-label="${label}"]`);
 
-  if (!found) throw new Error(`The settings page has no ${label} select.`);
+  if (!found) {
+    throw new Error(`The settings page has no ${label} select.`);
+  }
 
   return found;
 }

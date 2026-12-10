@@ -4,13 +4,13 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { Heading, NavItem } from '@/site';
 
-const noHeadings: readonly Heading[] = [];
+const noHeadings: ReadonlyArray<Heading> = [];
 
 const readingLinePercent = 30;
 
 const everythingAbove = '100000px';
 
-function useHeadingInView(headings: readonly Heading[]): string | undefined {
+function useHeadingInView(headings: ReadonlyArray<Heading>): string | undefined {
   const [active, setActive] = useState<string>();
 
   useEffect(() => {
@@ -25,7 +25,9 @@ function useHeadingInView(headings: readonly Heading[]): string | undefined {
       rootMargin: `${everythingAbove} 0px -${100 - readingLinePercent}% 0px`,
     });
 
-    for (const element of elements) observer.observe(element);
+    for (const element of elements) {
+      observer.observe(element);
+    }
 
     return () => observer.disconnect();
   }, [headings]);
@@ -33,7 +35,7 @@ function useHeadingInView(headings: readonly Heading[]): string | undefined {
   return active;
 }
 
-export function Toc({ items }: { items: readonly NavItem[] }) {
+export function Toc({ items }: { items: ReadonlyArray<NavItem> }) {
   const pathname = usePathname();
   const headings = items.find((item) => item.href === pathname)?.headings ?? noHeadings;
   const active = useHeadingInView(headings);

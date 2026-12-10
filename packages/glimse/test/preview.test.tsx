@@ -1,20 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+// oxlint-disable-next-line import/no-namespace -- React 18 has no Activity. A property read keeps the file loading there.
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Glimse, type FixturesInput } from 'glimse';
+import { Glimse } from 'glimse';
+import type { FixturesInput } from 'glimse';
 import { connect, createActorContext, defineFixtures, useActorRef, useMachine, useSelector } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
-import {
-  assign,
-  createActor,
-  createMachine,
-  emit,
-  setup,
-  type Actor,
-  type AnyStateMachine,
-  type AnyStateNodeConfig,
-  type EventFrom,
-} from 'xstate';
+import { assign, createActor, createMachine, emit, setup } from 'xstate';
+import type { Actor, AnyStateMachine, AnyStateNodeConfig, EventFrom } from 'xstate';
 import { watchConsole } from './support/console';
 import { describeWithActivity, REACT_MAJOR } from './support/react';
 import {
@@ -144,7 +137,7 @@ function shown(name = 'checkout') {
 }
 
 /** Call it on the machine list, such as after machines(). */
-function listActions(): string[] {
+function listActions(): Array<string> {
   return [...overlay().querySelectorAll('[data-part="row-label"]')].map((label) => label.textContent ?? '');
 }
 
@@ -154,7 +147,7 @@ function liveWarning(leaves: string, key: string) {
   return `[glimse] No recorded or fixture context for "${leaves}" on "${key}", so the preview uses the live context. Visit the state in the app, or write a fixture for it.`;
 }
 
-type CartContext = { items: number[] };
+type CartContext = { items: Array<number> };
 
 type CartEvent = { type: 'ADD'; price: number } | { type: 'PAY' } | { type: 'RETRY' };
 
@@ -226,8 +219,8 @@ function MachineView({
   rendered,
 }: {
   machine: AnyStateMachine;
-  events?: string[];
-  rendered?: string[];
+  events?: Array<string>;
+  rendered?: Array<string>;
 }) {
   const [snapshot, send] = useMachine(machine);
   rendered?.push(JSON.stringify(snapshot.value));
@@ -324,6 +317,14 @@ describe('instances', () => {
   });
 });
 
+const seenMachines = async () => ({
+  first: shown('first').value,
+  second: shown('second').value,
+  previewing: previewCount(),
+  machines: await machines(),
+  actions: listActions(),
+});
+
 describe('releasing', () => {
   test('Release ends the shown instance’s preview, and Release all ends every one', async () => {
     const first = createCheckoutMachine();
@@ -339,18 +340,10 @@ describe('releasing', () => {
     await preview(first.id, ['done']);
     await preview(second.id, ['done']);
 
-    const seen = async () => ({
-      first: shown('first').value,
-      second: shown('second').value,
-      previewing: previewCount(),
-      machines: await machines(),
-      actions: listActions(),
-    });
-
     await release(first.id);
-    const one = await seen();
+    const one = await seenMachines();
     await releaseAll();
-    expect({ one, all: await seen() }).toEqual({
+    expect({ one, all: await seenMachines() }).toEqual({
       one: {
         first: 'idle',
         second: 'done',
@@ -361,6 +354,23 @@ describe('releasing', () => {
       all: { first: 'idle', second: 'idle', previewing: '', machines: [first.id, second.id], actions: [] },
     });
   });
+});
+
+/** A select with its options, where a source with no data is off, or the text of the control. */
+const sourceControl = () => {
+  const source = overlay().querySelector('[data-part="source"]');
+  const select = source?.querySelector('select');
+
+  return select
+    ? { select: [...select.options].map((option) => `${option.textContent}${option.disabled ? ', off' : ''}`), chosen: select.value }
+    : { text: source?.textContent };
+};
+
+const seenSources = () => ({
+  sources: sources(),
+  previewed: panel().previewed,
+  context: shown().context,
+  warning: panel().warning,
 });
 
 describe('context', () => {
@@ -410,21 +420,11 @@ describe('context', () => {
     await press('Start');
     await show(machine.id);
 
-    /** A select with its options, where a source with no data is off, or the text of the control. */
-    const control = () => {
-      const source = overlay().querySelector('[data-part="source"]');
-      const select = source?.querySelector('select');
-
-      return select
-        ? { select: [...select.options].map((option) => `${option.textContent}${option.disabled ? ', off' : ''}`), chosen: select.value }
-        : { text: source?.textContent };
-    };
-
-    const live = control();
+    const live = sourceControl();
     await preview(machine.id, ['paying.shipping.standard']);
-    const choice = control();
+    const choice = sourceControl();
     await preview(machine.id, ['done']);
-    expect({ live, choice, oneSource: control() }).toEqual({
+    expect({ live, choice, oneSource: sourceControl() }).toEqual({
       live: { text: 'Context source: Live' },
       choice: { select: ['Recorded', 'Fixture', 'Live'], chosen: 'recorded' },
       oneSource: { text: 'Context source: Live' },
@@ -440,24 +440,17 @@ describe('context', () => {
     await press('Start');
     await press('Express');
 
-    const seen = () => ({
-      sources: sources(),
-      previewed: panel().previewed,
-      context: shown().context,
-      warning: panel().warning,
-    });
-
     await preview(machine.id, ['paying.shipping.standard']);
-    const steps = [seen()];
+    const steps = [seenSources()];
 
     // A picked Live source is not a fallback, so it gives no warning.
     for (const source of ['fixture', 'live', 'recorded'] as const) {
       await pickSource(source);
-      steps.push(seen());
+      steps.push(seenSources());
     }
 
     await preview(machine.id, ['done']);
-    steps.push(seen());
+    steps.push(seenSources());
     const standard = ['paying.shipping.standard'];
     expect({ steps, warnings: output.warn }).toEqual({
       steps: [
@@ -567,7 +560,7 @@ describe('parallel regions', () => {
       }),
     ]);
 
-    const noteOf = async (leaves: string[]) => {
+    const noteOf = async (leaves: Array<string>) => {
       await preview(machine.id, leaves);
 
       return `${panel().source}: ${shown().context.note}`;
@@ -730,8 +723,8 @@ describe('an actor read outside React', () => {
     ]);
 
     const value = proxy.select((snapshot) => snapshot.value);
-    const counts: number[] = [];
-    const tags: string[][] = [];
+    const counts: Array<number> = [];
+    const tags: Array<Array<string>> = [];
 
     const subscriptions = [
       proxy.select((snapshot) => snapshot.context.items.length).subscribe((count) => {
@@ -758,7 +751,10 @@ describe('an actor read outside React', () => {
     await releaseAll();
     const after = value.get();
 
-    for (const subscription of subscriptions) subscription.unsubscribe();
+    for (const subscription of subscriptions) {
+      subscription.unsubscribe();
+    }
+
     await preview(machine.id, ['paying.declined']);
     expect({ before, during, after, counts, tags }).toEqual({
       before: { paying: 'pending' },
@@ -772,9 +768,9 @@ describe('an actor read outside React', () => {
   test('the rest comes from the real actor, and start(), stop() and the observable interop give back the proxy', async () => {
     const machine = createCartMachine();
     const { actor, proxy } = await connectCart(machine);
-    const added: unknown[] = [];
-    // An app can take on() off the actor.
-    const { on } = proxy;
+    const added: Array<unknown> = [];
+    // An app can take on() and send() off the actor.
+    const { on, send } = proxy;
 
     const listener = on('added', (event) => {
       added.push(event);
@@ -814,7 +810,7 @@ describe('an actor read outside React', () => {
       system: proxy.system === actor.system,
       logic: proxy.logic === machine,
       // An app lists send and on in the dependencies of its hooks, so each stays the same function.
-      stable: { send: proxy.send === proxy.send, on: proxy.on === on },
+      stable: { send: proxy.send === send, on: proxy.on === on },
       added,
       during,
       chain: { observable: observable === proxy, started: started === proxy, stopped: stopped === proxy },
@@ -837,44 +833,47 @@ describe('an actor read outside React', () => {
   });
 });
 
+function App({
+  machine,
+  fixtures,
+  rendered,
+}: {
+  machine: AnyStateMachine;
+  fixtures?: FixturesInput;
+  rendered?: Array<string>;
+}) {
+  return (
+    <>
+      <MachineView machine={machine} events={['PAY', 'CONFIRM']} rendered={rendered} />
+      <Glimse defaultOpen fixtures={fixtures} />
+    </>
+  );
+}
+
+function note() {
+  return screen.getByLabelText<HTMLInputElement>('note').value;
+}
+
+/**
+ * Each machine page lists all the blocked events of the page.
+ * Earlier tests in the file leave theirs, so a test that reads the list clears it first.
+ * The panel shows Clear only while the list has events.
+ */
+async function clearBlockedEvents() {
+  const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
+
+  if (clear) {
+    fireEvent.click(clear);
+  }
+
+  await flush();
+}
+
+// @xstate/react starts a new actor for the new config, from the old actor's persisted snapshot.
 describe('a machine that Fast Refresh replaces', () => {
-  // @xstate/react starts a new actor for the new config, from the old actor's persisted snapshot.
-  function App({
-    machine,
-    fixtures,
-    rendered,
-  }: {
-    machine: AnyStateMachine;
-    fixtures?: FixturesInput;
-    rendered?: string[];
-  }) {
-    return (
-      <>
-        <MachineView machine={machine} events={['PAY', 'CONFIRM']} rendered={rendered} />
-        <Glimse defaultOpen fixtures={fixtures} />
-      </>
-    );
-  }
-
-  function note() {
-    return screen.getByLabelText<HTMLInputElement>('note').value;
-  }
-
-  /**
-   * Each machine page lists all the blocked events of the page.
-   * Earlier tests in the file leave theirs, so a test that reads the list clears it first.
-   * The panel shows Clear only while the list has events.
-   */
-  async function clearBlockedEvents() {
-    const clear = [...overlay().querySelectorAll('button')].find((button) => button.textContent === 'Clear all');
-
-    if (clear) fireEvent.click(clear);
-    await flush();
-  }
-
   test('the preview shows through the swap, under the same instance key, and the app then drives the new actor', async () => {
     const id = freshId('checkout');
-    const rendered: string[] = [];
+    const rendered: Array<string> = [];
     const view = render(<App machine={createEditedMachine(id)} rendered={rendered} />);
     await flush();
     fireEvent.change(screen.getByLabelText('note'), { target: { value: 'typed before the edit' } });
@@ -912,7 +911,7 @@ describe('a machine that Fast Refresh replaces', () => {
     async ({ edit, leaves, error, paid }) => {
       const output = watchConsole();
       const id = freshId('checkout');
-      const rendered: string[] = [];
+      const rendered: Array<string> = [];
       const view = render(<App machine={createEditedMachine(id)} rendered={rendered} />);
       await flush();
       fireEvent.change(screen.getByLabelText('note'), { target: { value: 'typed before the edit' } });
@@ -1001,7 +1000,8 @@ describeWithActivity('an Activity that hides the component', () => {
     const machine = createCheckoutMachine();
     // The same element on each render, as children from a parent are, so React shows it again without a new render.
     const checkout = element(machine);
-    const container = document.body.appendChild(document.createElement('div'));
+    const container = document.createElement('div');
+    document.body.append(container);
     const root = createRoot(container);
     onTestFinished(() => {
       act(() => root.unmount());
@@ -1015,7 +1015,9 @@ describeWithActivity('an Activity that hides the component', () => {
         const resolve = onPaint;
 
         // A microtask runs after the synchronous renders that the commit starts, and before the browser paints.
-        if (resolve) queueMicrotask(() => resolve(screen.getByRole('status', { name: 'checkout' }).textContent));
+        if (resolve) {
+          queueMicrotask(() => resolve(screen.getByRole('status', { name: 'checkout' }).textContent));
+        }
       }, [mode]);
 
       return null;

@@ -4,7 +4,8 @@
 import { act, cleanup, render } from '@testing-library/react';
 import * as xstateReact from '@xstate/react';
 import { test } from 'vitest';
-import { assign, createActor, setup, type Actor } from 'xstate';
+import { assign, createActor, setup } from 'xstate';
+import type { Actor } from 'xstate';
 import { Glimse } from '../src';
 import { REGISTRY_KEY } from '../src/core/registry';
 import * as glimse from '../src/xstate';
@@ -28,7 +29,7 @@ const counterMachine = setup({
 
 type Hooks = { useMachine: typeof xstateReact.useMachine<typeof counterMachine> };
 
-const IMPLEMENTATIONS: [name: string, hooks: Hooks, overlay: boolean][] = [
+const IMPLEMENTATIONS: Array<[name: string, hooks: Hooks, overlay: boolean]> = [
   ['@xstate/react', xstateReact, false],
   ['glimse/xstate, no <Glimse />', glimse, false],
   ['glimse/xstate, panel closed', glimse, true],
@@ -42,12 +43,14 @@ function reset(): void {
 }
 
 function mountOverlay(overlay: boolean): void {
-  if (overlay) render(<Glimse defaultOpen={false} />);
+  if (overlay) {
+    render(<Glimse defaultOpen={false} />);
+  }
 }
 
 test('a transition that re-renders a useMachine component', async ({ bench }) => {
   const runs = IMPLEMENTATIONS.map(([name, hooks, overlay]) => {
-    let send: (event: { type: 'INC' }) => void = () => {};
+    let send!: (event: { type: 'INC' }) => void;
 
     function Counter() {
       const [snapshot, sendEvent] = hooks.useMachine(counterMachine);
@@ -78,6 +81,7 @@ test('mounting and unmounting 50 rows, each with useMachine', async ({ bench }) 
       return <li>{String(snapshot.value)}</li>;
     }
 
+    // oxlint-disable-next-line unicorn/consistent-function-scoping -- List renders Row, which reads the hooks of this run. The rule doesn't see the JSX.
     function List() {
       return (
         <ul>
@@ -94,7 +98,7 @@ test('mounting and unmounting 50 rows, each with useMachine', async ({ bench }) 
     };
 
     return bench(name, { beforeAll: mount, afterAll: reset }, async () => {
-      let unmount: () => void = () => {};
+      let unmount!: () => void;
 
       await act(async () => {
         unmount = render(<List />).unmount;
@@ -107,7 +111,7 @@ test('mounting and unmounting 50 rows, each with useMachine', async ({ bench }) 
 });
 
 test('100 events to an actor outside React', async ({ bench }) => {
-  let plainActor: Actor<typeof counterMachine> | undefined;
+  let plainActor!: Actor<typeof counterMachine>;
 
   const plain = bench(
     'plain actor',
@@ -121,7 +125,9 @@ test('100 events to an actor outside React', async ({ bench }) => {
       },
     },
     () => {
-      for (let i = 0; i < 100; i++) plainActor!.send({ type: 'INC' });
+      for (let i = 0; i < 100; i++) {
+        plainActor.send({ type: 'INC' });
+      }
     },
   );
 
@@ -131,7 +137,7 @@ test('100 events to an actor outside React', async ({ bench }) => {
   ] as const;
 
   const runs = connected.map(([name, overlay]) => {
-    let actor: Actor<typeof counterMachine> | undefined;
+    let actor!: Actor<typeof counterMachine>;
 
     return bench(
       name,
@@ -147,7 +153,9 @@ test('100 events to an actor outside React', async ({ bench }) => {
         },
       },
       () => {
-        for (let i = 0; i < 100; i++) actor!.send({ type: 'INC' });
+        for (let i = 0; i < 100; i++) {
+          actor.send({ type: 'INC' });
+        }
       },
     );
   });

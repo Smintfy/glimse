@@ -1,14 +1,16 @@
 'use client';
 
-import { type FigurePage, GlimseFigure } from 'glimse/figure';
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { GlimseFigure } from 'glimse/figure';
+import type { FigurePage } from 'glimse/figure';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AdapterSwitch, useAdapter, useInlineSwitch } from '@/components/docs/adapter-tabs';
 import { BeatCaption } from '@/components/docs/beat-caption';
 import { PlaybackButton } from '@/components/docs/playback';
 import type { Adapter } from '@/content/adapters';
 import { createClock } from './clock';
 import { DemoCursor } from './cursor';
-import { type DemoId, demos, machineIds, PANEL_SCALE } from './demos';
+import { demos, machineIds, PANEL_SCALE } from './demos';
+import type { DemoId } from './demos';
 import { fadeThrough } from './fade-through';
 import { createGate, inBand, play } from './player';
 import { createPointer } from './pointer';
@@ -22,7 +24,9 @@ const STAGE_WIDTH = 672;
 const APP_WIDTH = STAGE_WIDTH - (320 + 2 * 16) * PANEL_SCALE;
 
 function toPage(start: FigureStart, adapter: Adapter): FigurePage {
-  if (start === 'tile' || start === 'machines') return { kind: start };
+  if (start === 'tile' || start === 'machines') {
+    return { kind: start };
+  }
 
   return { kind: 'machine', machineId: machineIds[start.machine][adapter], tab: start.tab };
 }
@@ -91,7 +95,9 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const playing = state.status === 'playing';
   const run = state.status === 'idle' ? -1 : state.run;
   const runRef = useRef(run);
-  runRef.current = run;
+  useLayoutEffect(() => {
+    runRef.current = run;
+  }, [run]);
 
   useEffect(() => gate.setWish(playing), [gate, playing]);
   useEffect(() => clock.setPaused(state.status === 'paused'), [clock, state.status]);
@@ -100,11 +106,15 @@ export function PanelDemo({ id }: { id: DemoId }) {
   useEffect(() => {
     const element = figure.current;
 
-    if (!element || mounted) return;
+    if (!element || mounted) {
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) dispatch({ type: 'near' });
+        if (entries.some((entry) => entry.isIntersecting)) {
+          dispatch({ type: 'near' });
+        }
       },
       { rootMargin: '100% 0px' },
     );
@@ -118,7 +128,10 @@ export function PanelDemo({ id }: { id: DemoId }) {
   useEffect(() => {
     const element = frame.current;
 
-    if (!element) return;
+    if (!element) {
+      return;
+    }
+
     const observer = new ResizeObserver(() => setScale(Math.min(1, element.clientWidth / STAGE_WIDTH)));
     observer.observe(element);
 
@@ -128,13 +141,18 @@ export function PanelDemo({ id }: { id: DemoId }) {
   const playable = mounted && state.status !== 'failed' && dock !== null;
 
   useEffect(() => {
-    if (!playable) return;
+    const figureElement = figure.current;
+    const frameElement = frame.current;
+    const stageElement = stage.current;
+    const appElement = app.current;
+    const cursorElement = cursor.current;
+
+    if (!playable || !figureElement || !frameElement || !stageElement || !appElement || !cursorElement) {
+      return;
+    }
+
     const controller = new AbortController();
     const { signal } = controller;
-    const figureElement = figure.current!;
-    const stageElement = stage.current!;
-    const cursorElement = cursor.current!;
-    const frameElement = frame.current!;
     const panel = () => dock.querySelector('[data-glimse-root]')?.shadowRoot ?? null;
 
     const speed = () => {
@@ -145,7 +163,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
 
     const pointer = createPointer({
       stage: stageElement,
-      app: app.current!,
+      app: appElement,
       cursor: cursorElement,
       panel,
       signal,
@@ -165,7 +183,7 @@ export function PanelDemo({ id }: { id: DemoId }) {
     signal.addEventListener('abort', () => shown.disconnect(), { once: true });
 
     // The stage fades out before the new scene mounts and fades in after it, so the reset of the app and the panel does not show.
-    async function remount(): Promise<void> {
+    const remount = async (): Promise<void> => {
       await fadeThrough(
         stageElement,
         clock,
@@ -176,14 +194,18 @@ export function PanelDemo({ id }: { id: DemoId }) {
           dispatch({ type: 'remount' });
 
           while (runRef.current < next || panel() === null || panel() === old) {
-            await new Promise((resolve) => setTimeout(resolve, 16));
+            await new Promise((resolve) => {
+              setTimeout(resolve, 16);
+            });
 
-            if (signal.aborted) throw signal.reason;
+            if (signal.aborted) {
+              throw signal.reason;
+            }
           }
         },
         speed(),
       );
-    }
+    };
 
     play({
       id,
@@ -200,8 +222,11 @@ export function PanelDemo({ id }: { id: DemoId }) {
       onLoop: () => setLoops((count) => count + 1),
       onError: setError,
       onFailed: () => dispatch({ type: 'fail' }),
-    }).catch((reason: Error) => {
-      if (!signal.aborted) console.error(reason);
+    }).catch((playError: unknown) => {
+      if (!signal.aborted) {
+        // oxlint-disable-next-line no-console -- An error that ends the player shows in the console, where a developer looks for it.
+        console.error(playError);
+      }
     });
 
     return () => {

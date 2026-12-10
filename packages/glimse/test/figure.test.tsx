@@ -1,11 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Glimse } from 'glimse';
-import { figureReducer, GlimseFigure, type FigurePage, type GlimseFigureProps } from 'glimse/figure';
+import { figureReducer, GlimseFigure } from 'glimse/figure';
+import type { FigurePage, GlimseFigureProps } from 'glimse/figure';
 import { defineFixtures as defineReducerFixtures, defineReducerMachine, useMachineReducer } from 'glimse/reducer';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, onTestFinished, test } from 'vitest';
 import { createMachine } from 'xstate';
+import { stateText } from './support/app';
 import { flush, freshId } from './support/panel';
 
 function createCheckoutMachine(id: string) {
@@ -39,23 +41,28 @@ async function renderFigure(props: Omit<GlimseFigureProps, 'position' | 'portalT
   await flush();
   const root = frame.querySelector('[data-glimse-root]')?.shadowRoot;
 
-  if (!root) throw new Error('The figure rendered no overlay.');
+  if (!root) {
+    throw new Error('The figure rendered no overlay.');
+  }
 
   return root;
 }
+
+const textOf = (element: Element | null) => element?.textContent ?? '';
 
 /** What the open panel shows, read from the header, the machine rows, the selected tab, the leaves, the source, the context and Release all. */
 function shown(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('section[aria-label="Glimse"]');
 
-  if (!panel) throw new Error('The panel is closed.');
-  const text = (element: Element | null) => element?.textContent ?? '';
+  if (!panel) {
+    throw new Error('The panel is closed.');
+  }
 
   return {
     page: panel.dataset.page,
-    title: text(panel.querySelector('h2')),
-    header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(text),
-    rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(text),
+    title: textOf(panel.querySelector('h2')),
+    header: [...panel.querySelectorAll('header [data-part="count"], header [data-part="path"]')].map(textOf),
+    rows: [...panel.querySelectorAll('[data-row="machine"] [data-part="row-name"]')].map(textOf),
     tab: panel.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.dataset.tab ?? 'none',
     leaves: Object.fromEntries(
       [...panel.querySelectorAll<HTMLElement>('[data-leaf]')].map((leaf) => [
@@ -67,8 +74,8 @@ function shown(root: ShadowRoot) {
       ]),
     ),
     source: panel.querySelector<HTMLElement>('[data-part="source"]')?.dataset.source ?? 'none',
-    context: [...panel.querySelectorAll('[data-part="json-row"]')].map(text),
-    release: text(panel.querySelector('[data-row="release"] [data-part="count"]')),
+    context: [...panel.querySelectorAll('[data-part="json-row"]')].map(textOf),
+    release: textOf(panel.querySelector('[data-row="release"] [data-part="count"]')),
   };
 }
 
@@ -139,7 +146,7 @@ test.each([
       release: '',
     },
   },
-] satisfies { name: string; page: FigurePage; expected: ReturnType<typeof shown> }[])('opens the panel on the $name', async ({ page, expected }) => {
+] satisfies Array<{ name: string; page: FigurePage; expected: ReturnType<typeof shown> }>)('opens the panel on the $name', async ({ page, expected }) => {
   const checkout = createCheckoutMachine('checkout-figure');
   const fixtures = defineFixtures(checkout, { 'card.error': { context: { error: 'Card declined' } } });
   const root = await renderFigure({ page, machines: [checkout, createToggleMachine('toggle-figure')], fixtures: [fixtures] });
@@ -182,7 +189,7 @@ describe('next to the machines of the page', () => {
     function App() {
       const [snapshot] = useMachine(pageMachine);
 
-      return <p>{String(snapshot.value)}</p>;
+      return <p>{stateText(snapshot.value)}</p>;
     }
 
     render(<App />);
@@ -190,7 +197,10 @@ describe('next to the machines of the page', () => {
     const rows = shown(root).rows;
     const row = root.querySelector(`[data-machine="${figureMachine.id}"]`);
 
-    if (!row) throw new Error('The figure has no row for its machine.');
+    if (!row) {
+      throw new Error('The figure has no row for its machine.');
+    }
+
     fireEvent.click(row);
     await flush();
     window.dispatchEvent(new Event('pagehide'));
@@ -252,7 +262,7 @@ const adapters = [
       function App(): ReactNode {
         const [snapshot, send] = useMachine(machine);
 
-        return <PayView step={String(snapshot.value)} reason={snapshot.context.reason} retry={() => send({ type: 'RETRY' })} />;
+        return <PayView step={stateText(snapshot.value)} reason={snapshot.context.reason} retry={() => send({ type: 'RETRY' })} />;
       }
 
       return { app: <App />, fixtures: defineFixtures(machine, { declined: { context: { reason: 'Card declined' } } }) };
@@ -272,7 +282,10 @@ function PayView({ step, reason, retry }: { step: string; reason: string; retry:
 }
 
 async function click(element: Element | null | undefined): Promise<void> {
-  if (!element) throw new Error('The overlay has no such control.');
+  if (!element) {
+    throw new Error('The overlay has no such control.');
+  }
+
   fireEvent.click(element);
   await flush();
 }

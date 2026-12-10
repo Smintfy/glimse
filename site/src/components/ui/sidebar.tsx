@@ -4,7 +4,8 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import { cn } from "@/lib/utils"
 
 import { SidebarIcon } from "@/components/icons"
@@ -166,10 +167,14 @@ function Sidebar({
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
   React.useEffect(() => {
-    if (!isMobile || !openMobile) return
+    if (!isMobile || !openMobile) {
+      return
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return
+      if (event.key !== "Escape") {
+        return
+      }
 
       setOpenMobile(false)
       document.querySelector<HTMLElement>('[data-sidebar="trigger"]')?.focus()
@@ -289,6 +294,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
 
   return (
     <button
+      type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
