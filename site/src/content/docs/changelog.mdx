@@ -3,6 +3,13 @@ export const metadata = {
   description: 'The changes in each release of glimse.',
 };
 
+## 0.3.2
+
+- On a touch screen, a tap on the tile or on a tool works when the finger moves a little. A finger or a pen now starts a drag after 16px, and a mouse after 5px, as before. Before, a tap that moved 5px or more was a drag, so the toolbar did not open or close. See [Tile](/docs/panel#tile).
+- On iOS, the scroll thumb of a list stays in the list while the content bounces past its top or its end. Before, the thumb went out of the list.
+- With a `portalTarget` in the document of an iframe or of a popup window, the **States** tab scrolls to the leaf that you preview and to the leaf that the app shows. Before, such a leaf stayed hidden when it was below the visible part of a long tree. See [States](/docs/panel#states).
+- With a `portalTarget` in the document of an iframe or of a popup window, **Pick a machine** opens the page beside the component that you click. Before, the page did not move to the component. See [Pick](/docs/panel#pick).
+
 ## 0.3.1
 
 - The **Documentation** tool and the documentation link of an empty machine list open `glimse.smintfy.com`. Before, they opened `kotick.smintfy.com`, which sends you to the same page.
