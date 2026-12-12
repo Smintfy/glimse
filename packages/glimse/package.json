@@ -1,6 +1,6 @@
 {
   "name": "glimse",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A React dev overlay that previews any state of your state machines in the running app.",
   "license": "MIT",
   "repository": {
