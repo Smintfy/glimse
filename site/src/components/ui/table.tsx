@@ -17,7 +17,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom", className)}
+        className={cn("w-full caption-bottom text-ui", className)}
         {...props}
       />
     </ScrollArea>
