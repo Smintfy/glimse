@@ -48,7 +48,13 @@ export function Prop({ name, type, detailedType = type, default: defaultValue, c
   const id = `prop-${name}`;
 
   return (
-    <AccordionItem id={id} value={name} render={<TableBody />} className="border-b last:border-b-0">
+    // Each prop is a table body with two rows: the summary and the details. Thus, the stripes go on the bodies, not on the rows, and the details have the fill of their summary.
+    <AccordionItem
+      id={id}
+      value={name}
+      render={<TableBody />}
+      className="border-b last:border-b-0 [&>tr:nth-child(odd)]:bg-transparent [&:nth-of-type(odd)]:bg-muted"
+    >
       <TableRow className="relative border-b-0">
         <TableCell>
           <RowTrigger label={name} />
