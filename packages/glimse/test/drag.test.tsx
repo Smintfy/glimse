@@ -226,6 +226,26 @@ describe('a press that moves a little', () => {
 
     expect(seen()).toEqual(expected);
   });
+
+  // A finger moves more than a mouse during a tap, and the browser still sends the click.
+  test.each([
+    {
+      moved: '9px right and 12px down, 15px',
+      to: { x: 773, y: 576 },
+      expected: { corner: 'bottom-right', box: { x: 605, y: 544 }, open: true, stored: { v: 1, open: true } },
+    },
+    {
+      moved: '16px down',
+      to: { x: 764, y: 580 },
+      expected: { corner: 'bottom-right', box: { x: 744, y: 544 }, open: false, stored: null },
+    },
+  ])('a finger opens the toolbar below 16px and drags from 16px: $moved', async ({ to, expected }) => {
+    render(<Glimse />);
+    await flush();
+    await drag(stroke(START, to, { moves: 1, every: 100, hold: 100 }).map((step) => ({ ...step, pointerType: 'touch' as const })));
+
+    expect(seen()).toEqual(expected);
+  });
 });
 
 describe('the speed at the release', () => {

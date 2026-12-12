@@ -13,6 +13,8 @@ export interface Box extends Point {
 
 export interface PointerStep extends Point {
   time: number;
+  /** A mouse when left out. */
+  pointerType?: 'mouse' | 'touch';
 }
 
 const ROOT: Box = { x: 0, y: 0, width: 800, height: 600 };
@@ -150,7 +152,7 @@ function dispatch(type: 'pointerdown' | 'pointermove' | 'pointerup' | 'pointerca
     cancelable: true,
     composed: true,
     pointerId: POINTER_ID,
-    pointerType: 'mouse',
+    pointerType: step.pointerType ?? 'mouse',
     isPrimary: true,
     clientX: step.x,
     clientY: step.y,
