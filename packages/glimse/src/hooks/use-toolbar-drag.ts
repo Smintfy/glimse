@@ -12,6 +12,12 @@ import { useLatest } from './use-latest';
 /** The pointer moves this far before a press becomes a drag, so that a click on a tool stays a click. */
 const DRAG_THRESHOLD = 5;
 
+/**
+ * A finger moves more during a tap, and the browser still sends the click: Chrome up to 15px.
+ * A press of a finger or a pen that becomes a drag sooner swallows the click of its tap, so the tool does nothing.
+ */
+const TOUCH_DRAG_THRESHOLD = 16;
+
 /** The spring that takes the toolbar to its position. The damping is under the critical value of 40, so the toolbar goes a little past. */
 const STIFFNESS = 400;
 const DAMPING = 34;
@@ -25,6 +31,7 @@ interface Press {
   kind: 'pressed';
   pointerId: number;
   start: Point;
+  threshold: number;
   bar: HTMLElement;
   root: HTMLElement;
   listeners: AbortController;
@@ -112,6 +119,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
       kind: 'pressed',
       pointerId: event.pointerId,
       start: pointOf(event),
+      threshold: event.pointerType === 'mouse' ? DRAG_THRESHOLD : TOUCH_DRAG_THRESHOLD,
       bar: event.currentTarget,
       root,
       listeners,
@@ -127,7 +135,7 @@ export function useToolbarDrag({ rootRef, placement, onMove }: ToolbarDragOption
 
     const pointer = pointOf(event);
 
-    if (current.kind === 'pressed' && distance(pointer, current.start) < DRAG_THRESHOLD) {
+    if (current.kind === 'pressed' && distance(pointer, current.start) < current.threshold) {
       return;
     }
 
