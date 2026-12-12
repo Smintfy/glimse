@@ -90,6 +90,8 @@
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
+  /* Geist Mono has the 450 weight of the text. Menlo has only 400 and 700. */
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --spacing-bar: 56px;
   /* The spacing of the docs text. Blocks are code, tables, figures and alerts. */
   /* Do not give a token the name of a Tailwind keyword, such as block or flex. With --spacing-block, the inline-block class also set a 24px width. */
