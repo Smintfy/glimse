@@ -114,7 +114,7 @@
   /* The body text of the docs is a little tighter than the headings. */
   --tracking-body: -0.005em;
   --tracking-heading: -0.015em;
-  --container-content: 600px;
+  --container-content: 640px;
   /* The sidebar and the table of contents have the same width. */
   --container-sidebar: 200px;
   /* This value puts the center of an inline icon on the center of the lowercase letters. */
