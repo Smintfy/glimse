@@ -172,9 +172,11 @@ export function Scroller({ scrollerRef, children }: ScrollerProps) {
 
       const track = clientHeight - THUMB_INSET * 2;
       const size = Math.max(THUMB_LEAST, (clientHeight / scrollHeight) * track);
+      // While the content bounces past an end on iOS, scrollTop is under 0 or over the end, and the thumb stays at that end of the track.
+      const top = Math.min(Math.max(scrollTop, 0), over);
       thumb.hidden = false;
       thumb.style.height = `${size}px`;
-      thumb.style.transform = `translateY(${THUMB_INSET + (scrollTop / over) * (track - size)}px)`;
+      thumb.style.transform = `translateY(${THUMB_INSET + (top / over) * (track - size)}px)`;
     }
 
     sync();
