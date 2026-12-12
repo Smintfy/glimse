@@ -10,7 +10,7 @@ The project is not on npm, so the rules are copied here.
 - `rules/require-readable-spacing.ts` and `rules/require-safety-comment-for-type-assertion.ts` are copies without changes.
 - `vendor/eslint-stylistic/` is the engine of `require-readable-spacing`. It has its own `LICENSE` and `UPSTREAM.md`.
 - `LICENSE` is the MIT license of anti-slop.
-- `index.ts` registers the two rules as the `anti-slop` plugin. `oxlint.config.ts` loads it.
+- `index.ts` registers the two rules as the `local` plugin. `oxlint.config.ts` loads it.
 
 ## Local changes
 

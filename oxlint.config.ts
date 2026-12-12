@@ -22,13 +22,13 @@ export default defineConfig({
     '.pi/**',
     '.roo/**',
     '.windsurf/**',
-    'lint/anti-slop/**',
+    'lint/local/**',
   ],
-  jsPlugins: [{ name: 'anti-slop', specifier: './lint/anti-slop/index.ts' }],
+  jsPlugins: [{ name: 'local', specifier: './lint/local/index.ts' }],
   rules: {
-    'anti-slop/require-readable-spacing': 'error',
-    'anti-slop/require-safety-comment-for-type-assertion': 'error',
-    // anti-slop/require-safety-comment-for-type-assertion asks for a SAFETY comment on every assertion, in every file.
+    'local/require-readable-spacing': 'error',
+    'local/require-safety-comment-for-type-assertion': 'error',
+    // local/require-safety-comment-for-type-assertion asks for a SAFETY comment on every assertion, in every file.
     // This rule asks again for each assertion from any, and a second comment there would only repeat the SAFETY comment.
     'typescript/no-unsafe-type-assertion': 'off',
     'import/no-cycle': 'error',
