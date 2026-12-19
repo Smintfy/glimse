@@ -45,6 +45,7 @@ export type Transition<From, Event, State> = (state: From, event: Event) => Stat
  * Its cleanup runs after the commit that leaves the state, and when the component unmounts.
  * A batch that leaves the state and enters it again in one render also runs the cleanup and starts the effect again.
  * `send` goes to the real machine, also during a preview. After the cleanup, `send` does nothing.
+ * An event from `send` applies only to the entry that started the effect, not to a later entry of the same state.
  * `input()` returns the newest input that the component gave the hook. A new input doesn't restart the effect.
  * A transition that keeps the state name keeps the effect running.
  */
