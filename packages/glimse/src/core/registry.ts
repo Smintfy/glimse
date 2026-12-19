@@ -26,7 +26,14 @@ type SnapshotPart = 'machines' | 'overrides' | 'log' | 'data';
 /** `${machineId}#${instanceId}`, from toInstanceKey(). */
 type InstanceKey = string;
 
-/** One registration of a handle; unregister removes only the registration it came from. */
+/**
+ * The registration of a handle under its key.
+ * register() makes a new one for a new handle, and for a handle that was unregistered.
+ * So the unregister of an earlier registration can't remove a later one.
+ * A second register() of a handle that is still registered gets the same registration.
+ * Either unregister then removes it.
+ * So a handle has one owner at a time.
+ */
 interface Registration {
   handle: MachineHandle;
 }
@@ -620,12 +627,19 @@ export function createRegistry(options: RegistryOptions): Registry {
     fixtureLoads.set(input, waiting);
     void readFixtures(input)
       .then((sets) => {
+        // The load ends in the job that decides about its sets, so a later call starts a new load.
+        // A call that joins after this job waits for sets that never register.
+        fixtureLoads.delete(input);
+
         if (waiting.size > 0) {
           registerFixtures(sets);
         }
       })
       .finally(() => {
-        fixtureLoads.delete(input);
+        // A load that failed is still in the map. A load that started since is not this one.
+        if (fixtureLoads.get(input) === waiting) {
+          fixtureLoads.delete(input);
+        }
 
         if (fixtureLoads.size === 0) {
           giveHeldWarnings();

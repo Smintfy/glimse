@@ -19,6 +19,29 @@ interface Entered<State> {
   readonly entry: object;
 }
 
+/**
+ * The key of the entry token in an event that an effect sent.
+ * Only this module has the symbol, so an app can't make such an event.
+ */
+const ENTRY = /* @__PURE__ */ Symbol('glimse.entry');
+
+/**
+ * An event that an effect sent, with the entry token of that effect.
+ * The step applies it only in that entry.
+ * React runs the cleanup of an effect after the commit.
+ * So a batch can leave the state and enter it again while the effect of the first entry still sends.
+ * Without the token, the second entry gets the result of the first, and leaves the state before its own effect starts.
+ */
+interface Sent<Event> {
+  readonly [ENTRY]: object;
+  readonly event: Event;
+}
+
+/** A JavaScript app can dispatch a value that is not an object. */
+function isSent<Event>(action: Event | Sent<Event>): action is Sent<Event> {
+  return typeof action === 'object' && action !== null && ENTRY in action;
+}
+
 function isInitializer<State>(value: State | (() => State)): value is () => State {
   return typeof value === 'function';
 }
@@ -34,6 +57,7 @@ function enter<State>(initial: State | (() => State)): Entered<State> {
  * A Suspense boundary that hides the component keeps the effect running.
  * A batch of events that enters and leaves a state in one render runs no effect for that state.
  * A batch that leaves a state and enters it again runs the cleanup and starts the effect again.
+ * `send` gives each event the entry token of its effect, so the step drops an event for an entry that was left.
  * While a transition update stays pending, React computes each later update again on each render.
  * The step gives the same token for the same event from the same state object, so the effect keeps running.
  * React can apply a transition update again from an older state after it commits a later update.
@@ -43,7 +67,7 @@ function enter<State>(initial: State | (() => State)): Entered<State> {
 function useStateEffect<State extends object, Event extends MachineEvent, Key extends keyof State, Input>(
   machine: ReducerMachine<State, Event, Key, Input>,
   { state, entry }: Entered<State>,
-  dispatch: (event: Event) => void,
+  dispatch: (action: Sent<Event>) => void,
   input: () => Input,
 ): void {
   // A restart without a new entry, such as an Activity reveal, gives the effect the state of the newest commit.
@@ -61,7 +85,7 @@ function useStateEffect<State extends object, Event extends MachineEvent, Key ex
       state,
       (event) => {
         if (entered) {
-          dispatch(event);
+          dispatch({ [ENTRY]: entry, event });
         }
       },
       input,
@@ -94,14 +118,20 @@ export function useMachineReducer<
   ...[options]: NoInfer<MachineReducerArgs<Input>>
 ): [state: State, dispatch: (event: Event) => void] {
   // machine.reducer stays the plain reducer over the app's state. This step adds the entry token around it.
-  // The step keeps each result that changes the state, by the object that it started from and by the event object.
+  // The step keeps each result that changes the state, by the object that it started from and by the dispatched object.
   // React applies one event to each such object, so each map holds one result, or some around a transition.
   // An event that the state ignores gives the object itself, so the step keeps no result for it.
   // A new machine from Fast Refresh makes a new step with no results.
   const step = useMemo(() => {
-    const results = new WeakMap<Entered<State>, Map<Event, Entered<State>>>();
+    const results = new WeakMap<Entered<State>, Map<Event | Sent<Event>, Entered<State>>>();
 
-    return (current: Entered<State>, event: Event): Entered<State> => {
+    return (current: Entered<State>, action: Event | Sent<Event>): Entered<State> => {
+      // The effect of another entry sent this event. That effect stopped, or it stops with this commit.
+      if (isSent(action) && action[ENTRY] !== current.entry) {
+        return current;
+      }
+
+      const event = isSent(action) ? action.event : action;
       // The handler runs on each call, as in a plain reducer, so StrictMode still shows a handler that isn't pure.
       // When the step has a result for this object and event, it gives that result and drops the new state.
       const state = machine.reducer(current.state, event);
@@ -114,15 +144,15 @@ export function useMachineReducer<
 
       if (!known) {
         // oxlint-disable-next-line react/immutability -- The step keeps its results in a cache that its memo owns, as the comment above it says.
-        results.set(current, (known = new Map<Event, Entered<State>>()));
+        results.set(current, (known = new Map<Event | Sent<Event>, Entered<State>>()));
       }
 
-      let result = known.get(event);
+      let result = known.get(action);
 
       if (!result) {
         const left = state[machine.discriminant] !== current.state[machine.discriminant];
 
-        known.set(event, (result = { state, entry: left ? {} : current.entry }));
+        known.set(action, (result = { state, entry: left ? {} : current.entry }));
       }
 
       return result;

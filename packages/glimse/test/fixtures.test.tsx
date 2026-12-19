@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import type { FixturesInput } from 'glimse';
+import type { FixturesInput, FixturesResult } from 'glimse';
 import { defineFixtures, useMachine } from 'glimse/xstate';
 import { describe, expect, test } from 'vitest';
 import { assign, createMachine, setup } from 'xstate';
@@ -119,6 +119,27 @@ async function sendToRealActor(event: { type: string; note?: string }, name = 'a
     systemActor(actor, ROOT_SYSTEM_ID).send(event);
   });
   await flush();
+}
+
+/**
+ * Calls `run` in a promise job, after `count` rounds of the jobs that are queued before it.
+ * With 0, it calls `run` at once.
+ */
+function afterPromiseJobs(count: number, run: () => void): Promise<void> {
+  return new Promise((resolve) => {
+    const wait = (left: number): void => {
+      if (left > 0) {
+        queueMicrotask(() => wait(left - 1));
+
+        return;
+      }
+
+      run();
+      resolve();
+    };
+
+    wait(count);
+  });
 }
 
 /** Renders the app next to an open <Glimse />. A rerender with a new machine object is what HMR does. */
@@ -251,6 +272,32 @@ describe('the fixtures prop', () => {
 
     await second.resolve([defineFixtures(machine, { done: fixture('second') })]);
     await first.resolve([defineFixtures(machine, { 'paying.card.error': fixture('first') })]);
+    await show(machine.id);
+    expect(marks()).toEqual(checkoutMarks({ done: ['fixture'] }));
+  });
+});
+
+describe('a page that mounts again with the loader of a load that no page waits for', () => {
+  // A load ends over some promise jobs after the import resolves. The mount can come between any two of them.
+  test.each([0, 1, 2, 3, 4])('gets the sets when it mounts %i promise jobs after the import resolves', async (jobs) => {
+    const machine = createCheckoutMachine(freshId('checkout'));
+    let give!: (result: FixturesResult) => void;
+
+    const imported = new Promise<FixturesResult>((resolve) => {
+      give = resolve;
+    });
+
+    const loader = () => imported;
+    const first = render(page(<App machine={machine} />, { fixtures: loader }));
+    await flush();
+    first.unmount();
+    await flush();
+    give({ default: [defineFixtures(machine, { done: fixture('given') })] });
+    await afterPromiseJobs(jobs, () => {
+      render(page(<App machine={machine} />, { fixtures: loader }));
+    });
+    await flush();
+
     await show(machine.id);
     expect(marks()).toEqual(checkoutMarks({ done: ['fixture'] }));
   });
