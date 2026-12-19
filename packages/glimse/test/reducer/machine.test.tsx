@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { lazy, startTransition, Suspense, useReducer, useState } from 'react';
 import { defineReducerMachine, useMachineReducer } from 'glimse/reducer';
 import type { ReducerMachine } from 'glimse/reducer';
@@ -104,6 +104,19 @@ function Search({ machine, name = 'search', tag = 't1' }: { machine: SearchMachi
         }}
       >
         {name}: cancel and search b
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          // After the click, as a timer or a promise of the app sends its events.
+          // React then renders them in a later task.
+          queueMicrotask(() => {
+            dispatch({ type: 'CANCEL' });
+            dispatch({ type: 'SEARCH', query: 'b' });
+          });
+        }}
+      >
+        {name}: cancel and search b later
       </button>
       <button
         type="button"
@@ -266,6 +279,28 @@ describe('the effect of a state', () => {
 
     expect({ entered, shown: shown() }).toEqual({
       entered: ['start a with t1', 'cleanup a', 'start b with t1'],
+      shown: { status: 'ready', query: 'b', result: 'result for b' },
+    });
+  });
+
+  test('gives its event only to the entry that started it, also before React renders a batch that enters the state again', async () => {
+    const server = createServer();
+    render(<Search machine={createSearchMachine(server)} />);
+    await press('search: search a');
+    // One act, so the answer for "a" comes after the two events and before React renders them.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'search: cancel and search b later' }));
+      await Promise.resolve();
+      server.requests[0]?.respond();
+    });
+    const entered = { shown: shown(), log: [...server.log] };
+    await respond(server.requests.at(-1));
+
+    expect({ entered, shown: shown() }).toEqual({
+      entered: {
+        shown: { status: 'loading', query: 'b', progress: 0 },
+        log: ['start a with t1', 'respond to a with t1', 'cleanup a', 'start b with t1'],
+      },
       shown: { status: 'ready', query: 'b', result: 'result for b' },
     });
   });
