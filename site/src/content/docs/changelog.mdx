@@ -3,6 +3,11 @@ export const metadata = {
   description: 'The changes in each release of glimse.',
 };
 
+## 0.3.3
+
+- An event that the effect of a state sends goes only to the entry of the state that started the effect. Before, a batch of events could leave the state and enter it again while the first effect still sent. The new entry then got the result of the first effect, and its own effect did not start. For example, a search that you cancel and start again in one batch could show the result of the first search. See [Define a machine](/docs/reducer#define-a-machine).
+- `<Glimse />` gets the fixtures of its loader when it mounts again at the moment that the load of an earlier mount ends. Before, a mount at that moment got no fixtures until the page loaded again. See [How fixtures apply](/docs/fixtures#how-fixtures-apply).
+
 ## 0.3.2
 
 - On a touch screen, a tap on the tile or on a tool works when the finger moves a little. A finger or a pen now starts a drag after 16px, and a mouse after 5px, as before. Before, a tap that moved 5px or more was a drag, so the toolbar did not open or close. See [Tile](/docs/panel#tile).

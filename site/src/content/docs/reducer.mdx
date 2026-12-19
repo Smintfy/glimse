@@ -138,7 +138,7 @@ A machine follows five rules. TypeScript checks rules 1 and 3, and each fixture 
 4. **Effects are per state.** An `effect` gets `(state, send, input)`, and can return a cleanup.
    - The effect starts after the commit that enters its state.
    - The cleanup runs after the commit that leaves the state, and when the component unmounts. After the cleanup, `send` does nothing, but other callbacks still run. So check `controller.signal.aborted` before you call them, as the `loading` effect in [Convert a switch reducer](#convert-a-switch-reducer) does.
-   - A transition that keeps the name of the state keeps the effect running. A batch of events that leaves the state and enters it again runs the cleanup and starts the effect again.
+   - A transition that keeps the name of the state keeps the effect running. A batch of events that leaves the state and enters it again runs the cleanup and starts the effect again. An event that the first effect sends goes only to the first entry, so it does nothing after that batch.
    - React's rules for effects apply. When the component mounts, StrictMode starts the effect, runs its cleanup, and starts it again.
    - `input()` returns the newest input that the component gave the hook. So an effect can call the router, a client from React context, or a callback prop.
 5. **Async work is in the machine.** Start a request in the `effect` of a state, and give its result to `send`. glimse never blocks the `send` of a machine effect.
