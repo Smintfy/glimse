@@ -620,12 +620,19 @@ export function createRegistry(options: RegistryOptions): Registry {
     fixtureLoads.set(input, waiting);
     void readFixtures(input)
       .then((sets) => {
+        // The load ends in the job that decides about its sets, so a later call starts a new load.
+        // A call that joins after this job waits for sets that never register.
+        fixtureLoads.delete(input);
+
         if (waiting.size > 0) {
           registerFixtures(sets);
         }
       })
       .finally(() => {
-        fixtureLoads.delete(input);
+        // A load that failed is still in the map. A load that started since is not this one.
+        if (fixtureLoads.get(input) === waiting) {
+          fixtureLoads.delete(input);
+        }
 
         if (fixtureLoads.size === 0) {
           giveHeldWarnings();
