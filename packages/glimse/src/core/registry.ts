@@ -26,7 +26,14 @@ type SnapshotPart = 'machines' | 'overrides' | 'log' | 'data';
 /** `${machineId}#${instanceId}`, from toInstanceKey(). */
 type InstanceKey = string;
 
-/** One registration of a handle; unregister removes only the registration it came from. */
+/**
+ * The registration of a handle under its key.
+ * register() makes a new one for a new handle, and for a handle that was unregistered.
+ * So the unregister of an earlier registration can't remove a later one.
+ * A second register() of a handle that is still registered gets the same registration.
+ * Either unregister then removes it.
+ * So a handle has one owner at a time.
+ */
 interface Registration {
   handle: MachineHandle;
 }
